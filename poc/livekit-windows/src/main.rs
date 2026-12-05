@@ -77,6 +77,17 @@ fn should_close_room_on_exit(connection_state: ConnectionState) -> bool {
     connection_state != ConnectionState::Disconnected
 }
 
+fn ensure_non_empty_env_value(name: &str, value: String) -> Result<String, std::io::Error> {
+    if value.trim().is_empty() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("{name} must not be empty when using --join"),
+        ));
+    }
+
+    Ok(value)
+}
+
 async fn finish_room_shutdown(
     room: &Room,
     events: &mut tokio::sync::mpsc::UnboundedReceiver<RoomEvent>,
@@ -289,12 +300,15 @@ async fn join_room() -> AppResult<()> {
             "LIVEKIT_URL is required when using --join",
         )
     })?;
+    let url = ensure_non_empty_env_value("LIVEKIT_URL", url)?;
+
     let token = env::var("LIVEKIT_TOKEN").map_err(|_| {
         std::io::Error::new(
             std::io::ErrorKind::NotFound,
             "LIVEKIT_TOKEN is required when using --join",
         )
     })?;
+    let token = ensure_non_empty_env_value("LIVEKIT_TOKEN", token)?;
 
     // Create PlatformAudio before connecting and keep it alive for the room
     // so LiveKit's platform audio device module can capture and play audio.
@@ -530,8 +544,9 @@ async fn main() -> AppResult<()> {
 #[cfg(test)]
 mod tests {
     use super::{
-        describe_room_event, parse_console_command, should_close_room_on_exit,
-        should_enable_remote_audio, voice_processing_options, ConnectionState, ConsoleCommand,
+        describe_room_event, ensure_non_empty_env_value, parse_console_command,
+        should_close_room_on_exit, should_enable_remote_audio, voice_processing_options,
+        ConnectionState, ConsoleCommand,
     };
     use livekit::prelude::{AudioProcessingOptions, RoomEvent};
 
@@ -561,6 +576,35 @@ mod tests {
         assert!(!should_enable_remote_audio(true, false));
         assert!(!should_enable_remote_audio(false, true));
         assert!(!should_enable_remote_audio(true, true));
+    }
+
+    #[test]
+    fn rejects_missing_or_whitespace_only_configuration_values() {
+        let url_error = ensure_non_empty_env_value("LIVEKIT_URL", " \\t\\n ".to_string())
+            .expect_err("whitespace-only URL should be rejected");
+        assert_eq!(url_error.kind(), std::io::ErrorKind::InvalidInput);
+        assert!(url_error.to_string().contains("LIVEKIT_URL"));
+        assert!(!url_error.to_string().contains("token"));
+
+        let token_error = ensure_non_empty_env_value("LIVEKIT_TOKEN", String::new())
+            .expect_err("empty token should be rejected");
+        assert_eq!(token_error.kind(), std::io::ErrorKind::InvalidInput);
+        assert!(token_error.to_string().contains("LIVEKIT_TOKEN"));
+    }
+
+    #[test]
+    fn preserves_non_empty_configuration_values_exactly() {
+        let url = "wss://livekit.example.test".to_string();
+        assert_eq!(
+            ensure_non_empty_env_value("LIVEKIT_URL", url.clone()).unwrap(),
+            url
+        );
+
+        let token = "header.payload.signature".to_string();
+        assert_eq!(
+            ensure_non_empty_env_value("LIVEKIT_TOKEN", token.clone()).unwrap(),
+            token
+        );
     }
 
     #[test]
