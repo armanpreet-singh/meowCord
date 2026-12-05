@@ -1,0 +1,60 @@
+import { Button } from "std-widgets.slint";
+
+export component MainWindow inherits Window {
+    title: "meowCord | Slint + Tokio PoC";
+    width: 440px;
+    height: 220px;
+    background: #17191c;
+
+    in-out property <string> status: "Ready";
+    callback start_task();
+    callback cancel_task();
+
+    Text {
+        x: 24px;
+        y: 24px;
+        width: 392px;
+        height: 30px;
+        text: "meowCord Phase 0";
+        color: #f4f4f5;
+        font-size: 22px;
+    }
+
+    Text {
+        x: 24px;
+        y: 68px;
+        width: 392px;
+        height: 24px;
+        text: "Slint UI stays responsive while Tokio works.";
+        color: #a1a1aa;
+        font-size: 14px;
+    }
+
+    Text {
+        x: 24px;
+        y: 104px;
+        width: 392px;
+        height: 24px;
+        text: root.status;
+        color: #d4d4d8;
+        font-size: 14px;
+    }
+
+    Button {
+        x: 24px;
+        y: 154px;
+        width: 160px;
+        height: 40px;
+        text: "Start async task";
+        clicked => { root.start_task(); }
+    }
+
+    Button {
+        x: 200px;
+        y: 154px;
+        width: 120px;
+        height: 40px;
+        text: "Cancel";
+        clicked => { root.cancel_task(); }
+    }
+}

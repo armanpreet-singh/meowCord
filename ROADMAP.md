@@ -1,0 +1,115 @@
+# meowCord Roadmap
+
+**Last reviewed:** 2026-12-05  
+**Status:** Working roadmap. Items marked planned are targets, not claims of implementation.
+
+## Product direction
+
+meowCord is a Rust-first, lightweight, audio-only voice communication application. The current target is Windows 10/11. Slint, Tokio and the LiveKit Rust SDK are being evaluated as the native client stack. Axum and `livekit-api` remain the proposed server-side components.
+
+The repository currently contains isolated proof-of-concepts, not a complete end-user application. Production architecture approval remains conditional on the Phase 0 acceptance gates below.
+
+## Status key
+
+- **Done:** implementation and stated validation are complete.
+- **In progress:** implementation or CI validation is underway.
+- **Blocked:** depends on a missing environment, decision, or prior acceptance gate.
+- **Planned:** not implemented yet.
+
+## Phase 0: Technical validation
+
+**Goal:** prove that the proposed UI/runtime and voice SDK can build and operate on Windows before creating the production application workspace.
+
+| ID | Work item | Status | Acceptance evidence / next step |
+|---|---|---|---|
+| P0.1 | Inspect repository baseline and document technology, platform and licensing risks | Done | Baseline preserved; see `docs/architecture/TECHNOLOGY_EVALUATION.md` |
+| P0.2 | Build isolated Slint + Tokio Windows UI/runtime PoC | In progress | Windows CI run [47501246155](https://github.com/armanpreet-singh/meowCord/actions/runs/47501246155) passed format, check, tests, Clippy and release build. Manual window, responsiveness, cancellation and shutdown checks on a Windows desktop remain outstanding. |
+| P0.3 | Build isolated LiveKit Windows audio PoC | In progress | `--list-devices` and `--join` paths are implemented. PR validation runs [47502599434](https://github.com/armanpreet-singh/meowCord/actions/runs/47502599434) and [47502599440](https://github.com/armanpreet-singh/meowCord/actions/runs/47502599440) were still running at the last recorded check: Format passed, Check running, remaining steps pending. The push run [47502010433](https://github.com/armanpreet-singh/meowCord/actions/runs/47502010433) passed Check, Test and Clippy; release link was still running. Physical device and two-client tests are not done. |
+| P0.4 | Verify combined UI, runtime and voice lifecycle on Windows | Blocked | Start only after P0.2 manual checks and P0.3 Windows release link and real-device/two-client checks pass. |
+
+### Phase 0 exit criteria
+
+- [ ] Slint PoC launches on Windows and renders correctly.
+- [ ] UI stays responsive while asynchronous work runs.
+- [ ] Start, cancel, restart and shutdown behavior are verified manually.
+- [ ] LiveKit PoC completes Windows MSVC release linking.
+- [ ] Microphone and speaker device enumeration work on a real Windows machine.
+- [ ] Microphone publishing and remote audio playback work.
+- [ ] Two independent clients communicate in the same room.
+- [ ] Disconnect and reconnect release audio resources cleanly.
+- [ ] Slint licensing route is selected and recorded before binary distribution.
+- [ ] Dependency license review is performed against the actual Cargo lockfile before release.
+
+Do not call Phase 0 complete based only on `cargo check` or CI success. Compile/link validation and physical audio validation are separate gates.
+
+## Phase 1: Native desktop foundation
+
+**Goal:** create the production Windows desktop application only after Phase 0 is accepted.
+
+| ID | Work item | Status | Notes |
+|---|---|---|---|
+| P1.1 | Create the production Cargo workspace and application crate | Planned | Keep isolated PoCs available until the production implementation replaces them with equivalent verified behavior. |
+| P1.2 | Establish app startup, configuration, logging and typed error boundaries | Planned | Do not place credentials in client-side configuration. |
+| P1.3 | Define application state and UI navigation | Planned | Keep UI callbacks short and move blocking/network work off the UI thread. |
+| P1.4 | Integrate a managed Tokio runtime with orderly task cancellation | Planned | Reuse the lifecycle lessons from P0.2. |
+| P1.5 | Add Windows packaging and repeatable local developer instructions | Planned | Validate clean build on supported Windows environments. |
+
+## Phase 2: Voice client
+
+**Goal:** integrate voice functionality behind a small, testable client service.
+
+| ID | Work item | Status | Notes |
+|---|---|---|---|
+| P2.1 | Wrap LiveKit room lifecycle behind an application service | Planned | Connect, disconnect, reconnect and event ownership. |
+| P2.2 | Implement microphone and speaker device selection | Planned | Preserve device IDs and handle unavailable devices. |
+| P2.3 | Implement publish/subscribe, mute and output routing | Planned | Verify with two real clients. |
+| P2.4 | Add connection state, failure and recovery UX | Planned | Avoid presenting a connected state before the room is actually connected. |
+| P2.5 | Validate repeated calls and resource cleanup | Planned | Test device changes and abnormal disconnects. |
+
+## Phase 3: Backend and room access
+
+**Goal:** add a secure server-side path for room creation and access.
+
+| ID | Work item | Status | Notes |
+|---|---|---|---|
+| P3.1 | Confirm backend scope and API contract | Planned | Axum + Tokio is proposed, not yet implemented. |
+| P3.2 | Implement server-side LiveKit token generation | Planned | Use `livekit-api`; keep API keys and secrets on the server only. |
+| P3.3 | Define invitation, room and token expiry behavior | Planned | Use short-lived, room-scoped credentials. |
+| P3.4 | Add input validation, rate limits and operational logging | Planned | Avoid logging tokens or secrets. |
+| P3.5 | Decide whether persistence is needed | Planned | Defer database selection until product requirements justify it. |
+
+## Phase 4: Reliability, security and release readiness
+
+**Goal:** turn validated functionality into a distributable Windows application.
+
+- [ ] Audit dependency licenses and bundled native components.
+- [ ] Define supported OS versions and build matrix.
+- [ ] Add automated tests for state transitions, error handling and lifecycle.
+- [ ] Test network loss, reconnect, device removal and permission denial.
+- [ ] Measure idle, connected and active-call RAM/CPU on named hardware.
+- [ ] Review logging, credential handling, update and packaging strategy.
+- [ ] Document user setup, troubleshooting and release process.
+
+No performance or low-resource claim is accepted until measurements and test conditions are recorded.
+
+## Phase 5: Additional platforms
+
+**Goal:** evaluate mobile and other desktop platforms after the Windows client is reliable.
+
+- [ ] Reassess Slint and LiveKit support for each target platform at implementation time.
+- [ ] Validate mobile permissions, audio routing, background behavior and lifecycle independently.
+- [ ] Add Android/iOS only with platform-specific acceptance tests.
+- [ ] Evaluate Linux/macOS build and packaging separately.
+
+Cross-platform support is a future target, not a current implementation claim.
+
+## Development sequencing rules
+
+1. Work from the latest verified checkpoint in `docs/DEVELOPMENT_HANDOFF.md`.
+2. Complete the smallest logical task on a feature branch.
+3. Update this roadmap when scope, task status, sequencing or acceptance criteria change.
+4. Record completed repository changes in `CHANGELOG.md`.
+5. Update the handoff at the end of every development session or checkpoint.
+6. Open or update a pull request targeting `main`; do not commit directly to `main` by default.
+7. Merge only after the PR's required checks have completed successfully and the merge is confirmed on GitHub.
+8. Keep planned work distinct from implemented work and automated checks distinct from manual acceptance.
