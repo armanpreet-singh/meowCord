@@ -146,7 +146,8 @@ Manual failure-injection testing with a room token that denies microphone publis
 Implementation:
 - `9554987e73b94a776cff5f8fc56700c90735f0cb`: adds `ensure_non_empty_env_value` and calls it for `LIVEKIT_URL` and `LIVEKIT_TOKEN` before creating `PlatformAudio`. Whitespace-only and empty values return an `InvalidInput` error that names the variable but never prints its value. Non-empty values are returned unchanged.
 - Adds tests for empty and whitespace-only rejection, and exact pass-through of non-empty URL/token values.
-- `222da454f22a2f58d9c4d3d2b0d1fe0aab1f0d6a`: fixes the CI-discovered test fixture by using actual whitespace escapes; tests empty strings, spaces, tabs and newlines for both variables and confirms supplied whitespace is not exposed in errors.
+- `222da454f22a2f58d9c4d3d2b0d1fe0aab1f0d6a`: fixes the CI-discovered test fixture by using actual whitespace escapes; tests empty strings, spaces, tabs and newlines for both variables.
+- `4876ac7eade6a344b7ef4191ae1d80888864076a`: fixes the follow-up redaction assertion. Searching for a raw whitespace value was invalid because the fixed error message itself contains spaces; the test now compares the complete expected error string.
 - `d29fb8fdbbb5a517f2817639f58e5f7b1e8ea2a3`: documents the preflight behavior and credential handling.
 - `bbc35464afc05f06f94c8107769f79c7b332a587`: marks P0.3.6 complete and adds P0.3.7 to the roadmap.
 - `2d8ceea4bf1d3aaf6efee32e6ed279baa8aa4e5c`: records PR #7's merge/CI result and P0.3.7 in the changelog.
@@ -155,7 +156,7 @@ The validation happens before audio-device initialization, so configuration mist
 
 **Pull request:** [#8, LiveKit environment preflight validation](https://github.com/armanpreet-singh/meowCord/pull/8), open against `main`.
 
-**Validation:** The first run on head `a4c4e56` passed Format and Check but failed Test: the fixture contained literal backslash-`t`/backslash-`n` text rather than actual whitespace. Commit `222da454f22a2f58d9c4d3d2b0d1fe0aab1f0d6a` corrects the fixture and expands test coverage to empty strings, spaces, tabs and newlines for both variables. Windows CI on the updated source and final project-record head is pending. A manual smoke test on Windows remains outstanding.
+**Validation:** The first Windows run on head `a4c4e56` failed because the whitespace fixture contained literal backslash-`t`/backslash-`n` text. Commit `222da454f22a2f58d9c4d3d2b0d1fe0aab1f0d6a` corrected that fixture. The next run on head `04835d9` passed Format and Check but failed Test because a redaction assertion searched for a raw whitespace value that also appears in the fixed error message. Commit `4876ac7eade6a344b7ef4191ae1d80888864076a` now compares the complete expected error string. Fresh Windows Format, Check, Test, Clippy and Release link checks are pending. A manual smoke test on Windows remains outstanding.
 
 ## 7. Current acceptance status
 
