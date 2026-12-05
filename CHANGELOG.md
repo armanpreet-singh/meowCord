@@ -41,7 +41,7 @@ The format is based on Keep a Changelog. No versioned release has been published
 - PR [#2](https://github.com/armanpreet-singh/meowCord/pull/2) merged as `73e030cd0541f0622d1c03307a81a37f85afd167`. Final Windows run [47505203409](https://github.com/armanpreet-singh/meowCord/actions/runs/47505203409) passed Format, Check, Test, Clippy and Release link.
 - PR [#3](https://github.com/armanpreet-singh/meowCord/pull/3) merged as `e51d328882af5a0ad1e42d4f35aa0c37ddcd662c`. Final Windows run [47506461183](https://github.com/armanpreet-singh/meowCord/actions/runs/47506461183) passed Format, Check, Test, Clippy and Release link.
 - PR [#4](https://github.com/armanpreet-singh/meowCord/pull/4) merged as `a38e7318db1c338f9f44819fc218832d7bbd2a71`. Final-head Windows run [47508047432](https://github.com/armanpreet-singh/meowCord/actions/runs/47508047432) passed Format; Check was in progress and Test, Clippy and Release link were pending at last inspection.
-- P0.3.4 local remote-speaker mute controls are implemented on `feature/livekit-speaker-mute-controls`; PR validation is pending.
+- PR [#5](https://github.com/armanpreet-singh/meowCord/pull/5) contains P0.3.4. Initial Windows run [47508587777](https://github.com/armanpreet-singh/meowCord/actions/runs/47508587777) started on the first PR head; verify a completed run on the final PR head before merging.
 - Manual Windows GUI interaction, physical audio-device testing, two-client communication, performance measurement and full dependency-license audit remain outstanding.
 
 ### Notes
