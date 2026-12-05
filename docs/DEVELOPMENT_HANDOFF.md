@@ -13,7 +13,7 @@
 - PR #2 merged as `73e030cd0541f0622d1c03307a81a37f85afd167` on 2026-12-05 09:47:49 UTC.
 - PR #2 final Windows workflow [47505203409](https://github.com/armanpreet-singh/meowCord/actions/runs/47505203409) passed Format, Check, Test, Clippy and Release link.
 - Active development branch: `feature/livekit-voice-processing-config`.
-- No open PR existed when this branch was created. PR #3 is the next PR to create after review of this branch.
+- PR [#3, configure Windows voice processing](https://github.com/armanpreet-singh/meowCord/pull/3) is open against `main`.
 - The original README and `GPT_new-session.txt` remain preserved.
 - No production app, production Cargo workspace or backend exists yet.
 
@@ -89,7 +89,9 @@ Documentation change:
 - `CHANGELOG.md` records the new configuration.
 - This handoff is being refreshed for P0.3.2.
 
-**Validation:** new branch has not yet passed Windows CI. Create PR #3, then check Format, Check, Test, Clippy and Release link on the exact final PR head. Do not mark the new code validated until all steps pass.
+**Pull request:** [#3, configure Windows voice processing](https://github.com/armanpreet-singh/meowCord/pull/3). Initial PR head: `565d7ec7804f6cee439f83895f713adc8c05504a`.
+
+**Validation:** Windows run [47506296792](https://github.com/armanpreet-singh/meowCord/actions/runs/47506296792) was triggered on the initial PR head and is in progress. Verify Format, Check, Test, Clippy and Release link on the final PR head after the handoff update. Do not mark the new code validated until all steps pass.
 
 ## 5. Current acceptance status
 
@@ -123,12 +125,11 @@ GitHub Actions can validate source, tests, lint and release linking on a Windows
 
 ## 7. Exact next actions
 
-1. Open PR #3 from `feature/livekit-voice-processing-config` to `main`.
-2. Verify all Windows LiveKit checks on its final PR head: Format, Check, Test, Clippy and Release link.
-3. Fix any failures and update all three project records.
-4. Merge only when required checks pass, then verify the merge commit.
-5. Arrange and perform the physical Windows GUI/audio acceptance tests.
-6. Begin P0.4/Phase 1 integration only after Phase 0 gates are satisfied.
+1. Verify all Windows LiveKit checks on PR #3's final head: Format, Check, Test, Clippy and Release link.
+2. Fix any failures and update all three project records.
+3. Merge only when required checks pass, then verify the merge commit.
+4. Arrange and perform the physical Windows GUI/audio acceptance tests.
+5. Begin P0.4/Phase 1 integration only after Phase 0 gates are satisfied.
 
 ## 8. GitHub workflow
 
