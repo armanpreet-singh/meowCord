@@ -3,8 +3,8 @@ use std::{env, error::Error};
 use livekit::{
     options::TrackPublishOptions,
     prelude::{
-        LocalAudioTrack, LocalTrack, PlatformAudio, RemoteTrack, Room, RoomEvent, RoomOptions,
-        TrackSource,
+        AudioProcessingOptions, LocalAudioTrack, LocalTrack, PlatformAudio, RemoteTrack, Room,
+        RoomEvent, RoomOptions, TrackSource,
     },
 };
 
@@ -22,6 +22,35 @@ fn print_usage() {
            MEOWCORD_MIC_DEVICE_ID      Optional recording device ID\n\
            MEOWCORD_SPEAKER_DEVICE_ID  Optional playout device ID"
     );
+}
+
+fn voice_processing_options() -> AudioProcessingOptions {
+    AudioProcessingOptions {
+        echo_cancellation: true,
+        noise_suppression: true,
+        auto_gain_control: true,
+        // Windows desktop uses WebRTC's software audio processing module.
+        prefer_hardware_processing: false,
+    }
+}
+
+fn configure_voice_processing(audio: &PlatformAudio) -> AppResult<()> {
+    let options = voice_processing_options();
+    audio.configure_audio_processing(options)?;
+
+    println!(
+        "Voice processing configured: AEC={}, NS={}, AGC={}",
+        options.echo_cancellation, options.noise_suppression, options.auto_gain_control
+    );
+    println!(
+        "Hardware processing availability: AEC={}, NS={}, AGC={}",
+        audio.is_hardware_aec_available(),
+        audio.is_hardware_ns_available(),
+        audio.is_hardware_agc_available()
+    );
+    println!("Windows desktop uses WebRTC software audio processing.");
+
+    Ok(())
 }
 
 fn list_devices(audio: &PlatformAudio) {
@@ -177,6 +206,7 @@ async fn join_room() -> AppResult<()> {
     // Create PlatformAudio before connecting and keep it alive for the room
     // so LiveKit's platform audio device module can capture and play audio.
     let audio = PlatformAudio::new()?;
+    configure_voice_processing(&audio)?;
     select_devices(&audio)?;
 
     let mut room_options = RoomOptions::default();
@@ -237,6 +267,7 @@ async fn main() -> AppResult<()> {
     match env::args().nth(1).as_deref() {
         Some("--list-devices") => {
             let audio = PlatformAudio::new()?;
+            configure_voice_processing(&audio)?;
             list_devices(&audio);
             Ok(())
         }
@@ -250,8 +281,21 @@ async fn main() -> AppResult<()> {
 
 #[cfg(test)]
 mod tests {
-    use super::describe_room_event;
-    use livekit::prelude::{ConnectionState, RoomEvent};
+    use super::{describe_room_event, voice_processing_options};
+    use livekit::prelude::{AudioProcessingOptions, ConnectionState, RoomEvent};
+
+    #[test]
+    fn enables_software_voice_processing_defaults() {
+        assert_eq!(
+            voice_processing_options(),
+            AudioProcessingOptions {
+                echo_cancellation: true,
+                noise_suppression: true,
+                auto_gain_control: true,
+                prefer_hardware_processing: false,
+            }
+        );
+    }
 
     #[test]
     fn reports_connection_lifecycle_events() {
