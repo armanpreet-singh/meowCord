@@ -2,14 +2,15 @@
 
 **Last reviewed:** 2026-12-05  
 **Current phase:** Phase 0, Windows technical validation  
-**Current task:** P0.2.1, guard Slint + Tokio task lifecycle against stale completion events  
-**Overall status:** PRs #1 through #9 are merged. PR #9 merged as `2de9eccf6916493e20e33bc72940bd5df0e30ed4`; final Windows run [47520171582](https://github.com/armanpreet-singh/meowCord/actions/runs/47520171582) passed Format, Check, Test, executable build, all 12 process-level smoke cases, Clippy and Release link. PR #10 adds Slint task lifecycle guards and regression tests. Its first exact-head Windows Slint run passed Format, Check and all 6 tests, then failed Clippy on a collapsible nested `if`; commit `8007e4b3f62b8e64deefa910c431e6a8684581cd` applies the let-chain correction. Fresh Windows validation after this correction and the synchronized documentation update is pending. Physical Windows GUI and audio acceptance remain outstanding.
+**Current task:** P0.2/P0.3, physical Windows GUI and audio acceptance  
+**Last completed task:** P0.2.1, Slint + Tokio task lifecycle guards  
+**Overall status:** PRs #1 through #10 are merged. PR #10 merged as `749606e6b41dfae9adbee4b14fe3093d081ccf21`. Final PR-head Windows runs [47522851548](https://github.com/armanpreet-singh/meowCord/actions/runs/47522851548) (Slint) and [47522851528](https://github.com/armanpreet-singh/meowCord/actions/runs/47522851528) (LiveKit) both passed all configured steps. P0.2.1 software-level lifecycle checks are complete; physical Windows GUI and audio acceptance remain outstanding.
 
 ## 1. Repository checkpoint
 
 - Repository: https://github.com/armanpreet-singh/meowCord
 - Default branch: `main`
-- Current verified `main` head: `2de9eccf6916493e20e33bc72940bd5df0e30ed4`.
+- Current verified `main` head: `749606e6b41dfae9adbee4b14fe3093d081ccf21`.
 - PR #1 merged as `00a9f7db4f61fef09884c81eb2ede4d0fba119b4`.
 - PR #2 merged as `73e030cd0541f0622d1c03307a81a37f85afd167`.
 - PR #3 merged as `e51d328882af5a0ad1e42d4f35aa0c37ddcd662c`.
@@ -19,14 +20,17 @@
 - PR #7 merged as `0c4abd5b9a0856d22f0ec18c01c92c1ee7edc6d3`.
 - PR #8 merged as `a256958be12a16e234c2fb1afacf4f79799df20a`.
 - PR #9 merged as `2de9eccf6916493e20e33bc72940bd5df0e30ed4`.
+- PR #10 merged as `749606e6b41dfae9adbee4b14fe3093d081ccf21`.
 - PR #4 final Windows run [47508047432](https://github.com/armanpreet-singh/meowCord/actions/runs/47508047432) passed Format, Check, Test, Clippy and Release link.
 - PR #5 final Windows run [47510454573](https://github.com/armanpreet-singh/meowCord/actions/runs/47510454573) passed Format, Check, Test, Clippy and Release link.
 - PR #6 final Windows run [47511986906](https://github.com/armanpreet-singh/meowCord/actions/runs/47511986906) passed Format, Check, Test, Clippy and Release link.
 - PR #7 final Windows run [47513379696](https://github.com/armanpreet-singh/meowCord/actions/runs/47513379696) passed Format, Check, Test, Clippy and Release link.
 - PR #8 final Windows run [47515921347](https://github.com/armanpreet-singh/meowCord/actions/runs/47515921347) passed Format, Check, Test, Clippy and Release link.
 - PR #9 final Windows run [47520171582](https://github.com/armanpreet-singh/meowCord/actions/runs/47520171582) passed Format, Check, Test, the executable smoke build, all 12 process-level preflight cases, Clippy and Release link.
-- Active development branch: `feature/slint-task-lifecycle-guards`.
-- PRs #7, #8 and #9 are merged; P0.2.1 is the current active development chunk.
+- PR #10 final PR-head Slint Windows run [47522851548](https://github.com/armanpreet-singh/meowCord/actions/runs/47522851548) passed Format, Check, Test (6 tests), Clippy and Release build.
+- PR #10 final PR-head LiveKit Windows run [47522851528](https://github.com/armanpreet-singh/meowCord/actions/runs/47522851528) passed Format, Check, Test, debug executable build, all 12 process-level environment smoke cases, Clippy and Release link.
+- Active documentation checkpoint branch: `docs/record-pr-10-and-phase-0-acceptance`.
+- PRs #7 through #10 are merged; P0.2.1 is complete. Physical Windows acceptance under P0.2 and P0.3 is the current blocker before P0.4.
 - The original `README.md` and `GPT_new-session.txt` remain preserved.
 - The repository still contains isolated PoCs, not a complete production desktop application, production Cargo workspace or backend.
 
@@ -177,10 +181,10 @@ Implementation:
 
 **Validation:** The first Windows run [47517574805](https://github.com/armanpreet-singh/meowCord/actions/runs/47517574805) on head `5497326` passed Format, Check, Test and the debug executable build, then failed at the smoke step because the workflow assumed a fixed executable path that was not present. Commit `cc059ec` now obtains the Cargo target directory and binary target name from `cargo metadata`, and checks both hyphenated and underscore-normalized executable names. The next Windows run again passed Format, Check, Test and executable build, but the smoke runner did not capture the Rust error text through PowerShell native-command redirection. Commit `47190bd` replaces that capture with `Start-Process` and separate stdout/stderr files; failure diagnostics redact both dummy markers. Run [47519260167](https://github.com/armanpreet-singh/meowCord/actions/runs/47519260167) then passed Format, Check, Test and executable build but failed the first smoke case. The process variable was set to `$null` through .NET; the child process received it as an empty value, so the test saw the empty-value error rather than the missing-variable error. Commit `5c8039b` uses `Remove-Item Env:<name>` to actually remove the variable from the process environment. Final PR-head Windows run [47520171582](https://github.com/armanpreet-singh/meowCord/actions/runs/47520171582) passed Format, Check, Test, executable build, the complete 12-case process smoke test, Clippy and Release link. PR #9 was merged as `2de9eccf6916493e20e33bc72940bd5df0e30ed4`.
 
-## 8. Current task: P0.2.1 Slint + Tokio task lifecycle guards
+## 8. Completed task: P0.2.1 Slint + Tokio task lifecycle guards
 
 **Branch:** `feature/slint-task-lifecycle-guards`  
-**Pull request:** PR #10, targeting `main`.
+**Pull request:** [#10, Slint task lifecycle guards](https://github.com/armanpreet-singh/meowCord/pull/10), merged into `main` as `749606e6b41dfae9adbee4b14fe3093d081ccf21`.
 
 Implementation:
 - Adds an atomic task lifecycle tracker that gives every started task a unique generation ID.
@@ -192,14 +196,14 @@ Implementation:
 
 The change prevents a delayed completion callback from an older task from overwriting the status of a newer task. It does not replace manual GUI responsiveness and window-shutdown acceptance.
 
-**Validation:** On head `b7c798bed7e4d166167bb53a0ca5495faba0819b`, Slint Windows run [47521573453](https://github.com/armanpreet-singh/meowCord/actions/runs/47521573453) passed Format, Check and all 6 tests, then failed Clippy with `clippy::collapsible_if` at the nested completion/weak-handle check. Commit `8007e4b3f62b8e64deefa910c431e6a8684581cd` collapses the condition into a let-chain without changing behavior. The LiveKit workflow on that same head passed Format and Check, then proceeded into Test. Re-run both Windows workflows on the updated final PR head; P0.2.1 remains in progress until Format, Check, Test, Clippy and Release build all pass. This is still software-level validation only.
+**Validation:** The first final-head attempt identified `clippy::collapsible_if`; commit `8007e4b3f62b8e64deefa910c431e6a8684581cd` corrected it using a Rust let-chain without changing lifecycle behavior. On the final PR head `8f00d7cd36a44d908508ceca79a95edc9217362b`, Slint Windows run [47522851548](https://github.com/armanpreet-singh/meowCord/actions/runs/47522851548) passed Format, Check, all 6 tests, Clippy and Release build. LiveKit Windows run [47522851528](https://github.com/armanpreet-singh/meowCord/actions/runs/47522851528) passed Format, Check, Test, executable build, all 12 environment smoke cases, Clippy and Release link. PR #10 was merged as `749606e6b41dfae9adbee4b14fe3093d081ccf21`. These results complete the software/CI acceptance for P0.2.1 only; they do not replace manual GUI acceptance.
 
 ## 9. Current acceptance status
 
 | Gate | Status |
 |---|---|
 | P0.2 Windows Format/Check/Test/Clippy/Release | Pass |
-| P0.2.1 Slint task lifecycle stale-completion guard | Implemented on PR #10; Windows CI pending |
+| P0.2.1 Slint task lifecycle stale-completion guard | Done; PR #10 merged as `749606e6b41dfae9adbee4b14fe3093d081ccf21`; final Windows runs 47522851548 and 47522851528 passed all configured gates |
 | P0.3 Windows Format/Check/Test/Clippy/Release link | Pass |
 | P0.3.1 Windows CI | Pass |
 | P0.3.2 Windows CI | Pass |
@@ -226,24 +230,21 @@ Windows CI proves source formatting, compilation, tests, lint and release linkin
 
 ## 10. Remaining blockers
 
-1. Complete P0.2.1 Windows Format, Check, Test, Clippy and Release build on the final PR #10 head after commit `8007e4b`; address only newly reported failures.
-2. Merge PR #10 only after all checks pass and record its merge commit.
-3. Run the local P0.3.8 process smoke script on the target Windows development machine.
-4. Run the manual P0.3.6 publish-denied-token test.
-5. Arrange physical Windows testing of the Slint UI and LiveKit audio path.
-6. Verify device enumeration, two-client audio, microphone mute, local speaker mute and publisher mute preservation.
-7. Verify terminal disconnect, reconnect, device removal and actual audio-handle release on Windows.
-8. Choose and record a Slint licensing route before binary distribution.
-9. Run a complete transitive dependency and bundled native-component license audit against a real lockfile before release.
-10. Keep P0.4 and production Phase 1 blocked until all Phase 0 exit criteria in `ROADMAP.md` are met.
+1. Run the Slint PoC on a physical Windows 10/11 desktop and record launch/rendering, UI responsiveness, start/cancel/restart, completion and close-during-work results using `poc/slint-tokio-windows/README.md`.
+2. Run `--list-devices` on Windows and record actual microphone and speaker enumeration and device selection results.
+3. Run two independent LiveKit clients in one room and verify bidirectional audible audio, microphone mute propagation, local speaker mute, and preservation of remote publisher mute state.
+4. Exercise normal quit, Ctrl+C, remote/server disconnect, reconnect and device removal; verify actual audio resources are released.
+5. Run the manual publish-denied-token test for P0.3.6 and the local P0.3.8 smoke script on the target development machine; record environment details and results.
+6. Record the Windows version, Rust version, target triple, device model/IDs (non-sensitive), test date and observed results in the handoff.
+7. Resolve the Slint licensing route and complete the dependency/native-component license audit before any binary distribution.
+8. Keep P0.4 and production Phase 1 blocked until the Phase 0 exit criteria in `ROADMAP.md` are met.
 
 ## 11. Exact next actions
 
-1. Complete P0.2.1 Windows validation on the final PR #10 head and fix any failures.
-2. Keep `DEVELOPMENT_HANDOFF.md`, `ROADMAP.md` and `CHANGELOG.md` synchronized.
-3. Merge PR #10 only after all required checks pass, then record the merge commit.
-4. Perform the physical Windows GUI/audio acceptance tests, including publish-rejected token, device enumeration and two-client audio.
-5. Begin P0.4 only after the Phase 0 acceptance criteria are met.
+1. Perform and record the physical Windows Slint GUI/runtime acceptance tests and the LiveKit device/two-client audio acceptance tests.
+2. Fix any reproducible defects discovered during those tests in a focused feature branch.
+3. Update all three project records with host details and measured outcomes.
+4. Start P0.4, combined UI/runtime/voice lifecycle verification, only after the P0.2 and P0.3 manual acceptance gates pass.
 
 ## 12. GitHub workflow
 
