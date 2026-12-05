@@ -59,9 +59,20 @@ jobs:
             throw "Could not resolve the LiveKit PoC binary target from cargo metadata."
           }
 
-          $executablePath = Join-Path $metadata.target_directory "x86_64-pc-windows-msvc/debug/$($binary.name).exe"
-          if (-not (Test-Path -LiteralPath $executablePath -PathType Leaf)) {
-            throw "Cargo metadata resolved an executable path that does not exist: $executablePath"
+          $debugDirectory = Join-Path $metadata.target_directory "x86_64-pc-windows-msvc/debug"
+          $binaryNames = @($binary.name, $binary.name.Replace("-", "_"))
+          $executablePath = $null
+
+          foreach ($binaryName in $binaryNames) {
+            $candidate = Join-Path $debugDirectory "$binaryName.exe"
+            if (Test-Path -LiteralPath $candidate -PathType Leaf) {
+              $executablePath = $candidate
+              break
+            }
+          }
+
+          if (-not $executablePath) {
+            throw "Could not find the built binary '$($binary.name)' in Cargo target directory '$debugDirectory'."
           }
 
           ./poc/livekit-windows/scripts/test-env-preflight.ps1 -ExecutablePath $executablePath
