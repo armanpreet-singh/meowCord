@@ -35,7 +35,7 @@ The Windows GitHub Actions workflow performs the formatting, check, test, Clippy
 
 ## Manual acceptance checklist
 
-1. The window opens without a console dependency.
+1. The window opens and displays the expected controls.
 2. Clicking **Start async task** immediately updates the status and leaves the window movable/responsive.
 3. The task completes and updates the status after approximately two seconds.
 4. Clicking **Cancel** before completion cancels the task.
