@@ -580,18 +580,18 @@ mod tests {
 
     #[test]
     fn rejects_missing_or_whitespace_only_configuration_values() {
-        let url_error = ensure_non_empty_env_value("LIVEKIT_URL", " \\t\\n ".to_string())
+        let whitespace = " \\t\\n ";
+        let url_error = ensure_non_empty_env_value("LIVEKIT_URL", whitespace.to_string())
             .expect_err("whitespace-only URL should be rejected");
         assert_eq!(url_error.kind(), std::io::ErrorKind::InvalidInput);
         assert!(url_error.to_string().contains("LIVEKIT_URL"));
-        assert!(!url_error.to_string().contains("token"));
+        assert!(!url_error.to_string().contains(whitespace));
 
-        let token_error =
-            ensure_non_empty_env_value("LIVEKIT_TOKEN", " \\t\\n ".to_string())
-                .expect_err("whitespace-only token should be rejected");
+        let token_error = ensure_non_empty_env_value("LIVEKIT_TOKEN", whitespace.to_string())
+            .expect_err("whitespace-only token should be rejected");
         assert_eq!(token_error.kind(), std::io::ErrorKind::InvalidInput);
         assert!(token_error.to_string().contains("LIVEKIT_TOKEN"));
-        assert!(!token_error.to_string().contains(" \\t\\n "));
+        assert!(!token_error.to_string().contains(whitespace));
     }
 
     #[test]
