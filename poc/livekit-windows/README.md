@@ -110,6 +110,10 @@ When a remote audio track is subscribed, the console reports the participant ide
 
 The source and CI workflow can establish compilation/linking only. Device enumeration, microphone access, speaker output, two-client audio, and lifecycle behavior require manual testing on real Windows machines with a configured LiveKit endpoint.
 
+## Continuous integration
+
+Pull requests that change this PoC or any of the three project records run the Windows MSVC validation workflow: formatting, compile check, tests, Clippy and release linking. The validation job has a 30-minute timeout so stalled dependency builds fail within a bounded window.
+
 ## Credentials and privacy
 
 - Do not commit tokens, API keys, or API secrets.
