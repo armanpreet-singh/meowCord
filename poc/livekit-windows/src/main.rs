@@ -281,10 +281,8 @@ async fn main() -> AppResult<()> {
 
 #[cfg(test)]
 mod tests {
-    use super::describe_room_event;
+    use super::{describe_room_event, voice_processing_options};
     use livekit::prelude::{AudioProcessingOptions, ConnectionState, RoomEvent};
-
-    use super::voice_processing_options;
 
     #[test]
     fn enables_software_voice_processing_defaults() {
