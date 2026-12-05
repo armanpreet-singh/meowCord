@@ -48,18 +48,18 @@ jobs:
         run: cargo fmt --manifest-path poc/livekit-windows/Cargo.toml -- --check
 
       - name: Check
-        run: cargo check --manifest-path poc/livekit-windows/Cargo.toml --target x86_64-pc-windows-msvc
+        run: cargo check --locked --manifest-path poc/livekit-windows/Cargo.toml --target x86_64-pc-windows-msvc
 
       - name: Test
-        run: cargo test --manifest-path poc/livekit-windows/Cargo.toml --target x86_64-pc-windows-msvc
+        run: cargo test --locked --manifest-path poc/livekit-windows/Cargo.toml --target x86_64-pc-windows-msvc
 
       - name: Build executable for environment smoke test
-        run: cargo build --manifest-path poc/livekit-windows/Cargo.toml --target x86_64-pc-windows-msvc
+        run: cargo build --locked --manifest-path poc/livekit-windows/Cargo.toml --target x86_64-pc-windows-msvc
 
       - name: Environment preflight process smoke test
         shell: pwsh
         run: |
-          $metadata = cargo metadata --manifest-path poc/livekit-windows/Cargo.toml --no-deps --format-version 1 | ConvertFrom-Json
+          $metadata = cargo metadata --locked --manifest-path poc/livekit-windows/Cargo.toml --no-deps --format-version 1 | ConvertFrom-Json
           $package = $metadata.packages | Where-Object { $_.name -eq "meowcord-livekit-windows-poc" }
           $binary = $package.targets | Where-Object { $_.kind -contains "bin" } | Select-Object -First 1
 
@@ -86,7 +86,7 @@ jobs:
           ./poc/livekit-windows/scripts/test-env-preflight.ps1 -ExecutablePath $executablePath
 
       - name: Clippy
-        run: cargo clippy --manifest-path poc/livekit-windows/Cargo.toml --target x86_64-pc-windows-msvc --all-targets -- -D warnings
+        run: cargo clippy --locked --manifest-path poc/livekit-windows/Cargo.toml --target x86_64-pc-windows-msvc --all-targets -- -D warnings
 
       - name: Release link
         run: cargo build --manifest-path poc/livekit-windows/Cargo.toml --target x86_64-pc-windows-msvc --release
