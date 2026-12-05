@@ -27,15 +27,15 @@ From the repository root in PowerShell:
 ```powershell
 cd poc/livekit-windows
 cargo fmt --check
-cargo check --target x86_64-pc-windows-msvc
-cargo test --target x86_64-pc-windows-msvc
-cargo build --release --target x86_64-pc-windows-msvc
+cargo check --locked --target x86_64-pc-windows-msvc
+cargo test --locked --target x86_64-pc-windows-msvc
+cargo build --locked --release --target x86_64-pc-windows-msvc
 ```
 
 ## List audio devices
 
 ```powershell
-cargo run --release -- --list-devices
+cargo run --locked --release -- --list-devices
 ```
 
 The command initializes LiveKit's `PlatformAudio` module and enumerates recording and playout devices. It must be run on a Windows machine with audio devices available. GitHub-hosted CI cannot validate access to a real microphone or speaker.
@@ -53,7 +53,7 @@ The Windows smoke script launches the compiled executable with missing, empty, s
 Run it from the repository root in PowerShell after building the debug executable:
 
 ```powershell
-cargo build --manifest-path poc/livekit-windows/Cargo.toml --target x86_64-pc-windows-msvc
+cargo build --locked --manifest-path poc/livekit-windows/Cargo.toml --target x86_64-pc-windows-msvc
 pwsh -NoProfile -File poc/livekit-windows/scripts/test-env-preflight.ps1 -ExecutablePath "poc/livekit-windows/target/x86_64-pc-windows-msvc/debug/meowcord_livekit_windows_poc.exe"
 ```
 
@@ -67,7 +67,7 @@ $env:LIVEKIT_TOKEN = "YOUR_SHORT_LIVED_ROOM_TOKEN"
 $env:MEOWCORD_MIC_DEVICE_ID = "DEVICE_ID"
 $env:MEOWCORD_SPEAKER_DEVICE_ID = "DEVICE_ID"
 
-cargo run --release -- --join
+cargo run --locked --release -- --join
 ```
 
 The program creates `PlatformAudio` before connecting, configures voice processing, optionally selects devices, joins the room with `auto_subscribe = true`, publishes a microphone track, reports participant/track/connection lifecycle events, and closes the room on Ctrl+C or the `quit` console command. A terminal `RoomEvent::Disconnected` also ends the session. The audio handle is kept alive until the LiveKit event stream confirms SDK teardown has completed. If the room connection succeeds but microphone publication is rejected, the PoC attempts room teardown before dropping the microphone and `PlatformAudio` handles. A cleanup error is logged separately, and the original publication error is preserved as the returned failure.
