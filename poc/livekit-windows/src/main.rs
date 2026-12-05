@@ -73,9 +73,12 @@ fn should_enable_remote_audio(speaker_muted: bool, remote_track_muted: bool) -> 
     !speaker_muted && !remote_track_muted
 }
 
-fn set_remote_speaker_muted(tracks: &[RemoteAudioTrack], speaker_muted: bool) {
-    for track in tracks {
-        if should_enable_remote_audio(speaker_muted, track.is_muted()) {
+fn set_remote_speaker_muted(
+    tracks: &[(RemoteAudioTrack, bool)],
+    speaker_muted: bool,
+) {
+    for (track, publisher_muted) in tracks {
+        if should_enable_remote_audio(speaker_muted, *publisher_muted) {
             track.enable();
         } else {
             track.disable();
@@ -307,7 +310,7 @@ async fn join_room() -> AppResult<()> {
     println!("Press Ctrl+C or enter quit to disconnect.");
 
     let mut console_commands = spawn_console_input();
-    let mut remote_audio_tracks: Vec<RemoteAudioTrack> = Vec::new();
+    let mut remote_audio_tracks: Vec<(RemoteAudioTrack, bool)> = Vec::new();
     let mut speaker_muted = false;
     let shutdown_signal = tokio::signal::ctrl_c();
     tokio::pin!(shutdown_signal);
@@ -392,12 +395,20 @@ async fn join_room() -> AppResult<()> {
                         match &event {
                             RoomEvent::TrackSubscribed {
                                 track: RemoteTrack::Audio(track),
+                                publication,
                                 ..
                             } => {
-                                if !remote_audio_tracks.iter().any(|existing| existing.sid() == track.sid()) {
-                                    remote_audio_tracks.push(track.clone());
+                                let publisher_muted = publication.is_muted();
+                                if let Some((_, muted)) = remote_audio_tracks
+                                    .iter_mut()
+                                    .find(|(existing, _)| existing.sid() == track.sid())
+                                {
+                                    *muted = publisher_muted;
+                                } else {
+                                    remote_audio_tracks.push((track.clone(), publisher_muted));
                                 }
-                                if should_enable_remote_audio(speaker_muted, track.is_muted()) {
+
+                                if should_enable_remote_audio(speaker_muted, publisher_muted) {
                                     track.enable();
                                 } else {
                                     track.disable();
@@ -407,16 +418,31 @@ async fn join_room() -> AppResult<()> {
                                 track: RemoteTrack::Audio(track),
                                 ..
                             } => {
-                                remote_audio_tracks.retain(|existing| existing.sid() != track.sid());
+                                remote_audio_tracks
+                                    .retain(|(existing, _)| existing.sid() != track.sid());
                             }
                             RoomEvent::TrackMuted { publication, .. } => {
                                 if let Some(Track::RemoteAudio(track)) = publication.track() {
+                                    if let Some((_, muted)) = remote_audio_tracks
+                                        .iter_mut()
+                                        .find(|(existing, _)| existing.sid() == track.sid())
+                                    {
+                                        *muted = true;
+                                    }
                                     track.disable();
                                 }
                             }
                             RoomEvent::TrackUnmuted { publication, .. } => {
                                 if let Some(Track::RemoteAudio(track)) = publication.track() {
-                                    if should_enable_remote_audio(speaker_muted, track.is_muted()) {
+                                    let publisher_muted = publication.is_muted();
+                                    if let Some((_, muted)) = remote_audio_tracks
+                                        .iter_mut()
+                                        .find(|(existing, _)| existing.sid() == track.sid())
+                                    {
+                                        *muted = publisher_muted;
+                                    }
+
+                                    if should_enable_remote_audio(speaker_muted, publisher_muted) {
                                         track.enable();
                                     } else {
                                         track.disable();
