@@ -53,7 +53,7 @@ fn select_devices(audio: &PlatformAudio) -> AppResult<()> {
         let device = devices
             .iter()
             .find(|device| device.id.as_str() == device_id)
-            .ok_or_else(|| format!("Microphone device ID not found: {device_id}"))?;
+            .ok_or_else(|| std::io::Error::new(std::io::ErrorKind::NotFound, format!("Microphone device ID not found: {device_id}")))?;
 
         audio.set_recording_device(&device.id)?;
         println!("Selected microphone: {}", device.name);
@@ -64,7 +64,7 @@ fn select_devices(audio: &PlatformAudio) -> AppResult<()> {
         let device = devices
             .iter()
             .find(|device| device.id.as_str() == device_id)
-            .ok_or_else(|| format!("Speaker device ID not found: {device_id}"))?;
+            .ok_or_else(|| std::io::Error::new(std::io::ErrorKind::NotFound, format!("Speaker device ID not found: {device_id}")))?;
 
         audio.set_playout_device(&device.id)?;
         println!("Selected speaker: {}", device.name);
@@ -103,9 +103,12 @@ async fn join_room() -> AppResult<()> {
     println!("Microphone track published. Waiting for room events.");
     println!("Press Ctrl+C to disconnect.");
 
+    let shutdown_signal = tokio::signal::ctrl_c();
+    tokio::pin!(shutdown_signal);
+
     loop {
         tokio::select! {
-            signal = tokio::signal::ctrl_c() => {
+            signal = &mut shutdown_signal => {
                 signal?;
                 println!("Disconnect requested.");
                 break;
