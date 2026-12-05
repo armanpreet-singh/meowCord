@@ -4,6 +4,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+$PSNativeCommandUseErrorActionPreference = $false
 
 if (-not (Test-Path -LiteralPath $ExecutablePath -PathType Leaf)) {
     throw "LiveKit PoC executable not found: $ExecutablePath"
