@@ -2,25 +2,27 @@
 
 **Last reviewed:** 2026-12-05  
 **Current phase:** Phase 0, Windows technical validation  
-**Current task:** P0.3.6, cleanup after microphone publication failure  
-**Overall status:** PRs #1 through #6 are merged. PR #6's final-head Windows workflow passed Format, Check, Test, Clippy and Release link. PR [#7, microphone publication failure cleanup](https://github.com/armanpreet-singh/meowCord/pull/7) is open against `main`; Windows validation is pending on the final PR head. Physical Windows GUI and audio acceptance remain outstanding.
+**Current task:** P0.3.7, LiveKit environment preflight validation  
+**Overall status:** PRs #1 through #7 are merged. PR #7's final-head Windows workflow passed Format, Check, Test, Clippy and Release link. PR [#8, LiveKit environment preflight validation](https://github.com/armanpreet-singh/meowCord/pull/8) is open against `main`; Windows validation is pending on the final PR head. Physical Windows GUI and audio acceptance remain outstanding.
 
 ## 1. Repository checkpoint
 
 - Repository: https://github.com/armanpreet-singh/meowCord
 - Default branch: `main`
-- Current verified `main` head: `0d2bb689aff6e5af1078c219f4dacbec131554fe`
+- Current verified `main` head: `0c4abd5b9a0856d22f0ec18c01c92c1ee7edc6d3`
 - PR #1 merged as `00a9f7db4f61fef09884c81eb2ede4d0fba119b4`.
 - PR #2 merged as `73e030cd0541f0622d1c03307a81a37f85afd167`.
 - PR #3 merged as `e51d328882af5a0ad1e42d4f35aa0c37ddcd662c`.
 - PR #4 merged as `a38e7318db1c338f9f44819fc218832d7bbd2a71`.
 - PR #5 merged as `a7c9b9dae935c96bbe29c3cc253cc14dbc38627c`.
 - PR #6 merged as `0d2bb689aff6e5af1078c219f4dacbec131554fe`.
+- PR #7 merged as `0c4abd5b9a0856d22f0ec18c01c92c1ee7edc6d3`.
 - PR #4 final Windows run [47508047432](https://github.com/armanpreet-singh/meowCord/actions/runs/47508047432) passed Format, Check, Test, Clippy and Release link.
 - PR #5 final Windows run [47510454573](https://github.com/armanpreet-singh/meowCord/actions/runs/47510454573) passed Format, Check, Test, Clippy and Release link.
-- PR #6 final Windows run [47511986906](https://github.com/armanpreet-singh/meowCord/actions/runs/47511986906) passed Format, Check, Test and Clippy; the Release link step also passed.
-- Active development branch: `feature/livekit-publish-failure-cleanup`.
-- PR [#6, terminal LiveKit disconnect cleanup](https://github.com/armanpreet-singh/meowCord/pull/6) is merged. P0.3.6 is being prepared on the active feature branch.
+- PR #6 final Windows run [47511986906](https://github.com/armanpreet-singh/meowCord/actions/runs/47511986906) passed Format, Check, Test, Clippy and Release link.
+- PR #7 final Windows run [47513379696](https://github.com/armanpreet-singh/meowCord/actions/runs/47513379696) passed Format, Check, Test, Clippy and Release link.
+- Active development branch: `feature/livekit-env-preflight-validation`.
+- PRs #6 and #7 are merged; P0.3.7 is the current active development chunk.
 - The original `README.md` and `GPT_new-session.txt` remain preserved.
 - The repository still contains isolated PoCs, not a complete production desktop application, production Cargo workspace or backend.
 
@@ -116,9 +118,9 @@ The merged implementation:
 
 Physical remote-disconnect and actual audio-handle release testing remain outstanding. CI success does not establish device-level behavior.
 
-## 5. Current task: P0.3.6 cleanup after microphone publication failure
+## 5. Completed task: P0.3.6 cleanup after microphone publication failure
 
-**Branch:** `feature/livekit-publish-failure-cleanup`
+**Pull request:** [#7, microphone publication failure cleanup](https://github.com/armanpreet-singh/meowCord/pull/7), merged as `0c4abd5b9a0856d22f0ec18c01c92c1ee7edc6d3`.
 
 Implementation:
 - `f1a11ab2399964ea26c0039cef35f8eab8033482`: centralizes normal room shutdown and SDK-owned disconnect waiting in `finish_room_shutdown`; handles microphone publication failure after a successful room connection by attempting cleanup before dropping microphone and PlatformAudio handles.
@@ -133,11 +135,30 @@ Behavior:
 - Logs any cleanup error separately and returns the original microphone publication error.
 - The normal Ctrl+C, `quit`, and terminal disconnect paths use the shared shutdown helper.
 
-**Pull request:** [#7, microphone publication failure cleanup](https://github.com/armanpreet-singh/meowCord/pull/7), open against `main`.
+**Final validation:** Windows run [47513379696](https://github.com/armanpreet-singh/meowCord/actions/runs/47513379696) on PR head `84402b40fc693255853b2c36300b8a50f1486210` passed Format, Check, Test, Clippy and Release link.
 
-**Validation:** P0.3.6 Windows Format, Check, Test, Clippy and Release link are pending. Manual failure-injection test using a token without publish permission is still required.
+Manual failure-injection testing with a room token that denies microphone publishing remains outstanding.
 
-## 6. Current acceptance status
+## 6. Current task: P0.3.7 LiveKit environment preflight validation
+
+**Branch:** `feature/livekit-env-preflight-validation`
+
+Implementation:
+- `9554987e73b94a776cff5f8fc56700c90735f0cb`: adds `ensure_non_empty_env_value` and calls it for `LIVEKIT_URL` and `LIVEKIT_TOKEN` before creating `PlatformAudio`. Whitespace-only and empty values return an `InvalidInput` error that names the variable but never prints its value. Non-empty values are returned unchanged.
+- Adds tests for empty and whitespace-only rejection, and exact pass-through of non-empty URL/token values.
+- `222da454f22a2f58d9c4d3d2b0d1fe0aab1f0d6a`: fixes the CI-discovered test fixture by using actual whitespace escapes; tests empty strings, spaces, tabs and newlines for both variables.
+- `4876ac7eade6a344b7ef4191ae1d80888864076a`: fixes the follow-up redaction assertion. Searching for a raw whitespace value was invalid because the fixed error message itself contains spaces; the test now compares the complete expected error string.
+- `d29fb8fdbbb5a517f2817639f58e5f7b1e8ea2a3`: documents the preflight behavior and credential handling.
+- `bbc35464afc05f06f94c8107769f79c7b332a587`: marks P0.3.6 complete and adds P0.3.7 to the roadmap.
+- `2d8ceea4bf1d3aaf6efee32e6ed279baa8aa4e5c`: records PR #7's merge/CI result and P0.3.7 in the changelog.
+
+The validation happens before audio-device initialization, so configuration mistakes fail without opening WASAPI resources. The token is never included in validation errors or logs.
+
+**Pull request:** [#8, LiveKit environment preflight validation](https://github.com/armanpreet-singh/meowCord/pull/8), open against `main`.
+
+**Validation:** The first Windows run on head `a4c4e56` failed because the whitespace fixture contained literal backslash-`t`/backslash-`n` text. Commit `222da454f22a2f58d9c4d3d2b0d1fe0aab1f0d6a` corrected that fixture. The next run on head `04835d9` passed Format and Check but failed Test because a redaction assertion searched for a raw whitespace value that also appears in the fixed error message. Commit `4876ac7eade6a344b7ef4191ae1d80888864076a` now compares the complete expected error string. Fresh Windows Format, Check, Test, Clippy and Release link checks are pending. A manual smoke test on Windows remains outstanding.
+
+## 7. Current acceptance status
 
 | Gate | Status |
 |---|---|
@@ -148,6 +169,7 @@ Behavior:
 | P0.3.3 Windows CI | Pass |
 | P0.3.4 Windows CI | Pass |
 | P0.3.5 terminal disconnect cleanup | Pass, PR #6 merged; final Windows CI run 47511986906 passed all five gates |
+| P0.3.6 post-connect microphone publication failure cleanup | Pass, PR #7 merged; final Windows CI run 47513379696 passed all five gates |
 | Slint GUI launch/render/responsiveness/manual controls | Not run |
 | Physical recording/playout device enumeration | Not run |
 | Physical mic capture and audible remote speaker output | Not run |
@@ -157,32 +179,33 @@ Behavior:
 | AEC acoustic echo test | Not run |
 | NS/AGC repeatable input test | Not run |
 | Server/remote disconnect and physical audio-handle release | Not run |
-| P0.3.6 post-connect microphone publication failure cleanup | Implemented on feature branch; Windows CI pending |
+| P0.3.7 required LiveKit environment preflight | Implemented on feature branch; Windows CI pending |
 | Device removal/reconnect testing | Not run |
 | Performance measurement | Not run |
 | Full transitive dependency/native-component license audit | Not run |
 
 Windows CI proves source formatting, compilation, tests, lint and release linking on a Windows runner. It does not prove device operation, acoustic quality, audible output or physical resource cleanup.
 
-## 7. Remaining blockers
+## 8. Remaining blockers
 
-1. Complete P0.3.6 Windows PR checks on the final PR head.
-2. Arrange physical Windows testing of the Slint UI and LiveKit audio path.
-3. Verify device enumeration, two-client audio, microphone mute, local speaker mute and publisher mute preservation.
-4. Verify terminal disconnect, reconnect, device removal and actual audio-handle release on Windows.
-5. Choose and record a Slint licensing route before binary distribution.
-6. Run a complete transitive dependency and bundled native-component license audit against a real lockfile before release.
-7. Keep P0.4 and production Phase 1 blocked until all Phase 0 exit criteria in `ROADMAP.md` are met.
+1. Complete P0.3.7 Windows PR checks on the final PR head.
+2. Run the manual P0.3.6 publish-denied-token test and P0.3.7 blank-configuration smoke test on Windows.
+3. Arrange physical Windows testing of the Slint UI and LiveKit audio path.
+4. Verify device enumeration, two-client audio, microphone mute, local speaker mute and publisher mute preservation.
+5. Verify terminal disconnect, reconnect, device removal and actual audio-handle release on Windows.
+6. Choose and record a Slint licensing route before binary distribution.
+7. Run a complete transitive dependency and bundled native-component license audit against a real lockfile before release.
+8. Keep P0.4 and production Phase 1 blocked until all Phase 0 exit criteria in `ROADMAP.md` are met.
 
-## 8. Exact next actions
+## 9. Exact next actions
 
-1. Verify Format, Check, Test, Clippy and Release link on the final PR #7 head.
+1. Verify Format, Check, Test, Clippy and Release link on the updated final PR #8 head.
 2. Fix any failures and keep all three project records synchronized.
 3. Merge only after every required check passes, then verify the merge commit.
-4. Arrange and perform the physical Windows GUI/audio acceptance tests, including a publish-rejected token.
+4. Perform the physical Windows GUI/audio acceptance tests, including publish-rejected token and blank-configuration checks.
 5. Begin P0.4/Phase 1 integration only after Phase 0 is accepted.
 
-## 9. GitHub workflow
+## 10. GitHub workflow
 
 For every chunk:
 1. Inspect `main`, all three project records, open PRs and recent CI.

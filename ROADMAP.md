@@ -1,7 +1,7 @@
 # meowCord Roadmap
 
 **Last reviewed:** 2026-12-05  
-**Current active task:** P0.3.6, cleanup after microphone publication failure
+**Current active task:** P0.3.7, LiveKit environment preflight validation
 **Status:** Working roadmap. Items marked planned are targets, not claims of implementation.
 
 ## Product direction
@@ -31,7 +31,8 @@ The repository currently contains isolated proof-of-concepts, not a complete end
 | P0.3.3 | Add interactive local microphone mute/unmute controls | Done | PR [#4](https://github.com/armanpreet-singh/meowCord/pull/4) merged as `a38e7318db1c338f9f44819fc218832d7bbd2a71`. Final Windows run [47508047432](https://github.com/armanpreet-singh/meowCord/actions/runs/47508047432) passed Format, Check, Test, Clippy and Release link. Two-client mute propagation remains a physical acceptance test. |
 | P0.3.4 | Add local remote-speaker mute/unmute controls | Done | PR [#5](https://github.com/armanpreet-singh/meowCord/pull/5) merged as `a7c9b9dae935c96bbe29c3cc253cc14dbc38627c`. Final PR-head Windows run [47510454573](https://github.com/armanpreet-singh/meowCord/actions/runs/47510454573) passed Format, Check, Test, Clippy and Release link. Two-client speaker output and remote publisher mute preservation remain physical acceptance tests. |
 | P0.3.5 | Exit cleanly on terminal LiveKit room disconnect | Done | PR [#6](https://github.com/armanpreet-singh/meowCord/pull/6) merged as `0d2bb689aff6e5af1078c219f4dacbec131554fe`. Final PR-head Windows run [47511986906](https://github.com/armanpreet-singh/meowCord/actions/runs/47511986906) passed Format, Check, Test, Clippy and Release link. Physical remote-disconnect and audio-handle release testing remains outstanding. |
-| P0.3.6 | Clean up the room when microphone publication fails | In progress | PR [#7](https://github.com/armanpreet-singh/meowCord/pull/7) is open. If room connection succeeds but microphone publication is rejected, attempt the normal room-close or SDK-teardown wait path before dropping microphone and PlatformAudio handles. Preserve the original publication error and report cleanup failure separately. Windows CI and manual acceptance with a token lacking publish permission are pending. |
+| P0.3.6 | Clean up the room when microphone publication fails | Done | PR [#7](https://github.com/armanpreet-singh/meowCord/pull/7) merged as `0c4abd5b9a0856d22f0ec18c01c92c1ee7edc6d3`. Final PR-head Windows run [47513379696](https://github.com/armanpreet-singh/meowCord/actions/runs/47513379696) passed Format, Check, Test, Clippy and Release link. Manual testing with a publish-rejected token remains outstanding. |
+| P0.3.7 | Validate required LiveKit environment before audio initialization | In progress | PR [#8](https://github.com/armanpreet-singh/meowCord/pull/8) is open. Reject empty strings, spaces, tabs and newlines in `LIVEKIT_URL` and `LIVEKIT_TOKEN` before creating `PlatformAudio`. Preserve non-empty values exactly and do not print supplied values. CI-discovered whitespace-fixture and error-redaction assertion issues are corrected; fresh Windows CI and manual smoke test are pending. |
 | P0.4 | Verify combined UI, runtime and voice lifecycle on Windows | Blocked | Start only after P0.2 manual checks and P0.3 physical device/two-client checks pass. The native ADM playout path must be confirmed audibly on real Windows devices. |
 
 ### Phase 0 exit criteria
