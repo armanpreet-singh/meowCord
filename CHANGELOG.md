@@ -9,6 +9,8 @@ The format is based on Keep a Changelog. No versioned release has been published
 ### Added
 
 - Added local remote-speaker mute controls to the LiveKit Windows PoC: `speaker-mute`, `speaker-unmute` and `speaker-toggle`. The implementation tracks subscribed remote audio tracks and preserves the publisher's own mute state.
+- Added a local playback policy test covering all combinations of local speaker mute and remote publisher mute.
+- Bounded the LiveKit Windows MSVC validation job to 30 minutes and configured pull requests to rerun it when the handoff, roadmap or changelog changes.
 - Added tests for the local speaker/remote publisher mute-state policy.
 - Added interactive microphone mute/unmute controls to the LiveKit Windows PoC: `mute`, `unmute`, `toggle`, `status`, `help` and `quit`, with console input isolated on a dedicated thread and dispatched through a Tokio channel.
 - Added parser unit coverage for the console control commands.
