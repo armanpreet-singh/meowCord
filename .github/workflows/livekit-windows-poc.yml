@@ -51,7 +51,20 @@ jobs:
       - name: Environment preflight process smoke test
         shell: pwsh
         run: |
-          ./poc/livekit-windows/scripts/test-env-preflight.ps1 -ExecutablePath "poc/livekit-windows/target/x86_64-pc-windows-msvc/debug/meowcord_livekit_windows_poc.exe"
+          $metadata = cargo metadata --manifest-path poc/livekit-windows/Cargo.toml --no-deps --format-version 1 | ConvertFrom-Json
+          $package = $metadata.packages | Where-Object { $_.name -eq "meowcord-livekit-windows-poc" }
+          $binary = $package.targets | Where-Object { $_.kind -contains "bin" } | Select-Object -First 1
+
+          if ($null -eq $binary) {
+            throw "Could not resolve the LiveKit PoC binary target from cargo metadata."
+          }
+
+          $executablePath = Join-Path $metadata.target_directory "x86_64-pc-windows-msvc/debug/$($binary.name).exe"
+          if (-not (Test-Path -LiteralPath $executablePath -PathType Leaf)) {
+            throw "Cargo metadata resolved an executable path that does not exist: $executablePath"
+          }
+
+          ./poc/livekit-windows/scripts/test-env-preflight.ps1 -ExecutablePath $executablePath
 
       - name: Clippy
         run: cargo clippy --manifest-path poc/livekit-windows/Cargo.toml --target x86_64-pc-windows-msvc --all-targets -- -D warnings
