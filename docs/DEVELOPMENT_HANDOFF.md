@@ -101,8 +101,9 @@ Current code commits:
 - `f406deacf6f2b2b187aa0be34139e8ff6b3d6020`: README instructions and manual acceptance checks.
 - `fb280c070b146dc403a607d7d997bda25fd0f603`: 30-minute Windows CI timeout and project-record path filters.
 - `addffb8b3ecc916c1711865363d464b1788b479b`: roadmap update.
-- `019c2435833a0a018ff96952f6b4561bae4c6887`: changelog update.
-- This handoff refresh follows these commits.
+- `019c2435833a0a018ff96952f6b4561bae4c6887`: initial changelog update.
+- `b22fbc57b68e22e7f81888121fa21b33cdbfbb77`: changelog update for mute-policy tests and CI hardening.
+- `d53d20d3c2ac0286be5d183882b0799a84d5aa55`: handoff checkpoint refresh.
 
 Changes in `poc/livekit-windows/src/main.rs`:
 - Adds commands `speaker-mute`/`sm`, `speaker-unmute`/`su`, and `speaker-toggle`/`st`.
@@ -123,7 +124,7 @@ CI workflow changes in `.github/workflows/livekit-windows-poc.yml`:
 - Caps the Windows job at 30 minutes.
 - Includes `DEVELOPMENT_HANDOFF.md`, `ROADMAP.md` and `CHANGELOG.md` in the pull-request path filter so project-record changes trigger the Windows workflow.
 
-**Validation:** P0.3.4 has not yet passed Windows CI. Open PR #5 and verify Format, Check, Test, Clippy and Release link on its exact final head. The local speaker mute behavior and preservation of publisher mute state also require two real Windows clients for manual verification.
+**Validation:** P0.3.4 has not yet passed Windows CI. PR #5 will be opened from this branch after the handoff update. Verify Format, Check, Test, Clippy and Release link on its exact final head. The local speaker mute behavior and preservation of publisher mute state also require two real Windows clients for manual verification.
 
 ## 5. Current acceptance status
 
