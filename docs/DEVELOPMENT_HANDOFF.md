@@ -2,15 +2,15 @@
 
 **Last reviewed:** 2026-12-05  
 **Current phase:** Phase 0, Windows technical validation  
-**Current task:** P0.2/P0.3, physical Windows GUI and audio acceptance  
+**Current task:** P0.5, local Windows Phase 0 acceptance evidence collector  
 **Last completed task:** P0.2.1, Slint + Tokio task lifecycle guards  
-**Overall status:** PRs #1 through #10 are merged. PR #10 merged as `749606e6b41dfae9adbee4b14fe3093d081ccf21`. Final PR-head Windows runs [47522851548](https://github.com/armanpreet-singh/meowCord/actions/runs/47522851548) (Slint) and [47522851528](https://github.com/armanpreet-singh/meowCord/actions/runs/47522851528) (LiveKit) both passed all configured steps. P0.2.1 software-level lifecycle checks are complete; physical Windows GUI and audio acceptance remain outstanding.
+**Overall status:** PRs #1 through #11 are merged. PR #10 merged as `749606e6b41dfae9adbee4b14fe3093d081ccf21`; PR #11 merged as `da2e8381a2b729e71b2fc7ddb1fd737963b2de0d`. PR #11's Windows LiveKit run [47524211583](https://github.com/armanpreet-singh/meowCord/actions/runs/47524211583) passed all configured steps. P0.2.1 software-level lifecycle checks are complete; physical Windows GUI and audio acceptance remain outstanding. The current feature branch adds a local acceptance collector to make those host checks repeatable.
 
 ## 1. Repository checkpoint
 
 - Repository: https://github.com/armanpreet-singh/meowCord
 - Default branch: `main`
-- Current verified `main` head: `749606e6b41dfae9adbee4b14fe3093d081ccf21`.
+- Current verified `main` head: `da2e8381a2b729e71b2fc7ddb1fd737963b2de0d`.
 - PR #1 merged as `00a9f7db4f61fef09884c81eb2ede4d0fba119b4`.
 - PR #2 merged as `73e030cd0541f0622d1c03307a81a37f85afd167`.
 - PR #3 merged as `e51d328882af5a0ad1e42d4f35aa0c37ddcd662c`.
@@ -21,6 +21,7 @@
 - PR #8 merged as `a256958be12a16e234c2fb1afacf4f79799df20a`.
 - PR #9 merged as `2de9eccf6916493e20e33bc72940bd5df0e30ed4`.
 - PR #10 merged as `749606e6b41dfae9adbee4b14fe3093d081ccf21`.
+- PR #11 merged as `da2e8381a2b729e71b2fc7ddb1fd737963b2de0d`.
 - PR #4 final Windows run [47508047432](https://github.com/armanpreet-singh/meowCord/actions/runs/47508047432) passed Format, Check, Test, Clippy and Release link.
 - PR #5 final Windows run [47510454573](https://github.com/armanpreet-singh/meowCord/actions/runs/47510454573) passed Format, Check, Test, Clippy and Release link.
 - PR #6 final Windows run [47511986906](https://github.com/armanpreet-singh/meowCord/actions/runs/47511986906) passed Format, Check, Test, Clippy and Release link.
@@ -29,8 +30,8 @@
 - PR #9 final Windows run [47520171582](https://github.com/armanpreet-singh/meowCord/actions/runs/47520171582) passed Format, Check, Test, the executable smoke build, all 12 process-level preflight cases, Clippy and Release link.
 - PR #10 final PR-head Slint Windows run [47522851548](https://github.com/armanpreet-singh/meowCord/actions/runs/47522851548) passed Format, Check, Test (6 tests), Clippy and Release build.
 - PR #10 final PR-head LiveKit Windows run [47522851528](https://github.com/armanpreet-singh/meowCord/actions/runs/47522851528) passed Format, Check, Test, debug executable build, all 12 process-level environment smoke cases, Clippy and Release link.
-- Active documentation checkpoint branch: `docs/record-pr-10-and-phase-0-acceptance`.
-- PRs #7 through #10 are merged; P0.2.1 is complete. Physical Windows acceptance under P0.2 and P0.3 is the current blocker before P0.4.
+- Current feature branch: `feature/windows-phase0-acceptance-harness`.
+- PRs #7 through #11 are merged; P0.2.1 is complete. P0.5 adds local acceptance evidence tooling; physical Windows acceptance under P0.2 and P0.3 remains the blocker before P0.4.
 - The original `README.md` and `GPT_new-session.txt` remain preserved.
 - The repository still contains isolated PoCs, not a complete production desktop application, production Cargo workspace or backend.
 
@@ -47,6 +48,18 @@ Update these three files together for each development chunk:
 The handoff is the verified current state, the roadmap describes remaining work, and the changelog records what changed. Keep the three records consistent. Do not commit directly to `main` by default.
 
 ## 3. Completed technical-validation work
+
+### P0.5, local Windows Phase 0 acceptance evidence collector
+
+- Implementation branch: `feature/windows-phase0-acceptance-harness`.
+- Collector: `scripts/windows/Invoke-Phase0Acceptance.ps1`.
+- Procedure: `docs/WINDOWS_PHASE0_ACCEPTANCE.md`.
+- Runs the Slint and LiveKit formatting, check, test, Clippy and release-build steps on the local Windows host; runs the LiveKit environment preflight process smoke test; and records the real host/device context.
+- Launches the Slint GUI for tester-driven rendering, responsiveness, task lifecycle and shutdown checks.
+- Executes LiveKit `--list-devices` and prompts for manual two-client audio, mute, disconnect/reconnect, device-removal and publish-denied-token results.
+- Writes command logs and a Markdown report under the OS temporary directory by default.
+- Does not read, record or print `LIVEKIT_URL` or `LIVEKIT_TOKEN`; manual notes must not contain credentials.
+- This is evidence-collection tooling only. It does not replace physical testing or unblock P0.4 until all required manual results pass.
 
 ### P0.1, repository and technology review
 
@@ -241,10 +254,11 @@ Windows CI proves source formatting, compilation, tests, lint and release linkin
 
 ## 11. Exact next actions
 
-1. Perform and record the physical Windows Slint GUI/runtime acceptance tests and the LiveKit device/two-client audio acceptance tests.
-2. Fix any reproducible defects discovered during those tests in a focused feature branch.
-3. Update all three project records with host details and measured outcomes.
-4. Start P0.4, combined UI/runtime/voice lifecycle verification, only after the P0.2 and P0.3 manual acceptance gates pass.
+1. Merge the acceptance collector only after its Windows PowerShell syntax-validation workflows pass.
+2. On a physical Windows 10/11 host, run `pwsh -NoProfile -File scripts/windows/Invoke-Phase0Acceptance.ps1` from the repository root.
+3. Review the generated Markdown report and command logs; resolve failures and record genuine manual GUI/audio results. Never include LiveKit tokens or API secrets in report notes.
+4. Update all three project records with host details and measured outcomes.
+5. Start P0.4, combined UI/runtime/voice lifecycle verification, only after the P0.2 and P0.3 manual acceptance gates pass.
 
 ## 12. GitHub workflow
 

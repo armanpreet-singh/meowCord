@@ -8,9 +8,11 @@ on:
       - "poc/livekit-windows/**"
       - ".cargo/config.toml"
       - ".github/workflows/livekit-windows-poc.yml"
+      - "scripts/windows/Invoke-Phase0Acceptance.ps1"
   pull_request:
     paths:
       - "poc/livekit-windows/**"
+      - "scripts/windows/Invoke-Phase0Acceptance.ps1"
       - ".cargo/config.toml"
       - ".github/workflows/livekit-windows-poc.yml"
       - "docs/DEVELOPMENT_HANDOFF.md"
@@ -35,6 +37,12 @@ jobs:
         with:
           components: clippy, rustfmt
           targets: x86_64-pc-windows-msvc
+
+      - name: Validate Phase 0 acceptance script syntax
+        shell: pwsh
+        run: |
+          $scriptText = Get-Content -LiteralPath scripts/windows/Invoke-Phase0Acceptance.ps1 -Raw
+          [void][scriptblock]::Create($scriptText)
 
       - name: Format
         run: cargo fmt --manifest-path poc/livekit-windows/Cargo.toml -- --check

@@ -7,7 +7,7 @@ The format is based on Keep a Changelog. No versioned release has been published
 ## [Unreleased]
 
 ### Added
-
+- Added a local Windows Phase 0 acceptance collector at `scripts/windows/Invoke-Phase0Acceptance.ps1` and its procedure at `docs/WINDOWS_PHASE0_ACCEPTANCE.md`. It captures build logs and host results, launches the Slint GUI for manual checks, enumerates LiveKit devices and prompts for physical audio acceptance without reading or recording LiveKit credentials.
 - Added local remote-speaker mute controls to the LiveKit Windows PoC: `speaker-mute`, `speaker-unmute` and `speaker-toggle`. The implementation tracks subscribed remote audio tracks and preserves the publisher's own mute state.
 - Added terminal room-disconnect handling: exits the LiveKit session loop on `RoomEvent::Disconnected`, clears retained remote audio tracks, and waits for SDK event-stream closure before dropping local audio handles.
 - Added failure-path cleanup when microphone publication is rejected after joining a room: close the connected room or wait for SDK-owned teardown before dropping microphone and PlatformAudio handles; preserve the publication error and log cleanup errors separately.
@@ -41,6 +41,7 @@ The format is based on Keep a Changelog. No versioned release has been published
 - Updated the LiveKit PoC's missing-environment-variable error path to return typed errors rather than string errors.
 
 ### Validation
+- PR [#11](https://github.com/armanpreet-singh/meowCord/pull/11) merged as `da2e8381a2b729e71b2fc7ddb1fd737963b2de0d`. Its Windows LiveKit run [47524211583](https://github.com/armanpreet-singh/meowCord/actions/runs/47524211583) passed Format, Check, Test, executable build, all 12 environment smoke cases, Clippy and Release link. PR #11 updated the PR #10 merge record and Phase 0 acceptance gate.
 
 - PR [#10](https://github.com/armanpreet-singh/meowCord/pull/10) merged as `749606e6b41dfae9adbee4b14fe3093d081ccf21`. The final PR-head Slint Windows run [47522851548](https://github.com/armanpreet-singh/meowCord/actions/runs/47522851548) passed Format, Check, all 6 tests, Clippy and Release build. The final PR-head LiveKit Windows run [47522851528](https://github.com/armanpreet-singh/meowCord/actions/runs/47522851528) passed Format, Check, Test, executable build, all 12 environment smoke cases, Clippy and Release link. The earlier Clippy finding was corrected by commit `8007e4b3f62b8e64deefa910c431e6a8684581cd`. P0.2.1 software/CI acceptance is complete; manual Windows GUI/audio acceptance remains outstanding.
 

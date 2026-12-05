@@ -1,7 +1,7 @@
 # meowCord Roadmap
 
 **Last reviewed:** 2026-12-05  
-**Current active task:** P0.2/P0.3 physical Windows GUI and audio acceptance
+**Current active task:** P0.5, local Windows Phase 0 acceptance evidence collector
 **Status:** Working roadmap. Items marked planned are targets, not claims of implementation.
 
 ## Product direction
@@ -36,6 +36,7 @@ The repository currently contains isolated proof-of-concepts, not a complete end
 | P0.3.7 | Validate required LiveKit environment before audio initialization | Done | PR [#8](https://github.com/armanpreet-singh/meowCord/pull/8) merged as `a256958be12a16e234c2fb1afacf4f79799df20a`. Windows run [47515921347](https://github.com/armanpreet-singh/meowCord/actions/runs/47515921347) passed Format, Check, Test, Clippy and Release link on the final PR head. Empty and whitespace-only URL/token values fail before `PlatformAudio` initialization; non-empty values are preserved unchanged. Process-level CLI smoke coverage is being added in P0.3.8. Physical Windows device acceptance remains outstanding. |
 | P0.3.8 | Add Windows CLI smoke coverage for LiveKit environment preflight | Done | PR [#9](https://github.com/armanpreet-singh/meowCord/pull/9) merged as `2de9eccf6916493e20e33bc72940bd5df0e30ed4`. Final PR-head Windows run [47520171582](https://github.com/armanpreet-singh/meowCord/actions/runs/47520171582) passed Format, Check, Test, debug executable build, all 12 process-level smoke cases, Clippy and Release link. The script uses dummy configuration only and does not connect to LiveKit; physical Windows audio acceptance remains outstanding. |
 | P0.4 | Verify combined UI, runtime and voice lifecycle on Windows | Blocked | Start only after P0.2 manual checks and P0.3 physical device/two-client checks pass. The native ADM playout path must be confirmed audibly on real Windows devices. |
+| P0.5 | Add a local Windows Phase 0 acceptance evidence collector | In progress | PowerShell collector at `scripts/windows/Invoke-Phase0Acceptance.ps1`, documented in `docs/WINDOWS_PHASE0_ACCEPTANCE.md`. It runs local checks, launches the Slint PoC, enumerates real LiveKit devices, executes the environment smoke test and records manual results. Windows-host syntax validation and physical execution remain pending; this tool does not itself satisfy hardware acceptance. |
 
 ### Phase 0 exit criteria
 
