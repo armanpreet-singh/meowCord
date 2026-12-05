@@ -2,43 +2,44 @@
 
 **Last reviewed:** 2026-12-05  
 **Current phase:** Phase 0, technical validation  
-**Current task:** P0.3, complete LiveKit Windows build and runtime validation  
-**Overall status:** In progress. The two isolated PoCs exist; CI is validating the PR. No production app or physical audio validation is complete.
+**Current task:** P0.3.1, LiveKit remote-audio subscription and room-lifecycle observability  
+**Overall status:** P0.2 and P0.3 Windows CI build gates passed on merged PR #1. Manual Windows GUI and physical audio acceptance remain outstanding. P0.3.1 is implemented on a new feature branch and awaits PR CI.
 
 ## 1. Repository checkpoint
 
 - Repository: https://github.com/armanpreet-singh/meowCord
 - Default branch: `main`
-- Active development branch: `feature/livekit-windows-poc`
-- Open PR: [#1, Windows voice stack proof-of-concepts](https://github.com/armanpreet-singh/meowCord/pull/1)
-- PR target: `main`
-- Last inspected PR head before the documentation-only files in this checkpoint: `89eba5de33d089286eef8f63754892d8b7cde960`
-- That implementation checkpoint's parent lineage begins at original baseline `bdd3cf4aafd7a933d5177bb6281c26a2af47abe9`.
-- At the last comparison, the PR branch was 32 commits ahead and 1 commit behind `main`. The later `main` commit added `GPT_new-session.txt`; the PR does not modify or delete that file.
-- The PR was reported mergeable by GitHub. No merge has been performed.
-- The latest documentation commits on this branch added `ROADMAP.md` and `CHANGELOG.md`; this handoff refresh follows them. GitHub branch history is the source of truth for the exact current head SHA.
+- Verified PR #1: [merged](https://github.com/armanpreet-singh/meowCord/pull/1)
+- PR #1 merge commit: `00a9f7db4f61fef09884c81eb2ede4d0fba119b4`
+- Merge date: 2026-12-05 09:28:02 UTC
+- The merge commit is the verified `main` head at the beginning of this task.
+- Active development branch: `feature/livekit-remote-audio-observability`
+- Previous PR branch: `feature/livekit-windows-poc`, now merged.
+- PR #1 contains the Phase 0 documentation, isolated Slint + Tokio PoC, LiveKit Windows audio PoC, Windows MSVC workflows and three project records.
+- The original README and `GPT_new-session.txt` were preserved.
+- No production app or backend exists yet.
 
-## 2. Always-maintained project records
+## 2. Three required project records
 
-These three files are required project records and must be maintained together:
+Always maintain these files together:
 
 | File | Responsibility | Update rule |
 |---|---|---|
-| `docs/DEVELOPMENT_HANDOFF.md` | Remembers exactly where development stopped | Update at every development checkpoint, before ending a session, and when CI or task state changes materially |
-| `ROADMAP.md` | Remembers what needs to be built | Update when priorities, task status, sequencing, scope or acceptance criteria change |
-| `CHANGELOG.md` | Records what changed over time | Add an entry for each meaningful implementation, documentation, configuration or behavior change; distinguish unreleased work from released versions |
+| `docs/DEVELOPMENT_HANDOFF.md` | Remembers exactly where development stopped | Update at every development checkpoint, before ending a session, and when CI/task status materially changes |
+| `ROADMAP.md` | Remembers what needs to be built | Update priorities, task status, sequencing, scope and acceptance criteria |
+| `CHANGELOG.md` | Records what changed over time | Add each meaningful implementation, documentation, configuration or behavior change; distinguish unreleased work from releases |
 
-Do not let these documents contradict one another. The handoff describes the current verified state, the roadmap describes remaining work, and the changelog records historical changes. Keep them on the development branch and include their updates in the relevant PR. Do not commit directly to `main` by default.
+The handoff describes the current verified state; the roadmap describes remaining work; the changelog records historical changes. Do not allow them to contradict one another. Keep updates on the development branch and include them in the PR. Do not commit directly to `main` by default.
 
 ## 3. Completed implementation
 
-### Repository baseline and technical evaluation
+### P0.1, repository and technology evaluation
 
 - Original baseline commit: `bdd3cf4aafd7a933d5177bb6281c26a2af47abe9`.
-- The baseline repository contained only `README.md`; the original README has been preserved.
-- The separate `GPT_new-session.txt` file was subsequently added on `main`; it is preserved and is not part of the current feature diff.
-- Technology and licensing review: `docs/architecture/TECHNOLOGY_EVALUATION.md`.
-- Slint licensing route remains undecided. No project-wide license has been asserted and no root `LICENSE` file has been created.
+- The original baseline contained only `README.md`; that file remains preserved.
+- The later `GPT_new-session.txt` on `main` also remains preserved.
+- Technology and licensing evaluation: `docs/architecture/TECHNOLOGY_EVALUATION.md`.
+- Slint licensing route remains unresolved. No project-wide license or root `LICENSE` has been asserted.
 
 ### P0.2, Slint + Tokio Windows PoC
 
@@ -50,16 +51,11 @@ Files:
 - `poc/slint-tokio-windows/README.md`
 - `.github/workflows/slint-tokio-poc.yml`
 
-Implemented:
-- Slint window with Start and Cancel controls.
-- Single-worker Tokio runtime.
-- Cancellable asynchronous task and UI-thread result dispatch through Slint's event loop.
-- Graceful runtime shutdown and a Tokio runtime unit test.
-- Pinned published Slint and slint-build crates to 1.19.1.
+Implemented a Slint window with Start/Cancel controls, a one-worker Tokio runtime, cancellable asynchronous work, UI-thread result dispatch and graceful shutdown. Slint and slint-build are pinned to published 1.19.1.
 
-Automated validation:
-- Windows run [47501246155](https://github.com/armanpreet-singh/meowCord/actions/runs/47501246155) passed Format, Check, Test, Clippy and Release build.
-- Manual Windows desktop launch, button, responsiveness, cancellation and shutdown tests remain outstanding.
+Merged PR #1 Windows CI run [47503047456](https://github.com/armanpreet-singh/meowCord/actions/runs/47503047456) passed Format, Check, Test, Clippy and Release build.
+
+Still not manually tested: launch, rendering, responsiveness, Start/Cancel behavior and shutdown on a physical Windows desktop.
 
 ### P0.3, LiveKit Windows audio PoC
 
@@ -71,89 +67,101 @@ Files:
 - `.github/workflows/livekit-windows-poc.yml`
 
 Implemented:
-- Pinned official LiveKit Rust client release 0.12.2.
-- `--list-devices` initializes `PlatformAudio` and lists recording/playout devices.
-- `--join` reads `LIVEKIT_URL` and `LIVEKIT_TOKEN` from environment variables.
-- Optional recording and playout device IDs can be selected through environment variables.
-- Initializes platform audio, creates and publishes a microphone track, monitors room events and closes on Ctrl+C.
-- Windows x86_64 and aarch64 MSVC static CRT rustflags are recorded in the root Cargo config.
-- Missing environment variables return typed I/O errors.
-- No API keys, API secrets or LiveKit tokens are committed.
+- Official LiveKit Rust client pinned to 0.12.2.
+- `--list-devices` enumerates microphone/recording and speaker/playout devices.
+- `--join` reads `LIVEKIT_URL` and short-lived `LIVEKIT_TOKEN` from environment variables.
+- Optional microphone and speaker selection by reported device ID.
+- Initializes `PlatformAudio` before joining, creates/publishes a microphone track, monitors room events and closes on Ctrl+C.
+- Windows x86_64/aarch64 MSVC CRT flags match the pinned upstream LiveKit SDK release.
+- Missing environment variables produce typed I/O errors.
+- No API keys, secrets or tokens are committed.
 
-Automated validation last reviewed for the previous PR head:
-- LiveKit PR run [47502599434](https://github.com/armanpreet-singh/meowCord/actions/runs/47502599434): Format and Check passed; Test was in progress; Clippy and Release link were pending.
-- Slint + Tokio PR run [47502599440](https://github.com/armanpreet-singh/meowCord/actions/runs/47502599440): Format, Check, Test and Clippy passed; Release build was in progress.
-- LiveKit push run [47502010433](https://github.com/armanpreet-singh/meowCord/actions/runs/47502010433): Format, Check, Test and Clippy passed; Release link was in progress.
+**Remote playout design clarification:** the pinned LiveKit v0.12.2 source documents `PlatformAudio` as the native WebRTC Audio Device Module path that captures from the microphone and plays subscribed audio through speakers automatically. `RoomOptions::default()` sets `auto_subscribe = true`. The new P0.3.1 task makes this explicit in code by setting `auto_subscribe = true` and reporting `TrackSubscribed` events. A custom `NativeAudioStream` frame pump is not required for the normal PlatformAudio VoIP path and would be a separate custom-processing design.
 
-These run IDs were attached to the pre-documentation PR head. The Roadmap, Changelog and handoff commits advance the PR head and cause new PR validation runs. Inspect the latest checks for the current PR head before merging. Never treat an in-progress release-link step as passed.
+Windows CI on the merged PR head passed the full LiveKit gate, including release link: run [47503047453](https://github.com/armanpreet-singh/meowCord/actions/runs/47503047453).
 
-## 4. Architecture status
+Still not manually verified on physical Windows devices:
+- Device enumeration and selection.
+- Microphone capture and remote speaker output.
+- Two independent clients hearing each other in both directions.
+- Device removal, reconnect and resource cleanup.
 
-**Proposed stack, not yet approved for production:**
-- Native UI: Slint
-- Async runtime: Tokio
-- Voice client: LiveKit Rust SDK
-- Backend: Rust + Axum + Tokio
-- Token generation: `livekit-api`
-- Voice infrastructure: LiveKit Cloud
+## 4. Current task: P0.3.1
 
-The current code consists of isolated proof-of-concepts. There is no production Cargo workspace, integrated application, backend, authentication flow, invitation lifecycle, persistence layer or distributable desktop application yet.
+**Branch:** `feature/livekit-remote-audio-observability`  
+**Implementation commit:** `924d92bc4888bc1d4e36d51a392bd182caabb79e`
+
+Changes in `poc/livekit-windows/src/main.rs`:
+- Explicitly enables room auto-subscription.
+- Adds typed descriptions for participant join/active/leave, remote audio/video track subscribe/unsubscribe, track-subscription failure, room connection state, reconnect and disconnect events.
+- On remote audio subscription, identifies the participant and track SID and states that native PlatformAudio handles speaker playout.
+- Does not instantiate a competing frame-based audio pipeline.
+- Stops dumping arbitrary `RoomEvent` debug payloads into logs. This matters because `TokenRefreshed` carries a refreshed token and chat/transcription/data events can contain user payloads.
+- Adds unit tests for reconnect-event reporting and suppression of refreshed token values in logs.
+
+Documentation updates:
+- `poc/livekit-windows/README.md` now explains auto-subscription and native PlatformAudio playout, and separates subscription-event evidence from real audible output.
+- `ROADMAP.md` tracks P0.3.1 as in progress and keeps P0.4 blocked on manual Phase 0 acceptance.
+- `CHANGELOG.md` records the diagnostic and log-safety changes.
+- This handoff records the current merged base and active feature branch.
+
+**Validation state:** The P0.3.1 branch has not yet been validated by a PR workflow. Open PR #2 and verify Format, Check, Test, Clippy and Release link on its exact latest head SHA. Do not claim the new code passes until those steps complete.
 
 ## 5. Testing and acceptance status
 
-| Check | Latest verified state |
+| Check | Verified status |
 |---|---|
-| Slint + Tokio format | Pass |
-| Slint + Tokio compile check | Pass |
-| Slint + Tokio tests | Pass |
-| Slint + Tokio Clippy | Pass |
-| Slint + Tokio Windows release build | Pass on run 47501246155 |
-| LiveKit format | Pass |
-| LiveKit compile check | Pass on push run 47502010433 and PR run 47502599434 |
-| LiveKit tests | Pass on push run 47502010433; PR run 47502599434 was in progress at last review |
-| LiveKit Clippy | Pass on push run 47502010433; PR run 47502599434 was pending at last review |
-| LiveKit Windows release link | Not yet confirmed; push run 47502010433 was in progress |
-| Manual Slint window validation | Not run |
-| Real microphone/speaker enumeration | Not run |
-| Microphone publishing and remote playback | Not run |
-| Two-client room communication | Not run |
-| Reconnect and device/resource cleanup | Not run |
-| Performance measurements | Not run |
-| Full dependency license audit | Not run |
+| P0.2 Windows Format | Pass on merged PR #1 head |
+| P0.2 Windows Check | Pass on merged PR #1 head |
+| P0.2 Windows Test | Pass on merged PR #1 head |
+| P0.2 Windows Clippy | Pass on merged PR #1 head |
+| P0.2 Windows Release build | Pass on merged PR #1 head |
+| P0.3 Windows Format | Pass on merged PR #1 head |
+| P0.3 Windows Check | Pass on merged PR #1 head |
+| P0.3 Windows Test | Pass on merged PR #1 head |
+| P0.3 Windows Clippy | Pass on merged PR #1 head |
+| P0.3 Windows Release link | Pass on merged PR #1 head |
+| P0.3.1 new event handler | Implemented; PR CI pending |
+| P0.2 physical Windows GUI test | Not run |
+| P0.3 physical mic/speaker test | Not run |
+| Bidirectional two-client audio | Not run |
+| Device change/reconnect/resource cleanup | Not run |
+| Performance benchmarks | Not run |
+| Full dependency-license audit | Not run |
 
-There is no local Windows desktop or physical audio-device access in this session. Do not claim the GUI or audio features work at runtime until the manual tests are performed on a real Windows machine.
+GitHub Actions proves compilation and linking on its Windows runner. It does not prove human-audible output or real device operation. No physical Windows desktop or audio hardware is accessible in this session.
 
-## 6. Known decisions and blockers
+## 6. Blockers and decisions
 
-1. Finish the current PR's Windows CI checks, especially the LiveKit release link, on the latest PR head.
-2. Run both PoCs on a real Windows 10/11 machine.
-3. Validate physical audio device enumeration, capture, playout and a two-client session.
-4. Select and document the Slint licensing route before distributing binaries.
-5. Run a transitive dependency license audit when a real workspace and lockfile exist.
-6. Do not begin production Phase 1 until Phase 0 acceptance criteria in `ROADMAP.md` are satisfied.
-7. Do not commit secrets, API keys or room tokens.
+1. Complete the P0.3.1 PR CI gate and merge only after all required checks pass.
+2. Arrange physical Windows GUI and LiveKit audio acceptance testing.
+3. Record OS, hardware, device IDs/names (without personal information), exact steps and outcomes.
+4. Confirm microphone capture, remote speaker playout, two-client bidirectional audio, reconnect and resource cleanup.
+5. Choose and record the Slint license route before distributing binaries.
+6. Run a transitive license audit when the production workspace and lockfile exist.
+7. Do not start production Phase 1 or P0.4 UI+voice integration until the explicit Phase 0 gates in `ROADMAP.md` pass.
 
-## 7. Next actions
+## 7. Exact next actions
 
-1. Inspect the latest PR #1 head SHA and the newest GitHub Actions runs attached to it.
-2. Resolve any CI failure. Do not merge while required checks are pending or failing.
-3. When the current PR checks pass, squash-merge PR #1 into `main` and verify the resulting merge state and commit.
-4. Arrange manual Windows GUI and LiveKit audio tests. Record the machine, OS, devices, test steps and result.
-5. Update this handoff, `ROADMAP.md` and `CHANGELOG.md` with the verified outcome.
-6. Only after Phase 0 acceptance, create a production workspace on a new feature branch and start Phase 1.
+1. Create PR #2 from `feature/livekit-remote-audio-observability` to `main`.
+2. Verify all Windows LiveKit workflow steps on the latest PR head SHA: Format, Check, Test, Clippy and Release link.
+3. Fix any compilation or lint failures and update all three project records.
+4. When PR checks pass, squash-merge PR #2 and verify the merge commit.
+5. Perform the remaining manual Windows audio and GUI acceptance work.
+6. Only when Phase 0 acceptance is complete, start P0.4 / Phase 1 integration as laid out in the roadmap.
 
-## 8. GitHub change workflow
+## 8. GitHub workflow
 
-For every future implementation task:
+For each future chunk:
 
-1. Inspect the current repository, handoff, roadmap, changelog and open PRs before editing.
-2. Create or continue a feature branch from the correct current base.
+1. Inspect current repository state, all three records, open PRs and CI.
+2. Create or continue a feature branch from the latest `main`.
 3. Make one logical change and inspect the diff.
-4. Run applicable local and CI checks.
-5. Update all three project records when the task changes checkpoint, planned work or repository history.
-6. Push/commit to the feature branch and create or update a PR targeting `main`.
-7. Verify checks on the exact PR head SHA.
-8. Merge only after checks pass, then verify that GitHub reports the PR as merged.
-9. Record the merge and next task in the project records.
+4. Run applicable checks.
+5. Update `DEVELOPMENT_HANDOFF.md`, `ROADMAP.md` and `CHANGELOG.md` together.
+6. Open/update a PR targeting `main`.
+7. Verify the exact PR-head CI checks.
+8. Merge only after checks pass; verify GitHub reports merged.
+9. Record the merge commit and next task in all three project records.
 
-Never report a commit, build, test or merge as successful without verifying its result.
+Never report a build, test or merge as successful without checking the GitHub result. Never commit credentials, tokens or secrets.
