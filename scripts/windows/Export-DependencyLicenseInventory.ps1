@@ -421,61 +421,6 @@ Write-Host "License evidence CSV: $evidenceCsvPath"
 Write-Host "License text/notice copies: $licenseEvidenceDirectory"
 Write-Host "Lockfile snapshots: $OutputDirectory"
 Write-Host "Review the report and attached lockfiles; no license compatibility verdict was inferred."
- } |
-                    Sort-Object Name
-            )
-            foreach ($evidenceFile in $rootEvidenceFiles) {
-                Add-LicenseEvidenceFile -TargetName $Target.Name -PackageName ([string]$package.name) -PackageVersion ([string]$package.version) -PackageId $packageId -PackageDirectory $packageDirectory -LicensePath $evidenceFile.FullName -Origin "package-root license/notice filename" -Records $licenseEvidenceRecords -EvidenceDirectory $licenseEvidenceDirectory -SeenPaths $seenLicenseEvidencePaths
-            }
-
-            $packageEvidence = @($licenseEvidenceRecords | Where-Object { $_.PackageId -eq $packageId -and $_.Project -eq $Target.Name })
-
-            $source = [string]$package.source
-            if ([string]::IsNullOrWhiteSpace($source)) {
-                $source = "local/workspace"
-            }
-
-            $packageKind = "dependency"
-            if ($workspaceIds.ContainsKey([string]$package.id)) {
-                $packageKind = "workspace"
-            }
-
-            [void]$inventory.Add([pscustomobject]@{
-                Project = $Target.Name
-                Kind = $packageKind
-                Name = [string]$package.name
-                Version = [string]$package.version
-                Source = $source
-                LicenseExpression = $licenseExpression
-                LicenseFileDeclared = $licenseFileDeclared
-                LicenseFileExists = $licenseFileExists
-                LicenseStatus = $licenseStatus
-                LicenseEvidenceFileCount = $packageEvidence.Count
-                LicenseEvidenceFiles = (($packageEvidence | ForEach-Object { $_.RelativePath } | Sort-Object -Unique) -join "; ")
-                PackageId = $packageId
-            })
-        }
-
-        $copiedLockfile = Join-Path $OutputDirectory "$slug-Cargo.lock"
-        Copy-Item -LiteralPath $lockfilePath -Destination $copiedLockfile -Force
-        $lockHash = (Get-FileHash -LiteralPath $lockfilePath -Algorithm SHA256).Hash
-
-        [void]$lockfileRecords.Add([pscustomobject]@{
-            Project = $Target.Name
-            Path = $copiedLockfile
-            Sha256 = $lockHash
-            WasPresentInRepository = $lockfileExisted
-            WasGeneratedForThisRun = $generatedLockfile
-        })
-
-        Write-Host "[PASS] Inventory generated for $($Target.Package): $($packages.Count) resolved packages"
-    }
-    finally {
-        if ($generatedLockfile -and (Test-Path -LiteralPath $lockfilePath -PathType Leaf)) {
-            Remove-Item -LiteralPath $lockfilePath -Force
-        }
-    }
-}
 
 Get-Command "cargo" -ErrorAction Stop | Out-Null
 & cargo --version
