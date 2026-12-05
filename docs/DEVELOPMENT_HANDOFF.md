@@ -15,7 +15,7 @@
 
 - **Current phase:** Phase 0 - Technical Validation
 - **Current task ID:** P0.3 - LiveKit Rust Windows audio proof-of-concept
-- **Overall status:** PARTIAL; Slint/Tokio checks pass through Clippy with release link pending; LiveKit PoC committed and Windows CI validation in progress; manual GUI/audio checks outstanding
+- **Overall status:** PARTIAL; Slint/Tokio Windows CI fully green through release link; LiveKit PoC committed and Windows CI at cargo check; manual GUI/audio checks outstanding
 - **Last updated date:** 2026-12-05
 
 ## 3. Completed Tasks
@@ -39,12 +39,12 @@
 - Detailed evaluation recorded at `docs/architecture/TECHNOLOGY_EVALUATION.md`
 
 ### P0.2 isolated Slint + Tokio proof of concept
-- Added `poc/slint-tokio-windows/Cargo.toml` pinned to Slint 1.20.0 with Rust 1.95 MSRV and a narrowly featured Tokio runtime
+- Added `poc/slint-tokio-windows/Cargo.toml` pinned to published Slint 1.19.1 with Rust 1.95 MSRV and a narrowly featured Tokio runtime
 - Added `build.rs` and `ui/main.slint` for a native window with Start/Cancel controls
 - Added `src/main.rs` using a one-worker Tokio runtime, cancellable async work, Slint event-loop result dispatch, and bounded runtime shutdown
 - Added a Tokio runtime unit test
 - Added a Windows MSVC GitHub Actions workflow for fmt, check, test, Clippy, and release build
-- The first workflow run failed only at `cargo fmt --check`; its log identified a formatting-only import layout difference. The source was corrected and later runs were triggered. Do not mark CI passing until a completed successful run is inspected
+- Windows run 4 [47501246155](https://github.com/armanpreet-singh/meowCord/actions/runs/47501246155) passed Format, Check, Test, Clippy and Release build. This completes the automated P0.2 build gate; manual Windows GUI interaction remains outstanding.
 - This sample is not production application code and contains no LiveKit or audio integration
 
 ### P0.3 isolated LiveKit Windows audio proof of concept
@@ -54,7 +54,7 @@
 - The join path reads LIVEKIT_URL and a short-lived LIVEKIT_TOKEN from environment variables, initializes PlatformAudio before connecting, optionally selects microphone/speaker device IDs, publishes a microphone track, logs room events, and closes on Ctrl+C
 - Added repository-root .cargo/config.toml with the Windows MSVC +crt-static rustflags specified by the pinned LiveKit release
 - Added .github/workflows/livekit-windows-poc.yml with Windows format, check, test, Clippy and release-link steps
-- Early CI attempts stopped at rustfmt; formatting fixes have been made. Latest source validation is run 47501798163 and was installing Rust at the last status check
+- Early CI attempts stopped at rustfmt; formatting fixes have been made. Latest source validation is run 47501798163; Format has passed and Check is currently running
 - No LiveKit API key, API secret, or access token has been committed
 - Real device enumeration, microphone capture, speaker playout and two-client communication remain untested
 ## 4. Architecture Status
@@ -111,7 +111,7 @@
 - **GitHub Actions run 1:** [47501032308](https://github.com/armanpreet-singh/meowCord/actions/runs/47501032308), failed at Format. The source was fixed.
 - **Subsequent Windows runs:** run 2 [47501148078](https://github.com/armanpreet-singh/meowCord/actions/runs/47501148078) and run 3 [47501162034](https://github.com/armanpreet-singh/meowCord/actions/runs/47501162034) passed Format and failed Check because 1.20.0 was unavailable on crates.io. A corrected manifest now pins published 1.19.1. Run 4 [47501246155](https://github.com/armanpreet-singh/meowCord/actions/runs/47501246155) was triggered by that commit and was still in progress at the latest check, currently installing the Rust toolchain.
 - **P0.3 commits:** `ded6266d08e248ef486adb885a6277dc98ae4a53` (manifest), `8c6b8f83e31289e36ccc68702fc649fbcff4755a` (source), `673884c60a0f0c1491c7de7ac300f1bd916d2f71` (README), `2940a5d244759caf4551327fe893339d06da324b` (MSVC linker flags), `f13e8af3b0e99bc41a081161a98f65cbf67c401c` (workflow), `bcca20a3c335c729026bb9a77925109e97139163` and `7a1011845659bf6fd2e267a094cf62655b5b1b3a` (early fixes), `1a1b92e8b70ae0dc5c3470d034a53ae4eb6df952` (device error helper and formatting)
-- **Slint + Tokio run 4:** [47501246155](https://github.com/armanpreet-singh/meowCord/actions/runs/47501246155), passed Format, Check, Test and Clippy; Release build is still in progress.
+- **Slint + Tokio run 4:** [47501246155](https://github.com/armanpreet-singh/meowCord/actions/runs/47501246155), passed Format, Check, Test, Clippy and Release build.
 - **LiveKit Windows runs 1-2:** [47501722701](https://github.com/armanpreet-singh/meowCord/actions/runs/47501722701) and [47501738865](https://github.com/armanpreet-singh/meowCord/actions/runs/47501738865), failed at Format before compilation. Source formatting was corrected.
 - **LiveKit Windows run 3:** [47501777510](https://github.com/armanpreet-singh/meowCord/actions/runs/47501777510), targets the intermediate source formatting fix.
 - **LiveKit Windows run 4:** [47501798163](https://github.com/armanpreet-singh/meowCord/actions/runs/47501798163), targets the latest source and was at toolchain installation at the last check.
@@ -129,9 +129,9 @@
 | P0.2 cargo check | PASS on Windows run 4 |
 | P0.2 cargo test | PASS on Windows run 4 |
 | P0.2 cargo clippy | PASS on Windows run 4 |
-| P0.2 Windows release link | IN PROGRESS on run 4 |
-| P0.3 cargo fmt --check | Earlier attempts failed formatting; latest source rerun is pending |
-| P0.3 cargo check | NOT RUN on latest source |
+| P0.2 Windows release link | PASS on run 4 |
+| P0.3 cargo fmt --check | PASS on run 4 against the latest source |
+| P0.3 cargo check | IN PROGRESS on run 4 |
 | P0.3 cargo test | NOT RUN on latest source |
 | P0.3 cargo clippy | NOT RUN on latest source |
 | P0.3 Windows release link | NOT RUN on latest source |
@@ -163,8 +163,8 @@ Local Cargo commands remain NOT RUN because this session has no local Rust toolc
 ## 9. Known Issues
 
 1. The production workspace/application has not been initialized; only isolated Slint/Tokio and LiveKit PoCs exist.
-2. P0.2 has passed Windows formatting, check, tests and Clippy; the release link remains in progress.
-3. P0.3 had two formatting-only CI failures. The latest source uses a helper for device-not-found errors and is being revalidated.
+2. P0.2 has passed Windows formatting, check, tests, Clippy and release build.
+3. P0.3 had two formatting-only CI failures. The latest source uses a helper for device-not-found errors; run 4 passed formatting and is currently compiling.
 4. LiveKit Windows linker flags are configured from the pinned v0.12.2 upstream release, but a successful Windows release link has not yet been confirmed.
 5. No local Windows GUI runtime or physical audio devices are available through this session; manual device enumeration, microphone/speaker tests and two-client testing remain open.
 6. Slint licensing route has not yet been selected by the project owner.
@@ -174,7 +174,7 @@ Local Cargo commands remain NOT RUN because this session has no local Rust toolc
 - Repository baseline has no root `rust-toolchain.toml`, `Cargo.toml`, or `Cargo.lock`; the isolated PoC has its own manifest under `poc/slint-tokio-windows/`.
 - Current Slint upstream `master` manifest reviewed: version 1.20.0, Rust 1.95 MSRV. The PoC is pinned to published Slint and slint-build 1.19.1, which docs.rs reports with Rust 1.95 MSRV (sources: https://github.com/slint-ui/slint/blob/master/Cargo.toml and https://docs.rs/crate/slint/1.19.1).
 - LiveKit PoC pins `livekit = 0.12.2` (published 2026-12-02), uses Tokio and the official `PlatformAudio` API; the upstream Windows MSVC flags are in `.cargo/config.toml` (sources: https://docs.rs/crate/livekit/latest and https://github.com/livekit/rust-sdks/blob/livekit/v0.12.2/.cargo/config.toml).
-- GitHub Actions runner successfully installed Rust 1.95.0 for `x86_64-pc-windows-msvc`. P0.2 passed Format/Check/Test/Clippy; release link pending. P0.3 has a validation run against the latest source. Manual Windows GUI/audio test remains not run.
+- GitHub Actions runner successfully installed Rust 1.95.0 for `x86_64-pc-windows-msvc`. P0.2 passed Format/Check/Test/Clippy/Release build. P0.3 run 4 passed Format and is currently at Check. Manual Windows GUI/audio test remains not run.
 - No credentials or secrets are stored in this handoff.
 
 ## 11. Exact Next Action
