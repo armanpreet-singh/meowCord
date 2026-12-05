@@ -49,6 +49,24 @@ For each package, the CSV records project, package ID, source, `links` value, bu
 
 This is a prioritization aid, not a complete native dependency or redistribution manifest. A build script can download or generate code, invoke an external compiler, or copy native assets without exposing Cargo `links`; a Cargo target does not prove that its output is linked into or shipped with the PoC. The CSV does not enumerate actual DLLs, static archives, object files or license files embedded in final executables. Inspect Windows build outputs and upstream native/WebRTC notices separately.
 
+## Native binary imports from Windows release executables
+
+After building the release executable for a PoC, run the import inventory from the repository root in PowerShell:
+
+```powershell
+cargo build --locked --manifest-path poc/slint-tokio-windows/Cargo.toml --target x86_64-pc-windows-msvc --release
+pwsh -NoProfile -File scripts/windows/Export-NativeBinaryInventory.ps1 -Project slint-tokio
+
+cargo build --locked --manifest-path poc/livekit-windows/Cargo.toml --target x86_64-pc-windows-msvc --release
+pwsh -NoProfile -File scripts/windows/Export-NativeBinaryInventory.ps1 -Project livekit-windows
+```
+
+The script uses the Visual Studio x64 `dumpbin.exe` tool to inspect the exact release executable with `/DEPENDENTS`. It writes `native-binary-executables.csv` (including the executable SHA-256 and size), `native-binary-imports.csv` (one row per direct imported DLL), `native-binary-local-dlls.csv` (DLL files located beside the executable, including hashes), a Markdown report and the raw tool output. By default, output is written to a timestamped folder under the operating system's temporary directory; pass `-OutputDirectory` to choose a destination.
+
+The Slint and LiveKit Windows workflows run this script after their release builds, verify the executable hash and imported-DLL row count, and upload separate short-lived Actions artifacts.
+
+This is direct PE import evidence for the built executable, not a complete runtime dependency graph. It does not resolve transitive DLL dependencies, attribute imported DLLs to Cargo packages, identify static libraries or object files, detect every runtime-loaded library, or determine Windows system-DLL redistribution obligations. Review the executable, local DLL files, native/WebRTC notices and applicable licenses separately.
+
 ## Inventory classifications
 
 Statuses are evidence labels, not approval:

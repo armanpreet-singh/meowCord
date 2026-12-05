@@ -3,14 +3,17 @@ name: Slint + Tokio Windows PoC
 on:
   push:
     branches:
+      - main
       - feature/slint-tokio-windows-poc
     paths:
       - "poc/slint-tokio-windows/**"
       - ".github/workflows/slint-tokio-poc.yml"
       - "scripts/windows/Invoke-Phase0Acceptance.ps1"
+      - "scripts/windows/Export-NativeBinaryInventory.ps1"
   pull_request:
     paths:
       - "poc/slint-tokio-windows/**"
+      - "scripts/windows/Export-NativeBinaryInventory.ps1"
       - "scripts/windows/Invoke-Phase0Acceptance.ps1"
       - ".github/workflows/slint-tokio-poc.yml"
   workflow_dispatch:
@@ -37,6 +40,8 @@ jobs:
         run: |
           $scriptText = Get-Content -LiteralPath scripts/windows/Invoke-Phase0Acceptance.ps1 -Raw
           [void][scriptblock]::Create($scriptText)
+          $nativeScriptText = Get-Content -LiteralPath scripts/windows/Export-NativeBinaryInventory.ps1 -Raw
+          [void][scriptblock]::Create($nativeScriptText)
 
       - name: Format
         run: cargo fmt --manifest-path poc/slint-tokio-windows/Cargo.toml -- --check
@@ -52,3 +57,37 @@ jobs:
 
       - name: Release build
         run: cargo build --locked --manifest-path poc/slint-tokio-windows/Cargo.toml --target x86_64-pc-windows-msvc --release
+
+      - name: Export and verify executable DLL imports
+        shell: pwsh
+        run: |
+          $inventoryDirectory = "$env:RUNNER_TEMP/meowCord-native-imports-slint"
+          ./scripts/windows/Export-NativeBinaryInventory.ps1 -Project slint-tokio -Target x86_64-pc-windows-msvc -OutputDirectory $inventoryDirectory
+
+          $executables = @(Import-Csv -LiteralPath (Join-Path $inventoryDirectory "native-binary-executables.csv"))
+          $imports = @(Import-Csv -LiteralPath (Join-Path $inventoryDirectory "native-binary-imports.csv"))
+          if ($executables.Count -ne 1) {
+            throw "Expected exactly one Slint executable inventory row."
+          }
+          if ($imports.Count -ne [int]$executables[0].DirectImportCount) {
+            throw "Slint executable import count does not match the import CSV."
+          }
+          if (($imports | Select-Object -ExpandProperty ImportedDll -Unique).Count -ne $imports.Count) {
+            throw "Slint executable import inventory contains duplicate DLL names."
+          }
+
+          $executablePath = Join-Path $env:GITHUB_WORKSPACE $executables[0].ExecutablePath.Replace("/", "\")
+          $actualHash = (Get-FileHash -LiteralPath $executablePath -Algorithm SHA256).Hash
+          if ($actualHash -ne $executables[0].Sha256) {
+            throw "Slint executable SHA-256 does not match the inventory record."
+          }
+          Write-Host "[PASS] Verified Slint executable SHA-256 and $($imports.Count) direct DLL imports."
+
+      - name: Upload native binary import inventory
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: meowcord-native-imports-slint-tokio
+          path: ${{ runner.temp }}/meowCord-native-imports-slint
+          if-no-files-found: warn
+          retention-days: 14
