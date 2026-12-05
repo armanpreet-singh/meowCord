@@ -223,8 +223,8 @@ if ($LASTEXITCODE -ne 0) {
 }
 $report.Add("- Generated: $generatedAt")
 $report.Add("- Cargo: $cargoVersion")
-$report.Add("- Resolution: `cargo metadata --all-features --locked` for each isolated PoC")
-$report.Add("- Output directory: `$OutputDirectory`")
+$report.Add('- Resolution: `cargo metadata --all-features --locked` for each isolated PoC')
+$report.Add('- Output directory: ' + $OutputDirectory)
 $report.Add("")
 $report.Add("> This is a machine-generated inventory of Cargo package metadata. It is not a legal opinion, an SPDX expression validation, a license compatibility decision, or a review of bundled native binaries and source license texts.")
 $report.Add("")
@@ -250,7 +250,7 @@ foreach ($target in $targets) {
     $report.Add("- License-file-only declarations: $($fileOnly.Count)")
     $report.Add("- Missing declarations or missing declared files: $($missing.Count)")
     $report.Add("- Lockfile: $lockOrigin")
-    $report.Add("- Lockfile SHA-256: `$($lock.Sha256)`")
+    $report.Add('- Lockfile SHA-256: `' + $lock.Sha256 + '`')
     $report.Add("")
 }
 
@@ -276,11 +276,11 @@ foreach ($item in ($inventory | Sort-Object Project, Name, Version, Source)) {
 $report.Add("")
 $report.Add("## Lockfile snapshots")
 $report.Add("")
-$report.Add("The corresponding `*-Cargo.lock` files are included in the workflow artifact. A lockfile generated only for this inventory run is deleted from the working tree after its snapshot is copied, so this script does not silently introduce unreviewed lockfiles.")
+$report.Add('The corresponding `*-Cargo.lock` files are included in the workflow artifact. A lockfile generated only for this inventory run is deleted from the working tree after its snapshot is copied, so this script does not silently introduce unreviewed lockfiles.')
 $report.Add("")
 
 foreach ($lock in $lockfileRecords) {
-    $report.Add("- **$($lock.Project)**: SHA-256 `$($lock.Sha256)`; repository lockfile present: $($lock.WasPresentInRepository); generated temporarily: $($lock.WasGeneratedForThisRun).")
+    $report.Add('- **' + $lock.Project + '**: SHA-256 `' + $lock.Sha256 + '`; repository lockfile present: ' + $lock.WasPresentInRepository + '; generated temporarily: ' + $lock.WasGeneratedForThisRun + '.')
 }
 
 $report.Add("")
