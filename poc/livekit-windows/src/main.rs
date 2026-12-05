@@ -45,13 +45,20 @@ fn list_devices(audio: &PlatformAudio) {
     }
 }
 
+fn missing_device_error(device_type: &str, device_id: &str) -> std::io::Error {
+    std::io::Error::new(
+        std::io::ErrorKind::NotFound,
+        format!("{device_type} device ID not found: {device_id}"),
+    )
+}
+
 fn select_devices(audio: &PlatformAudio) -> AppResult<()> {
     if let Ok(device_id) = env::var("MEOWCORD_MIC_DEVICE_ID") {
         let devices: Vec<_> = audio.recording_devices().collect();
         let device = devices
             .iter()
             .find(|device| device.id.as_str() == device_id)
-            .ok_or_else(|| std::io::Error::new(std::io::ErrorKind::NotFound, format!("Microphone device ID not found: {device_id}")))?;
+            .ok_or_else(|| missing_device_error("Microphone", &device_id))?;
 
         audio.set_recording_device(&device.id)?;
         println!("Selected microphone: {}", device.name);
@@ -62,7 +69,7 @@ fn select_devices(audio: &PlatformAudio) -> AppResult<()> {
         let device = devices
             .iter()
             .find(|device| device.id.as_str() == device_id)
-            .ok_or_else(|| std::io::Error::new(std::io::ErrorKind::NotFound, format!("Speaker device ID not found: {device_id}")))?;
+            .ok_or_else(|| missing_device_error("Speaker", &device_id))?;
 
         audio.set_playout_device(&device.id)?;
         println!("Selected speaker: {}", device.name);
