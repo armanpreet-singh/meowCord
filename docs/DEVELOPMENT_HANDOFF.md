@@ -173,7 +173,7 @@ Implementation:
 - Adds a Windows CI build-and-smoke step and documents local execution in `poc/livekit-windows/README.md`.
 - The script does not connect to a LiveKit server and does not replace physical audio testing.
 
-**Validation:** PR #9 requires fresh Windows Format, Check, Test, process-level smoke, Clippy and Release link checks on its exact final head. The Windows workflow is the validation source; no green status is claimed until it completes.
+**Validation:** The first Windows run [47517574805](https://github.com/armanpreet-singh/meowCord/actions/runs/47517574805) on head `5497326` passed Format, Check, Test and the debug executable build, then failed at the smoke step because the workflow assumed a fixed executable path that was not present. Commit `cc059ec` now obtains the Cargo target directory and binary target name from `cargo metadata`, and checks both hyphenated and underscore-normalized executable names. Fresh Windows Format, Check, Test, process-level smoke, Clippy and Release link checks on the corrected PR head are pending.
 
 ## 8. Current acceptance status
 
