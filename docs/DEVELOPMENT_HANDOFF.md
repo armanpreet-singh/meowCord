@@ -3,7 +3,7 @@
 **Last reviewed:** 2026-12-05  
 **Current phase:** Phase 0, Windows technical validation  
 **Current task:** P0.3.6, cleanup after microphone publication failure  
-**Overall status:** PRs #1 through #6 are merged. PR #6's final-head Windows workflow passed Format, Check, Test, Clippy and Release link. The current feature branch contains P0.3.6 startup-failure cleanup; its PR and Windows validation are pending. Physical Windows GUI and audio acceptance remain outstanding.
+**Overall status:** PRs #1 through #6 are merged. PR #6's final-head Windows workflow passed Format, Check, Test, Clippy and Release link. PR [#7, microphone publication failure cleanup](https://github.com/armanpreet-singh/meowCord/pull/7) is open against `main`; Windows validation is pending on the final PR head. Physical Windows GUI and audio acceptance remain outstanding.
 
 ## 1. Repository checkpoint
 
@@ -133,11 +133,11 @@ Behavior:
 - Logs any cleanup error separately and returns the original microphone publication error.
 - The normal Ctrl+C, `quit`, and terminal disconnect paths use the shared shutdown helper.
 
-**Pull request:** Not opened yet. Review the branch diff, then open a PR against `main`.
+**Pull request:** [#7, microphone publication failure cleanup](https://github.com/armanpreet-singh/meowCord/pull/7), open against `main`.
 
 **Validation:** P0.3.6 Windows Format, Check, Test, Clippy and Release link are pending. Manual failure-injection test using a token without publish permission is still required.
 
-## 5. Current acceptance status
+## 6. Current acceptance status
 
 | Gate | Status |
 |---|---|
@@ -164,7 +164,7 @@ Behavior:
 
 Windows CI proves source formatting, compilation, tests, lint and release linking on a Windows runner. It does not prove device operation, acoustic quality, audible output or physical resource cleanup.
 
-## 6. Remaining blockers
+## 7. Remaining blockers
 
 1. Complete P0.3.6 Windows PR checks on the final PR head.
 2. Arrange physical Windows testing of the Slint UI and LiveKit audio path.
@@ -174,16 +174,15 @@ Windows CI proves source formatting, compilation, tests, lint and release linkin
 6. Run a complete transitive dependency and bundled native-component license audit against a real lockfile before release.
 7. Keep P0.4 and production Phase 1 blocked until all Phase 0 exit criteria in `ROADMAP.md` are met.
 
-## 7. Exact next actions
+## 8. Exact next actions
 
-1. Review the P0.3.6 branch diff and open a PR against `main`.
-2. Verify Format, Check, Test, Clippy and Release link on the final PR head.
-3. Fix any failures and keep all three project records synchronized.
-4. Merge only after every required check passes, then verify the merge commit.
-5. Arrange and perform the physical Windows GUI/audio acceptance tests, including a publish-rejected token.
-6. Begin P0.4/Phase 1 integration only after Phase 0 is accepted.
+1. Verify Format, Check, Test, Clippy and Release link on the final PR #7 head.
+2. Fix any failures and keep all three project records synchronized.
+3. Merge only after every required check passes, then verify the merge commit.
+4. Arrange and perform the physical Windows GUI/audio acceptance tests, including a publish-rejected token.
+5. Begin P0.4/Phase 1 integration only after Phase 0 is accepted.
 
-## 8. GitHub workflow
+## 9. GitHub workflow
 
 For every chunk:
 1. Inspect `main`, all three project records, open PRs and recent CI.
