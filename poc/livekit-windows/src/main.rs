@@ -79,9 +79,18 @@ fn select_devices(audio: &PlatformAudio) -> AppResult<()> {
 }
 
 async fn join_room() -> AppResult<()> {
-    let url = env::var("LIVEKIT_URL").map_err(|_| "LIVEKIT_URL is required when using --join")?;
-    let token =
-        env::var("LIVEKIT_TOKEN").map_err(|_| "LIVEKIT_TOKEN is required when using --join")?;
+    let url = env::var("LIVEKIT_URL").map_err(|_| {
+        std::io::Error::new(
+            std::io::ErrorKind::NotFound,
+            "LIVEKIT_URL is required when using --join",
+        )
+    })?;
+    let token = env::var("LIVEKIT_TOKEN").map_err(|_| {
+        std::io::Error::new(
+            std::io::ErrorKind::NotFound,
+            "LIVEKIT_TOKEN is required when using --join",
+        )
+    })?;
 
     // Create PlatformAudio before connecting and keep it alive for the room
     // so LiveKit's platform audio device module can capture and play audio.
