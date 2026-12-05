@@ -46,6 +46,7 @@ The format is based on Keep a Changelog. No versioned release has been published
 - PR [#4](https://github.com/armanpreet-singh/meowCord/pull/4) merged as `a38e7318db1c338f9f44819fc218832d7bbd2a71`. Final-head Windows run [47508047432](https://github.com/armanpreet-singh/meowCord/actions/runs/47508047432) passed Format, Check, Test, Clippy and Release link.
 - PR [#5](https://github.com/armanpreet-singh/meowCord/pull/5) merged as `a7c9b9dae935c96bbe29c3cc253cc14dbc38627c`. Final PR-head Windows run [47510454573](https://github.com/armanpreet-singh/meowCord/actions/runs/47510454573) passed Format, Check, Test, Clippy and Release link. Earlier runs caught a rustfmt mismatch and an omitted test-module helper import; both were corrected before the passing run.
 - PR [#6](https://github.com/armanpreet-singh/meowCord/pull/6) merged as `0d2bb689aff6e5af1078c219f4dacbec131554fe`. Final PR-head Windows run [47511986906](https://github.com/armanpreet-singh/meowCord/actions/runs/47511986906) passed Format, Check, Test, Clippy and Release link.
+- PR [#7](https://github.com/armanpreet-singh/meowCord/pull/7) contains P0.3.6, microphone publication failure cleanup. Windows Format, Check, Test, Clippy and Release link validation is pending on the final PR head.
 - Manual Windows GUI interaction, physical audio-device testing, two-client communication, performance measurement and full dependency-license audit remain outstanding.
 
 ### Notes
