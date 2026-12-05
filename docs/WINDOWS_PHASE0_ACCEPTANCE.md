@@ -10,6 +10,8 @@ From the repository root in PowerShell:
 pwsh -NoProfile -File scripts/windows/Invoke-Phase0Acceptance.ps1
 ```
 
+When only Windows PowerShell 5.1 is installed, use `powershell.exe -NoProfile -File scripts/windows/Invoke-Phase0Acceptance.ps1` instead.
+
 The script runs the same local formatting, compile, test, Clippy, and release-build checks used by the Windows workflows. It launches the Slint PoC for interactive GUI checks, runs the LiveKit environment preflight smoke test, and runs `--list-devices` on the host. It then asks for pass/fail/skip results for the physical GUI and audio checks.
 
 By default, logs and `phase0-acceptance.md` are saved under the operating system's temporary directory in a timestamped `meowCord-phase0-*` folder. An alternate output directory can be supplied with `-OutputDirectory`.
