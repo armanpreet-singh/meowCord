@@ -276,6 +276,8 @@ The change prevents a delayed completion callback from an older task from overwr
 | P0.5 local Windows Phase 0 acceptance collector | Done as tooling; PR #12 merged and both final-head Windows workflows passed. Physical execution by the project owner is still required for GUI/audio evidence. |
 | P0.6 Cargo dependency license inventory tooling | Inventory tooling complete; 839 package entries reported and all 837 third-party entries declare Cargo license metadata. Human source-text/native-component and compatibility review remains open. |
 | P0.7 committed Cargo lockfiles and locked CI | Done; PR #14 merged as `53ba705673d3a45d9984edf9594a3f8d7612bf45`, with passing final-head Slint, LiveKit and inventory workflows. |
+| P0.8 candidate package license/notice source evidence | Done as tooling/CI; PR #15 merged and final-head source-file SHA-256 verification passed. The artifact contains 1,336 candidate files for human review. |
+| P0.9 native build/link metadata inventory | In progress on `feature/native-build-footprint`; adding Cargo `links`, build-script, native crate-type and resolved-feature evidence plus Windows CI validation. |
 | Device removal/reconnect testing | Not run |
 | Performance measurement | Not run |
 | Full transitive dependency/native-component license audit | Not run |
