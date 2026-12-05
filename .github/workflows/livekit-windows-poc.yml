@@ -13,6 +13,9 @@ on:
       - "poc/livekit-windows/**"
       - ".cargo/config.toml"
       - ".github/workflows/livekit-windows-poc.yml"
+      - "docs/DEVELOPMENT_HANDOFF.md"
+      - "ROADMAP.md"
+      - "CHANGELOG.md"
   workflow_dispatch:
 
 permissions:
