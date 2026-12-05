@@ -199,6 +199,7 @@ The change prevents a delayed completion callback from an older task from overwr
 | Gate | Status |
 |---|---|
 | P0.2 Windows Format/Check/Test/Clippy/Release | Pass |
+| P0.2.1 Slint task lifecycle stale-completion guard | Implemented on PR #10; Windows CI pending |
 | P0.3 Windows Format/Check/Test/Clippy/Release link | Pass |
 | P0.3.1 Windows CI | Pass |
 | P0.3.2 Windows CI | Pass |
@@ -229,12 +230,12 @@ Windows CI proves source formatting, compilation, tests, lint and release linkin
 2. Merge PR #10 only after all checks pass and record its merge commit.
 3. Run the local P0.3.8 process smoke script on the target Windows development machine.
 4. Run the manual P0.3.6 publish-denied-token test.
-4. Arrange physical Windows testing of the Slint UI and LiveKit audio path.
-5. Verify device enumeration, two-client audio, microphone mute, local speaker mute and publisher mute preservation.
-6. Verify terminal disconnect, reconnect, device removal and actual audio-handle release on Windows.
-7. Choose and record a Slint licensing route before binary distribution.
-8. Run a complete transitive dependency and bundled native-component license audit against a real lockfile before release.
-9. Keep P0.4 and production Phase 1 blocked until all Phase 0 exit criteria in `ROADMAP.md` are met.
+5. Arrange physical Windows testing of the Slint UI and LiveKit audio path.
+6. Verify device enumeration, two-client audio, microphone mute, local speaker mute and publisher mute preservation.
+7. Verify terminal disconnect, reconnect, device removal and actual audio-handle release on Windows.
+8. Choose and record a Slint licensing route before binary distribution.
+9. Run a complete transitive dependency and bundled native-component license audit against a real lockfile before release.
+10. Keep P0.4 and production Phase 1 blocked until all Phase 0 exit criteria in `ROADMAP.md` are met.
 
 ## 11. Exact next actions
 
