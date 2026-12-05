@@ -464,7 +464,8 @@ async fn main() -> AppResult<()> {
 #[cfg(test)]
 mod tests {
     use super::{
-        describe_room_event, parse_console_command, voice_processing_options, ConsoleCommand,
+        describe_room_event, parse_console_command, should_enable_remote_audio,
+        voice_processing_options, ConsoleCommand,
     };
     use livekit::prelude::{AudioProcessingOptions, ConnectionState, RoomEvent};
 
