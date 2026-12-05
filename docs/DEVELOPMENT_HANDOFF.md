@@ -3,7 +3,7 @@
 **Last reviewed:** 2026-12-05  
 **Current phase:** Phase 0, Windows technical validation  
 **Current task:** P0.2.1, guard Slint + Tokio task lifecycle against stale completion events  
-**Overall status:** PRs #1 through #9 are merged. PR #9 merged as `2de9eccf6916493e20e33bc72940bd5df0e30ed4`; final Windows run [47520171582](https://github.com/armanpreet-singh/meowCord/actions/runs/47520171582) passed Format, Check, Test, executable build, all 12 process-level smoke cases, Clippy and Release link. PR #10 adds Slint task lifecycle guards and regression tests; Windows validation is pending. Physical Windows GUI and audio acceptance remain outstanding.
+**Overall status:** PRs #1 through #9 are merged. PR #9 merged as `2de9eccf6916493e20e33bc72940bd5df0e30ed4`; final Windows run [47520171582](https://github.com/armanpreet-singh/meowCord/actions/runs/47520171582) passed Format, Check, Test, executable build, all 12 process-level smoke cases, Clippy and Release link. PR #10 adds Slint task lifecycle guards and regression tests. Its first exact-head Windows Slint run passed Format, Check and all 6 tests, then failed Clippy on a collapsible nested `if`; commit `8007e4b3f62b8e64deefa910c431e6a8684581cd` applies the let-chain correction. Fresh Windows validation after this correction and the synchronized documentation update is pending. Physical Windows GUI and audio acceptance remain outstanding.
 
 ## 1. Repository checkpoint
 
@@ -192,7 +192,7 @@ Implementation:
 
 The change prevents a delayed completion callback from an older task from overwriting the status of a newer task. It does not replace manual GUI responsiveness and window-shutdown acceptance.
 
-**Validation:** Windows CI on PR #10's exact head is pending. Do not mark P0.2.1 complete until Format, Check, Test, Clippy and Release build pass.
+**Validation:** On head `b7c798bed7e4d166167bb53a0ca5495faba0819b`, Slint Windows run [47521573453](https://github.com/armanpreet-singh/meowCord/actions/runs/47521573453) passed Format, Check and all 6 tests, then failed Clippy with `clippy::collapsible_if` at the nested completion/weak-handle check. Commit `8007e4b3f62b8e64deefa910c431e6a8684581cd` collapses the condition into a let-chain without changing behavior. The LiveKit workflow on that same head passed Format and Check, then proceeded into Test. Re-run both Windows workflows on the updated final PR head; P0.2.1 remains in progress until Format, Check, Test, Clippy and Release build all pass. This is still software-level validation only.
 
 ## 9. Current acceptance status
 
@@ -226,7 +226,7 @@ Windows CI proves source formatting, compilation, tests, lint and release linkin
 
 ## 10. Remaining blockers
 
-1. Complete P0.2.1 Windows Format, Check, Test, Clippy and Release build on the final PR #10 head.
+1. Complete P0.2.1 Windows Format, Check, Test, Clippy and Release build on the final PR #10 head after commit `8007e4b`; address only newly reported failures.
 2. Merge PR #10 only after all checks pass and record its merge commit.
 3. Run the local P0.3.8 process smoke script on the target Windows development machine.
 4. Run the manual P0.3.6 publish-denied-token test.
