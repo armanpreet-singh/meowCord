@@ -201,7 +201,7 @@ rustflags = ["-C", "target-feature=+crt-static"]
 
 Source: https://github.com/livekit/rust-sdks/blob/main/.cargo/config.toml
 
-These flags are part of the inspected upstream repository state as of this review. They must be checked against the exact LiveKit SDK revision selected for meowCord and tested on the intended target. They have **not** been added to the meowCord PoC because it does not yet depend on LiveKit.
+These flags are part of the published LiveKit v0.12.2 release and have been added to the repository-root `.cargo/config.toml` on the isolated LiveKit PoC branch. The Windows release-link workflow must confirm them on the intended target.
 
 ### CI checkpoint
 
@@ -224,3 +224,59 @@ Sources:
 - https://github.com/slint-ui/slint/releases
 
 A fresh Windows workflow run is required to determine whether the actual Slint 1.19.1 PoC compiles. The prior failures at `cargo check` were dependency resolution failures, not evidence of a Rust source compilation defect.
+
+## 11. Implementation checkpoint: LiveKit Windows audio PoC
+
+**Checkpoint date:** 2026-12-05  
+**Branch:** `feature/livekit-windows-poc`
+
+An isolated Windows LiveKit client has been added under `poc/livekit-windows/`. It is a validation tool, not production application code.
+
+### SDK and API selection
+
+- The PoC pins the published official Rust client crate `livekit = 0.12.2` (published 2026-12-02).
+- The SDK release manifest uses the native signaling feature by default and requires Tokio.
+- The official `PlatformAudio` API supports microphone recording and speaker playout device enumeration/selection. On Windows, the SDK uses WASAPI.
+- The PoC initializes `PlatformAudio` before room connection, optionally selects recording/playout devices, creates a microphone track from `audio.rtc_source()`, publishes it with `TrackSource::Microphone`, logs room events, and closes the room on Ctrl+C.
+- A short-lived room token and server URL are supplied through environment variables. The PoC does not contain API keys or API secrets.
+
+### Implementation files
+
+- `poc/livekit-windows/Cargo.toml`
+- `poc/livekit-windows/src/main.rs`
+- `poc/livekit-windows/README.md`
+- `.cargo/config.toml`
+- `.github/workflows/livekit-windows-poc.yml`
+
+### Windows linker configuration
+
+The pinned LiveKit v0.12.2 release specifies these Windows MSVC rustflags, now present in `.cargo/config.toml`:
+
+```toml
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
+
+[target.aarch64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
+```
+
+Source: https://github.com/livekit/rust-sdks/blob/livekit/v0.12.2/.cargo/config.toml
+
+### Current CI evidence
+
+- LiveKit CI runs 1 and 2 ([47501722701](https://github.com/armanpreet-singh/meowCord/actions/runs/47501722701), [47501738865](https://github.com/armanpreet-singh/meowCord/actions/runs/47501738865)) stopped at rustfmt before compilation. The source was reformatted and device-selection errors were consolidated in a helper.
+- Run 4 ([47501798163](https://github.com/armanpreet-singh/meowCord/actions/runs/47501798163)) targets the latest source and was at Rust toolchain installation at the latest inspection.
+- No successful LiveKit Windows compilation or release link has been recorded yet.
+
+### Acceptance distinction
+
+CI can prove compilation and linking on a Windows MSVC runner. It cannot prove the presence of actual microphone/speaker devices or two-client audio. Those checks require physical Windows devices and a configured LiveKit room.
+
+Required manual acceptance:
+1. Run `--list-devices` and confirm both recording and playout devices appear.
+2. Select a microphone and speaker by their reported IDs.
+3. Join a room using a short-lived token and confirm the microphone track publishes.
+4. Join from a second client and confirm bidirectional audio.
+5. Disconnect and reconnect, checking that audio resources are released cleanly.
+
+Until these tests pass, LiveKit audio support and the proposed architecture remain technically promising but not production-validated.
