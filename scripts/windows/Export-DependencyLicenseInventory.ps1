@@ -237,7 +237,7 @@ function Get-LicenseInventory {
             # only supplies a license expression and no explicit license_file path.
             $rootEvidenceFiles = @(
                 Get-ChildItem -LiteralPath $packageDirectory -File -ErrorAction SilentlyContinue |
-                    Where-Object { $_.Name -match '^(LICENSE|LICENCE|COPYING|COPYRIGHT|NOTICE|UNLICENSE)([._-].*)? |
+                    Where-Object { $_.Name -match '^(LICENSE|LICENCE|COPYING|COPYRIGHT|NOTICE|UNLICENSE)([._-].*)?\z' } |
                     Sort-Object Name
             )
             foreach ($evidenceFile in $rootEvidenceFiles) {
@@ -317,7 +317,8 @@ if ($licenseEvidenceRecords.Count -gt 0) {
         Export-Csv -LiteralPath $evidenceCsvPath -NoTypeInformation -Encoding UTF8
 }
 else {
-    Set-Content -LiteralPath $evidenceCsvPath -Value '"Project","Package","Version","PackageId","Origin","RelativePath","ArtifactPath","SizeBytes","Sha256"' -Encoding UTF8
+    $evidenceHeader = @("Project", "Package", "Version", "PackageId", "Origin", "RelativePath", "ArtifactPath", "SizeBytes", "Sha256") -join ","
+    Set-Content -LiteralPath $evidenceCsvPath -Value $evidenceHeader -Encoding UTF8
 }
 
 
