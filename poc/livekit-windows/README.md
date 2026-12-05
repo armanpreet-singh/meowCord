@@ -1,0 +1,76 @@
+# LiveKit Windows Audio Proof of Concept
+
+This is an isolated Phase 0 validation program, not production meowCord code. It tests the official LiveKit Rust client and platform audio API on Windows.
+
+## Pinned SDK
+
+- `livekit = 0.12.2`
+- Rust edition 2021
+- Tokio multi-thread runtime
+
+The SDK version is pinned to the published release whose manifest and Windows target configuration were reviewed for this proof of concept.
+
+## Windows requirements
+
+- Windows 10 or Windows 11, x86-64
+- Rust 1.95 or newer
+- Visual Studio 2022 Build Tools with the Desktop development with C++ workload
+- Windows SDK and MSVC linker
+
+The repository-root `.cargo/config.toml` contains the Windows MSVC linker flag used by the official LiveKit Rust SDK repository at the pinned release:
+`-C target-feature=+crt-static`.
+
+## Build and validate
+
+From the repository root in PowerShell:
+
+```powershell
+cd poc/livekit-windows
+cargo fmt --check
+cargo check --target x86_64-pc-windows-msvc
+cargo test --target x86_64-pc-windows-msvc
+cargo build --release --target x86_64-pc-windows-msvc
+```
+
+## List audio devices
+
+```powershell
+cargo run --release -- --list-devices
+```
+
+The command initializes LiveKit's `PlatformAudio` module and enumerates recording and playout devices. It must be run on a Windows machine with audio devices available. GitHub-hosted CI cannot validate access to a real microphone or speaker.
+
+## Join a room and publish the microphone
+
+Obtain a short-lived, room-scoped token from a trusted backend. Never put a LiveKit API secret in this desktop program.
+
+```powershell
+$env:LIVEKIT_URL = "wss://your-livekit-host"
+$env:LIVEKIT_TOKEN = "YOUR_SHORT_LIVED_ROOM_TOKEN"
+
+# Optional: select a device ID printed by --list-devices
+$env:MEOWCORD_MIC_DEVICE_ID = "DEVICE_ID"
+$env:MEOWCORD_SPEAKER_DEVICE_ID = "DEVICE_ID"
+
+cargo run --release -- --join
+```
+
+The program creates `PlatformAudio` before connecting, optionally selects devices, joins the room, publishes a microphone track, prints room events, and closes the room on Ctrl+C. The audio handle is kept alive for the duration of the room.
+
+## Acceptance checklist
+
+1. Windows build and link succeed.
+2. `--list-devices` lists recording and playout devices.
+3. A supplied microphone ID is selected; an invalid ID fails with a clear error.
+4. Client A joins and publishes audio.
+5. Client B joins the same room and hears Client A.
+6. Client B can publish audio and Client A hears it.
+7. Disconnecting one client releases the room and audio resources cleanly.
+
+The source and CI workflow can establish compilation/linking only. Device enumeration, microphone access, speaker output, two-client audio, and lifecycle behavior require manual testing on real Windows machines with a configured LiveKit endpoint.
+
+## Credentials and privacy
+
+- Do not commit tokens, API keys, or API secrets.
+- `LIVEKIT_TOKEN` must be short-lived and limited to the intended room and permissions.
+- API key/secret generation belongs on a trusted backend, not in this PoC.
