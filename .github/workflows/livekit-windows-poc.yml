@@ -1,0 +1,48 @@
+name: LiveKit Windows Audio PoC
+
+on:
+  push:
+    branches:
+      - feature/livekit-windows-poc
+    paths:
+      - "poc/livekit-windows/**"
+      - ".cargo/config.toml"
+      - ".github/workflows/livekit-windows-poc.yml"
+  pull_request:
+    paths:
+      - "poc/livekit-windows/**"
+      - ".cargo/config.toml"
+      - ".github/workflows/livekit-windows-poc.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  livekit-windows:
+    name: LiveKit Windows MSVC validation
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@1.95.0
+        with:
+          components: clippy, rustfmt
+          targets: x86_64-pc-windows-msvc
+
+      - name: Format
+        run: cargo fmt --manifest-path poc/livekit-windows/Cargo.toml -- --check
+
+      - name: Check
+        run: cargo check --manifest-path poc/livekit-windows/Cargo.toml --target x86_64-pc-windows-msvc
+
+      - name: Test
+        run: cargo test --manifest-path poc/livekit-windows/Cargo.toml --target x86_64-pc-windows-msvc
+
+      - name: Clippy
+        run: cargo clippy --manifest-path poc/livekit-windows/Cargo.toml --target x86_64-pc-windows-msvc --all-targets -- -D warnings
+
+      - name: Release link
+        run: cargo build --manifest-path poc/livekit-windows/Cargo.toml --target x86_64-pc-windows-msvc --release
