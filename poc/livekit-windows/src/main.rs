@@ -3,8 +3,8 @@ use std::{env, error::Error};
 use livekit::{
     options::TrackPublishOptions,
     prelude::{
-        LocalAudioTrack, LocalTrack, PlatformAudio, RemoteTrack, Room, RoomEvent,
-        RoomOptions, TrackSource,
+        LocalAudioTrack, LocalTrack, PlatformAudio, RemoteTrack, Room, RoomEvent, RoomOptions,
+        TrackSource,
     },
 };
 
@@ -247,7 +247,6 @@ async fn main() -> AppResult<()> {
         }
     }
 }
-
 
 #[cfg(test)]
 mod tests {
