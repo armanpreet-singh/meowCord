@@ -9,7 +9,7 @@
 
 - Repository: https://github.com/armanpreet-singh/meowCord
 - Default branch: `main`
-- Current verified `main` head: `a256958be12a16e234c2fb1afacf4f79799df20a`.
+- Current verified `main` head: `2de9eccf6916493e20e33bc72940bd5df0e30ed4`.
 - PR #1 merged as `00a9f7db4f61fef09884c81eb2ede4d0fba119b4`.
 - PR #2 merged as `73e030cd0541f0622d1c03307a81a37f85afd167`.
 - PR #3 merged as `e51d328882af5a0ad1e42d4f35aa0c37ddcd662c`.
@@ -18,13 +18,15 @@
 - PR #6 merged as `0d2bb689aff6e5af1078c219f4dacbec131554fe`.
 - PR #7 merged as `0c4abd5b9a0856d22f0ec18c01c92c1ee7edc6d3`.
 - PR #8 merged as `a256958be12a16e234c2fb1afacf4f79799df20a`.
+- PR #9 merged as `2de9eccf6916493e20e33bc72940bd5df0e30ed4`.
 - PR #4 final Windows run [47508047432](https://github.com/armanpreet-singh/meowCord/actions/runs/47508047432) passed Format, Check, Test, Clippy and Release link.
 - PR #5 final Windows run [47510454573](https://github.com/armanpreet-singh/meowCord/actions/runs/47510454573) passed Format, Check, Test, Clippy and Release link.
 - PR #6 final Windows run [47511986906](https://github.com/armanpreet-singh/meowCord/actions/runs/47511986906) passed Format, Check, Test, Clippy and Release link.
 - PR #7 final Windows run [47513379696](https://github.com/armanpreet-singh/meowCord/actions/runs/47513379696) passed Format, Check, Test, Clippy and Release link.
 - PR #8 final Windows run [47515921347](https://github.com/armanpreet-singh/meowCord/actions/runs/47515921347) passed Format, Check, Test, Clippy and Release link.
-- Active development branch: `feature/livekit-env-preflight-smoke-test`.
-- PRs #7 and #8 are merged; P0.3.8 is the current active development chunk.
+- PR #9 final Windows run [47520171582](https://github.com/armanpreet-singh/meowCord/actions/runs/47520171582) passed Format, Check, Test, the executable smoke build, all 12 process-level preflight cases, Clippy and Release link.
+- Active development branch: `feature/slint-task-lifecycle-guards`.
+- PRs #7, #8 and #9 are merged; P0.2.1 is the current active development chunk.
 - The original `README.md` and `GPT_new-session.txt` remain preserved.
 - The repository still contains isolated PoCs, not a complete production desktop application, production Cargo workspace or backend.
 
@@ -160,10 +162,10 @@ The validation happens before audio-device initialization, so configuration mist
 
 **Validation:** The first Windows run on head `a4c4e56` failed because the whitespace fixture contained literal backslash-`t`/backslash-`n` text. Commit `222da454f22a2f58d9c4d3d2b0d1fe0aab1f0d6a` corrected that fixture. The next run on head `04835d9` passed Format and Check but failed Test because a redaction assertion searched for a raw whitespace value that also appears in the fixed error message. Commit `4876ac7eade6a344b7ef4191ae1d80888864076a` now compares the complete expected error string. Final PR-head Windows run [47515921347](https://github.com/armanpreet-singh/meowCord/actions/runs/47515921347) passed Format, Check, Test, Clippy and Release link. The executable-level smoke runner is being added in P0.3.8. Physical Windows device acceptance remains outstanding.
 
-## 7. Current task: P0.3.8 Windows CLI smoke coverage for LiveKit environment preflight
+## 7. Completed task: P0.3.8 Windows CLI smoke coverage for LiveKit environment preflight
 
 **Branch:** `feature/livekit-env-preflight-smoke-test`  
-**Pull request:** [#9, LiveKit environment preflight CLI smoke test](https://github.com/armanpreet-singh/meowCord/pull/9), open against `main`.
+**Pull request:** [#9, LiveKit environment preflight CLI smoke test](https://github.com/armanpreet-singh/meowCord/pull/9), merged into `main` as `2de9eccf6916493e20e33bc72940bd5df0e30ed4`.
 
 Implementation:
 - Adds `poc/livekit-windows/scripts/test-env-preflight.ps1` to launch the built LiveKit executable with `--join`.
@@ -173,9 +175,26 @@ Implementation:
 - Adds a Windows CI build-and-smoke step and documents local execution in `poc/livekit-windows/README.md`.
 - The script does not connect to a LiveKit server and does not replace physical audio testing.
 
-**Validation:** The first Windows run [47517574805](https://github.com/armanpreet-singh/meowCord/actions/runs/47517574805) on head `5497326` passed Format, Check, Test and the debug executable build, then failed at the smoke step because the workflow assumed a fixed executable path that was not present. Commit `cc059ec` now obtains the Cargo target directory and binary target name from `cargo metadata`, and checks both hyphenated and underscore-normalized executable names. The next Windows run again passed Format, Check, Test and executable build, but the smoke runner did not capture the Rust error text through PowerShell native-command redirection. Commit `47190bd` replaces that capture with `Start-Process` and separate stdout/stderr files; failure diagnostics redact both dummy markers. Run [47519260167](https://github.com/armanpreet-singh/meowCord/actions/runs/47519260167) then passed Format, Check, Test and executable build but failed the first smoke case. The process variable was set to `$null` through .NET; the child process received it as an empty value, so the test saw the empty-value error rather than the missing-variable error. Commit `5c8039b` uses `Remove-Item Env:<name>` to actually remove the variable from the process environment. Fresh Windows validation on the updated PR head is pending.
+**Validation:** The first Windows run [47517574805](https://github.com/armanpreet-singh/meowCord/actions/runs/47517574805) on head `5497326` passed Format, Check, Test and the debug executable build, then failed at the smoke step because the workflow assumed a fixed executable path that was not present. Commit `cc059ec` now obtains the Cargo target directory and binary target name from `cargo metadata`, and checks both hyphenated and underscore-normalized executable names. The next Windows run again passed Format, Check, Test and executable build, but the smoke runner did not capture the Rust error text through PowerShell native-command redirection. Commit `47190bd` replaces that capture with `Start-Process` and separate stdout/stderr files; failure diagnostics redact both dummy markers. Run [47519260167](https://github.com/armanpreet-singh/meowCord/actions/runs/47519260167) then passed Format, Check, Test and executable build but failed the first smoke case. The process variable was set to `$null` through .NET; the child process received it as an empty value, so the test saw the empty-value error rather than the missing-variable error. Commit `5c8039b` uses `Remove-Item Env:<name>` to actually remove the variable from the process environment. Final PR-head Windows run [47520171582](https://github.com/armanpreet-singh/meowCord/actions/runs/47520171582) passed Format, Check, Test, executable build, the complete 12-case process smoke test, Clippy and Release link. PR #9 was merged as `2de9eccf6916493e20e33bc72940bd5df0e30ed4`.
 
-## 8. Current acceptance status
+## 8. Current task: P0.2.1 Slint + Tokio task lifecycle guards
+
+**Branch:** `feature/slint-task-lifecycle-guards`  
+**Pull request:** PR #10, targeting `main`.
+
+Implementation:
+- Adds an atomic task lifecycle tracker that gives every started task a unique generation ID.
+- Only the currently active generation may publish a completion result to the Slint event loop.
+- Starting a replacement task invalidates any previously queued completion event before aborting the prior Tokio task.
+- Cancelling invalidates the active generation and accurately reports when no task remains active, including after completion.
+- Closing the window invalidates queued results before aborting remaining work and shutting down Tokio.
+- Adds unit coverage for cancellation, restart/replacement, duplicate completion, idle cancellation and starting again after cancellation.
+
+The change prevents a delayed completion callback from an older task from overwriting the status of a newer task. It does not replace manual GUI responsiveness and window-shutdown acceptance.
+
+**Validation:** Windows CI on PR #10's exact head is pending. Do not mark P0.2.1 complete until Format, Check, Test, Clippy and Release build pass.
+
+## 9. Current acceptance status
 
 | Gate | Status |
 |---|---|
@@ -197,17 +216,18 @@ Implementation:
 | NS/AGC repeatable input test | Not run |
 | Server/remote disconnect and physical audio-handle release | Not run |
 | P0.3.7 required LiveKit environment preflight | Merged in PR #8; final Windows CI run 47515921347 passed all five gates; physical device acceptance outstanding |
-| P0.3.8 LiveKit environment preflight process smoke test | Implemented on feature branch; process-environment removal fix committed as `5c8039b`; fresh PR #9 Windows CI pending |
+| P0.3.8 LiveKit environment preflight process smoke test | Complete, PR #9 merged; final Windows run 47520171582 passed all checks including the 12-case smoke test |
 | Device removal/reconnect testing | Not run |
 | Performance measurement | Not run |
 | Full transitive dependency/native-component license audit | Not run |
 
 Windows CI proves source formatting, compilation, tests, lint and release linking on a Windows runner. It does not prove device operation, acoustic quality, audible output or physical resource cleanup.
 
-## 9. Remaining blockers
+## 10. Remaining blockers
 
-1. Complete P0.3.8 Windows Format, Check, Test, process-level smoke, Clippy and Release link checks on the final PR #9 head.
-2. Run the local P0.3.8 process smoke script on the target Windows development machine.
+1. Complete P0.2.1 Windows Format, Check, Test, Clippy and Release build on the final PR #10 head.
+2. Merge PR #10 only after all checks pass and record its merge commit.
+3. Run the local P0.3.8 process smoke script on the target Windows development machine.
 3. Run the manual P0.3.6 publish-denied-token test.
 4. Arrange physical Windows testing of the Slint UI and LiveKit audio path.
 5. Verify device enumeration, two-client audio, microphone mute, local speaker mute and publisher mute preservation.
@@ -216,15 +236,15 @@ Windows CI proves source formatting, compilation, tests, lint and release linkin
 8. Run a complete transitive dependency and bundled native-component license audit against a real lockfile before release.
 9. Keep P0.4 and production Phase 1 blocked until all Phase 0 exit criteria in `ROADMAP.md` are met.
 
-## 10. Exact next actions
+## 11. Exact next actions
 
-1. Complete P0.3.8 Windows validation on the final PR #9 head and fix any failures.
+1. Complete P0.2.1 Windows validation on the final PR #10 head and fix any failures.
 2. Keep `DEVELOPMENT_HANDOFF.md`, `ROADMAP.md` and `CHANGELOG.md` synchronized.
-3. Merge PR #9 only after all required checks pass, then record the merge commit.
+3. Merge PR #10 only after all required checks pass, then record the merge commit.
 4. Perform the physical Windows GUI/audio acceptance tests, including publish-rejected token, device enumeration and two-client audio.
 5. Begin P0.4 only after the Phase 0 acceptance criteria are met.
 
-## 11. GitHub workflow
+## 12. GitHub workflow
 
 For every chunk:
 1. Inspect `main`, all three project records, open PRs and recent CI.
