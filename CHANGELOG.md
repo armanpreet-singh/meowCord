@@ -8,6 +8,10 @@ The format is based on Keep a Changelog. No versioned release has been published
 
 ### Added
 
+- Added local remote-speaker mute controls to the LiveKit Windows PoC: `speaker-mute`, `speaker-unmute` and `speaker-toggle`. The implementation tracks subscribed remote audio tracks and preserves the publisher's own mute state.
+- Added a local playback policy test covering all combinations of local speaker mute and remote publisher mute.
+- Bounded the LiveKit Windows MSVC validation job to 30 minutes and configured pull requests to rerun it when the handoff, roadmap or changelog changes.
+- Added tests for the local speaker/remote publisher mute-state policy.
 - Added interactive microphone mute/unmute controls to the LiveKit Windows PoC: `mute`, `unmute`, `toggle`, `status`, `help` and `quit`, with console input isolated on a dedicated thread and dispatched through a Tokio channel.
 - Added parser unit coverage for the console control commands.
 - Added explicit Windows desktop voice-processing configuration for echo cancellation (AEC), noise suppression (NS) and automatic gain control (AGC), plus hardware-capability diagnostics for both device-list and room-join commands.
@@ -36,7 +40,8 @@ The format is based on Keep a Changelog. No versioned release has been published
 - Final PR #1 validation runs [47503047453](https://github.com/armanpreet-singh/meowCord/actions/runs/47503047453) (LiveKit) and [47503047456](https://github.com/armanpreet-singh/meowCord/actions/runs/47503047456) (Slint + Tokio) both passed all workflow steps, including release link/build.
 - PR [#2](https://github.com/armanpreet-singh/meowCord/pull/2) merged as `73e030cd0541f0622d1c03307a81a37f85afd167`. Final Windows run [47505203409](https://github.com/armanpreet-singh/meowCord/actions/runs/47505203409) passed Format, Check, Test, Clippy and Release link.
 - PR [#3](https://github.com/armanpreet-singh/meowCord/pull/3) merged as `e51d328882af5a0ad1e42d4f35aa0c37ddcd662c`. Final Windows run [47506461183](https://github.com/armanpreet-singh/meowCord/actions/runs/47506461183) passed Format, Check, Test, Clippy and Release link.
-- PR [#4](https://github.com/armanpreet-singh/meowCord/pull/4) contains P0.3.3. Initial Windows run [47507831392](https://github.com/armanpreet-singh/meowCord/actions/runs/47507831392) started on the initial code head; the runner is installing Rust. Verify a completed run on the final PR head before merging.
+- PR [#4](https://github.com/armanpreet-singh/meowCord/pull/4) merged as `a38e7318db1c338f9f44819fc218832d7bbd2a71`. Final-head Windows run [47508047432](https://github.com/armanpreet-singh/meowCord/actions/runs/47508047432) passed Format; Check was in progress and Test, Clippy and Release link were pending at last inspection.
+- PR [#5](https://github.com/armanpreet-singh/meowCord/pull/5) contains P0.3.4. Initial Windows run [47508587777](https://github.com/armanpreet-singh/meowCord/actions/runs/47508587777) failed at Format only because of rustfmt wrapping in the speaker command test; corrected in `1367d925b8e1f0a85b41566c73121b2bbfdf4573`. Latest Windows run [47508707334](https://github.com/armanpreet-singh/meowCord/actions/runs/47508707334) is running on the corrected code head.
 - Manual Windows GUI interaction, physical audio-device testing, two-client communication, performance measurement and full dependency-license audit remain outstanding.
 
 ### Notes
