@@ -3,7 +3,7 @@
 **Last reviewed:** 2026-12-05  
 **Current phase:** Phase 0, Windows technical validation  
 **Current task:** P0.3.8, Windows CLI smoke coverage for LiveKit environment preflight  
-**Overall status:** PRs #1 through #8 are merged. PR #8 merged as `a256958be12a16e234c2fb1afacf4f79799df20a`; final Windows run [47515921347](https://github.com/armanpreet-singh/meowCord/actions/runs/47515921347) passed Format, Check, Test, Clippy and Release link. PR [#9, LiveKit environment preflight CLI smoke test](https://github.com/armanpreet-singh/meowCord/pull/9) is open. Physical Windows GUI and audio acceptance remain outstanding.
+**Overall status:** PRs #1 through #8 are merged. PR #8 merged as `a256958be12a16e234c2fb1afacf4f79799df20a`; final Windows run [47515921347](https://github.com/armanpreet-singh/meowCord/actions/runs/47515921347) passed Format, Check, Test, Clippy and Release link. PR [#9, LiveKit environment preflight CLI smoke test](https://github.com/armanpreet-singh/meowCord/pull/9) is open. Its latest run exposed a smoke-harness environment-removal defect; commit `5c8039b` fixes it and fresh Windows validation is pending. Physical Windows GUI and audio acceptance remain outstanding.
 
 ## 1. Repository checkpoint
 
@@ -173,7 +173,7 @@ Implementation:
 - Adds a Windows CI build-and-smoke step and documents local execution in `poc/livekit-windows/README.md`.
 - The script does not connect to a LiveKit server and does not replace physical audio testing.
 
-**Validation:** The first Windows run [47517574805](https://github.com/armanpreet-singh/meowCord/actions/runs/47517574805) on head `5497326` passed Format, Check, Test and the debug executable build, then failed at the smoke step because the workflow assumed a fixed executable path that was not present. Commit `cc059ec` now obtains the Cargo target directory and binary target name from `cargo metadata`, and checks both hyphenated and underscore-normalized executable names. The next Windows run again passed Format, Check, Test and executable build, but the smoke runner did not capture the Rust error text through PowerShell native-command redirection. Commit `47190bd` replaces that capture with `Start-Process` and separate stdout/stderr files; failure diagnostics redact both dummy markers. Fresh Windows Format, Check, Test, process-level smoke, Clippy and Release link checks on the latest PR head are pending.
+**Validation:** The first Windows run [47517574805](https://github.com/armanpreet-singh/meowCord/actions/runs/47517574805) on head `5497326` passed Format, Check, Test and the debug executable build, then failed at the smoke step because the workflow assumed a fixed executable path that was not present. Commit `cc059ec` now obtains the Cargo target directory and binary target name from `cargo metadata`, and checks both hyphenated and underscore-normalized executable names. The next Windows run again passed Format, Check, Test and executable build, but the smoke runner did not capture the Rust error text through PowerShell native-command redirection. Commit `47190bd` replaces that capture with `Start-Process` and separate stdout/stderr files; failure diagnostics redact both dummy markers. Run [47519260167](https://github.com/armanpreet-singh/meowCord/actions/runs/47519260167) then passed Format, Check, Test and executable build but failed the first smoke case. The process variable was set to `$null` through .NET; the child process received it as an empty value, so the test saw the empty-value error rather than the missing-variable error. Commit `5c8039b` uses `Remove-Item Env:<name>` to actually remove the variable from the process environment. Fresh Windows validation on the updated PR head is pending.
 
 ## 8. Current acceptance status
 
@@ -197,7 +197,7 @@ Implementation:
 | NS/AGC repeatable input test | Not run |
 | Server/remote disconnect and physical audio-handle release | Not run |
 | P0.3.7 required LiveKit environment preflight | Merged in PR #8; final Windows CI run 47515921347 passed all five gates; physical device acceptance outstanding |
-| P0.3.8 LiveKit environment preflight process smoke test | Implemented on feature branch; PR #9 Windows CI pending |
+| P0.3.8 LiveKit environment preflight process smoke test | Implemented on feature branch; process-environment removal fix committed as `5c8039b`; fresh PR #9 Windows CI pending |
 | Device removal/reconnect testing | Not run |
 | Performance measurement | Not run |
 | Full transitive dependency/native-component license audit | Not run |
