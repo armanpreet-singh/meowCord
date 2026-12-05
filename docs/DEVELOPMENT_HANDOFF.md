@@ -2,23 +2,25 @@
 
 **Last reviewed:** 2026-12-05  
 **Current phase:** Phase 0, Windows technical validation  
-**Current task:** P0.3.5, terminal LiveKit room-disconnect cleanup  
-**Overall status:** PRs #1 through #5 are merged. PR #5's final Windows workflow passed all gates. PR #6 contains P0.3.5 and its Windows workflow has been queued on the initial PR head. Physical Windows GUI and audio acceptance remain outstanding.
+**Current task:** P0.3.6, cleanup after microphone publication failure  
+**Overall status:** PRs #1 through #6 are merged. PR #6's final-head Windows workflow passed Format, Check, Test, Clippy and Release link. The current feature branch contains P0.3.6 startup-failure cleanup; its PR and Windows validation are pending. Physical Windows GUI and audio acceptance remain outstanding.
 
 ## 1. Repository checkpoint
 
 - Repository: https://github.com/armanpreet-singh/meowCord
 - Default branch: `main`
-- Current verified `main` head: `a7c9b9dae935c96bbe29c3cc253cc14dbc38627c`
+- Current verified `main` head: `0d2bb689aff6e5af1078c219f4dacbec131554fe`
 - PR #1 merged as `00a9f7db4f61fef09884c81eb2ede4d0fba119b4`.
 - PR #2 merged as `73e030cd0541f0622d1c03307a81a37f85afd167`.
 - PR #3 merged as `e51d328882af5a0ad1e42d4f35aa0c37ddcd662c`.
 - PR #4 merged as `a38e7318db1c338f9f44819fc218832d7bbd2a71`.
-- PR #5 merged as `a7c9b9dae935c96bbe29c3cc253cc14dbc38627c` on 2026-12-05 10:50:57 UTC.
+- PR #5 merged as `a7c9b9dae935c96bbe29c3cc253cc14dbc38627c`.
+- PR #6 merged as `0d2bb689aff6e5af1078c219f4dacbec131554fe`.
 - PR #4 final Windows run [47508047432](https://github.com/armanpreet-singh/meowCord/actions/runs/47508047432) passed Format, Check, Test, Clippy and Release link.
 - PR #5 final Windows run [47510454573](https://github.com/armanpreet-singh/meowCord/actions/runs/47510454573) passed Format, Check, Test, Clippy and Release link.
-- Active development branch: `feature/livekit-terminal-disconnect-cleanup`.
-- PR [#6, terminal LiveKit disconnect cleanup](https://github.com/armanpreet-singh/meowCord/pull/6) is open against `main`.
+- PR #6 final Windows run [47511986906](https://github.com/armanpreet-singh/meowCord/actions/runs/47511986906) passed Format, Check, Test and Clippy; the Release link step also passed.
+- Active development branch: `feature/livekit-publish-failure-cleanup`.
+- PR [#6, terminal LiveKit disconnect cleanup](https://github.com/armanpreet-singh/meowCord/pull/6) is merged. P0.3.6 is being prepared on the active feature branch.
 - The original `README.md` and `GPT_new-session.txt` remain preserved.
 - The repository still contains isolated PoCs, not a complete production desktop application, production Cargo workspace or backend.
 
@@ -99,33 +101,41 @@ The handoff is the verified current state, the roadmap describes remaining work,
 - Includes parser and mute-policy unit tests.
 - The LiveKit Windows workflow has a 30-minute timeout and runs when any of the three project records changes.
 
-## 4. Current task: P0.3.5 terminal LiveKit disconnect cleanup
+## 4. Completed task: P0.3.5 terminal LiveKit disconnect cleanup
 
-**Branch:** `feature/livekit-terminal-disconnect-cleanup`
+**Pull request:** [#6, terminal LiveKit disconnect cleanup](https://github.com/armanpreet-singh/meowCord/pull/6), merged as `0d2bb689aff6e5af1078c219f4dacbec131554fe`.
 
-Implementation commits:
-- `6c4744c4c0e041adae74320222a03907ecb5c38e`: detect terminal `RoomEvent::Disconnected`, clear retained remote audio tracks, make client close conditional on connection state, and wait for SDK event-stream closure after SDK-owned disconnect cleanup.
-- `ac295b7d2c33a0d0b3bd9f661cdc5c1b4e577e10`: document terminal disconnect behavior and manual acceptance.
-- `22491bbffd3b6f85de7d0c5b4edec60700f5f665`: update P0.3.3/P0.3.4 status and add P0.3.5 to roadmap.
-- `9dec3e90b9c9ec6b870c85530939e8be969d8d9c`: changelog update for P0.3.5 and final PR #5 CI evidence.
-- `b826e63f3b3340fdde117aeada19ab5962c21cf4`: refresh this handoff and open PR #6.
-- PR #6 initial Windows run [47511936334](https://github.com/armanpreet-singh/meowCord/actions/runs/47511936334) is queued on head `b826e63f3b3340fdde117aeada19ab5962c21cf4`.
+**Final validation:** Windows run [47511986906](https://github.com/armanpreet-singh/meowCord/actions/runs/47511986906) on PR head `e1415c60f930408b8e31648912156435766efde7` passed Format, Check, Test, Clippy and Release link.
 
-Changes in `poc/livekit-windows/src/main.rs`:
-- Detects `RoomEvent::Disconnected` as a terminal session event.
-- Clears the retained remote audio track list and exits the room/console select loop.
-- Uses the current LiveKit `ConnectionState` to avoid issuing a second `Room::close()` after the room is already disconnected.
-- For an SDK-owned remote disconnect, waits until the room event receiver closes. The pinned SDK's close path clears the event dispatcher after joining its internal tasks; this allows the PoC to wait for teardown before dropping the local microphone and PlatformAudio handles.
-- For normal user/Ctrl+C exits while still connected or reconnecting, the PoC continues to call `Room::close()`.
-- Adds a unit test asserting close is requested for Connected/Reconnecting states but not Disconnected.
+The merged implementation:
+- Detects `RoomEvent::Disconnected` as terminal and clears retained remote audio track handles.
+- Avoids issuing a second `Room::close()` after the room has already entered Disconnected.
+- Waits for SDK event-stream closure after an SDK-owned remote disconnect before dropping microphone and PlatformAudio handles.
+- Retains explicit room close for connected/reconnecting user exits.
+- Includes a connection-state unit test and manual acceptance guidance.
 
-README:
-- Explains how terminal disconnect differs from temporary Reconnecting/Reconnected events.
-- Adds manual checks for server/remote disconnect and audio-handle release.
+Physical remote-disconnect and actual audio-handle release testing remain outstanding. CI success does not establish device-level behavior.
 
-**Pull request:** [#6, terminal LiveKit disconnect cleanup](https://github.com/armanpreet-singh/meowCord/pull/6), targeting `main`. Initial PR-head commit: `b826e63f3b3340fdde117aeada19ab5962c21cf4`.
+## 5. Current task: P0.3.6 cleanup after microphone publication failure
 
-**Validation:** Windows run [47511936334](https://github.com/armanpreet-singh/meowCord/actions/runs/47511936334) is queued on this initial PR head. Verify Format, Check, Test, Clippy and Release link on the final PR head after the project-record updates. CI does not prove real device release; disconnect cleanup still requires a physical Windows acceptance test.
+**Branch:** `feature/livekit-publish-failure-cleanup`
+
+Implementation:
+- `f1a11ab2399964ea26c0039cef35f8eab8033482`: centralizes normal room shutdown and SDK-owned disconnect waiting in `finish_room_shutdown`; handles microphone publication failure after a successful room connection by attempting cleanup before dropping microphone and PlatformAudio handles.
+- `a90e57d25545011d71eb5a21c27ffa8f1093d3c7`: documents startup failure behavior and adds a manual acceptance case using a room token without microphone publish permission.
+- `9433c4a4a1ebe248fd697153c10979a329955882`: marks P0.3.5 complete with its final merge and CI evidence and adds P0.3.6 to the roadmap.
+- `526ba09ffe4f545faced50a9dd9f2921fbe62e5c`: records P0.3.6 in the changelog and PR #6's verified result.
+
+Behavior:
+- Captures the result of `publish_track` instead of returning early with `?`.
+- If publishing fails after the room is connected, attempts the same state-aware shutdown behavior used by the normal exit path.
+- If SDK teardown is already running, waits for the event receiver to close before releasing audio handles.
+- Logs any cleanup error separately and returns the original microphone publication error.
+- The normal Ctrl+C, `quit`, and terminal disconnect paths use the shared shutdown helper.
+
+**Pull request:** Not opened yet. Review the branch diff, then open a PR against `main`.
+
+**Validation:** P0.3.6 Windows Format, Check, Test, Clippy and Release link are pending. Manual failure-injection test using a token without publish permission is still required.
 
 ## 5. Current acceptance status
 
@@ -137,7 +147,7 @@ README:
 | P0.3.2 Windows CI | Pass |
 | P0.3.3 Windows CI | Pass |
 | P0.3.4 Windows CI | Pass |
-| P0.3.5 terminal disconnect cleanup | Implemented; new Windows CI pending |
+| P0.3.5 terminal disconnect cleanup | Pass, PR #6 merged; final Windows CI run 47511986906 passed all five gates |
 | Slint GUI launch/render/responsiveness/manual controls | Not run |
 | Physical recording/playout device enumeration | Not run |
 | Physical mic capture and audible remote speaker output | Not run |
@@ -147,6 +157,7 @@ README:
 | AEC acoustic echo test | Not run |
 | NS/AGC repeatable input test | Not run |
 | Server/remote disconnect and physical audio-handle release | Not run |
+| P0.3.6 post-connect microphone publication failure cleanup | Implemented on feature branch; Windows CI pending |
 | Device removal/reconnect testing | Not run |
 | Performance measurement | Not run |
 | Full transitive dependency/native-component license audit | Not run |
@@ -155,7 +166,7 @@ Windows CI proves source formatting, compilation, tests, lint and release linkin
 
 ## 6. Remaining blockers
 
-1. Complete P0.3.5 Windows PR checks on the latest head.
+1. Complete P0.3.6 Windows PR checks on the final PR head.
 2. Arrange physical Windows testing of the Slint UI and LiveKit audio path.
 3. Verify device enumeration, two-client audio, microphone mute, local speaker mute and publisher mute preservation.
 4. Verify terminal disconnect, reconnect, device removal and actual audio-handle release on Windows.
@@ -165,10 +176,11 @@ Windows CI proves source formatting, compilation, tests, lint and release linkin
 
 ## 7. Exact next actions
 
-1. Verify Format, Check, Test, Clippy and Release link on the latest PR #6 head.
+1. Review the P0.3.6 branch diff and open a PR against `main`.
+2. Verify Format, Check, Test, Clippy and Release link on the final PR head.
 3. Fix any failures and keep all three project records synchronized.
 4. Merge only after every required check passes, then verify the merge commit.
-5. Arrange and perform the physical Windows GUI/audio acceptance tests.
+5. Arrange and perform the physical Windows GUI/audio acceptance tests, including a publish-rejected token.
 6. Begin P0.4/Phase 1 integration only after Phase 0 is accepted.
 
 ## 8. GitHub workflow
