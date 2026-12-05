@@ -586,10 +586,12 @@ mod tests {
         assert!(url_error.to_string().contains("LIVEKIT_URL"));
         assert!(!url_error.to_string().contains("token"));
 
-        let token_error = ensure_non_empty_env_value("LIVEKIT_TOKEN", String::new())
-            .expect_err("empty token should be rejected");
+        let token_error =
+            ensure_non_empty_env_value("LIVEKIT_TOKEN", " \\t\\n ".to_string())
+                .expect_err("whitespace-only token should be rejected");
         assert_eq!(token_error.kind(), std::io::ErrorKind::InvalidInput);
         assert!(token_error.to_string().contains("LIVEKIT_TOKEN"));
+        assert!(!token_error.to_string().contains(" \\t\\n "));
     }
 
     #[test]
