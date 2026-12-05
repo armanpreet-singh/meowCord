@@ -212,3 +212,15 @@ The formatting issue has been corrected in a subsequent source commit. A new wor
 ### Acceptance distinction
 
 Even after the Windows CI workflow passes, manual Windows GUI interaction is still required to validate launch, responsiveness, button interaction, cancellation, and shutdown. This PoC does not validate microphone capture, speaker playback, LiveKit connectivity, two-client communication, reconnection, or resource benchmarks. Those remain separate Phase 0 gates.
+
+
+## 10. Published crate version correction
+
+The first compile attempt reported that `slint = "=1.20.0"` could not be resolved from the crates.io registry. The GitHub upstream `master` manifest showed 1.20.0, but that source manifest was ahead of the published registry release used by Cargo. Docs.rs and the Slint release page identify **1.19.1** as the latest published release reviewed on 2026-12-05; its normalized Cargo manifest retains the Rust 1.95 MSRV. The PoC manifest was therefore corrected to exact `slint = "=1.19.1"` and `slint-build = "=1.19.1"`.
+
+Sources:
+- https://docs.rs/crate/slint/latest/source/Cargo.toml
+- https://docs.rs/crate/slint-build/1.19.1
+- https://github.com/slint-ui/slint/releases
+
+A fresh Windows workflow run is required to determine whether the actual Slint 1.19.1 PoC compiles. The prior failures at `cargo check` were dependency resolution failures, not evidence of a Rust source compilation defect.
