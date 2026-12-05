@@ -13,6 +13,7 @@ The format is based on Keep a Changelog. No versioned release has been published
 - Added failure-path cleanup when microphone publication is rejected after joining a room: close the connected room or wait for SDK-owned teardown before dropping microphone and PlatformAudio handles; preserve the publication error and log cleanup errors separately.
 - Added preflight validation for `LIVEKIT_URL` and `LIVEKIT_TOKEN`: empty and whitespace-only values are rejected before `PlatformAudio` initialization, while non-empty values are passed through unchanged without being logged. Added regression coverage for empty strings, spaces, tabs and newlines in both required variables, plus error-value redaction and exact pass-through of non-empty values.
 - Added a Windows PowerShell process-level smoke test for the LiveKit `--join` environment preflight. It exercises missing, empty, space-only, tab-only, newline-only and mixed-whitespace values for both required variables, checks exit/error/redaction behavior, and restores the caller's process environment.
+- Added generation-based lifecycle guards to the Slint + Tokio PoC so cancelled or superseded tasks cannot publish stale completion updates; cancellation after completion now reports that no task is running. Added regression tests for cancellation, restart, duplicate completion and idle cancellation.
 - Fixed the smoke-test harness to remove absent variables through PowerShell's process environment provider, preventing a missing-variable case from being misrepresented as an empty-variable case in child processes.
 - Added a unit test for whether client-side close is required for each LiveKit connection state.
 - Added a local playback policy test covering all combinations of local speaker mute and remote publisher mute.
@@ -40,6 +41,8 @@ The format is based on Keep a Changelog. No versioned release has been published
 - Updated the LiveKit PoC's missing-environment-variable error path to return typed errors rather than string errors.
 
 ### Validation
+
+- PR [#10](https://github.com/armanpreet-singh/meowCord/pull/10) first exact-head Slint Windows run [47521573453](https://github.com/armanpreet-singh/meowCord/actions/runs/47521573453) passed Format, Check and all 6 tests but failed Clippy on `clippy::collapsible_if`; commit `8007e4b3f62b8e64deefa910c431e6a8684581cd` applies the let-chain correction. Validation on the updated PR head is pending.
 
 - Slint + Tokio Windows CI run [47501246155](https://github.com/armanpreet-singh/meowCord/actions/runs/47501246155) passed formatting, compile check, tests, Clippy and release build.
 - LiveKit Windows push run [47502010433](https://github.com/armanpreet-singh/meowCord/actions/runs/47502010433) passed formatting, compile check, tests and Clippy; the release-link step was still running at the last recorded check.

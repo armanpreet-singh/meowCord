@@ -8,7 +8,9 @@ This isolated Phase 0 sample tests the proposed desktop event-loop boundary. It 
 - A dedicated Tokio multi-thread runtime configured with one worker.
 - A cancellable asynchronous task that does not block the Slint event loop.
 - Result delivery back to the UI using `slint::invoke_from_event_loop`.
-- Aborting outstanding work and shutting down the Tokio runtime after the window closes.
+- Generation-based completion guards so results from cancelled or replaced tasks cannot overwrite the status of a newer task.
+- Accurate cancellation status when the task has already completed.
+- Aborting outstanding work and invalidating queued results before shutting down the Tokio runtime after the window closes.
 
 The two-second delay is a deterministic stand-in for asynchronous network work. No microphone, speaker, LiveKit room, backend, tray icon, or production configuration is included.
 
