@@ -42,7 +42,7 @@ The format is based on Keep a Changelog. No versioned release has been published
 
 ### Validation
 
-- PR [#10](https://github.com/armanpreet-singh/meowCord/pull/10) first exact-head Slint Windows run [47521573453](https://github.com/armanpreet-singh/meowCord/actions/runs/47521573453) passed Format, Check and all 6 tests but failed Clippy on `clippy::collapsible_if`; commit `8007e4b3f62b8e64deefa910c431e6a8684581cd` applies the let-chain correction. Validation on the updated PR head is pending.
+- PR [#10](https://github.com/armanpreet-singh/meowCord/pull/10) merged as `749606e6b41dfae9adbee4b14fe3093d081ccf21`. The final PR-head Slint Windows run [47522851548](https://github.com/armanpreet-singh/meowCord/actions/runs/47522851548) passed Format, Check, all 6 tests, Clippy and Release build. The final PR-head LiveKit Windows run [47522851528](https://github.com/armanpreet-singh/meowCord/actions/runs/47522851528) passed Format, Check, Test, executable build, all 12 environment smoke cases, Clippy and Release link. The earlier Clippy finding was corrected by commit `8007e4b3f62b8e64deefa910c431e6a8684581cd`. P0.2.1 software/CI acceptance is complete; manual Windows GUI/audio acceptance remains outstanding.
 
 - Slint + Tokio Windows CI run [47501246155](https://github.com/armanpreet-singh/meowCord/actions/runs/47501246155) passed formatting, compile check, tests, Clippy and release build.
 - LiveKit Windows push run [47502010433](https://github.com/armanpreet-singh/meowCord/actions/runs/47502010433) passed formatting, compile check, tests and Clippy; the release-link step was still running at the last recorded check.
