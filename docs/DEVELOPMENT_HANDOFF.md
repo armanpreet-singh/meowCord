@@ -32,7 +32,7 @@
 - PR #10 final PR-head Slint Windows run [47522851548](https://github.com/armanpreet-singh/meowCord/actions/runs/47522851548) passed Format, Check, Test (6 tests), Clippy and Release build.
 - PR #10 final PR-head LiveKit Windows run [47522851528](https://github.com/armanpreet-singh/meowCord/actions/runs/47522851528) passed Format, Check, Test, debug executable build, all 12 process-level environment smoke cases, Clippy and Release link.
 - Current feature branch: `feature/dependency-license-inventory`.
-- PRs #7 through #11 are merged; P0.2.1 is complete. P0.5 adds local acceptance evidence tooling; physical Windows acceptance under P0.2 and P0.3 remains the blocker before P0.4.
+- PRs #7 through #12 are merged; P0.2.1 is complete and P0.5 tooling is CI-validated. Physical Windows acceptance under P0.2 and P0.3 remains the blocker before P0.4.
 - The original `README.md` and `GPT_new-session.txt` remain preserved.
 - The repository still contains isolated PoCs, not a complete production desktop application, production Cargo workspace or backend.
 
