@@ -16,7 +16,7 @@ Windows PowerShell 5.1 is also supported:
 powershell.exe -NoProfile -File scripts/windows/Export-DependencyLicenseInventory.ps1
 ```
 
-The script resolves all features for each PoC using `cargo metadata --all-features --locked`. If a project does not yet have a `Cargo.lock`, it generates one temporarily, snapshots it into the output directory, and removes the temporary file from the working tree. Existing lockfiles are preserved and are not modified. This keeps inventory generation from silently creating repository changes.
+The script resolves all features for each PoC using `cargo metadata --all-features --locked`. Both PoCs now have committed `Cargo.lock` files at `poc/slint-tokio-windows/Cargo.lock` and `poc/livekit-windows/Cargo.lock`. The inventory copies and hashes those exact files without modifying them. For a new PoC that does not yet have a lockfile, the script can still generate a temporary lockfile, snapshot it into the output directory, and remove it from the working tree.
 
 By default, the Markdown report, CSV package list, lockfile snapshots and Cargo diagnostics are saved to a timestamped folder under the operating system's temporary directory. Supply `-OutputDirectory` to choose another folder.
 
@@ -41,4 +41,4 @@ The report is not a legal opinion and does not determine whether the project's d
 
 The project owner must select the intended Slint licensing route before distributing binaries. The initial choices and links are recorded in `docs/architecture/TECHNOLOGY_EVALUATION.md`. Do not assume that a green inventory workflow resolves that decision.
 
-The lockfile snapshots attached to the workflow artifact are the exact resolutions used for the report. Review and commit the lockfiles selected for future release builds so later reports can use stable dependency versions.
+The committed lockfiles are the dependency-resolution source of truth for CI and local PoC builds. All Windows validation workflows and documented local build commands use `--locked` so Cargo fails instead of silently changing the resolved graph. Review lockfile updates as explicit dependency changes.
