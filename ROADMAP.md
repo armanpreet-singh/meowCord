@@ -1,7 +1,7 @@
 # meowCord Roadmap
 
 **Last reviewed:** 2026-12-05  
-**Current active task:** P0.3.2, explicit Windows voice-processing configuration and diagnostics
+**Current active task:** P0.3.3, interactive microphone mute/unmute controls
 **Status:** Working roadmap. Items marked planned are targets, not claims of implementation.
 
 ## Product direction
@@ -27,7 +27,8 @@ The repository currently contains isolated proof-of-concepts, not a complete end
 | P0.2 | Build isolated Slint + Tokio Windows UI/runtime PoC | In progress | Windows CI run [47503047456](https://github.com/armanpreet-singh/meowCord/actions/runs/47503047456) passed Format, Check, Test, Clippy and Release build on the merged PR head. Manual window, responsiveness, cancellation and shutdown checks on a Windows desktop remain outstanding. |
 | P0.3 | Build isolated LiveKit Windows audio PoC | In progress | Device enumeration, microphone publication, explicit remote auto-subscription and PlatformAudio speaker playout path are implemented. Merged-PR Windows run [47503047453](https://github.com/armanpreet-singh/meowCord/actions/runs/47503047453) passed Format, Check, Test, Clippy and Release link. Physical device enumeration, audible two-client audio and resource cleanup are still not manually verified. |
 | P0.3.1 | Make remote audio subscription and room lifecycle observable | Done | PR [#2](https://github.com/armanpreet-singh/meowCord/pull/2) merged as `73e030cd0541f0622d1c03307a81a37f85afd167`. Final Windows run [47505203409](https://github.com/armanpreet-singh/meowCord/actions/runs/47505203409) passed Format, Check, Test, Clippy and Release link. Physical speaker output and two-client acceptance remain part of P0.3. |
-| P0.3.2 | Configure Windows voice processing and report capabilities | In progress | Explicit AEC, NS and AGC settings are applied before room connection. Software APM is preferred for Windows desktop; device capability output is diagnostic only. New Windows CI and manual acoustic verification are pending. 
+| P0.3.2 | Configure Windows voice processing and report capabilities | Done | PR [#3](https://github.com/armanpreet-singh/meowCord/pull/3) merged as `e51d328882af5a0ad1e42d4f35aa0c37ddcd662c`. Final Windows run [47506461183](https://github.com/armanpreet-singh/meowCord/actions/runs/47506461183) passed Format, Check, Test, Clippy and Release link. Real acoustic AEC/NS/AGC testing remains a manual Phase 0 acceptance item. |
+| P0.3.3 | Add interactive local microphone mute/unmute controls | In progress | PR [#4](https://github.com/armanpreet-singh/meowCord/pull/4) is open. Windows run [47507831392](https://github.com/armanpreet-singh/meowCord/actions/runs/47507831392) is running on the initial code head; the runner is installing Rust. A newer final-head run must pass Format, Check, Test, Clippy and Release link. Two-client mute propagation is still a physical acceptance test. |
 | P0.4 | Verify combined UI, runtime and voice lifecycle on Windows | Blocked | Start only after P0.2 manual checks and P0.3 physical device/two-client checks pass. The native ADM playout path must be confirmed audibly on real Windows devices. |
 
 ### Phase 0 exit criteria

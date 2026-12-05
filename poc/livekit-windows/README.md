@@ -55,7 +55,22 @@ $env:MEOWCORD_SPEAKER_DEVICE_ID = "DEVICE_ID"
 cargo run --release -- --join
 ```
 
-The program creates `PlatformAudio` before connecting, configures voice processing, optionally selects devices, joins the room with `auto_subscribe = true`, publishes a microphone track, reports participant/track/connection lifecycle events, and closes the room on Ctrl+C. The audio handle is kept alive for the duration of the room.
+The program creates `PlatformAudio` before connecting, configures voice processing, optionally selects devices, joins the room with `auto_subscribe = true`, publishes a microphone track, reports participant/track/connection lifecycle events, and closes the room on Ctrl+C or the `quit` console command. The audio handle is kept alive for the duration of the room.
+
+### Microphone mute controls
+
+While `--join` is running, enter one command per line:
+
+| Command | Effect |
+|---|---|
+| `mute` or `m` | Mute the local microphone track |
+| `unmute` or `u` | Unmute the local microphone track |
+| `toggle` or `t` | Switch between muted and unmuted |
+| `status` or `s` | Print the current local mute state |
+| `help` or `h` | Show the command list |
+| `quit` or `q` | Close the room and disconnect |
+
+Ctrl+C also requests a clean disconnect. The console reader runs on a dedicated standard thread so waiting for a command does not block the Tokio room-event or shutdown loop. Mute state is local to the published microphone track; it does not mute remote participants or the speaker output.
 
 ### Voice processing configuration
 
@@ -89,6 +104,9 @@ When a remote audio track is subscribed, the console reports the participant ide
 9. Confirm both clients can actually hear one another through the selected/default Windows speakers.
 10. Verify AEC reduces speaker-to-microphone echo during a two-client call.
 11. Verify NS and AGC behavior in a repeatable quiet/noisy-input test; record observations rather than assuming settings guarantee quality.
+12. Mute one client and confirm the other client stops receiving its microphone audio.
+13. Unmute and confirm microphone publishing resumes; verify `status` reports the correct local state.
+14. Enter `quit` and confirm the room and audio resources close cleanly.
 
 The source and CI workflow can establish compilation/linking only. Device enumeration, microphone access, speaker output, two-client audio, and lifecycle behavior require manual testing on real Windows machines with a configured LiveKit endpoint.
 

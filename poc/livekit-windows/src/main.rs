@@ -1,4 +1,4 @@
-use std::{env, error::Error};
+use std::{env, error::Error, io::BufRead};
 
 use livekit::{
     options::TrackPublishOptions,
@@ -9,6 +9,56 @@ use livekit::{
 };
 
 type AppResult<T> = Result<T, Box<dyn Error>>;
+
+#[derive(Debug, PartialEq, Eq)]
+enum ConsoleCommand {
+    Mute,
+    Unmute,
+    Toggle,
+    Status,
+    Help,
+    Quit,
+    Unknown(String),
+}
+
+fn parse_console_command(input: &str) -> ConsoleCommand {
+    match input.trim().to_ascii_lowercase().as_str() {
+        "mute" | "m" => ConsoleCommand::Mute,
+        "unmute" | "u" => ConsoleCommand::Unmute,
+        "toggle" | "t" => ConsoleCommand::Toggle,
+        "status" | "s" => ConsoleCommand::Status,
+        "help" | "h" | "?" => ConsoleCommand::Help,
+        "quit" | "q" | "exit" => ConsoleCommand::Quit,
+        command => ConsoleCommand::Unknown(command.to_string()),
+    }
+}
+
+fn spawn_console_input() -> tokio::sync::mpsc::UnboundedReceiver<String> {
+    let (sender, receiver) = tokio::sync::mpsc::unbounded_channel();
+
+    std::thread::spawn(move || {
+        let stdin = std::io::stdin();
+        for line in stdin.lock().lines() {
+            match line {
+                Ok(line) => {
+                    if sender.send(line).is_err() {
+                        break;
+                    }
+                }
+                Err(error) => {
+                    eprintln!("Could not read console input: {error}");
+                    break;
+                }
+            }
+        }
+    });
+
+    receiver
+}
+
+fn print_console_help() {
+    println!("Voice controls: mute (m), unmute (u), toggle (t), status (s), help (h), quit (q).");
+}
 
 fn print_usage() {
     println!(
@@ -229,9 +279,11 @@ async fn join_room() -> AppResult<()> {
         )
         .await?;
 
-    println!("Microphone track published. Waiting for room events.");
-    println!("Press Ctrl+C to disconnect.");
+    println!("Microphone track published.");
+    print_console_help();
+    println!("Press Ctrl+C or enter quit to disconnect.");
 
+    let mut console_commands = spawn_console_input();
     let shutdown_signal = tokio::signal::ctrl_c();
     tokio::pin!(shutdown_signal);
 
@@ -241,6 +293,50 @@ async fn join_room() -> AppResult<()> {
                 signal?;
                 println!("Disconnect requested.");
                 break;
+            }
+            command = console_commands.recv() => {
+                match command {
+                    Some(command) => match parse_console_command(&command) {
+                        ConsoleCommand::Mute => {
+                            microphone.mute();
+                            println!("Microphone muted.");
+                        }
+                        ConsoleCommand::Unmute => {
+                            microphone.unmute();
+                            println!("Microphone unmuted.");
+                        }
+                        ConsoleCommand::Toggle => {
+                            if microphone.is_muted() {
+                                microphone.unmute();
+                                println!("Microphone unmuted.");
+                            } else {
+                                microphone.mute();
+                                println!("Microphone muted.");
+                            }
+                        }
+                        ConsoleCommand::Status => {
+                            println!(
+                                "Microphone status: {}.",
+                                if microphone.is_muted() { "muted" } else { "unmuted" }
+                            );
+                        }
+                        ConsoleCommand::Help => print_console_help(),
+                        ConsoleCommand::Quit => {
+                            println!("Disconnect requested.");
+                            break;
+                        }
+                        ConsoleCommand::Unknown(command) => {
+                            if !command.is_empty() {
+                                println!("Unknown command: {command}");
+                            }
+                            print_console_help();
+                        }
+                    },
+                    None => {
+                        println!("Console input closed. Disconnecting.");
+                        break;
+                    }
+                }
             }
             event = events.recv() => {
                 match event {
@@ -281,8 +377,24 @@ async fn main() -> AppResult<()> {
 
 #[cfg(test)]
 mod tests {
-    use super::{describe_room_event, voice_processing_options};
+    use super::{
+        describe_room_event, parse_console_command, voice_processing_options, ConsoleCommand,
+    };
     use livekit::prelude::{AudioProcessingOptions, ConnectionState, RoomEvent};
+
+    #[test]
+    fn parses_microphone_control_commands() {
+        assert_eq!(parse_console_command(" mute "), ConsoleCommand::Mute);
+        assert_eq!(parse_console_command("U"), ConsoleCommand::Unmute);
+        assert_eq!(parse_console_command("Toggle"), ConsoleCommand::Toggle);
+        assert_eq!(parse_console_command("s"), ConsoleCommand::Status);
+        assert_eq!(parse_console_command("?"), ConsoleCommand::Help);
+        assert_eq!(parse_console_command("exit"), ConsoleCommand::Quit);
+        assert_eq!(
+            parse_console_command("unexpected"),
+            ConsoleCommand::Unknown("unexpected".to_string())
+        );
+    }
 
     #[test]
     fn enables_software_voice_processing_defaults() {

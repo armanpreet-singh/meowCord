@@ -2,18 +2,19 @@
 
 **Last reviewed:** 2026-12-05  
 **Current phase:** Phase 0, Windows technical validation  
-**Current task:** P0.3.2, explicit Windows voice-processing configuration and diagnostics  
-**Overall status:** PR #1 and PR #2 are merged; their Windows CI gates passed. P0.3.2 is implemented on a new branch and awaits fresh Windows CI. Physical Windows GUI and audio acceptance remain outstanding.
+**Current task:** P0.3.3, interactive local microphone mute/unmute controls  
+**Overall status:** PRs #1, #2 and #3 are merged and their Windows build gates passed. PR #4 contains P0.3.3 and its Windows workflow is running. Physical Windows GUI and audio acceptance remain outstanding.
 
 ## 1. Repository checkpoint
 
 - Repository: https://github.com/armanpreet-singh/meowCord
 - Default branch: `main`
 - PR #1 merged as `00a9f7db4f61fef09884c81eb2ede4d0fba119b4`.
-- PR #2 merged as `73e030cd0541f0622d1c03307a81a37f85afd167` on 2026-12-05 09:47:49 UTC.
-- PR #2 final Windows workflow [47505203409](https://github.com/armanpreet-singh/meowCord/actions/runs/47505203409) passed Format, Check, Test, Clippy and Release link.
-- Active development branch: `feature/livekit-voice-processing-config`.
-- PR [#3, configure Windows voice processing](https://github.com/armanpreet-singh/meowCord/pull/3) is open against `main`.
+- PR #2 merged as `73e030cd0541f0622d1c03307a81a37f85afd167`.
+- PR #3 merged as `e51d328882af5a0ad1e42d4f35aa0c37ddcd662c` on 2026-12-05 10:04:37 UTC.
+- PR #3 final Windows workflow [47506461183](https://github.com/armanpreet-singh/meowCord/actions/runs/47506461183) passed Format, Check, Test, Clippy and Release link.
+- Active development branch: `feature/livekit-microphone-mute-controls`.
+- PR [#4, interactive microphone mute controls](https://github.com/armanpreet-singh/meowCord/pull/4) is open against `main`.
 - The original README and `GPT_new-session.txt` remain preserved.
 - No production app, production Cargo workspace or backend exists yet.
 
@@ -54,7 +55,7 @@ The handoff is the current verified state, the roadmap is future work, and the c
 - `--list-devices` enumerates microphone and speaker devices.
 - `--join` reads `LIVEKIT_URL` and short-lived `LIVEKIT_TOKEN` from environment variables.
 - Optional input/output device selection is supported by device ID.
-- Initializes `PlatformAudio`, publishes a microphone track, enables remote auto-subscription, reports room and track lifecycle events, and closes on Ctrl+C.
+- Initializes `PlatformAudio`, publishes a microphone track, enables remote auto-subscription, reports room and track lifecycle events, and closes on Ctrl+C or console quit.
 - PlatformAudio provides the native WebRTC audio-device path for microphone capture and subscribed remote speaker playout.
 - Windows linker flags for MSVC are recorded in the root Cargo config.
 - Merged PR #1 LiveKit run [47503047453](https://github.com/armanpreet-singh/meowCord/actions/runs/47503047453) passed Format, Check, Test, Clippy and Release link.
@@ -69,29 +70,43 @@ The handoff is the current verified state, the roadmap is future work, and the c
 - Suppresses raw room-event payloads from logs so refreshed tokens and user data are not dumped.
 - README distinguishes subscription event delivery from proof of audible output.
 
-## 4. Current task: P0.3.2 voice processing
+### P0.3.2, Windows voice-processing configuration
 
-**Branch:** `feature/livekit-voice-processing-config`  
-**Code commits:** `3828d830061338aea5e1dcfc851c31aa246b9dbc` and `19ff9d67867d2a699858d3778a1b720c0bf06abb`.
+- Merged PR #3: https://github.com/armanpreet-singh/meowCord/pull/3
+- Merge commit: `e51d328882af5a0ad1e42d4f35aa0c37ddcd662c`.
+- Final Windows workflow [47506461183](https://github.com/armanpreet-singh/meowCord/actions/runs/47506461183) passed Format, Check, Test, Clippy and Release link.
+- Explicit AEC, NS and AGC options are configured before room connection.
+- Hardware processing preference is disabled for Windows desktop, selecting the SDK-documented WebRTC software APM path.
+- Hardware availability is printed as capability diagnostics only, not proof of acoustic quality.
+- README includes manual acoustic verification steps.
+
+## 4. Current task: P0.3.3 interactive microphone mute controls
+
+**Branch:** `feature/livekit-microphone-mute-controls`
+
+Implementation commits:
+- `26d37a6885088cf99ea697c5064f6012cc4be59b`: console command parser, background stdin reader and LiveKit microphone mute controls.
+- `84607d27a14bb25b68c513a0a316ed8975f19b0c`: enable Tokio `sync` feature for the command channel.
+- `63467eae966ead7c2e4bd21ad3db5318f29ed063`: consolidate parser test imports.
+- `482627fea1c2b0c6b328148466ff28eb025377e3`: document console commands and mute acceptance tests.
+- `7b49d2854adf99fda019598a1885184c3ce6ec7f`: roadmap status update.
+- `78092f9b3ad4eb5b2e8e6bd06a7b0a790b745dce`: changelog update.
+- `f2194f50baa86044c73d03a6f502313ef12a4126`: rustfmt-friendly test import layout and PR #4 head.
 
 Changes in `poc/livekit-windows/src/main.rs`:
-- Defines explicit `AudioProcessingOptions`: AEC enabled, NS enabled, AGC enabled, hardware processing preference disabled.
-- Applies the configuration immediately after `PlatformAudio::new()` and before room connection.
-- Applies the same setup in `--list-devices` to expose capability information during device checks.
-- Prints the selected configuration and hardware AEC/NS/AGC availability.
-- Adds a unit test asserting the explicit voice-processing options.
+- Adds commands `mute`/`m`, `unmute`/`u`, `toggle`/`t`, `status`/`s`, `help`/`h`, and `quit`/`q`.
+- Uses LiveKit `LocalAudioTrack::mute()`, `unmute()` and `is_muted()` methods from the pinned v0.12.2 SDK.
+- Reads stdin on a dedicated standard thread and sends lines through a Tokio unbounded channel.
+- Handles commands in the same `tokio::select!` loop as LiveKit room events and Ctrl+C.
+- EOF on console input requests a clean disconnect.
+- Adds parser unit coverage for accepted aliases, whitespace/case handling and unknown commands.
+- The existing room lifecycle, voice-processing and audio-device behavior is retained.
 
-The pinned LiveKit v0.12.2 source documents desktop audio processing as WebRTC software APM and the hardware preference as ignored on desktop. Capability output is diagnostic only; it does not prove that an acoustic effect is working or that call quality is good.
+README updates in `poc/livekit-windows/README.md` explain the command list and add manual two-client mute propagation, unmute, status and quit checks.
 
-Documentation change:
-- `poc/livekit-windows/README.md` now explains the audio-processing defaults and adds manual AEC/NS/AGC test steps.
-- `ROADMAP.md` marks P0.3.1 done and P0.3.2 in progress.
-- `CHANGELOG.md` records the new configuration.
-- This handoff is being refreshed for P0.3.2.
+**Pull request:** [#4, interactive microphone mute controls](https://github.com/armanpreet-singh/meowCord/pull/4). Current PR head: `f2194f50baa86044c73d03a6f502313ef12a4126`.
 
-**Pull request:** [#3, configure Windows voice processing](https://github.com/armanpreet-singh/meowCord/pull/3). Initial PR head: `565d7ec7804f6cee439f83895f713adc8c05504a`.
-
-**Validation:** Windows run [47506296792](https://github.com/armanpreet-singh/meowCord/actions/runs/47506296792) was triggered on the initial PR head and is in progress. Verify Format, Check, Test, Clippy and Release link on the final PR head after the handoff update. Do not mark the new code validated until all steps pass.
+**Validation:** Windows run [47507831392](https://github.com/armanpreet-singh/meowCord/actions/runs/47507831392) is running on this exact head. The runner is installing Rust; Format, Check, Test, Clippy and Release link are pending. Do not claim mute propagation works over the network until the physical two-client acceptance test is performed.
 
 ## 5. Current acceptance status
 
@@ -100,32 +115,34 @@ Documentation change:
 | P0.2 Windows Format/Check/Test/Clippy/Release | Pass |
 | P0.3 Windows Format/Check/Test/Clippy/Release link | Pass |
 | P0.3.1 Windows Format/Check/Test/Clippy/Release link | Pass |
-| P0.3.2 voice-processing source | Implemented; new Windows CI pending |
+| P0.3.2 Windows Format/Check/Test/Clippy/Release link | Pass |
+| P0.3.3 console command parser and controls | Implemented; run 47507831392 is installing Rust, all test steps pending |
 | Manual Slint desktop launch and interaction | Not run |
 | Physical microphone/speaker enumeration | Not run |
 | Mic capture and remote speaker output | Not run |
 | Two-client bidirectional audio | Not run |
+| Two-client mute/unmute propagation | Not run |
 | AEC acoustic echo test | Not run |
 | NS/AGC repeatable input test | Not run |
 | Reconnect and resource cleanup on devices | Not run |
 | Performance measurement | Not run |
 | Full dependency license audit | Not run |
 
-GitHub Actions can validate source, tests, lint and release linking on a Windows runner. It cannot prove physical-device operation, acoustic quality or human-audible output. These manual tests remain mandatory.
+GitHub Actions can validate source, tests, lint and release linking on a Windows runner. It cannot prove physical-device operation, acoustic quality, mute propagation between real clients or human-audible output. These manual tests remain mandatory.
 
 ## 6. Remaining blockers
 
-1. Complete P0.3.2 Windows PR checks.
+1. Complete PR #4 Windows checks on the latest head SHA: Format, Check, Test, Clippy and Release link.
 2. Arrange physical Windows testing for the Slint UI and LiveKit audio path.
 3. Record Windows version, hardware and repeatable device/audio test outcomes.
-4. Verify two-client audio, echo behavior, noise suppression, gain consistency and disconnect/reconnect cleanup.
+4. Verify two-client audio, mute/unmute propagation, echo behavior, noise suppression, gain consistency and disconnect/reconnect cleanup.
 5. Choose and document the Slint license route before distributing binaries.
 6. Run a complete transitive dependency and native-component license audit against a real lockfile before release.
 7. Keep P0.4 and production Phase 1 blocked until the Phase 0 acceptance checklist in `ROADMAP.md` passes.
 
 ## 7. Exact next actions
 
-1. Verify all Windows LiveKit checks on PR #3's final head: Format, Check, Test, Clippy and Release link.
+1. Verify Windows LiveKit checks on PR #4's latest head: Format, Check, Test, Clippy and Release link.
 2. Fix any failures and update all three project records.
 3. Merge only when required checks pass, then verify the merge commit.
 4. Arrange and perform the physical Windows GUI/audio acceptance tests.
