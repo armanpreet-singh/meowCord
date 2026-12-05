@@ -66,8 +66,12 @@ The handoff is the verified current state, the roadmap describes remaining work,
 - Procedure: `docs/DEPENDENCY_LICENSE_AUDIT.md`.
 - Workflow: `.github/workflows/dependency-license-inventory.yml`.
 - Resolves all Cargo features for the two isolated PoCs, records package versions/sources/license metadata, checks declared license-file presence, and emits Markdown/CSV plus exact Cargo.lock snapshots.
-- Temporarily generated lockfiles are copied to the report output and removed from the checkout; pre-existing lockfiles are preserved unchanged.
-- This is an inventory, not SPDX validation or a legal compatibility verdict. Source license text, bundled native/WebRTC components, notices, stable committed lockfiles and the Slint license route require separate review.
+- PR #13 inventory run [47528058217](https://github.com/armanpreet-singh/meowCord/actions/runs/47528058217) passed script syntax validation, generated both inventories and uploaded artifact [15936002007](https://github.com/armanpreet-singh/meowCord/actions/runs/47528058217).
+- The report contains 527 Slint package entries and 312 LiveKit package entries. 526 Slint and 311 LiveKit entries declare Cargo SPDX expressions. The two undeclared entries are the two repo-owned PoC root packages; all 837 third-party package entries have declared Cargo license metadata. No license-file-only declarations or missing declared license files were reported.
+- Temporary Slint Cargo.lock SHA-256: `2269B55FD073B8F830B0ED881073B7CE06E8422F9F009BDA9FF19BFAA1A041D3`.
+- Temporary LiveKit Cargo.lock SHA-256: `5365DC0E0AA5E1B46991889288A449504595142D7EE2949E2918A0BD72ABE1FB`.
+- The artifact includes both lockfile snapshots and expires 2026-12-19. Temporarily generated lockfiles are removed from the checkout; pre-existing lockfiles are preserved unchanged.
+- This is an inventory, not SPDX validation or a legal compatibility verdict. Cargo metadata declarations may be inaccurate. Source license text, bundled native/WebRTC components, notices, stable committed lockfiles and the Slint license route require separate review.
 
 ### P0.5, local Windows Phase 0 acceptance evidence collector
 
