@@ -42,6 +42,8 @@ The format is based on Keep a Changelog. No versioned release has been published
 
 ### Validation
 
+- PR [#10](https://github.com/armanpreet-singh/meowCord/pull/10) first exact-head Slint Windows run [47521573453](https://github.com/armanpreet-singh/meowCord/actions/runs/47521573453) passed Format, Check and all 6 tests but failed Clippy on `clippy::collapsible_if`; commit `8007e4b3f62b8e64deefa910c431e6a8684581cd` applies the let-chain correction. Validation on the updated PR head is pending.
+
 - Slint + Tokio Windows CI run [47501246155](https://github.com/armanpreet-singh/meowCord/actions/runs/47501246155) passed formatting, compile check, tests, Clippy and release build.
 - LiveKit Windows push run [47502010433](https://github.com/armanpreet-singh/meowCord/actions/runs/47502010433) passed formatting, compile check, tests and Clippy; the release-link step was still running at the last recorded check.
 - Final PR #1 validation runs [47503047453](https://github.com/armanpreet-singh/meowCord/actions/runs/47503047453) (LiveKit) and [47503047456](https://github.com/armanpreet-singh/meowCord/actions/runs/47503047456) (Slint + Tokio) both passed all workflow steps, including release link/build.
