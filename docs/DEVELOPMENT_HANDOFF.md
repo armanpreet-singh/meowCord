@@ -2,8 +2,8 @@
 
 **Last reviewed:** 2026-12-05  
 **Current phase:** Phase 0, Windows technical validation  
-**Current task:** P0.3.8, Windows CLI smoke coverage for LiveKit environment preflight  
-**Overall status:** PRs #1 through #8 are merged. PR #8 merged as `a256958be12a16e234c2fb1afacf4f79799df20a`; final Windows run [47515921347](https://github.com/armanpreet-singh/meowCord/actions/runs/47515921347) passed Format, Check, Test, Clippy and Release link. PR [#9, LiveKit environment preflight CLI smoke test](https://github.com/armanpreet-singh/meowCord/pull/9) is open. Its latest run exposed a smoke-harness environment-removal defect; commit `5c8039b` fixes it and fresh Windows validation is pending. Physical Windows GUI and audio acceptance remain outstanding.
+**Current task:** P0.2.1, guard Slint + Tokio task lifecycle against stale completion events  
+**Overall status:** PRs #1 through #9 are merged. PR #9 merged as `2de9eccf6916493e20e33bc72940bd5df0e30ed4`; final Windows run [47520171582](https://github.com/armanpreet-singh/meowCord/actions/runs/47520171582) passed Format, Check, Test, executable build, all 12 process-level smoke cases, Clippy and Release link. PR #10 adds Slint task lifecycle guards and regression tests; Windows validation is pending. Physical Windows GUI and audio acceptance remain outstanding.
 
 ## 1. Repository checkpoint
 
@@ -228,7 +228,7 @@ Windows CI proves source formatting, compilation, tests, lint and release linkin
 1. Complete P0.2.1 Windows Format, Check, Test, Clippy and Release build on the final PR #10 head.
 2. Merge PR #10 only after all checks pass and record its merge commit.
 3. Run the local P0.3.8 process smoke script on the target Windows development machine.
-3. Run the manual P0.3.6 publish-denied-token test.
+4. Run the manual P0.3.6 publish-denied-token test.
 4. Arrange physical Windows testing of the Slint UI and LiveKit audio path.
 5. Verify device enumeration, two-client audio, microphone mute, local speaker mute and publisher mute preservation.
 6. Verify terminal disconnect, reconnect, device removal and actual audio-handle release on Windows.
