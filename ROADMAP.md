@@ -1,7 +1,7 @@
 # meowCord Roadmap
 
 **Last reviewed:** 2026-12-05  
-**Current active task:** P0.8, capture dependency license and notice source evidence
+**Current active task:** P0.9, inventory native build and link signals
 **Status:** Working roadmap. Items marked planned are targets, not claims of implementation.
 
 ## Product direction
@@ -39,7 +39,8 @@ The repository currently contains isolated proof-of-concepts, not a complete end
 | P0.5 | Add a local Windows Phase 0 acceptance evidence collector | Done (tool/CI) | PR [#12](https://github.com/armanpreet-singh/meowCord/pull/12) merged as `b2581e64668f1250ddd95285b20553e66d15337b`. Final-head Slint run [47526017561](https://github.com/armanpreet-singh/meowCord/actions/runs/47526017561) and LiveKit run [47526017559](https://github.com/armanpreet-singh/meowCord/actions/runs/47526017559) passed all steps, including PowerShell syntax validation. The collector is ready for host use; physical GUI/audio results remain pending under P0.2/P0.3. |
 | P0.6 | Generate a complete Cargo dependency license inventory for both Windows PoCs | Inventory complete; legal review open | PR #13 merged as `2e11654c6a66bbb5deb5a3710f19a4a5bfe50d7b`. The final-head inventory [47528342768](https://github.com/armanpreet-singh/meowCord/actions/runs/47528342768) resolved 527 Slint and 312 LiveKit package entries; all 837 third-party entries declare Cargo license metadata. The two undeclared entries are the repo-owned PoC roots. SPDX syntax/source-text checks, bundled native notices, compatibility review and the Slint license route remain human review gates. |
 | P0.7 | Commit exact PoC dependency lockfiles and enforce locked builds | Done | PR [#14](https://github.com/armanpreet-singh/meowCord/pull/14) merged as `53ba705673d3a45d9984edf9594a3f8d7612bf45`. Final-head Windows Slint run [47530328950](https://github.com/armanpreet-singh/meowCord/actions/runs/47530328950), LiveKit run [47530328880](https://github.com/armanpreet-singh/meowCord/actions/runs/47530328880), and dependency inventory run [47530328859](https://github.com/armanpreet-singh/meowCord/actions/runs/47530328859) all passed with `--locked`. |
-| P0.8 | Preserve package license and notice source-file evidence for human review | In progress | Extend the inventory to copy common package-root license/notice files and in-package `license_file` declarations, record package/path/size/SHA-256 metadata, and verify the copied evidence on Windows CI. This supports, but does not replace, source-text review, SPDX validation, compatibility analysis, bundled native/WebRTC review or the Slint license decision. |
+| P0.8 | Preserve package license and notice source-file evidence for human review | Done (source artifacts captured; human review open) | PR [#15](https://github.com/armanpreet-singh/meowCord/pull/15) merged as `93f3064d256035097e4f02f1675e1979f5a67277`. Exact-head Windows inventory run [47532241505](https://github.com/armanpreet-singh/meowCord/actions/runs/47532241505) and LiveKit run [47532241436](https://github.com/armanpreet-singh/meowCord/actions/runs/47532241436) passed. The artifact contains 1,336 candidate license/notice files: 825 Slint + Tokio and 511 LiveKit. Source completeness, SPDX validity/compatibility, native/WebRTC redistribution review and Slint licensing remain human review gates. |
+| P0.9 | Inventory native build and link dependency signals | In progress | Extend Cargo metadata inventory with `links`, `custom-build` targets, native crate types and resolved features. Export and validate `native-build-footprint.csv` on Windows CI. This is a prioritization aid, not proof of which native binaries are linked or shipped; inspect actual Windows outputs and bundled notices separately. |
 
 ### Phase 0 exit criteria
 
