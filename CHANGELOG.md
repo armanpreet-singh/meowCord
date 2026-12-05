@@ -1,0 +1,38 @@
+# Changelog
+
+All notable repository changes are recorded here. This file tracks changes that have actually landed on a development branch; it does not imply that a proof-of-concept is production-ready or released.
+
+The format is based on Keep a Changelog. No versioned release has been published yet.
+
+## [Unreleased]
+
+### Added
+
+- Added the Phase 0 technology evaluation at `docs/architecture/TECHNOLOGY_EVALUATION.md`, including the proposed Rust/Slint/Tokio/LiveKit stack, platform constraints, licensing considerations and validation gates.
+- Added `docs/DEVELOPMENT_HANDOFF.md` to preserve the exact development checkpoint, known blockers, branch and CI state, and next engineering action.
+- Added an isolated Slint + Tokio Windows proof-of-concept under `poc/slint-tokio-windows/`. It demonstrates a native window, asynchronous work, cancellation, UI event-loop result dispatch and graceful runtime shutdown.
+- Added the Slint + Tokio Windows GitHub Actions workflow at `.github/workflows/slint-tokio-poc.yml`.
+- Added an isolated LiveKit Windows audio proof-of-concept under `poc/livekit-windows/`, including device enumeration, optional device selection, microphone-track publishing, room event monitoring and Ctrl+C shutdown.
+- Added the root `.cargo/config.toml` Windows MSVC linker flags required by the pinned LiveKit SDK release.
+- Added the LiveKit Windows GitHub Actions workflow at `.github/workflows/livekit-windows-poc.yml`.
+- Added this project roadmap and changelog so implementation state, planned work and historical changes have separate sources of truth.
+
+### Changed
+
+- Pinned the Slint proof-of-concept to the published Slint and slint-build 1.19.1 crates after the earlier 1.20.0 dependency could not be resolved from the registry used by CI.
+- Pinned the LiveKit Rust client proof-of-concept to the published 0.12.2 release.
+- Updated the LiveKit PoC's missing-environment-variable error path to return typed errors rather than string errors.
+
+### Validation
+
+- Slint + Tokio Windows CI run [47501246155](https://github.com/armanpreet-singh/meowCord/actions/runs/47501246155) passed formatting, compile check, tests, Clippy and release build.
+- LiveKit Windows push run [47502010433](https://github.com/armanpreet-singh/meowCord/actions/runs/47502010433) passed formatting, compile check, tests and Clippy; the release-link step was still running at the last recorded check.
+- Pull request #1 validation runs [47502599434](https://github.com/armanpreet-singh/meowCord/actions/runs/47502599434) and [47502599440](https://github.com/armanpreet-singh/meowCord/actions/runs/47502599440) had passed formatting and were still in progress at the last recorded check.
+- Manual Windows GUI interaction, physical audio-device testing, two-client communication, performance measurement and full dependency-license audit remain outstanding.
+
+### Notes
+
+- These changes add validation tools and project documentation, not a complete end-user voice chat application.
+- The original `README.md` and `GPT_new-session.txt` are preserved.
+- No API keys, API secrets or LiveKit tokens are committed.
+- Slint distribution licensing remains a decision to resolve before publishing binaries.
