@@ -33,7 +33,7 @@
 - PR #10 final PR-head Slint Windows run [47522851548](https://github.com/armanpreet-singh/meowCord/actions/runs/47522851548) passed Format, Check, Test (6 tests), Clippy and Release build.
 - PR #10 final PR-head LiveKit Windows run [47522851528](https://github.com/armanpreet-singh/meowCord/actions/runs/47522851528) passed Format, Check, Test, debug executable build, all 12 process-level environment smoke cases, Clippy and Release link.
 - Current feature branch: `feature/poc-cargo-lockfiles`.
-- PRs #7 through #12 are merged; P0.2.1 is complete and P0.5 tooling is CI-validated. Physical Windows acceptance under P0.2 and P0.3 remains the blocker before P0.4.
+- PRs #7 through #13 are merged; P0.2.1, P0.5 tooling and P0.6 inventory tooling are complete at the software/evidence-collection level. Physical Windows acceptance under P0.2/P0.3 still blocks P0.4; license source-text/native-component review and the Slint licensing choice still block distribution.
 - The original `README.md` and `GPT_new-session.txt` remain preserved.
 - The repository still contains isolated PoCs, not a complete production desktop application, production Cargo workspace or backend.
 
@@ -254,7 +254,8 @@ The change prevents a delayed completion callback from an older task from overwr
 | P0.3.7 required LiveKit environment preflight | Merged in PR #8; final Windows CI run 47515921347 passed all five gates; physical device acceptance outstanding |
 | P0.3.8 LiveKit environment preflight process smoke test | Complete, PR #9 merged; final Windows run 47520171582 passed all checks including the 12-case smoke test |
 | P0.5 local Windows Phase 0 acceptance collector | Done as tooling; PR #12 merged and both final-head Windows workflows passed. Physical execution by the project owner is still required for GUI/audio evidence. |
-| P0.6 Cargo dependency license inventory tooling | In progress on the current feature branch; workflow will publish package metadata and lockfile snapshots. Human license/native-component review remains pending. |
+| P0.6 Cargo dependency license inventory tooling | Inventory tooling complete; 839 package entries reported and all 837 third-party entries declare Cargo license metadata. Human source-text/native-component and compatibility review remains open. |
+| P0.7 committed Cargo lockfiles and locked CI | In progress on the current feature branch; both files match the inventory artifact hashes, and CI/README/acceptance commands now use `--locked`. |
 | Device removal/reconnect testing | Not run |
 | Performance measurement | Not run |
 | Full transitive dependency/native-component license audit | Not run |
