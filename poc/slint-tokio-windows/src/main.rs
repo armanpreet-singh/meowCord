@@ -3,8 +3,8 @@ use std::{
     error::Error,
     rc::Rc,
     sync::{
-        atomic::{AtomicU64, Ordering},
         Arc,
+        atomic::{AtomicU64, Ordering},
     },
     time::Duration,
 };
@@ -133,7 +133,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 
 #[cfg(test)]
 mod tests {
-    use super::{build_runtime, TaskLifecycle};
+    use super::{TaskLifecycle, build_runtime};
 
     #[test]
     fn creates_a_tokio_runtime_and_runs_async_work() {
