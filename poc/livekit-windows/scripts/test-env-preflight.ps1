@@ -27,7 +27,9 @@ function Set-ProcessEnvironmentVariable {
     )
 
     if ($Remove) {
-        [Environment]::SetEnvironmentVariable($Name, $null, "Process")
+        # Remove through PowerShell's process environment provider. Setting a
+        # variable to $null can be surfaced as an empty value to child processes.
+        Remove-Item -LiteralPath "Env:$Name" -ErrorAction SilentlyContinue
     }
     else {
         [Environment]::SetEnvironmentVariable($Name, $Value, "Process")
