@@ -155,7 +155,7 @@ Local Cargo commands remain NOT RUN because this session has no local Rust toolc
 ## 10. Environment
 
 - Repository baseline has no root `rust-toolchain.toml`, `Cargo.toml`, or `Cargo.lock`; the isolated PoC has its own manifest under `poc/slint-tokio-windows/`.
-- Current reviewed Slint upstream manifest: version 1.20.0, Rust 1.95 MSRV (source: https://github.com/slint-ui/slint/blob/master/Cargo.toml).
+- Current Slint upstream `master` manifest reviewed: version 1.20.0, Rust 1.95 MSRV. The PoC is pinned to published Slint and slint-build 1.19.1, which docs.rs reports with Rust 1.95 MSRV (sources: https://github.com/slint-ui/slint/blob/master/Cargo.toml and https://docs.rs/crate/slint/1.19.1).
 - Current reviewed LiveKit Rust client crate manifest: version 0.12.2; Tokio required; native default feature; upstream linker flags required (source: https://github.com/livekit/rust-sdks).
 - GitHub Actions runner successfully installed Rust 1.95.0 for `x86_64-pc-windows-msvc`; the first format check failed and subsequent runs are pending. Manual Windows GUI test remains not run.
 - No credentials or secrets are stored in this handoff.
