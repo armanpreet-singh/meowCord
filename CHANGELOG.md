@@ -8,7 +8,6 @@ The format is based on Keep a Changelog. No versioned release has been published
 
 ### Added
 - Added a local Windows Phase 0 acceptance collector at `scripts/windows/Invoke-Phase0Acceptance.ps1` and its procedure at `docs/WINDOWS_PHASE0_ACCEPTANCE.md`. It captures build logs and host results, launches the Slint GUI for manual checks, enumerates LiveKit devices and prompts for physical audio acceptance without reading or recording LiveKit credentials.
-
 - Added local remote-speaker mute controls to the LiveKit Windows PoC: `speaker-mute`, `speaker-unmute` and `speaker-toggle`. The implementation tracks subscribed remote audio tracks and preserves the publisher's own mute state.
 - Added terminal room-disconnect handling: exits the LiveKit session loop on `RoomEvent::Disconnected`, clears retained remote audio tracks, and waits for SDK event-stream closure before dropping local audio handles.
 - Added failure-path cleanup when microphone publication is rejected after joining a room: close the connected room or wait for SDK-owned teardown before dropping microphone and PlatformAudio handles; preserve the publication error and log cleanup errors separately.
