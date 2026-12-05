@@ -3,7 +3,7 @@
 **Last reviewed:** 2026-12-05  
 **Current phase:** Phase 0, Windows technical validation  
 **Current task:** P0.3.4, local remote-speaker mute/unmute controls  
-**Overall status:** PRs #1 through #4 are merged. PR #4's final Windows run [47508047432](https://github.com/armanpreet-singh/meowCord/actions/runs/47508047432) had passed Format, Check and Test; Clippy and Release link were pending at the last inspection. PR #5 is open with P0.3.4; its Windows workflow has started. Physical Windows GUI and audio acceptance remain outstanding.
+**Overall status:** PRs #1 through #4 are merged. PR #4's final Windows workflow status is still not fully confirmed. PR #5 is open with P0.3.4; an initial formatting-only failure was corrected and the latest Windows validation is running on the updated code head. Physical Windows GUI and audio acceptance remain outstanding.
 
 ## 1. Repository checkpoint
 
@@ -103,6 +103,8 @@ Current code commits:
 - `addffb8b3ecc916c1711865363d464b1788b479b`: roadmap update.
 - `019c2435833a0a018ff96952f6b4561bae4c6887`: initial changelog update.
 - `b22fbc57b68e22e7f81888121fa21b33cdbfbb77`: changelog update for mute-policy tests and CI hardening.
+- `a87d4dc1d36eb037ae4e5d79ab6415edbecd4772`: update project records with PR #5 and its initial CI run.
+- `1367d925b8e1f0a85b41566c73121b2bbfdf4573`: correct rustfmt formatting in the speaker-unmute parser test.
 - `d53d20d3c2ac0286be5d183882b0799a84d5aa55`: handoff checkpoint refresh.
 - `b22fbc57b68e22e7f81888121fa21b33cdbfbb77`: changelog update for mute-policy tests and CI hardening.
 
@@ -127,7 +129,7 @@ CI workflow changes in `.github/workflows/livekit-windows-poc.yml`:
 
 **Pull request:** [#5, local speaker mute controls](https://github.com/armanpreet-singh/meowCord/pull/5), targeting `main`. Current PR head: `65222c6f99304b4cc4720b96139d8bc7e06aaf39`.
 
-**Validation:** Windows run [47508587777](https://github.com/armanpreet-singh/meowCord/actions/runs/47508587777) has started on this exact PR head. At last inspection, the job was checking out the repository; Rust installation and Format, Check, Test, Clippy and Release link were pending. The local speaker mute behavior and preservation of publisher mute state also require two real Windows clients for manual verification.
+**Validation:** the first PR run [47508587777](https://github.com/armanpreet-singh/meowCord/actions/runs/47508587777) failed at Format only because one parser-test assertion needed rustfmt line wrapping. This was corrected in commit `1367d925b8e1f0a85b41566c73121b2bbfdf4573`. The latest Windows run [47508707334](https://github.com/armanpreet-singh/meowCord/actions/runs/47508707334) is running on the corrected code head `1367d925b8e1f0a85b41566c73121b2bbfdf4573`; the runner is checking out the repository and later steps are pending. The local speaker mute behavior and preservation of publisher mute state also require two real Windows clients for manual verification.
 
 ## 5. Current acceptance status
 
