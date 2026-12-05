@@ -3,7 +3,7 @@
 **Last reviewed:** 2026-12-05  
 **Current phase:** Phase 0, Windows technical validation  
 **Current task:** P0.3.5, terminal LiveKit room-disconnect cleanup  
-**Overall status:** PRs #1 through #5 are merged. PR #5's final Windows workflow passed all gates. P0.3.5 is implemented on a fresh feature branch and awaits its PR CI. Physical Windows GUI and audio acceptance remain outstanding.
+**Overall status:** PRs #1 through #5 are merged. PR #5's final Windows workflow passed all gates. PR #6 contains P0.3.5 and its Windows workflow has been queued on the initial PR head. Physical Windows GUI and audio acceptance remain outstanding.
 
 ## 1. Repository checkpoint
 
@@ -18,7 +18,7 @@
 - PR #4 final Windows run [47508047432](https://github.com/armanpreet-singh/meowCord/actions/runs/47508047432) passed Format, Check, Test, Clippy and Release link.
 - PR #5 final Windows run [47510454573](https://github.com/armanpreet-singh/meowCord/actions/runs/47510454573) passed Format, Check, Test, Clippy and Release link.
 - Active development branch: `feature/livekit-terminal-disconnect-cleanup`.
-- Next pull request: PR #6 to `main`.
+- PR [#6, terminal LiveKit disconnect cleanup](https://github.com/armanpreet-singh/meowCord/pull/6) is open against `main`.
 - The original `README.md` and `GPT_new-session.txt` remain preserved.
 - The repository still contains isolated PoCs, not a complete production desktop application, production Cargo workspace or backend.
 
@@ -108,7 +108,8 @@ Implementation commits:
 - `ac295b7d2c33a0d0b3bd9f661cdc5c1b4e577e10`: document terminal disconnect behavior and manual acceptance.
 - `22491bbffd3b6f85de7d0c5b4edec60700f5f665`: update P0.3.3/P0.3.4 status and add P0.3.5 to roadmap.
 - `9dec3e90b9c9ec6b870c85530939e8be969d8d9c`: changelog update for P0.3.5 and final PR #5 CI evidence.
-- The handoff update is the next commit on this branch.
+- `b826e63f3b3340fdde117aeada19ab5962c21cf4`: refresh this handoff and open PR #6.
+- PR #6 initial Windows run [47511936334](https://github.com/armanpreet-singh/meowCord/actions/runs/47511936334) is queued on head `b826e63f3b3340fdde117aeada19ab5962c21cf4`.
 
 Changes in `poc/livekit-windows/src/main.rs`:
 - Detects `RoomEvent::Disconnected` as a terminal session event.
@@ -122,7 +123,9 @@ README:
 - Explains how terminal disconnect differs from temporary Reconnecting/Reconnected events.
 - Adds manual checks for server/remote disconnect and audio-handle release.
 
-**Validation:** P0.3.5 has not yet passed Windows CI. Open PR #6 and verify Format, Check, Test, Clippy and Release link on the exact final PR head. CI does not prove real device release; disconnect cleanup still requires a physical Windows acceptance test.
+**Pull request:** [#6, terminal LiveKit disconnect cleanup](https://github.com/armanpreet-singh/meowCord/pull/6), targeting `main`. Initial PR-head commit: `b826e63f3b3340fdde117aeada19ab5962c21cf4`.
+
+**Validation:** Windows run [47511936334](https://github.com/armanpreet-singh/meowCord/actions/runs/47511936334) is queued on this initial PR head. Verify Format, Check, Test, Clippy and Release link on the final PR head after the project-record updates. CI does not prove real device release; disconnect cleanup still requires a physical Windows acceptance test.
 
 ## 5. Current acceptance status
 
@@ -162,8 +165,7 @@ Windows CI proves source formatting, compilation, tests, lint and release linkin
 
 ## 7. Exact next actions
 
-1. Open PR #6 from `feature/livekit-terminal-disconnect-cleanup` to `main`.
-2. Verify Format, Check, Test, Clippy and Release link on the latest PR #6 head.
+1. Verify Format, Check, Test, Clippy and Release link on the latest PR #6 head.
 3. Fix any failures and keep all three project records synchronized.
 4. Merge only after every required check passes, then verify the merge commit.
 5. Arrange and perform the physical Windows GUI/audio acceptance tests.
