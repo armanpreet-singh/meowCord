@@ -286,6 +286,8 @@ if ($null -ne $livekitReleaseExe -and (Test-Path -LiteralPath $livekitReleaseExe
         Read-ManualCheck -Name "LiveKit bidirectional two-client audio" -Instruction "Using two independent clients in the same room, confirm both participants can actually hear one another."
         Read-ManualCheck -Name "LiveKit microphone mute and unmute" -Instruction "Mute and unmute each publisher and confirm the remote participant hears the expected change."
         Read-ManualCheck -Name "LiveKit local speaker mute policy" -Instruction "Confirm speaker mute affects only the local listener and does not override a publisher-muted track."
+        Read-ManualCheck -Name "LiveKit AEC acoustic echo test" -Instruction "With two clients, compare speaker-to-microphone echo and confirm the enabled AEC reduces audible echo."
+        Read-ManualCheck -Name "LiveKit noise suppression and gain control test" -Instruction "Run repeatable quiet and noisy input checks; record observed noise suppression and level consistency without assuming configuration guarantees quality."
         Read-ManualCheck -Name "LiveKit disconnect, reconnect and device-removal cleanup" -Instruction "Exercise quit, Ctrl+C, remote disconnect, reconnect and device removal; check that audio resources are released."
         Read-ManualCheck -Name "LiveKit publish-denied token cleanup" -Instruction "Using a short-lived token without microphone publish permission, confirm publication failure tears down the room and preserves the original error."
     }
