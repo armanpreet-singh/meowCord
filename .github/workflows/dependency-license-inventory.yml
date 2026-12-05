@@ -36,6 +36,12 @@ jobs:
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@1.95.0
 
+      - name: Validate inventory script syntax
+        shell: pwsh
+        run: |
+          $scriptText = Get-Content -LiteralPath scripts/windows/Export-DependencyLicenseInventory.ps1 -Raw
+          [void][scriptblock]::Create($scriptText)
+
       - name: Generate dependency license inventory
         shell: pwsh
         run: |
