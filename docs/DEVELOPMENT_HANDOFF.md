@@ -91,7 +91,10 @@ Implementation commits:
 - `482627fea1c2b0c6b328148466ff28eb025377e3`: document console commands and mute acceptance tests.
 - `7b49d2854adf99fda019598a1885184c3ce6ec7f`: roadmap status update.
 - `78092f9b3ad4eb5b2e8e6bd06a7b0a790b745dce`: changelog update.
-- `f2194f50baa86044c73d03a6f502313ef12a4126`: rustfmt-friendly test import layout and PR #4 head.
+- `f2194f50baa86044c73d03a6f502313ef12a4126`: rustfmt-friendly test import layout.
+- `d080406e19bd9e82bf9c13c49efd4a394c6016b8`: add a 30-minute timeout to the LiveKit Windows validation job.
+- `d473965bd821acee1f3ec8099818dfeddfde2c21` and `d1c9f074aa5e77fb005ff2493399991ecff29d59`: record PR #4 scope and CI timeout in roadmap/changelog.
+- `6ebcfdc1639c1aae8689a3531b700e792110dc7e`: trigger the LiveKit Windows PR workflow when any of the three project records changes.
 
 Changes in `poc/livekit-windows/src/main.rs`:
 - Adds commands `mute`/`m`, `unmute`/`u`, `toggle`/`t`, `status`/`s`, `help`/`h`, and `quit`/`q`.
@@ -106,7 +109,7 @@ README updates in `poc/livekit-windows/README.md` explain the command list and a
 
 **Pull request:** [#4, interactive microphone mute controls](https://github.com/armanpreet-singh/meowCord/pull/4). Current PR head: `f2194f50baa86044c73d03a6f502313ef12a4126`.
 
-**Validation:** Windows run [47507831392](https://github.com/armanpreet-singh/meowCord/actions/runs/47507831392) is running on this exact head. The runner is installing Rust; Format, Check, Test, Clippy and Release link are pending. Do not claim mute propagation works over the network until the physical two-client acceptance test is performed.
+**Validation:** the first Windows run [47507831392](https://github.com/armanpreet-singh/meowCord/actions/runs/47507831392) started on the initial code head. Follow-up runs [47507868819](https://github.com/armanpreet-singh/meowCord/actions/runs/47507868819) and [47507879616](https://github.com/armanpreet-singh/meowCord/actions/runs/47507879616) were triggered by project-record updates. The workflow now also has a 30-minute limit and watches the three project records. A final-head run must pass Format, Check, Test, Clippy and Release link before merge. Do not claim mute propagation works over the network until the physical two-client acceptance test is performed.
 
 ## 5. Current acceptance status
 
