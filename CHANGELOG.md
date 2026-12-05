@@ -8,6 +8,8 @@ The format is based on Keep a Changelog. No versioned release has been published
 
 ### Added
 
+- Added interactive microphone mute/unmute controls to the LiveKit Windows PoC: `mute`, `unmute`, `toggle`, `status`, `help` and `quit`, with console input isolated on a dedicated thread and dispatched through a Tokio channel.
+- Added parser unit coverage for the console control commands.
 - Added explicit Windows desktop voice-processing configuration for echo cancellation (AEC), noise suppression (NS) and automatic gain control (AGC), plus hardware-capability diagnostics for both device-list and room-join commands.
 - Added explicit LiveKit room auto-subscription and typed diagnostics for remote audio track subscription/unsubscription, participant lifecycle and reconnect state changes.
 - Added log-safety behavior that omits sensitive or user-provided RoomEvent payloads, including refreshed room tokens.
@@ -33,7 +35,8 @@ The format is based on Keep a Changelog. No versioned release has been published
 - LiveKit Windows push run [47502010433](https://github.com/armanpreet-singh/meowCord/actions/runs/47502010433) passed formatting, compile check, tests and Clippy; the release-link step was still running at the last recorded check.
 - Final PR #1 validation runs [47503047453](https://github.com/armanpreet-singh/meowCord/actions/runs/47503047453) (LiveKit) and [47503047456](https://github.com/armanpreet-singh/meowCord/actions/runs/47503047456) (Slint + Tokio) both passed all workflow steps, including release link/build.
 - PR [#2](https://github.com/armanpreet-singh/meowCord/pull/2) merged as `73e030cd0541f0622d1c03307a81a37f85afd167`. Final Windows run [47505203409](https://github.com/armanpreet-singh/meowCord/actions/runs/47505203409) passed Format, Check, Test, Clippy and Release link.
-- P0.3.2 voice-processing configuration is committed on `feature/livekit-voice-processing-config`; its new Windows PR validation is pending.
+- PR [#3](https://github.com/armanpreet-singh/meowCord/pull/3) merged as `e51d328882af5a0ad1e42d4f35aa0c37ddcd662c`. Final Windows run [47506461183](https://github.com/armanpreet-singh/meowCord/actions/runs/47506461183) passed Format, Check, Test, Clippy and Release link.
+- P0.3.3 interactive microphone controls are implemented on `feature/livekit-microphone-mute-controls`; Windows validation is pending.
 - Manual Windows GUI interaction, physical audio-device testing, two-client communication, performance measurement and full dependency-license audit remain outstanding.
 
 ### Notes
