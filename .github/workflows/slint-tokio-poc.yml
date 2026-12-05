@@ -11,6 +11,7 @@ on:
   pull_request:
     paths:
       - "poc/slint-tokio-windows/**"
+      - "scripts/windows/Invoke-Phase0Acceptance.ps1"
       - ".github/workflows/slint-tokio-poc.yml"
   workflow_dispatch:
 
