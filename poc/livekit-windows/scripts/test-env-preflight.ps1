@@ -21,10 +21,17 @@ function Set-ProcessEnvironmentVariable {
         [Parameter(Mandatory = $true)]
         [string]$Name,
         [AllowNull()]
-        [string]$Value
+        [AllowNull()]
+        [string]$Value,
+        [switch]$Remove
     )
 
-    [Environment]::SetEnvironmentVariable($Name, $Value, "Process")
+    if ($Remove) {
+        [Environment]::SetEnvironmentVariable($Name, $null, "Process")
+    }
+    else {
+        [Environment]::SetEnvironmentVariable($Name, $Value, "Process")
+    }
 }
 
 function Invoke-PreflightCase {
@@ -65,34 +72,55 @@ try {
     # URL cases. A non-empty token is supplied so URL validation is the first failure.
     Set-ProcessEnvironmentVariable -Name "LIVEKIT_TOKEN" -Value $script:TokenMarker
     foreach ($case in @(
-        @{ Name = "missing LIVEKIT_URL"; Value = $null; Message = "LIVEKIT_URL is required when using --join" },
+        @{ Name = "missing LIVEKIT_URL"; Remove = $true; Message = "LIVEKIT_URL is required when using --join" },
         @{ Name = "empty LIVEKIT_URL"; Value = ""; Message = "LIVEKIT_URL must not be empty when using --join" },
         @{ Name = "space-only LIVEKIT_URL"; Value = " "; Message = "LIVEKIT_URL must not be empty when using --join" },
         @{ Name = "tab-only LIVEKIT_URL"; Value = "`t"; Message = "LIVEKIT_URL must not be empty when using --join" },
         @{ Name = "newline-only LIVEKIT_URL"; Value = "`n"; Message = "LIVEKIT_URL must not be empty when using --join" },
         @{ Name = "mixed-whitespace LIVEKIT_URL"; Value = " `t`n "; Message = "LIVEKIT_URL must not be empty when using --join" }
     )) {
-        Set-ProcessEnvironmentVariable -Name "LIVEKIT_URL" -Value $case.Value
+        if ($case.Remove) {
+            Set-ProcessEnvironmentVariable -Name "LIVEKIT_URL" -Remove
+        }
+        else {
+            Set-ProcessEnvironmentVariable -Name "LIVEKIT_URL" -Value $case.Value
+        }
         Invoke-PreflightCase -Name $case.Name -ExpectedMessage $case.Message
     }
 
     # Token cases. A non-empty URL is supplied so token validation is exercised.
     Set-ProcessEnvironmentVariable -Name "LIVEKIT_URL" -Value $script:UrlMarker
     foreach ($case in @(
-        @{ Name = "missing LIVEKIT_TOKEN"; Value = $null; Message = "LIVEKIT_TOKEN is required when using --join" },
+        @{ Name = "missing LIVEKIT_TOKEN"; Remove = $true; Message = "LIVEKIT_TOKEN is required when using --join" },
         @{ Name = "empty LIVEKIT_TOKEN"; Value = ""; Message = "LIVEKIT_TOKEN must not be empty when using --join" },
         @{ Name = "space-only LIVEKIT_TOKEN"; Value = " "; Message = "LIVEKIT_TOKEN must not be empty when using --join" },
         @{ Name = "tab-only LIVEKIT_TOKEN"; Value = "`t"; Message = "LIVEKIT_TOKEN must not be empty when using --join" },
         @{ Name = "newline-only LIVEKIT_TOKEN"; Value = "`n"; Message = "LIVEKIT_TOKEN must not be empty when using --join" },
         @{ Name = "mixed-whitespace LIVEKIT_TOKEN"; Value = " `t`n "; Message = "LIVEKIT_TOKEN must not be empty when using --join" }
     )) {
-        Set-ProcessEnvironmentVariable -Name "LIVEKIT_TOKEN" -Value $case.Value
+        if ($case.Remove) {
+            Set-ProcessEnvironmentVariable -Name "LIVEKIT_TOKEN" -Remove
+        }
+        else {
+            Set-ProcessEnvironmentVariable -Name "LIVEKIT_TOKEN" -Value $case.Value
+        }
         Invoke-PreflightCase -Name $case.Name -ExpectedMessage $case.Message
     }
 
     Write-Host "All 12 LiveKit environment preflight smoke cases passed."
 }
 finally {
-    Set-ProcessEnvironmentVariable -Name "LIVEKIT_URL" -Value $originalUrl
-    Set-ProcessEnvironmentVariable -Name "LIVEKIT_TOKEN" -Value $originalToken
+    if ($null -eq $originalUrl) {
+        Set-ProcessEnvironmentVariable -Name "LIVEKIT_URL" -Remove
+    }
+    else {
+        Set-ProcessEnvironmentVariable -Name "LIVEKIT_URL" -Value $originalUrl
+    }
+
+    if ($null -eq $originalToken) {
+        Set-ProcessEnvironmentVariable -Name "LIVEKIT_TOKEN" -Remove
+    }
+    else {
+        Set-ProcessEnvironmentVariable -Name "LIVEKIT_TOKEN" -Value $originalToken
+    }
 }
