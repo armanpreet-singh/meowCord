@@ -89,7 +89,7 @@ The handoff is the verified current state, the roadmap describes remaining work,
 - Updates \`docs/DEPENDENCY_LICENSE_AUDIT.md\` with output format, limitations and review procedure.
 - Updates Windows CI to verify that every evidence row points inside the artifact directory and that copied files match their recorded SHA-256.
 - This provides inspectable source artifacts. It does not validate SPDX expression syntax, establish that the captured files are complete or authoritative, decide license compatibility, review all bundled native/WebRTC components, or select the Slint license route.
-- PR validation is pending until the branch is pushed and its Windows inventory workflow completes.
+- The pull request's exact-head Windows inventory workflow must pass before merge; human review of the captured source files remains outstanding.
 
 ### P0.1, repository and technology review
 
