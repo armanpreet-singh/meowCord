@@ -81,10 +81,10 @@ fn main() -> Result<(), Box<dyn Error>> {
                 // Slint components and lifecycle state are updated only on the
                 // Slint event-loop thread. Stale completions are ignored.
                 if let Err(error) = slint::invoke_from_event_loop(move || {
-                    if lifecycle_for_result.complete(task_id) {
-                        if let Some(ui) = ui_weak_for_result.upgrade() {
-                            ui.set_status("Task completed. The UI remained responsive.".into());
-                        }
+                    if lifecycle_for_result.complete(task_id)
+                        && let Some(ui) = ui_weak_for_result.upgrade()
+                    {
+                        ui.set_status("Task completed. The UI remained responsive.".into());
                     }
                 }) {
                     eprintln!("Could not dispatch task result to the Slint event loop: {error}");
