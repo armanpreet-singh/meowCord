@@ -162,7 +162,7 @@ function Get-LicenseInventory {
                 $packageKind = "workspace"
             }
 
-            $inventory.Add([pscustomobject]@{
+            [void]$inventory.Add([pscustomobject]@{
                 Project = $Target.Name
                 Kind = $packageKind
                 Name = [string]$package.name
@@ -180,7 +180,7 @@ function Get-LicenseInventory {
         Copy-Item -LiteralPath $lockfilePath -Destination $copiedLockfile -Force
         $lockHash = (Get-FileHash -LiteralPath $lockfilePath -Algorithm SHA256).Hash
 
-        $lockfileRecords.Add([pscustomobject]@{
+        [void]$lockfileRecords.Add([pscustomobject]@{
             Project = $Target.Name
             Path = $copiedLockfile
             Sha256 = $lockHash
