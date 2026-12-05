@@ -7,6 +7,8 @@ on:
     paths:
       - "poc/slint-tokio-windows/Cargo.toml"
       - "poc/livekit-windows/Cargo.toml"
+      - "poc/slint-tokio-windows/Cargo.lock"
+      - "poc/livekit-windows/Cargo.lock"
       - ".cargo/config.toml"
       - "scripts/windows/Export-DependencyLicenseInventory.ps1"
       - "docs/DEPENDENCY_LICENSE_AUDIT.md"
@@ -15,6 +17,8 @@ on:
     paths:
       - "poc/slint-tokio-windows/Cargo.toml"
       - "poc/livekit-windows/Cargo.toml"
+      - "poc/slint-tokio-windows/Cargo.lock"
+      - "poc/livekit-windows/Cargo.lock"
       - ".cargo/config.toml"
       - "scripts/windows/Export-DependencyLicenseInventory.ps1"
       - "docs/DEPENDENCY_LICENSE_AUDIT.md"
