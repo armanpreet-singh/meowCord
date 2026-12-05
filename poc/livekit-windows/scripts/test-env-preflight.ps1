@@ -42,19 +42,27 @@ function Invoke-PreflightCase {
         [string]$ExpectedMessage
     )
 
-    $nativeOutput = & $script:ExecutablePath --join 2>&1
-    $exitCode = $LASTEXITCODE
-    $outputText = [string]::Join(
-        [Environment]::NewLine,
-        @($nativeOutput | ForEach-Object { $_.ToString() })
-    )
+    $stdoutPath = Join-Path ([IO.Path]::GetTempPath()) ([Guid]::NewGuid().ToString() + ".stdout")
+    $stderrPath = Join-Path ([IO.Path]::GetTempPath()) ([Guid]::NewGuid().ToString() + ".stderr")
+
+    try {
+        $process = Start-Process -FilePath $script:ExecutablePath -ArgumentList @("--join") -NoNewWindow -Wait -PassThru -RedirectStandardOutput $stdoutPath -RedirectStandardError $stderrPath
+        $exitCode = $process.ExitCode
+        $stdoutText = if (Test-Path -LiteralPath $stdoutPath) { Get-Content -LiteralPath $stdoutPath -Raw } else { "" }
+        $stderrText = if (Test-Path -LiteralPath $stderrPath) { Get-Content -LiteralPath $stderrPath -Raw } else { "" }
+        $outputText = [string]::Join([Environment]::NewLine, @($stdoutText, $stderrText))
+    }
+    finally {
+        Remove-Item -LiteralPath $stdoutPath, $stderrPath -Force -ErrorAction SilentlyContinue
+    }
 
     if ($exitCode -ne 1) {
         throw "$Name failed: expected exit code 1, received $exitCode."
     }
 
     if (-not $outputText.Contains($ExpectedMessage)) {
-        throw "$Name failed: expected preflight error was not found in process output."
+        $safeOutput = $outputText.Replace($script:UrlMarker, "[REDACTED_URL]").Replace($script:TokenMarker, "[REDACTED_TOKEN]")
+        throw "$Name failed: expected preflight error was not found. Captured output: $safeOutput"
     }
 
     if ($outputText.Contains($script:UrlMarker) -or $outputText.Contains($script:TokenMarker)) {
