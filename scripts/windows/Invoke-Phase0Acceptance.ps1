@@ -111,8 +111,16 @@ function Get-CargoBinaryPath {
         [string]$Profile
     )
 
-    $metadataOutput = & cargo metadata --manifest-path $Manifest --no-deps --format-version 1 2>$null
-    if ($LASTEXITCODE -ne 0) {
+    Push-Location $RepoRoot
+    try {
+        $metadataOutput = & cargo metadata --manifest-path (Join-Path $RepoRoot $Manifest) --no-deps --format-version 1 2>$null
+        $metadataExitCode = $LASTEXITCODE
+    }
+    finally {
+        Pop-Location
+    }
+
+    if ($metadataExitCode -ne 0) {
         return $null
     }
 
@@ -207,6 +215,7 @@ if ($null -ne $slintExe -and (Test-Path -LiteralPath $slintExe -PathType Leaf)) 
         Read-ManualCheck -Name "Slint task completion, cancellation and restart" -Instruction "Verify normal completion, cancel-before-completion, then start a replacement task."
         Write-Host "Close the Slint window now."
         [void](Read-Host "Press Enter after the window has closed")
+        [void]$slintProcess.WaitForExit(5000)
         $slintProcess.Refresh()
         if ($slintProcess.HasExited) {
             Add-Result -Name "Slint process exits after window close" -Status "PASS" -Details "Process exited with code $($slintProcess.ExitCode)"
@@ -246,14 +255,19 @@ Invoke-Cargo -Name "livekit-release-build" -Arguments @("build", "--manifest-pat
 
 $livekitReleaseExe = Get-CargoBinaryPath -Manifest $LiveKitManifest -PackageName "meowcord-livekit-windows-poc" -Profile "release"
 if ($null -ne $livekitReleaseExe -and (Test-Path -LiteralPath $livekitReleaseExe -PathType Leaf)) {
-    Invoke-LoggedCommand -Name "livekit-audio-device-enumeration" -Executable $livekitReleaseExe -Arguments @("--list-devices") -WorkingDirectory $RepoRoot | Out-Null
-    Read-ManualCheck -Name "LiveKit recording and playout device enumeration" -Instruction "Review the device-enumeration log and confirm the expected real microphone and speaker devices appear."
-    Read-ManualCheck -Name "LiveKit device selection" -Instruction "Select valid device IDs and verify an invalid ID produces a clear error."
-    Read-ManualCheck -Name "LiveKit bidirectional two-client audio" -Instruction "Using two independent clients in the same room, confirm both participants can actually hear one another."
-    Read-ManualCheck -Name "LiveKit microphone mute and unmute" -Instruction "Mute and unmute each publisher and confirm the remote participant hears the expected change."
-    Read-ManualCheck -Name "LiveKit local speaker mute policy" -Instruction "Confirm speaker mute affects only the local listener and does not override a publisher-muted track."
-    Read-ManualCheck -Name "LiveKit disconnect, reconnect and device-removal cleanup" -Instruction "Exercise quit, Ctrl+C, remote disconnect, reconnect and device removal; check that audio resources are released."
-    Read-ManualCheck -Name "LiveKit publish-denied token cleanup" -Instruction "Using a short-lived token without microphone publish permission, confirm publication failure tears down the room and preserves the original error."
+    $deviceListExitCode = Invoke-LoggedCommand -Name "livekit-audio-device-enumeration" -Executable $livekitReleaseExe -Arguments @("--list-devices") -WorkingDirectory $RepoRoot
+    if ($deviceListExitCode -eq 0) {
+        Read-ManualCheck -Name "LiveKit recording and playout device enumeration" -Instruction "Review the device-enumeration log and confirm the expected real microphone and speaker devices appear."
+        Read-ManualCheck -Name "LiveKit device selection" -Instruction "Select valid device IDs and verify an invalid ID produces a clear error."
+        Read-ManualCheck -Name "LiveKit bidirectional two-client audio" -Instruction "Using two independent clients in the same room, confirm both participants can actually hear one another."
+        Read-ManualCheck -Name "LiveKit microphone mute and unmute" -Instruction "Mute and unmute each publisher and confirm the remote participant hears the expected change."
+        Read-ManualCheck -Name "LiveKit local speaker mute policy" -Instruction "Confirm speaker mute affects only the local listener and does not override a publisher-muted track."
+        Read-ManualCheck -Name "LiveKit disconnect, reconnect and device-removal cleanup" -Instruction "Exercise quit, Ctrl+C, remote disconnect, reconnect and device removal; check that audio resources are released."
+        Read-ManualCheck -Name "LiveKit publish-denied token cleanup" -Instruction "Using a short-lived token without microphone publish permission, confirm publication failure tears down the room and preserves the original error."
+    }
+    else {
+        Add-Result -Name "LiveKit physical audio checks" -Status "NOT RUN" -Details "Device enumeration command failed; inspect the device-enumeration log."
+    }
 }
 else {
     Add-Result -Name "LiveKit physical audio checks" -Status "NOT RUN" -Details "Release executable was not found; inspect the LiveKit build logs."
