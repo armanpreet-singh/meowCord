@@ -1,0 +1,14 @@
+[package]
+name = "meowcord-slint-tokio-poc"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+publish = false
+build = "build.rs"
+
+[dependencies]
+slint = { version = "=1.20.0", default-features = false, features = ["std", "compat-1-2", "backend-winit", "renderer-software"] }
+tokio = { version = "1", default-features = false, features = ["rt-multi-thread", "time"] }
+
+[build-dependencies]
+slint-build = "=1.20.0"
