@@ -3,7 +3,7 @@
 **Last reviewed:** 2026-12-05  
 **Current phase:** Phase 0, technical validation  
 **Current task:** P0.3.1, LiveKit remote-audio subscription and room-lifecycle observability  
-**Overall status:** P0.2 and P0.3 Windows CI build gates passed on merged PR #1. Manual Windows GUI and physical audio acceptance remain outstanding. P0.3.1 is implemented on a new feature branch and awaits PR CI.
+**Overall status:** PR #1 is merged and its Windows build gates passed. PR #2 is open with P0.3.1 implementation; the latest Windows run passed Format and is currently at Check. Manual Windows GUI and physical audio acceptance remain outstanding.
 
 ## 1. Repository checkpoint
 
@@ -89,7 +89,7 @@ Still not manually verified on physical Windows devices:
 ## 4. Current task: P0.3.1
 
 **Branch:** `feature/livekit-remote-audio-observability`  
-**Implementation commit:** `924d92bc4888bc1d4e36d51a392bd182caabb79e`
+**Implementation commits:** `924d92bc4888bc1d4e36d51a392bd182caabb79e` (event diagnostics), `957fb859c7e1d0aff58a2c3cf1d1b678b3de76de` (rustfmt correction).
 
 Changes in `poc/livekit-windows/src/main.rs`:
 - Explicitly enables room auto-subscription.
@@ -105,7 +105,9 @@ Documentation updates:
 - `CHANGELOG.md` records the diagnostic and log-safety changes.
 - This handoff records the current merged base and active feature branch.
 
-**Validation state:** The P0.3.1 branch has not yet been validated by a PR workflow. Open PR #2 and verify Format, Check, Test, Clippy and Release link on its exact latest head SHA. Do not claim the new code passes until those steps complete.
+**Pull request:** [#2, improve LiveKit remote audio diagnostics](https://github.com/armanpreet-singh/meowCord/pull/2), open against `main`. PR head at last inspection: `957fb859c7e1d0aff58a2c3cf1d1b678b3de76de`.
+
+**Validation state:** First PR run [47504786493](https://github.com/armanpreet-singh/meowCord/actions/runs/47504786493) failed at Format only; the log showed import wrapping and an extra blank line. These were corrected in commit `957fb859c7e1d0aff58a2c3cf1d1b678b3de76de`. Latest run [47504897434](https://github.com/armanpreet-singh/meowCord/actions/runs/47504897434) on that head passed Format; `cargo check` is in progress and Test, Clippy and Release link are pending. Do not claim the new code passes until all steps complete.
 
 ## 5. Testing and acceptance status
 
@@ -121,7 +123,7 @@ Documentation updates:
 | P0.3 Windows Test | Pass on merged PR #1 head |
 | P0.3 Windows Clippy | Pass on merged PR #1 head |
 | P0.3 Windows Release link | Pass on merged PR #1 head |
-| P0.3.1 new event handler | Implemented; PR CI pending |
+| P0.3.1 event handler | Implemented; latest PR run 47504897434 passed Format; Check in progress, remaining steps pending |
 | P0.2 physical Windows GUI test | Not run |
 | P0.3 physical mic/speaker test | Not run |
 | Bidirectional two-client audio | Not run |
@@ -133,7 +135,7 @@ GitHub Actions proves compilation and linking on its Windows runner. It does not
 
 ## 6. Blockers and decisions
 
-1. Complete the P0.3.1 PR CI gate and merge only after all required checks pass.
+1. Complete the P0.3.1 Windows CI gate on the latest PR #2 head and merge only after all required checks pass.
 2. Arrange physical Windows GUI and LiveKit audio acceptance testing.
 3. Record OS, hardware, device IDs/names (without personal information), exact steps and outcomes.
 4. Confirm microphone capture, remote speaker playout, two-client bidirectional audio, reconnect and resource cleanup.
@@ -143,12 +145,11 @@ GitHub Actions proves compilation and linking on its Windows runner. It does not
 
 ## 7. Exact next actions
 
-1. Create PR #2 from `feature/livekit-remote-audio-observability` to `main`.
-2. Verify all Windows LiveKit workflow steps on the latest PR head SHA: Format, Check, Test, Clippy and Release link.
-3. Fix any compilation or lint failures and update all three project records.
-4. When PR checks pass, squash-merge PR #2 and verify the merge commit.
-5. Perform the remaining manual Windows audio and GUI acceptance work.
-6. Only when Phase 0 acceptance is complete, start P0.4 / Phase 1 integration as laid out in the roadmap.
+1. Continue monitoring PR #2 and verify all Windows LiveKit workflow steps on the latest PR head SHA: Format, Check, Test, Clippy and Release link.
+2. Fix any compilation, test or lint failures and update all three project records.
+3. When PR checks pass, squash-merge PR #2 and verify the merge commit.
+4. Perform the remaining manual Windows audio and GUI acceptance work.
+5. Only when Phase 0 acceptance is complete, start P0.4 / Phase 1 integration as laid out in the roadmap.
 
 ## 8. GitHub workflow
 
