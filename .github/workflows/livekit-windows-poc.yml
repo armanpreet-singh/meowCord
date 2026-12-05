@@ -12,6 +12,7 @@ on:
   pull_request:
     paths:
       - "poc/livekit-windows/**"
+      - "scripts/windows/Invoke-Phase0Acceptance.ps1"
       - ".cargo/config.toml"
       - ".github/workflows/livekit-windows-poc.yml"
       - "docs/DEVELOPMENT_HANDOFF.md"
