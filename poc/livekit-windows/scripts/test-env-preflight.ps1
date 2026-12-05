@@ -21,7 +21,6 @@ function Set-ProcessEnvironmentVariable {
         [Parameter(Mandatory = $true)]
         [string]$Name,
         [AllowNull()]
-        [AllowNull()]
         [string]$Value,
         [switch]$Remove
     )
@@ -72,14 +71,14 @@ try {
     # URL cases. A non-empty token is supplied so URL validation is the first failure.
     Set-ProcessEnvironmentVariable -Name "LIVEKIT_TOKEN" -Value $script:TokenMarker
     foreach ($case in @(
-        @{ Name = "missing LIVEKIT_URL"; Remove = $true; Message = "LIVEKIT_URL is required when using --join" },
+        @{ Name = "missing LIVEKIT_URL"; Unset = $true; Message = "LIVEKIT_URL is required when using --join" },
         @{ Name = "empty LIVEKIT_URL"; Value = ""; Message = "LIVEKIT_URL must not be empty when using --join" },
         @{ Name = "space-only LIVEKIT_URL"; Value = " "; Message = "LIVEKIT_URL must not be empty when using --join" },
         @{ Name = "tab-only LIVEKIT_URL"; Value = "`t"; Message = "LIVEKIT_URL must not be empty when using --join" },
         @{ Name = "newline-only LIVEKIT_URL"; Value = "`n"; Message = "LIVEKIT_URL must not be empty when using --join" },
         @{ Name = "mixed-whitespace LIVEKIT_URL"; Value = " `t`n "; Message = "LIVEKIT_URL must not be empty when using --join" }
     )) {
-        if ($case.Remove) {
+        if ($case.Unset) {
             Set-ProcessEnvironmentVariable -Name "LIVEKIT_URL" -Remove
         }
         else {
@@ -91,14 +90,14 @@ try {
     # Token cases. A non-empty URL is supplied so token validation is exercised.
     Set-ProcessEnvironmentVariable -Name "LIVEKIT_URL" -Value $script:UrlMarker
     foreach ($case in @(
-        @{ Name = "missing LIVEKIT_TOKEN"; Remove = $true; Message = "LIVEKIT_TOKEN is required when using --join" },
+        @{ Name = "missing LIVEKIT_TOKEN"; Unset = $true; Message = "LIVEKIT_TOKEN is required when using --join" },
         @{ Name = "empty LIVEKIT_TOKEN"; Value = ""; Message = "LIVEKIT_TOKEN must not be empty when using --join" },
         @{ Name = "space-only LIVEKIT_TOKEN"; Value = " "; Message = "LIVEKIT_TOKEN must not be empty when using --join" },
         @{ Name = "tab-only LIVEKIT_TOKEN"; Value = "`t"; Message = "LIVEKIT_TOKEN must not be empty when using --join" },
         @{ Name = "newline-only LIVEKIT_TOKEN"; Value = "`n"; Message = "LIVEKIT_TOKEN must not be empty when using --join" },
         @{ Name = "mixed-whitespace LIVEKIT_TOKEN"; Value = " `t`n "; Message = "LIVEKIT_TOKEN must not be empty when using --join" }
     )) {
-        if ($case.Remove) {
+        if ($case.Unset) {
             Set-ProcessEnvironmentVariable -Name "LIVEKIT_TOKEN" -Remove
         }
         else {
