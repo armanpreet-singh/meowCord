@@ -3,8 +3,8 @@ use std::{env, error::Error, io::BufRead};
 use livekit::{
     options::TrackPublishOptions,
     prelude::{
-        AudioProcessingOptions, LocalAudioTrack, LocalTrack, PlatformAudio, RemoteAudioTrack, RemoteTrack, Room,
-        RoomEvent, RoomOptions, Track, TrackSource,
+        AudioProcessingOptions, LocalAudioTrack, LocalTrack, PlatformAudio, RemoteAudioTrack,
+        RemoteTrack, Room, RoomEvent, RoomOptions, Track, TrackSource,
     },
 };
 
@@ -473,6 +473,9 @@ mod tests {
         assert_eq!(parse_console_command(" mute "), ConsoleCommand::Mute);
         assert_eq!(parse_console_command("U"), ConsoleCommand::Unmute);
         assert_eq!(parse_console_command("Toggle"), ConsoleCommand::Toggle);
+        assert_eq!(parse_console_command("SM"), ConsoleCommand::SpeakerMute);
+        assert_eq!(parse_console_command("speaker-unmute"), ConsoleCommand::SpeakerUnmute);
+        assert_eq!(parse_console_command("st"), ConsoleCommand::SpeakerToggle);
         assert_eq!(parse_console_command("s"), ConsoleCommand::Status);
         assert_eq!(parse_console_command("?"), ConsoleCommand::Help);
         assert_eq!(parse_console_command("exit"), ConsoleCommand::Quit);
