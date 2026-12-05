@@ -2,15 +2,15 @@
 
 **Last reviewed:** 2026-12-05  
 **Current phase:** Phase 0, Windows technical validation  
-**Current task:** P0.9, inventory native build and link dependency signals  
-**Last completed task:** P0.8, dependency license and notice source evidence collection  
-**Overall status:** PRs #1 through #15 are merged. PR #15 merged as `93f3064d256035097e4f02f1675e1979f5a67277`; its final-head dependency inventory [47532241505](https://github.com/armanpreet-singh/meowCord/actions/runs/47532241505) and LiveKit Windows validation [47532241436](https://github.com/armanpreet-singh/meowCord/actions/runs/47532241436) passed. P0.8 source-evidence collection is complete at the tooling/CI level; the artifact captured 1,336 candidate license/notice files (825 Slint + Tokio and 511 LiveKit). P0.9 is extending the inventory with Cargo native build/link metadata. Human source-text, SPDX, compatibility and bundled native-component review, the Slint licensing choice, and physical Windows GUI/audio acceptance remain open.
+**Current task:** P0.10, capture direct DLL imports from Windows PoC executables  
+**Last completed task:** P0.9, native build/link metadata inventory  
+**Overall status:** PRs #1 through #16 are merged. PR #16 merged as `b3aadd271f90ad74d9f1f09b80bae5c58aa431c9`; final-head dependency inventory [47536281808](https://github.com/armanpreet-singh/meowCord/actions/runs/47536281808) and LiveKit Windows validation [47536281802](https://github.com/armanpreet-singh/meowCord/actions/runs/47536281802) passed. P0.9 Cargo native metadata inventory is complete at the tooling/CI level. P0.10 now adds direct PE DLL-import inventory for the built Windows release executables. P0.8 captured 1,336 candidate license/notice files (825 Slint + Tokio and 511 LiveKit). Human source-text, SPDX, compatibility and bundled native-component review, the Slint licensing choice, and physical Windows GUI/audio acceptance remain open.
 
 ## 1. Repository checkpoint
 
 - Repository: https://github.com/armanpreet-singh/meowCord
 - Default branch: `main`
-- Current verified `main` head: `93f3064d256035097e4f02f1675e1979f5a67277`.
+- Current verified `main` head: `b3aadd271f90ad74d9f1f09b80bae5c58aa431c9`.
 - PR #1 merged as `00a9f7db4f61fef09884c81eb2ede4d0fba119b4`.
 - PR #2 merged as `73e030cd0541f0622d1c03307a81a37f85afd167`.
 - PR #3 merged as `e51d328882af5a0ad1e42d4f35aa0c37ddcd662c`.
@@ -26,6 +26,7 @@
 - PR #13 merged as `2e11654c6a66bbb5deb5a3710f19a4a5bfe50d7b`.
 - PR #14 merged as `53ba705673d3a45d9984edf9594a3f8d7612bf45`.
 - PR #15 merged as `93f3064d256035097e4f02f1675e1979f5a67277`.
+- PR #16 merged as `b3aadd271f90ad74d9f1f09b80bae5c58aa431c9`.
 - PR #4 final Windows run [47508047432](https://github.com/armanpreet-singh/meowCord/actions/runs/47508047432) passed Format, Check, Test, Clippy and Release link.
 - PR #5 final Windows run [47510454573](https://github.com/armanpreet-singh/meowCord/actions/runs/47510454573) passed Format, Check, Test, Clippy and Release link.
 - PR #6 final Windows run [47511986906](https://github.com/armanpreet-singh/meowCord/actions/runs/47511986906) passed Format, Check, Test, Clippy and Release link.
@@ -34,8 +35,8 @@
 - PR #9 final Windows run [47520171582](https://github.com/armanpreet-singh/meowCord/actions/runs/47520171582) passed Format, Check, Test, the executable smoke build, all 12 process-level preflight cases, Clippy and Release link.
 - PR #10 final PR-head Slint Windows run [47522851548](https://github.com/armanpreet-singh/meowCord/actions/runs/47522851548) passed Format, Check, Test (6 tests), Clippy and Release build.
 - PR #10 final PR-head LiveKit Windows run [47522851528](https://github.com/armanpreet-singh/meowCord/actions/runs/47522851528) passed Format, Check, Test, debug executable build, all 12 process-level environment smoke cases, Clippy and Release link.
-- Current feature branch: `feature/native-build-footprint`.
-- PRs #7 through #15 are merged; P0.2.1, P0.5 tooling, P0.6 metadata inventory, P0.7 reproducible lockfiles and P0.8 source-file evidence collection are complete at the software/evidence-collection level. P0.9 native build/link metadata inventory is in progress. Physical Windows acceptance under P0.2/P0.3 still blocks P0.4; human license/source-text/native-component review and the Slint licensing choice still block distribution.
+- Current feature branch: `feature/windows-native-import-inventory`.
+- PRs #7 through #16 are merged; P0.2.1, P0.5 tooling, P0.6 metadata inventory, P0.7 reproducible lockfiles, P0.8 source-file evidence collection and P0.9 Cargo native build/link metadata inventory are complete at the software/evidence-collection level. P0.10 direct Windows executable import inventory is in progress. Physical Windows acceptance under P0.2/P0.3 still blocks P0.4; human license/source-text/native-component review and the Slint licensing choice still block distribution.
 - The original `README.md` and `GPT_new-session.txt` remain preserved.
 - The repository still contains isolated PoCs, not a complete production desktop application, production Cargo workspace or backend.
 
@@ -277,12 +278,21 @@ The change prevents a delayed completion callback from an older task from overwr
 | P0.6 Cargo dependency license inventory tooling | Inventory tooling complete; 839 package entries reported and all 837 third-party entries declare Cargo license metadata. Human source-text/native-component and compatibility review remains open. |
 | P0.7 committed Cargo lockfiles and locked CI | Done; PR #14 merged as `53ba705673d3a45d9984edf9594a3f8d7612bf45`, with passing final-head Slint, LiveKit and inventory workflows. |
 | P0.8 candidate package license/notice source evidence | Done as tooling/CI; PR #15 merged and final-head source-file SHA-256 verification passed. The artifact contains 1,336 candidate files for human review. |
-| P0.9 native build/link metadata inventory | In progress on `feature/native-build-footprint`; adding Cargo `links`, build-script, native crate-type and resolved-feature evidence plus Windows CI validation. |
+| P0.9 native build/link metadata inventory | Done; PR #16 merged as `b3aadd271f90ad74d9f1f09b80bae5c58aa431c9`. Final-head dependency inventory [47536281808](https://github.com/armanpreet-singh/meowCord/actions/runs/47536281808) and LiveKit run [47536281802](https://github.com/armanpreet-singh/meowCord/actions/runs/47536281802) passed. |
+| P0.10 Windows native executable import inventory | In progress on `feature/windows-native-import-inventory`; adds `dumpbin /DEPENDENTS` capture, executable SHA-256/size, direct DLL imports, sibling DLL files and per-PoC artifacts. Exact-head CI is pending. |
 | Device removal/reconnect testing | Not run |
 | Performance measurement | Not run |
 | Full transitive dependency/native-component license audit | Not run |
 
 Windows CI proves source formatting, compilation, tests, lint and release linking on a Windows runner. It does not prove device operation, acoustic quality, audible output or physical resource cleanup.
+
+### P0.10, Windows native executable import inventory
+
+- Branch: `feature/windows-native-import-inventory`.
+- Adds `scripts/windows/Export-NativeBinaryInventory.ps1`, which finds the x64 Visual Studio `dumpbin.exe`, resolves the built binary target with Cargo metadata, reads direct PE DLL imports with `dumpbin /DEPENDENTS`, and records executable SHA-256/size plus sibling DLL file hashes.
+- The Slint and LiveKit Windows workflows invoke the script after their release build, verify the executable hash and direct-import row count, and upload separate 14-day artifacts.
+- The import list is not a transitive runtime dependency graph. It does not map each DLL to a Cargo crate, inspect static link inputs, detect every runtime-loaded library or make licensing decisions.
+- Exact-head Windows CI has not yet run for this PR.
 
 ## 10. Remaining blockers
 
@@ -297,11 +307,11 @@ Windows CI proves source formatting, compilation, tests, lint and release linkin
 
 ## 12. Exact next actions
 
-1. Complete P0.9's exact-head Windows dependency inventory and fix any PowerShell or output-validation defects.
-2. Review `native-build-footprint.csv` alongside both lockfiles and the source-license evidence. Identify the highest-risk native/WebRTC packages and inspect their actual build outputs and upstream notices; do not equate Cargo metadata signals with shipped binaries.
-3. Continue the human license review: inspect actual license texts, validate SPDX expressions, evaluate compatibility for the intended distribution model, and decide the Slint licensing route before binary distribution.
-4. On a physical Windows 10/11 host, run `pwsh -NoProfile -File scripts/windows/Invoke-Phase0Acceptance.ps1` from the repository root.
-5. Review the generated acceptance report and command logs; resolve failures and record genuine manual GUI/audio results. Never include LiveKit tokens or API secrets in report notes.
+1. Verify P0.10 on the exact PR head: both Slint and LiveKit Windows workflows must build their locked release executables, parse the PowerShell inventory script, capture direct DLL imports, verify the executable SHA-256 and import counts, and upload their artifacts.
+2. Inspect both `native-binary-imports.csv` artifacts and the sibling-DLL inventory. Treat them as direct PE import evidence only; do not infer full transitive/runtime dependency closure or license compatibility.
+3. On the physical Windows 10/11 development machine, run `cargo run --locked --release` from `poc/slint-tokio-windows` and complete the visual checklist. Then run `pwsh -NoProfile -File scripts/windows/Invoke-Phase0Acceptance.ps1` from the repository root for the broader GUI/audio checks.
+4. Review the generated acceptance report and command logs; resolve failures and record genuine manual GUI/audio results. Never include LiveKit tokens or API secrets in report notes.
+5. Continue the human license review: inspect actual license texts, validate SPDX expressions, evaluate compatibility for the intended distribution model, and decide the Slint licensing route before binary distribution.
 6. Start P0.4 only after the P0.2 and P0.3 manual acceptance gates pass. Keep production Phase 1 blocked until Phase 0 is accepted.
 
 ## 13. GitHub workflow
