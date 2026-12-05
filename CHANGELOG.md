@@ -10,6 +10,7 @@ The format is based on Keep a Changelog. No versioned release has been published
 
 - Added interactive microphone mute/unmute controls to the LiveKit Windows PoC: `mute`, `unmute`, `toggle`, `status`, `help` and `quit`, with console input isolated on a dedicated thread and dispatched through a Tokio channel.
 - Added parser unit coverage for the console control commands.
+- Added a 30-minute timeout to the LiveKit Windows MSVC validation job so stalled builds fail within a bounded window.
 - Added explicit Windows desktop voice-processing configuration for echo cancellation (AEC), noise suppression (NS) and automatic gain control (AGC), plus hardware-capability diagnostics for both device-list and room-join commands.
 - Added explicit LiveKit room auto-subscription and typed diagnostics for remote audio track subscription/unsubscription, participant lifecycle and reconnect state changes.
 - Added log-safety behavior that omits sensitive or user-provided RoomEvent payloads, including refreshed room tokens.
