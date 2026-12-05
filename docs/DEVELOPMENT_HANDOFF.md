@@ -96,8 +96,9 @@
 - **Published Slint pin correction:** `19a143007c15971545f3598f1692e078e8fba770` (Slint and slint-build pinned to 1.19.1)
 - **Published version evaluation update:** `466187ec0d5d7d10b2bc30d1934f75bb1e6ade5a`
 - **Current branch head before this handoff refresh:** `466187ec0d5d7d10b2bc30d1934f75bb1e6ade5a`
+- **Previous handoff refresh commit:** `c71e1d48b579ad90bce9b02091c89661409e0d89`
 - **GitHub Actions run 1:** [47501032308](https://github.com/armanpreet-singh/meowCord/actions/runs/47501032308), failed at Format. The source was fixed.
-- **Subsequent Windows runs:** run 2 [47501148078](https://github.com/armanpreet-singh/meowCord/actions/runs/47501148078) and run 3 [47501162034](https://github.com/armanpreet-singh/meowCord/actions/runs/47501162034) passed Format and failed Check because 1.20.0 was unavailable on crates.io. A corrected manifest now pins published 1.19.1; verify the new run triggered by commit `19a143007c15971545f3598f1692e078e8fba770`.
+- **Subsequent Windows runs:** run 2 [47501148078](https://github.com/armanpreet-singh/meowCord/actions/runs/47501148078) and run 3 [47501162034](https://github.com/armanpreet-singh/meowCord/actions/runs/47501162034) passed Format and failed Check because 1.20.0 was unavailable on crates.io. A corrected manifest now pins published 1.19.1. Run 4 [47501246155](https://github.com/armanpreet-singh/meowCord/actions/runs/47501246155) was triggered by that commit and was still in progress at the latest check, currently installing the Rust toolchain.
 - **Pull request:** not created. No merge performed. Keep work on feature branches until validation and review are complete.
 
 ## 6. Testing Status
@@ -114,7 +115,7 @@
 | `cargo clippy` | NOT RUN; earlier runs skipped after Check failed |
 | `cargo test` | NOT RUN; earlier runs skipped after Check failed |
 | Windows release build | NOT RUN; earlier runs skipped after Check failed |
-| Windows GitHub Actions | Run 1 failed at Format; runs 2 and 3 failed at Check due unpublished Slint 1.20.0; corrected pin to 1.19.1 and awaiting rerun |
+| Windows GitHub Actions | Run 1 failed at Format; runs 2 and 3 passed Format then failed dependency resolution for unpublished Slint 1.20.0; run 4 is pending against published 1.19.1 |
 | Windows GUI build/run | NOT RUN |
 | LiveKit Windows compile/link | NOT RUN |
 | Microphone/speaker runtime | NOT RUN |
