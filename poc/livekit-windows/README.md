@@ -44,6 +44,8 @@ The command initializes LiveKit's `PlatformAudio` module and enumerates recordin
 
 Obtain a short-lived, room-scoped token from a trusted backend. Never put a LiveKit API secret in this desktop program.
 
+Before initializing `PlatformAudio`, the `--join` command checks that `LIVEKIT_URL` and `LIVEKIT_TOKEN` are both present and not empty or whitespace-only. Invalid values fail early with the variable name, without printing the supplied value. Non-empty values are passed to the SDK unchanged.
+
 ```powershell
 $env:LIVEKIT_URL = "wss://your-livekit-host"
 $env:LIVEKIT_TOKEN = "YOUR_SHORT_LIVED_ROOM_TOKEN"
