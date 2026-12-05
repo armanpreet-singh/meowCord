@@ -140,8 +140,16 @@ function Get-CargoBinaryPath {
             return $null
         }
 
-        $binaryName = $binaryTarget.name.Replace("-", "_") + ".exe"
-        return Join-Path $metadata.target_directory (Join-Path $Target (Join-Path $Profile $binaryName))
+        $binaryNames = @($binaryTarget.name, $binaryTarget.name.Replace("-", "_")) | Select-Object -Unique
+        $profileDirectory = Join-Path $metadata.target_directory (Join-Path $Target $Profile)
+        foreach ($binaryName in $binaryNames) {
+            $candidate = Join-Path $profileDirectory ($binaryName + ".exe")
+            if (Test-Path -LiteralPath $candidate -PathType Leaf) {
+                return $candidate
+            }
+        }
+
+        return $null
     }
     catch {
         return $null
