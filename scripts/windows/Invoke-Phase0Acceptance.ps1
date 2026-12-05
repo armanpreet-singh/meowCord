@@ -213,6 +213,7 @@ if ($null -ne $slintExe -and (Test-Path -LiteralPath $slintExe -PathType Leaf)) 
         Read-ManualCheck -Name "Slint window opens and renders controls" -Instruction "Confirm the native window and Start/Cancel controls are visible."
         Read-ManualCheck -Name "Slint UI remains responsive during async work" -Instruction "Start the task and confirm the window remains movable and responsive while it runs."
         Read-ManualCheck -Name "Slint task completion, cancellation and restart" -Instruction "Verify normal completion, cancel-before-completion, then start a replacement task."
+        Read-ManualCheck -Name "Slint close during active task" -Instruction "Start a new task and close the window before it completes; confirm shutdown invalidates pending UI updates and exits cleanly."
         Write-Host "Close the Slint window now."
         [void](Read-Host "Press Enter after the window has closed")
         [void]$slintProcess.WaitForExit(5000)
