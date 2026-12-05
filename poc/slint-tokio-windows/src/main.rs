@@ -1,9 +1,4 @@
-use std::{
-    cell::RefCell,
-    error::Error,
-    rc::Rc,
-    time::Duration,
-};
+use std::{cell::RefCell, error::Error, rc::Rc, time::Duration};
 
 use tokio::{
     runtime::{Builder, Runtime},
@@ -46,11 +41,13 @@ fn main() -> Result<(), Box<dyn Error>> {
                 tokio::time::sleep(Duration::from_secs(2)).await;
 
                 // Slint components are updated only on the Slint event-loop thread.
-                let _ = slint::invoke_from_event_loop(move || {
+                if let Err(error) = slint::invoke_from_event_loop(move || {
                     if let Some(ui) = ui_weak_for_result.upgrade() {
                         ui.set_status("Task completed. The UI remained responsive.".into());
                     }
-                });
+                }) {
+                    eprintln!("Could not dispatch task result to the Slint event loop: {error}");
+                }
             });
 
             *task_slot.borrow_mut() = Some(task);
@@ -92,8 +89,8 @@ mod tests {
     use super::build_runtime;
 
     #[test]
-    fn creates_a_tokio_runtime_without_panicking() {
+    fn creates_a_tokio_runtime_and_runs_async_work() {
         let runtime = build_runtime().expect("Tokio runtime should initialize");
-        assert_eq!(runtime.metrics().num_workers(), 1);
+        assert_eq!(runtime.block_on(async { 21 * 2 }), 42);
     }
 }
