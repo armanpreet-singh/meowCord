@@ -3,7 +3,7 @@
 **Last reviewed:** 2026-12-05  
 **Current phase:** Phase 0, Windows technical validation  
 **Current task:** P0.3.7, LiveKit environment preflight validation  
-**Overall status:** PRs #1 through #7 are merged. PR #7's final-head Windows workflow passed Format, Check, Test, Clippy and Release link. P0.3.7 environment preflight is implemented on `feature/livekit-env-preflight-validation`; its PR and Windows validation are pending. Physical Windows GUI and audio acceptance remain outstanding.
+**Overall status:** PRs #1 through #7 are merged. PR #7's final-head Windows workflow passed Format, Check, Test, Clippy and Release link. PR [#8, LiveKit environment preflight validation](https://github.com/armanpreet-singh/meowCord/pull/8) is open against `main`; Windows validation is pending on the final PR head. Physical Windows GUI and audio acceptance remain outstanding.
 
 ## 1. Repository checkpoint
 
@@ -152,7 +152,7 @@ Implementation:
 
 The validation happens before audio-device initialization, so configuration mistakes fail without opening WASAPI resources. The token is never included in validation errors or logs.
 
-**Pull request:** Not opened yet. Review the branch diff and open a PR targeting `main`.
+**Pull request:** [#8, LiveKit environment preflight validation](https://github.com/armanpreet-singh/meowCord/pull/8), open against `main`.
 
 **Validation:** Windows Format, Check, Test, Clippy and Release link are pending. A manual smoke test with empty and whitespace-only environment values on Windows remains useful to confirm the CLI error timing.
 
