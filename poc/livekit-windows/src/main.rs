@@ -474,7 +474,10 @@ mod tests {
         assert_eq!(parse_console_command("U"), ConsoleCommand::Unmute);
         assert_eq!(parse_console_command("Toggle"), ConsoleCommand::Toggle);
         assert_eq!(parse_console_command("SM"), ConsoleCommand::SpeakerMute);
-        assert_eq!(parse_console_command("speaker-unmute"), ConsoleCommand::SpeakerUnmute);
+        assert_eq!(
+            parse_console_command("speaker-unmute"),
+            ConsoleCommand::SpeakerUnmute
+        );
         assert_eq!(parse_console_command("st"), ConsoleCommand::SpeakerToggle);
         assert_eq!(parse_console_command("s"), ConsoleCommand::Status);
         assert_eq!(parse_console_command("?"), ConsoleCommand::Help);
