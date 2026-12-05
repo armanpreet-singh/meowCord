@@ -1,0 +1,57 @@
+name: Bootstrap PoC Cargo lockfiles
+
+on:
+  push:
+    branches:
+      - feature/poc-cargo-lockfiles
+    paths:
+      - ".github/workflows/bootstrap-poc-lockfiles.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  generate-lockfiles:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out dedicated lockfile branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@1.95.0
+
+      - name: Resolve Slint PoC lockfile
+        shell: pwsh
+        run: |
+          cargo generate-lockfile --manifest-path poc/slint-tokio-windows/Cargo.toml
+          cargo metadata --manifest-path poc/slint-tokio-windows/Cargo.toml --all-features --format-version 1 --locked | Out-Null
+          if ($LASTEXITCODE -ne 0) {
+            throw "Slint dependency resolution failed."
+          }
+
+      - name: Resolve LiveKit PoC lockfile
+        shell: pwsh
+        run: |
+          cargo generate-lockfile --manifest-path poc/livekit-windows/Cargo.toml
+          cargo metadata --manifest-path poc/livekit-windows/Cargo.toml --all-features --format-version 1 --locked | Out-Null
+          if ($LASTEXITCODE -ne 0) {
+            throw "LiveKit dependency resolution failed."
+          }
+
+      - name: Commit generated lockfiles to this branch
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add poc/slint-tokio-windows/Cargo.lock poc/livekit-windows/Cargo.lock
+          if (git diff --cached --quiet) {
+            Write-Host "Cargo.lock files are already up to date."
+            exit 0
+          }
+
+          git commit -m "build: add reproducible PoC Cargo lockfiles"
+          git push origin "HEAD:$env:GITHUB_REF_NAME"
