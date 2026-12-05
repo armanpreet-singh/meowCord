@@ -55,7 +55,7 @@ $env:MEOWCORD_SPEAKER_DEVICE_ID = "DEVICE_ID"
 cargo run --release -- --join
 ```
 
-The program creates `PlatformAudio` before connecting, configures voice processing, optionally selects devices, joins the room with `auto_subscribe = true`, publishes a microphone track, reports participant/track/connection lifecycle events, and closes the room on Ctrl+C or the `quit` console command. A terminal `RoomEvent::Disconnected` also ends the session. The audio handle is kept alive until the LiveKit event stream confirms SDK teardown has completed.
+The program creates `PlatformAudio` before connecting, configures voice processing, optionally selects devices, joins the room with `auto_subscribe = true`, publishes a microphone track, reports participant/track/connection lifecycle events, and closes the room on Ctrl+C or the `quit` console command. A terminal `RoomEvent::Disconnected` also ends the session. The audio handle is kept alive until the LiveKit event stream confirms SDK teardown has completed. If the room connection succeeds but microphone publication is rejected, the PoC attempts room teardown before dropping the microphone and `PlatformAudio` handles. A cleanup error is logged separately, and the original publication error is preserved as the returned failure.
 
 ### Unexpected room disconnect
 
@@ -121,6 +121,7 @@ When a remote audio track is subscribed, the console reports the participant ide
 17. Enter `quit` and confirm the room and audio resources close cleanly.
 18. End the room from another client or the LiveKit server and confirm this client exits after the SDK event stream closes.
 19. Confirm the microphone and `PlatformAudio` handles are released after the terminal disconnect cleanup.
+20. Use a short-lived room token without microphone publish permission and verify a post-connect publication failure triggers room cleanup before the audio handles are dropped; confirm the original publication error remains visible.
 
 The source and CI workflow can establish compilation/linking only. Device enumeration, microphone access, speaker output, two-client audio, and lifecycle behavior require manual testing on real Windows machines with a configured LiveKit endpoint.
 

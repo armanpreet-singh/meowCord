@@ -77,6 +77,22 @@ fn should_close_room_on_exit(connection_state: ConnectionState) -> bool {
     connection_state != ConnectionState::Disconnected
 }
 
+async fn finish_room_shutdown(
+    room: &Room,
+    events: &mut tokio::sync::mpsc::UnboundedReceiver<RoomEvent>,
+) -> AppResult<()> {
+    if should_close_room_on_exit(room.connection_state()) {
+        room.close().await?;
+    } else {
+        // The SDK starts its own close task for a non-client-initiated disconnect.
+        // The event dispatcher is cleared only after that task has joined its workers,
+        // so waiting for channel closure prevents dropping PlatformAudio too early.
+        while events.recv().await.is_some() {}
+    }
+
+    Ok(())
+}
+
 fn set_remote_speaker_muted(tracks: &[(RemoteAudioTrack, bool)], speaker_muted: bool) {
     for (track, publisher_muted) in tracks {
         if should_enable_remote_audio(speaker_muted, *publisher_muted) {
@@ -296,7 +312,8 @@ async fn join_room() -> AppResult<()> {
 
     let microphone = LocalAudioTrack::create_audio_track("microphone", audio.rtc_source());
 
-    room.local_participant()
+    let publish_result = room
+        .local_participant()
         .publish_track(
             LocalTrack::Audio(microphone.clone()),
             TrackPublishOptions {
@@ -304,7 +321,19 @@ async fn join_room() -> AppResult<()> {
                 ..Default::default()
             },
         )
-        .await?;
+        .await;
+
+    if let Err(error) = publish_result {
+        println!("Microphone publication failed. Cleaning up the LiveKit session.");
+
+        if let Err(cleanup_error) = finish_room_shutdown(&room, &mut events).await {
+            eprintln!("Room cleanup also failed after microphone publication: {cleanup_error}");
+        }
+
+        drop(microphone);
+        drop(audio);
+        return Err(Box::new(error));
+    }
 
     println!("Microphone track published.");
     print_console_help();
@@ -472,14 +501,7 @@ async fn join_room() -> AppResult<()> {
         }
     }
 
-    if should_close_room_on_exit(room.connection_state()) {
-        room.close().await?;
-    } else {
-        // The SDK starts its own close task for a non-client-initiated disconnect.
-        // The event dispatcher is cleared only after that task has joined its workers,
-        // so waiting for channel closure prevents dropping PlatformAudio too early.
-        while events.recv().await.is_some() {}
-    }
+    finish_room_shutdown(&room, &mut events).await?;
 
     drop(microphone);
     drop(audio);
