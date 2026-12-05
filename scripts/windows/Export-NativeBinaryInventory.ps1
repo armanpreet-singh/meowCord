@@ -127,14 +127,13 @@ Write-Host "Project: $Project"
 Write-Host "Target: $Target"
 Write-Host "Output: $OutputDirectory"
 
+$metadataErrorLog = Join-Path $OutputDirectory "cargo-metadata-stderr.log"
 $metadataOutput = @(
-    & cargo metadata --locked --manifest-path $manifestPath --no-deps --format-version 1 2>&1
+    & cargo metadata --locked --manifest-path $manifestPath --no-deps --format-version 1 2> $metadataErrorLog
 )
 $metadataExitCode = $LASTEXITCODE
 if ($metadataExitCode -ne 0) {
-    $metadataLog = Join-Path $OutputDirectory "cargo-metadata.log"
-    $metadataOutput | ForEach-Object { $_.ToString() } | Set-Content -LiteralPath $metadataLog -Encoding UTF8
-    throw "cargo metadata failed with exit code $metadataExitCode. See '$metadataLog'."
+    throw "cargo metadata failed with exit code $metadataExitCode. See '$metadataErrorLog'."
 }
 
 $metadata = ($metadataOutput -join [Environment]::NewLine) | ConvertFrom-Json
