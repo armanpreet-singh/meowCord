@@ -55,7 +55,13 @@ $env:MEOWCORD_SPEAKER_DEVICE_ID = "DEVICE_ID"
 cargo run --release -- --join
 ```
 
-The program creates `PlatformAudio` before connecting, configures voice processing, optionally selects devices, joins the room with `auto_subscribe = true`, publishes a microphone track, reports participant/track/connection lifecycle events, and closes the room on Ctrl+C or the `quit` console command. The audio handle is kept alive for the duration of the room.
+The program creates `PlatformAudio` before connecting, configures voice processing, optionally selects devices, joins the room with `auto_subscribe = true`, publishes a microphone track, reports participant/track/connection lifecycle events, and closes the room on Ctrl+C or the `quit` console command. A terminal `RoomEvent::Disconnected` also ends the session. The audio handle is kept alive until the LiveKit event stream confirms SDK teardown has completed.
+
+### Unexpected room disconnect
+
+When LiveKit emits `RoomEvent::Disconnected`, the PoC stops accepting voice-control commands, clears its retained remote-audio track list, and exits the join loop. For a remote/server-initiated disconnect, the SDK starts its own room-close task. The PoC waits for the room event stream to close, which the SDK does after teardown workers have joined, before dropping the local microphone and `PlatformAudio` handles. It does not issue a second close request for a room that is already disconnected.
+
+This is distinct from reconnecting: `Reconnecting` and `Reconnected` remain non-terminal lifecycle events. A reconnect does not exit the session.
 
 ### Microphone and speaker mute controls
 
@@ -113,6 +119,8 @@ When a remote audio track is subscribed, the console reports the participant ide
 15. Use `speaker-unmute` and confirm remote audio resumes, except for tracks muted by their publishers.
 16. Verify `status` reports the local microphone and speaker states.
 17. Enter `quit` and confirm the room and audio resources close cleanly.
+18. End the room from another client or the LiveKit server and confirm this client exits after the SDK event stream closes.
+19. Confirm the microphone and `PlatformAudio` handles are released after the terminal disconnect cleanup.
 
 The source and CI workflow can establish compilation/linking only. Device enumeration, microphone access, speaker output, two-client audio, and lifecycle behavior require manual testing on real Windows machines with a configured LiveKit endpoint.
 
