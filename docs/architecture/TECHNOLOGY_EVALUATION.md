@@ -167,3 +167,48 @@ Do not begin Phase 1, create production workspace modules, or declare the archit
 ## 8. Environment limitations for this evaluation
 
 The GitHub integration was able to inspect repository state and create a feature branch, but it does not execute commands on a Windows host or access physical audio devices. No Cargo commands, GUI launch, audio capture, two-client test, or performance benchmark were run in this session. These remain explicit acceptance blockers.
+
+
+## 9. Implementation checkpoint: Slint + Tokio PoC
+
+**Checkpoint date:** 2026-12-05  
+**Branch:** `feature/slint-tokio-windows-poc`
+
+An isolated proof-of-concept has now been added under `poc/slint-tokio-windows/`. It is intentionally separate from the production architecture and does not add a production Cargo workspace.
+
+The sample contains a Slint window with Start/Cancel controls, a one-worker Tokio runtime, a cancellable asynchronous delay task, and UI result delivery through `slint::invoke_from_event_loop`. A small Tokio runtime unit test is included. The two-second delay simulates asynchronous work; it is not a LiveKit integration.
+
+### Current implementation files
+
+- `poc/slint-tokio-windows/Cargo.toml`
+- `poc/slint-tokio-windows/build.rs`
+- `poc/slint-tokio-windows/src/main.rs`
+- `poc/slint-tokio-windows/ui/main.slint`
+- `poc/slint-tokio-windows/README.md`
+- `.github/workflows/slint-tokio-poc.yml`
+
+### LiveKit Windows linker configuration found upstream
+
+The official LiveKit SDK repository currently specifies these Windows MSVC target rustflags in its `.cargo/config.toml`:
+
+```toml
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
+
+[target.aarch64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
+```
+
+Source: https://github.com/livekit/rust-sdks/blob/main/.cargo/config.toml
+
+These flags are part of the inspected upstream repository state as of this review. They must be checked against the exact LiveKit SDK revision selected for meowCord and tested on the intended target. They have **not** been added to the meowCord PoC because it does not yet depend on LiveKit.
+
+### CI checkpoint
+
+The first Windows workflow run, [run 47501032308](https://github.com/armanpreet-singh/meowCord/actions/runs/47501032308), failed in the formatting step because rustfmt wanted to collapse the first `std` import. Rust 1.95.0 installation and checkout succeeded. Check, tests, Clippy, and release build were skipped and therefore have no result.
+
+The formatting issue has been corrected in a subsequent source commit. A new workflow run is expected from that push; its result must be inspected before marking the source-level PoC build checks as passing.
+
+### Acceptance distinction
+
+Even after the Windows CI workflow passes, manual Windows GUI interaction is still required to validate launch, responsiveness, button interaction, cancellation, and shutdown. This PoC does not validate microphone capture, speaker playback, LiveKit connectivity, two-client communication, reconnection, or resource benchmarks. Those remain separate Phase 0 gates.
