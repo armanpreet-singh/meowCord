@@ -32,6 +32,7 @@ $inventory = New-Object System.Collections.Generic.List[object]
 $lockfileRecords = New-Object System.Collections.Generic.List[object]
 $licenseEvidenceRecords = New-Object System.Collections.Generic.List[object]
 $licenseEvidenceDirectory = Join-Path $OutputDirectory "license-files"
+$nativeBuildRecords = New-Object System.Collections.Generic.List[object]
 
 function Invoke-CargoLockGeneration {
     param(
@@ -176,9 +177,12 @@ function Get-LicenseInventory {
         $metadata = $metadataJson | ConvertFrom-Json
 
         $resolvedIds = @{}
+        $resolvedFeaturesById = @{}
         if ($null -ne $metadata.resolve -and $null -ne $metadata.resolve.nodes) {
             foreach ($node in $metadata.resolve.nodes) {
-                $resolvedIds[[string]$node.id] = $true
+                $nodeId = [string]$node.id
+                $resolvedIds[$nodeId] = $true
+                $resolvedFeaturesById[$nodeId] = @($node.features)
             }
         }
 
@@ -245,6 +249,68 @@ function Get-LicenseInventory {
             }
 
             $packageEvidence = @($licenseEvidenceRecords | Where-Object { $_.PackageId -eq $packageId -and $_.Project -eq $Target.Name })
+
+            $packageTargets = @($package.targets)
+            $buildScriptTargets = @(
+                $packageTargets |
+                    Where-Object { @($_.kind) -contains "custom-build" } |
+                    ForEach-Object { [string]$_.name } |
+                    Sort-Object -Unique
+            )
+            $nativeCrateTypes = @(
+                $packageTargets |
+                    ForEach-Object { $_.crate_types } |
+                    Where-Object { $_ -in @("cdylib", "staticlib", "dylib") } |
+                    Sort-Object -Unique
+            )
+            $cargoLinks = [string]$package.links
+            $nativeSignals = New-Object System.Collections.Generic.List[string]
+
+            if (-not [string]::IsNullOrWhiteSpace($cargoLinks)) {
+                [void]$nativeSignals.Add("cargo-links:$cargoLinks")
+            }
+            if ($buildScriptTargets.Count -gt 0) {
+                [void]$nativeSignals.Add("custom-build")
+            }
+            if ($nativeCrateTypes.Count -gt 0) {
+                [void]$nativeSignals.Add("native-crate-type:" + ($nativeCrateTypes -join ","))
+            }
+
+            if ($nativeSignals.Count -gt 0) {
+                $source = [string]$package.source
+                if ([string]::IsNullOrWhiteSpace($source)) {
+                    $source = "local/workspace"
+                }
+
+                $enabledFeatures = @()
+                if ($resolvedFeaturesById.ContainsKey($packageId)) {
+                    $enabledFeatures = @($resolvedFeaturesById[$packageId] | Sort-Object -Unique)
+                }
+
+                $targetSummary = @(
+                    $packageTargets |
+                        ForEach-Object {
+                            $targetKinds = @($_.kind) -join "+"
+                            $targetCrateTypes = @($_.crate_types) -join "+"
+                            "$([string]$_.name) [$targetKinds; $targetCrateTypes]"
+                        }
+                )
+
+                [void]$nativeBuildRecords.Add([pscustomobject]@{
+                    Project = $Target.Name
+                    Package = [string]$package.name
+                    Version = [string]$package.version
+                    PackageId = $packageId
+                    Source = $source
+                    CargoLinks = $cargoLinks
+                    HasBuildScript = ($buildScriptTargets.Count -gt 0)
+                    BuildScriptTargets = ($buildScriptTargets -join "; ")
+                    NativeCrateTypes = ($nativeCrateTypes -join "; ")
+                    TargetSummary = ($targetSummary -join "; ")
+                    EnabledFeatures = ($enabledFeatures -join "; ")
+                    Signals = ($nativeSignals -join "; ")
+                })
+            }
 
             $source = [string]$package.source
             if ([string]::IsNullOrWhiteSpace($source)) {
@@ -322,6 +388,19 @@ else {
 }
 
 
+
+$nativeCsvPath = Join-Path $OutputDirectory "native-build-footprint.csv"
+if ($nativeBuildRecords.Count -gt 0) {
+    $nativeBuildRecords |
+        Sort-Object Project, Package, Version, PackageId |
+        Export-Csv -LiteralPath $nativeCsvPath -NoTypeInformation -Encoding UTF8
+}
+else {
+    $nativeHeader = @("Project", "Package", "Version", "PackageId", "Source", "CargoLinks", "HasBuildScript", "BuildScriptTargets", "NativeCrateTypes", "TargetSummary", "EnabledFeatures", "Signals") -join ","
+    Set-Content -LiteralPath $nativeCsvPath -Value $nativeHeader -Encoding UTF8
+}
+
+
 $reportPath = Join-Path $OutputDirectory "dependency-license-inventory.md"
 $report = New-Object System.Collections.Generic.List[string]
 $report.Add("# meowCord Dependency License Inventory")
@@ -386,6 +465,23 @@ foreach ($item in ($inventory | Sort-Object Project, Name, Version, Source)) {
 }
 
 $report.Add("")
+
+$report.Add("## Native build/link signals")
+$report.Add("")
+$report.Add("native-build-footprint.csv lists resolved packages that declare Cargo links metadata, expose a custom-build target, or declare a native library crate type (cdylib, staticlib or dylib). It also records resolved features and target summaries to help focus source and build review.")
+$report.Add("")
+$report.Add("> This is a Cargo-metadata signal inventory, not a list of DLLs, static archives, object files or other materials actually shipped in a release. Build scripts can perform arbitrary work, and not every native component is represented by links. Inspect the actual Windows build outputs, bundled files and upstream notices separately.")
+$report.Add("")
+
+foreach ($target in $targets) {
+    $projectNativeRecords = @($nativeBuildRecords | Where-Object { $_.Project -eq $target.Name })
+    $withLinks = @($projectNativeRecords | Where-Object { -not [string]::IsNullOrWhiteSpace($_.CargoLinks) })
+    $withBuildScripts = @($projectNativeRecords | Where-Object { $_.HasBuildScript })
+    $withNativeCrateTypes = @($projectNativeRecords | Where-Object { -not [string]::IsNullOrWhiteSpace($_.NativeCrateTypes) })
+    $report.Add("- $($target.Name): $($projectNativeRecords.Count) packages with native build/link signals; $($withLinks.Count) declare links; $($withBuildScripts.Count) expose build scripts; $($withNativeCrateTypes.Count) declare native library crate types.")
+}
+$report.Add("")
+
 $report.Add("## Source license and notice file evidence")
 $report.Add("")
 $report.Add("Candidate files matching common package-root names (LICENSE, LICENCE, COPYING, COPYRIGHT, NOTICE and UNLICENSE, including suffixed variants) and existing in-package `license_file` declarations are copied into the `license-files/` artifact directory. `dependency-license-evidence-files.csv` records package identity, source-relative path, evidence origin, file size and SHA-256.")
@@ -419,5 +515,6 @@ Write-Host "Markdown report: $reportPath"
 Write-Host "CSV inventory: $csvPath"
 Write-Host "License evidence CSV: $evidenceCsvPath"
 Write-Host "License text/notice copies: $licenseEvidenceDirectory"
+Write-Host "Native build footprint CSV: $nativeCsvPath"
 Write-Host "Lockfile snapshots: $OutputDirectory"
 Write-Host "Review the report and attached lockfiles; no license compatibility verdict was inferred."

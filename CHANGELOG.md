@@ -7,6 +7,7 @@ The format is based on Keep a Changelog. No versioned release has been published
 ## [Unreleased]
 
 ### Added
+- Added native build/link metadata evidence to the dependency inventory: `native-build-footprint.csv` records resolved packages with Cargo `links`, `custom-build` targets or native library crate types, together with resolved features and target metadata. Windows CI validates the output. This is a review aid, not a complete manifest of binaries actually shipped.
 - Extended the dependency-license inventory to copy candidate package license/notice files from resolved Cargo source trees, record package IDs, source-relative paths, byte sizes and SHA-256 hashes in `dependency-license-evidence-files.csv`, and verify copied files against those hashes in Windows CI. The evidence is for human review only and is not a legal or compatibility verdict.
 - Committed reproducible Cargo lockfiles for both Windows PoCs at `poc/slint-tokio-windows/Cargo.lock` and `poc/livekit-windows/Cargo.lock`. Windows CI workflows, local PoC build instructions and the Phase 0 acceptance collector now use `--locked`; dependency-license CI also reruns when either lockfile changes.
 - Added dependency license inventory tooling for both Windows PoCs: `scripts/windows/Export-DependencyLicenseInventory.ps1`, `docs/DEPENDENCY_LICENSE_AUDIT.md` and `.github/workflows/dependency-license-inventory.yml`. It records resolved package versions and Cargo license metadata, checks declared license-file presence, and exports Markdown/CSV plus exact Cargo.lock snapshots without retaining newly generated lockfiles in the working tree.
@@ -64,6 +65,7 @@ The format is based on Keep a Changelog. No versioned release has been published
 - Manual Windows GUI interaction, physical audio-device testing, two-client communication, performance measurement and full dependency-license audit remain outstanding.
 
 ### Notes
+- PR [#15](https://github.com/armanpreet-singh/meowCord/pull/15) merged as `93f3064d256035097e4f02f1675e1979f5a67277`; its final-head dependency inventory [47532241505](https://github.com/armanpreet-singh/meowCord/actions/runs/47532241505) and LiveKit Windows run [47532241436](https://github.com/armanpreet-singh/meowCord/actions/runs/47532241436) passed. The inventory artifact captured 1,336 candidate license/notice files across both PoCs.
 - PR [#14](https://github.com/armanpreet-singh/meowCord/pull/14) merged as `53ba705673d3a45d9984edf9594a3f8d7612bf45`; its final-head Slint, LiveKit and dependency inventory Windows workflows passed. Reproducible lockfiles and `--locked` enforcement are complete.
 
 - These changes add validation tools and project documentation, not a complete end-user voice chat application.

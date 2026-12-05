@@ -24,7 +24,7 @@ By default, the Markdown report, CSV files, source-evidence copies, lockfile sna
 
 The `Dependency license inventory` workflow runs on pull requests and pushes that change either PoC manifest or lockfile, the inventory script, its audit documentation, or the workflow itself. It uploads the report, CSV files, candidate source files, exact lockfile snapshots and diagnostics as a short-lived Actions artifact.
 
-CI also verifies that each evidence CSV row points to a copied file inside the artifact directory and that the copied file's SHA-256 matches the recorded source hash.
+CI also verifies that each evidence CSV row points to a copied file inside the artifact directory and that the copied file's SHA-256 matches the recorded source hash. A second CI check validates the native build/link metadata inventory.
 
 ## What the inventory records
 
@@ -37,6 +37,17 @@ The source-evidence collector captures:
 The collector stores copies under `license-files/<project>/<package-version-id>/`. The `dependency-license-evidence-files.csv` file records the package ID, evidence origin, source-relative path, artifact path, byte count and SHA-256. Repeated references to the same file for one package are recorded once. Paths outside the resolved package directory are not copied.
 
 These are candidate files only. A package can contain license material under other names or in subdirectories, and a package's metadata or source archive can omit relevant notices. A captured file is not proof of completeness, legal authority, or license compatibility. Review the exact package source, bundled native/WebRTC components, generated binaries, attribution and notice obligations separately.
+
+## Native build and link signals
+
+The `native-build-footprint.csv` output lists resolved packages whose Cargo metadata indicates at least one of these signals:
+- A non-empty Cargo `links` field, which declares a native library name for linking.
+- A `custom-build` target, which indicates that Cargo runs a package build script.
+- A target that declares a native library crate type: `cdylib`, `staticlib` or `dylib`.
+
+For each package, the CSV records project, package ID, source, `links` value, build-script targets, native crate types, target summary, resolved features and the signal(s) that caused inclusion. Windows CI checks that the CSV exists, contains records, has unique package identities per project, and that every row has a valid signal.
+
+This is a prioritization aid, not a complete native dependency or redistribution manifest. A build script can download or generate code, invoke an external compiler, or copy native assets without exposing Cargo `links`; a Cargo target does not prove that its output is linked into or shipped with the PoC. The CSV does not enumerate actual DLLs, static archives, object files or license files embedded in final executables. Inspect Windows build outputs and upstream native/WebRTC notices separately.
 
 ## Inventory classifications
 
