@@ -3,7 +3,7 @@
 **Last reviewed:** 2026-12-05  
 **Current phase:** Phase 0, Windows technical validation  
 **Current task:** P0.3.4, local remote-speaker mute/unmute controls  
-**Overall status:** PRs #1 through #4 are merged. PR #4's final Windows run passed Format, but Check was still running at the last inspection; Test, Clippy and Release link remain pending. P0.3.4 is implemented on a new feature branch and awaits PR validation. Physical Windows GUI and audio acceptance remain outstanding.
+**Overall status:** PRs #1 through #4 are merged. PR #4's final Windows run [47508047432](https://github.com/armanpreet-singh/meowCord/actions/runs/47508047432) had passed Format, Check and Test; Clippy and Release link were pending at the last inspection. PR #5 is open with P0.3.4; its Windows workflow has started. Physical Windows GUI and audio acceptance remain outstanding.
 
 ## 1. Repository checkpoint
 
@@ -16,7 +16,7 @@
 - Current verified `main` head at this checkpoint is the PR #4 merge commit above.
 - PR #4 final-head Windows run [47508047432](https://github.com/armanpreet-singh/meowCord/actions/runs/47508047432) passed Format. Check was in progress; Test, Clippy and Release link were still pending at last inspection.
 - Active development branch: `feature/livekit-speaker-mute-controls`.
-- PR #5 is the next pull request to create from this branch to `main`.
+- PR [#5, local speaker mute controls](https://github.com/armanpreet-singh/meowCord/pull/5) is open against `main`.
 - The original README and `GPT_new-session.txt` remain preserved.
 - No production app, production Cargo workspace or backend exists yet.
 
@@ -104,6 +104,7 @@ Current code commits:
 - `019c2435833a0a018ff96952f6b4561bae4c6887`: initial changelog update.
 - `b22fbc57b68e22e7f81888121fa21b33cdbfbb77`: changelog update for mute-policy tests and CI hardening.
 - `d53d20d3c2ac0286be5d183882b0799a84d5aa55`: handoff checkpoint refresh.
+- `b22fbc57b68e22e7f81888121fa21b33cdbfbb77`: changelog update for mute-policy tests and CI hardening.
 
 Changes in `poc/livekit-windows/src/main.rs`:
 - Adds commands `speaker-mute`/`sm`, `speaker-unmute`/`su`, and `speaker-toggle`/`st`.
@@ -124,7 +125,9 @@ CI workflow changes in `.github/workflows/livekit-windows-poc.yml`:
 - Caps the Windows job at 30 minutes.
 - Includes `DEVELOPMENT_HANDOFF.md`, `ROADMAP.md` and `CHANGELOG.md` in the pull-request path filter so project-record changes trigger the Windows workflow.
 
-**Validation:** P0.3.4 has not yet passed Windows CI. PR #5 will be opened from this branch after the handoff update. Verify Format, Check, Test, Clippy and Release link on its exact final head. The local speaker mute behavior and preservation of publisher mute state also require two real Windows clients for manual verification.
+**Pull request:** [#5, local speaker mute controls](https://github.com/armanpreet-singh/meowCord/pull/5), targeting `main`. Current PR head: `65222c6f99304b4cc4720b96139d8bc7e06aaf39`.
+
+**Validation:** Windows run [47508587777](https://github.com/armanpreet-singh/meowCord/actions/runs/47508587777) has started on this exact PR head. At last inspection, the job was checking out the repository; Rust installation and Format, Check, Test, Clippy and Release link were pending. The local speaker mute behavior and preservation of publisher mute state also require two real Windows clients for manual verification.
 
 ## 5. Current acceptance status
 
@@ -163,8 +166,7 @@ GitHub Actions can validate source, tests, lint and release linking on a Windows
 
 ## 7. Exact next actions
 
-1. Open PR #5 from `feature/livekit-speaker-mute-controls` to `main`.
-2. Verify all Windows LiveKit checks on the latest PR head: Format, Check, Test, Clippy and Release link.
+1. Verify all Windows LiveKit checks on PR #5's latest head: Format, Check, Test, Clippy and Release link.
 3. Fix any failures and update all three project records.
 4. Merge only when required checks pass, then verify the merge commit.
 5. Arrange and perform the physical Windows GUI/audio acceptance tests.
