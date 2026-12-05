@@ -16,7 +16,7 @@ By default, logs and `phase0-acceptance.md` are saved under the operating system
 
 ## LiveKit two-client checks
 
-The collector does not join a room and does not request or record credentials. For the manual audio checks, use two independent clients and a trusted LiveKit endpoint. Set `LIVEKIT_URL` and short-lived, room-scoped `LIVEKIT_TOKEN` values only in the local terminal sessions used to run the PoC. Never paste these values into report notes, source code, issue comments, or screenshots.
+The collector does not join a room and does not request or record credentials. For the manual audio checks, follow `poc/livekit-windows/README.md` to run `cargo run --release -- --join` in two independent terminal sessions connected to the same room. Set `LIVEKIT_URL` and short-lived, room-scoped `LIVEKIT_TOKEN` values only in those local terminal sessions. For device selection, use the `MEOWCORD_MIC_DEVICE_ID` and `MEOWCORD_SPEAKER_DEVICE_ID` variables documented in the PoC README. Never paste these values into report notes, source code, issue comments, or screenshots.
 
 Verify audible bidirectional audio, microphone mute/unmute propagation, local speaker mute behavior, publisher mute preservation, disconnect/reconnect, device removal, and publish-denied-token cleanup. A subscribed-track log is not proof that a human listener heard audio.
 
