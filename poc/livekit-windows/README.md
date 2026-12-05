@@ -55,7 +55,20 @@ $env:MEOWCORD_SPEAKER_DEVICE_ID = "DEVICE_ID"
 cargo run --release -- --join
 ```
 
-The program creates `PlatformAudio` before connecting, optionally selects devices, joins the room with `auto_subscribe = true`, publishes a microphone track, reports participant/track/connection lifecycle events, and closes the room on Ctrl+C. The audio handle is kept alive for the duration of the room.
+The program creates `PlatformAudio` before connecting, configures voice processing, optionally selects devices, joins the room with `auto_subscribe = true`, publishes a microphone track, reports participant/track/connection lifecycle events, and closes the room on Ctrl+C. The audio handle is kept alive for the duration of the room.
+
+### Voice processing configuration
+
+Before connecting, the PoC explicitly enables:
+
+- **AEC (echo cancellation):** enabled
+- **NS (noise suppression):** enabled
+- **AGC (automatic gain control):** enabled
+- **Hardware processing preference:** disabled, selecting WebRTC's software audio processing path for Windows desktop
+
+The `--list-devices` and `--join` commands both print the configured settings and whether hardware AEC/NS/AGC are available. The LiveKit SDK documents desktop processing as WebRTC software APM; the hardware availability lines are capability diagnostics, not a measurement of voice quality.
+
+During manual testing, compare two-client audio with the settings enabled and record echo, background-noise handling and level consistency. CI can check configuration and compilation, but cannot establish acoustic quality.
 
 ### Remote audio playout
 
@@ -74,6 +87,8 @@ When a remote audio track is subscribed, the console reports the participant ide
 7. Disconnecting one client releases the room and audio resources cleanly.
 8. Each client logs remote audio track subscription from the other participant.
 9. Confirm both clients can actually hear one another through the selected/default Windows speakers.
+10. Verify AEC reduces speaker-to-microphone echo during a two-client call.
+11. Verify NS and AGC behavior in a repeatable quiet/noisy-input test; record observations rather than assuming settings guarantee quality.
 
 The source and CI workflow can establish compilation/linking only. Device enumeration, microphone access, speaker output, two-client audio, and lifecycle behavior require manual testing on real Windows machines with a configured LiveKit endpoint.
 
