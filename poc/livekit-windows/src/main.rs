@@ -579,19 +579,19 @@ mod tests {
     }
 
     #[test]
-    fn rejects_missing_or_whitespace_only_configuration_values() {
-        let whitespace = " \\t\\n ";
-        let url_error = ensure_non_empty_env_value("LIVEKIT_URL", whitespace.to_string())
-            .expect_err("whitespace-only URL should be rejected");
-        assert_eq!(url_error.kind(), std::io::ErrorKind::InvalidInput);
-        assert!(url_error.to_string().contains("LIVEKIT_URL"));
-        assert!(!url_error.to_string().contains(whitespace));
+    fn rejects_empty_and_whitespace_only_configuration_values() {
+        for value in ["", " ", "\t", "\n", " \t\n "] {
+            for name in ["LIVEKIT_URL", "LIVEKIT_TOKEN"] {
+                let error = ensure_non_empty_env_value(name, value.to_string())
+                    .expect_err("empty or whitespace-only configuration should be rejected");
+                assert_eq!(error.kind(), std::io::ErrorKind::InvalidInput);
+                assert!(error.to_string().contains(name));
 
-        let token_error = ensure_non_empty_env_value("LIVEKIT_TOKEN", whitespace.to_string())
-            .expect_err("whitespace-only token should be rejected");
-        assert_eq!(token_error.kind(), std::io::ErrorKind::InvalidInput);
-        assert!(token_error.to_string().contains("LIVEKIT_TOKEN"));
-        assert!(!token_error.to_string().contains(whitespace));
+                if !value.is_empty() {
+                    assert!(!error.to_string().contains(value));
+                }
+            }
+        }
     }
 
     #[test]
