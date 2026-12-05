@@ -45,6 +45,38 @@ jobs:
       - name: Test
         run: cargo test --manifest-path poc/livekit-windows/Cargo.toml --target x86_64-pc-windows-msvc
 
+      - name: Build executable for environment smoke test
+        run: cargo build --manifest-path poc/livekit-windows/Cargo.toml --target x86_64-pc-windows-msvc
+
+      - name: Environment preflight process smoke test
+        shell: pwsh
+        run: |
+          $metadata = cargo metadata --manifest-path poc/livekit-windows/Cargo.toml --no-deps --format-version 1 | ConvertFrom-Json
+          $package = $metadata.packages | Where-Object { $_.name -eq "meowcord-livekit-windows-poc" }
+          $binary = $package.targets | Where-Object { $_.kind -contains "bin" } | Select-Object -First 1
+
+          if ($null -eq $binary) {
+            throw "Could not resolve the LiveKit PoC binary target from cargo metadata."
+          }
+
+          $debugDirectory = Join-Path $metadata.target_directory "x86_64-pc-windows-msvc/debug"
+          $binaryNames = @($binary.name, $binary.name.Replace("-", "_"))
+          $executablePath = $null
+
+          foreach ($binaryName in $binaryNames) {
+            $candidate = Join-Path $debugDirectory "$binaryName.exe"
+            if (Test-Path -LiteralPath $candidate -PathType Leaf) {
+              $executablePath = $candidate
+              break
+            }
+          }
+
+          if (-not $executablePath) {
+            throw "Could not find the built binary '$($binary.name)' in Cargo target directory '$debugDirectory'."
+          }
+
+          ./poc/livekit-windows/scripts/test-env-preflight.ps1 -ExecutablePath $executablePath
+
       - name: Clippy
         run: cargo clippy --manifest-path poc/livekit-windows/Cargo.toml --target x86_64-pc-windows-msvc --all-targets -- -D warnings
 

@@ -46,6 +46,19 @@ Obtain a short-lived, room-scoped token from a trusted backend. Never put a Live
 
 Before initializing `PlatformAudio`, the `--join` command checks that `LIVEKIT_URL` and `LIVEKIT_TOKEN` are both present and not empty or whitespace-only. Invalid values fail early with the variable name, without printing the supplied value. Non-empty values are passed to the SDK unchanged.
 
+### Process-level environment preflight smoke test
+
+The Windows smoke script launches the compiled executable with missing, empty, space-only, tab-only, newline-only and mixed-whitespace values for both required variables. It verifies the expected non-zero exit and error message, confirms test marker values are not printed, and restores the parent PowerShell process's original environment after the run. It uses dummy values only and does not connect to a LiveKit server.
+
+Run it from the repository root in PowerShell after building the debug executable:
+
+```powershell
+cargo build --manifest-path poc/livekit-windows/Cargo.toml --target x86_64-pc-windows-msvc
+pwsh -NoProfile -File poc/livekit-windows/scripts/test-env-preflight.ps1 -ExecutablePath "poc/livekit-windows/target/x86_64-pc-windows-msvc/debug/meowcord_livekit_windows_poc.exe"
+```
+
+The LiveKit Windows GitHub Actions workflow runs this process-level smoke test on pull requests. Passing it verifies the CLI preflight behavior on the Windows runner; it does not replace physical microphone, speaker or two-client acceptance.
+
 ```powershell
 $env:LIVEKIT_URL = "wss://your-livekit-host"
 $env:LIVEKIT_TOKEN = "YOUR_SHORT_LIVED_ROOM_TOKEN"
