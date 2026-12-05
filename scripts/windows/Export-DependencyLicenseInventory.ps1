@@ -216,8 +216,13 @@ $reportPath = Join-Path $OutputDirectory "dependency-license-inventory.md"
 $report = New-Object System.Collections.Generic.List[string]
 $report.Add("# meowCord Dependency License Inventory")
 $report.Add("")
-$report.Add("- Generated: $(Get-Date -Format "yyyy-MM-dd HH:mm:ss zzz")")
-$report.Add("- Cargo: $(& cargo --version)")
+$generatedAt = Get-Date -Format 'yyyy-MM-dd HH:mm:ss zzz'
+$cargoVersion = ((& cargo --version) -join " ").Trim()
+if ($LASTEXITCODE -ne 0) {
+    throw "Unable to record the Cargo version in the report."
+}
+$report.Add("- Generated: $generatedAt")
+$report.Add("- Cargo: $cargoVersion")
 $report.Add("- Resolution: `cargo metadata --all-features --locked` for each isolated PoC")
 $report.Add("- Output directory: `$OutputDirectory`")
 $report.Add("")
