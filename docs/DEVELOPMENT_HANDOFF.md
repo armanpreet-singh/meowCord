@@ -2,15 +2,15 @@
 
 **Last reviewed:** 2026-12-05  
 **Current phase:** Phase 0, Windows technical validation  
-**Current task:** P0.5, local Windows Phase 0 acceptance evidence collector  
-**Last completed task:** P0.2.1, Slint + Tokio task lifecycle guards  
-**Overall status:** PRs #1 through #11 are merged. PR #10 merged as `749606e6b41dfae9adbee4b14fe3093d081ccf21`; PR #11 merged as `da2e8381a2b729e71b2fc7ddb1fd737963b2de0d`. PR #11's Windows LiveKit run [47524211583](https://github.com/armanpreet-singh/meowCord/actions/runs/47524211583) passed all configured steps. P0.2.1 software-level lifecycle checks are complete; physical Windows GUI and audio acceptance remain outstanding. The current feature branch adds a local acceptance collector to make those host checks repeatable.
+**Current task:** P0.6, dependency license inventory and release-readiness review  
+**Last completed task:** P0.5, Windows Phase 0 acceptance evidence collector (tool/CI complete)  
+**Overall status:** PRs #1 through #12 are merged. PR #10 merged as `749606e6b41dfae9adbee4b14fe3093d081ccf21`; PR #11 as `da2e8381a2b729e71b2fc7ddb1fd737963b2de0d`; and PR #12 as `b2581e64668f1250ddd95285b20553e66d15337b`. PR #12's final-head Windows runs [47526017561](https://github.com/armanpreet-singh/meowCord/actions/runs/47526017561) (Slint) and [47526017559](https://github.com/armanpreet-singh/meowCord/actions/runs/47526017559) (LiveKit) passed all configured steps, including PowerShell syntax validation. P0.5 tooling is delivered; physical Windows GUI and audio acceptance remain outstanding. The current feature branch adds dependency license inventory tooling.
 
 ## 1. Repository checkpoint
 
 - Repository: https://github.com/armanpreet-singh/meowCord
 - Default branch: `main`
-- Current verified `main` head: `da2e8381a2b729e71b2fc7ddb1fd737963b2de0d`.
+- Current verified `main` head: `b2581e64668f1250ddd95285b20553e66d15337b`.
 - PR #1 merged as `00a9f7db4f61fef09884c81eb2ede4d0fba119b4`.
 - PR #2 merged as `73e030cd0541f0622d1c03307a81a37f85afd167`.
 - PR #3 merged as `e51d328882af5a0ad1e42d4f35aa0c37ddcd662c`.
@@ -22,6 +22,7 @@
 - PR #9 merged as `2de9eccf6916493e20e33bc72940bd5df0e30ed4`.
 - PR #10 merged as `749606e6b41dfae9adbee4b14fe3093d081ccf21`.
 - PR #11 merged as `da2e8381a2b729e71b2fc7ddb1fd737963b2de0d`.
+- PR #12 merged as `b2581e64668f1250ddd95285b20553e66d15337b`.
 - PR #4 final Windows run [47508047432](https://github.com/armanpreet-singh/meowCord/actions/runs/47508047432) passed Format, Check, Test, Clippy and Release link.
 - PR #5 final Windows run [47510454573](https://github.com/armanpreet-singh/meowCord/actions/runs/47510454573) passed Format, Check, Test, Clippy and Release link.
 - PR #6 final Windows run [47511986906](https://github.com/armanpreet-singh/meowCord/actions/runs/47511986906) passed Format, Check, Test, Clippy and Release link.
@@ -30,7 +31,7 @@
 - PR #9 final Windows run [47520171582](https://github.com/armanpreet-singh/meowCord/actions/runs/47520171582) passed Format, Check, Test, the executable smoke build, all 12 process-level preflight cases, Clippy and Release link.
 - PR #10 final PR-head Slint Windows run [47522851548](https://github.com/armanpreet-singh/meowCord/actions/runs/47522851548) passed Format, Check, Test (6 tests), Clippy and Release build.
 - PR #10 final PR-head LiveKit Windows run [47522851528](https://github.com/armanpreet-singh/meowCord/actions/runs/47522851528) passed Format, Check, Test, debug executable build, all 12 process-level environment smoke cases, Clippy and Release link.
-- Current feature branch: `feature/windows-phase0-acceptance-harness`.
+- Current feature branch: `feature/dependency-license-inventory`.
 - PRs #7 through #11 are merged; P0.2.1 is complete. P0.5 adds local acceptance evidence tooling; physical Windows acceptance under P0.2 and P0.3 remains the blocker before P0.4.
 - The original `README.md` and `GPT_new-session.txt` remain preserved.
 - The repository still contains isolated PoCs, not a complete production desktop application, production Cargo workspace or backend.
@@ -48,6 +49,25 @@ Update these three files together for each development chunk:
 The handoff is the verified current state, the roadmap describes remaining work, and the changelog records what changed. Keep the three records consistent. Do not commit directly to `main` by default.
 
 ## 3. Completed technical-validation work
+
+### P0.5, local Windows Phase 0 acceptance evidence collector
+
+- Merged PR #12: https://github.com/armanpreet-singh/meowCord/pull/12
+- Merge commit: `b2581e64668f1250ddd95285b20553e66d15337b`.
+- Final PR-head Slint run [47526017561](https://github.com/armanpreet-singh/meowCord/actions/runs/47526017561) passed PowerShell syntax validation, Format, Check, Test, Clippy and Release build.
+- Final PR-head LiveKit run [47526017559](https://github.com/armanpreet-singh/meowCord/actions/runs/47526017559) passed PowerShell syntax validation, Format, Check, Test, executable build, all 12 process-level environment smoke cases, Clippy and Release link.
+- Adds `scripts/windows/Invoke-Phase0Acceptance.ps1` and `docs/WINDOWS_PHASE0_ACCEPTANCE.md`.
+- The collector is implemented and CI-validated, but has not yet been run by the project owner on a physical Windows desktop. The real GUI, device and audio checks remain outstanding under P0.2/P0.3.
+
+### P0.6, dependency license inventory tooling
+
+- Implementation branch: `feature/dependency-license-inventory`.
+- Inventory script: `scripts/windows/Export-DependencyLicenseInventory.ps1`.
+- Procedure: `docs/DEPENDENCY_LICENSE_AUDIT.md`.
+- Workflow: `.github/workflows/dependency-license-inventory.yml`.
+- Resolves all Cargo features for the two isolated PoCs, records package versions/sources/license metadata, checks declared license-file presence, and emits Markdown/CSV plus exact Cargo.lock snapshots.
+- Temporarily generated lockfiles are copied to the report output and removed from the checkout; pre-existing lockfiles are preserved unchanged.
+- This is an inventory, not SPDX validation or a legal compatibility verdict. Source license text, bundled native/WebRTC components, notices, stable committed lockfiles and the Slint license route require separate review.
 
 ### P0.5, local Windows Phase 0 acceptance evidence collector
 
@@ -215,6 +235,11 @@ The change prevents a delayed completion callback from an older task from overwr
 
 | Gate | Status |
 |---|---|
+| P0.5 local Windows Phase 0 acceptance collector | Done as tooling; PR #12 merged and both final-head Windows workflows passed. It still requires physical execution by the project owner to collect GUI/audio evidence. |
+| P0.6 Cargo dependency license inventory tooling | In progress; inventory script, procedure and artifact workflow added on the current feature branch. Human license and native-component review remains pending. |
+
+| Gate | Status |
+|---|---|
 | P0.2 Windows Format/Check/Test/Clippy/Release | Pass |
 | P0.2.1 Slint task lifecycle stale-completion guard | Done; PR #10 merged as `749606e6b41dfae9adbee4b14fe3093d081ccf21`; final Windows runs 47522851548 and 47522851528 passed all configured gates |
 | P0.3 Windows Format/Check/Test/Clippy/Release link | Pass |
@@ -254,11 +279,12 @@ Windows CI proves source formatting, compilation, tests, lint and release linkin
 
 ## 11. Exact next actions
 
-1. Merge the acceptance collector only after its Windows PowerShell syntax-validation workflows pass.
-2. On a physical Windows 10/11 host, run `pwsh -NoProfile -File scripts/windows/Invoke-Phase0Acceptance.ps1` from the repository root.
-3. Review the generated Markdown report and command logs; resolve failures and record genuine manual GUI/audio results. Never include LiveKit tokens or API secrets in report notes.
-4. Update all three project records with host details and measured outcomes.
-5. Start P0.4, combined UI/runtime/voice lifecycle verification, only after the P0.2 and P0.3 manual acceptance gates pass.
+1. Finish PR #13's Windows dependency inventory workflow and inspect the generated Markdown/CSV report plus exact Cargo.lock snapshots.
+2. Resolve missing license metadata, inspect license-file-only packages and review bundled native/WebRTC notices. Do not infer a compatibility verdict from Cargo metadata.
+3. Select and record the Slint licensing route for the intended distribution model, and commit the exact lockfiles selected for future release builds.
+4. On a physical Windows 10/11 host, run `pwsh -NoProfile -File scripts/windows/Invoke-Phase0Acceptance.ps1` from the repository root.
+5. Review the generated acceptance report and command logs; resolve failures and record genuine manual GUI/audio results. Never include LiveKit tokens or API secrets in report notes.
+6. Start P0.4 only after the P0.2 and P0.3 manual acceptance gates pass.
 
 ## 12. GitHub workflow
 
