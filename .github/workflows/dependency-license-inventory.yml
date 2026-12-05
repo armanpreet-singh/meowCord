@@ -51,6 +51,43 @@ jobs:
         run: |
           ./scripts/windows/Export-DependencyLicenseInventory.ps1 -OutputDirectory "$env:RUNNER_TEMP/meowCord-license-inventory"
 
+      - name: Verify captured source-license evidence
+        shell: pwsh
+        run: |
+          $outputDirectory = "$env:RUNNER_TEMP/meowCord-license-inventory"
+          $evidenceCsv = Join-Path $outputDirectory "dependency-license-evidence-files.csv"
+          $evidenceRoot = [System.IO.Path]::GetFullPath((Join-Path $outputDirectory "license-files")) + [System.IO.Path]::DirectorySeparatorChar
+
+          if (-not (Test-Path -LiteralPath $evidenceCsv -PathType Leaf)) {
+            throw "The source-license evidence CSV was not generated."
+          }
+
+          $records = @(Import-Csv -LiteralPath $evidenceCsv)
+          if ($records.Count -eq 0) {
+            throw "No package license or notice source files were captured."
+          }
+
+          $copiedFiles = @(Get-ChildItem -LiteralPath (Join-Path $outputDirectory "license-files") -File -Recurse)
+          if ($copiedFiles.Count -ne $records.Count) {
+            throw "Evidence record count ($($records.Count)) does not match copied file count ($($copiedFiles.Count))."
+          }
+
+          foreach ($record in $records) {
+            $path = [System.IO.Path]::GetFullPath($record.ArtifactPath)
+            if (-not $path.StartsWith($evidenceRoot, [System.StringComparison]::OrdinalIgnoreCase)) {
+              throw "Evidence file path escaped the artifact directory: $($record.ArtifactPath)"
+            }
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+              throw "Captured evidence file is missing: $path"
+            }
+            $actualHash = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash
+            if ($actualHash -ne $record.Sha256) {
+              throw "Captured evidence hash mismatch: $path"
+            }
+          }
+
+          Write-Host "[PASS] Verified $($records.Count) package license/notice evidence files."
+
       - name: Upload inventory and exact lockfile snapshots
         uses: actions/upload-artifact@v4
         if: always()

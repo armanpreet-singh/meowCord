@@ -30,6 +30,8 @@ $targets = @(
 
 $inventory = New-Object System.Collections.Generic.List[object]
 $lockfileRecords = New-Object System.Collections.Generic.List[object]
+$licenseEvidenceRecords = New-Object System.Collections.Generic.List[object]
+$licenseEvidenceDirectory = Join-Path $OutputDirectory "license-files"
 
 function Invoke-CargoLockGeneration {
     param(
@@ -56,6 +58,77 @@ function Invoke-CargoLockGeneration {
     if ($exitCode -ne 0) {
         throw "cargo generate-lockfile failed for '$ManifestPath' with exit code $exitCode. See '$LogPath'."
     }
+}
+
+
+function Add-LicenseEvidenceFile {
+    param(
+        [string]$TargetName,
+        [string]$PackageName,
+        [string]$PackageVersion,
+        [string]$PackageId,
+        [string]$PackageDirectory,
+        [string]$LicensePath,
+        [string]$Origin,
+        [System.Collections.Generic.List[object]]$Records,
+        [string]$EvidenceDirectory,
+        [hashtable]$SeenPaths
+    )
+
+    if ([string]::IsNullOrWhiteSpace($LicensePath)) {
+        return
+    }
+
+    $trimCharacters = [char[]]@([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)
+    $packageRoot = [System.IO.Path]::GetFullPath($PackageDirectory).TrimEnd($trimCharacters)
+    $rootPrefix = $packageRoot + [System.IO.Path]::DirectorySeparatorChar
+    $resolvedLicensePath = [System.IO.Path]::GetFullPath($LicensePath)
+
+    # Only copy files addressed inside the resolved package source directory.
+    if (-not $resolvedLicensePath.StartsWith($rootPrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
+        return
+    }
+    if (-not (Test-Path -LiteralPath $resolvedLicensePath -PathType Leaf)) {
+        return
+    }
+    if ($SeenPaths.ContainsKey($resolvedLicensePath)) {
+        return
+    }
+    $SeenPaths[$resolvedLicensePath] = $true
+
+    $identityBytes = [System.Text.Encoding]::UTF8.GetBytes($PackageId)
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    try {
+        $identityHash = [System.BitConverter]::ToString($sha.ComputeHash($identityBytes)).Replace("-", "").Substring(0, 12)
+    }
+    finally {
+        $sha.Dispose()
+    }
+
+    $safeName = ($PackageName -replace '[^A-Za-z0-9._-]', '_')
+    $safeVersion = ($PackageVersion -replace '[^A-Za-z0-9._-]', '_')
+    $packageFolder = "$safeName-$safeVersion-$identityHash"
+    $destinationDirectory = Join-Path $EvidenceDirectory (Join-Path $TargetName $packageFolder)
+    New-Item -ItemType Directory -Path $destinationDirectory -Force | Out-Null
+
+    $relativePath = $resolvedLicensePath.Substring($rootPrefix.Length).Replace("\", "/")
+    $relativeArtifactPath = $relativePath.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
+    $destinationPath = Join-Path $destinationDirectory $relativeArtifactPath
+    $destinationParent = Split-Path -Parent $destinationPath
+    New-Item -ItemType Directory -Path $destinationParent -Force | Out-Null
+    Copy-Item -LiteralPath $resolvedLicensePath -Destination $destinationPath -Force
+
+    [void]$Records.Add([pscustomobject]@{
+        Project = $TargetName
+        Package = $PackageName
+        Version = $PackageVersion
+        PackageId = $PackageId
+        Origin = $Origin
+        RelativePath = $relativePath
+        ArtifactPath = $destinationPath
+        SizeBytes = (Get-Item -LiteralPath $resolvedLicensePath).Length
+        Sha256 = (Get-FileHash -LiteralPath $resolvedLicensePath -Algorithm SHA256).Hash
+    })
 }
 
 function Get-LicenseInventory {
@@ -129,9 +202,9 @@ function Get-LicenseInventory {
             $licenseFileDeclared = [string]$package.license_file
             $licenseFileExists = $false
             $licenseFilePath = ""
+            $packageDirectory = Split-Path -Parent ([string]$package.manifest_path)
 
             if (-not [string]::IsNullOrWhiteSpace($licenseFileDeclared)) {
-                $packageDirectory = Split-Path -Parent ([string]$package.manifest_path)
                 if ([System.IO.Path]::IsPathRooted($licenseFileDeclared)) {
                     $licenseFilePath = [System.IO.Path]::GetFullPath($licenseFileDeclared)
                 }
@@ -151,6 +224,27 @@ function Get-LicenseInventory {
             elseif (-not [string]::IsNullOrWhiteSpace($licenseFileDeclared)) {
                 $licenseStatus = "LICENSE_FILE_MISSING"
             }
+
+
+            $packageId = [string]$package.id
+            $seenLicenseEvidencePaths = @{}
+
+            if ($licenseFileExists) {
+                Add-LicenseEvidenceFile -TargetName $Target.Name -PackageName ([string]$package.name) -PackageVersion ([string]$package.version) -PackageId $packageId -PackageDirectory $packageDirectory -LicensePath $licenseFilePath -Origin "declared license_file" -Records $licenseEvidenceRecords -EvidenceDirectory $licenseEvidenceDirectory -SeenPaths $seenLicenseEvidencePaths
+            }
+
+            # Capture common package-root license and notice files even when Cargo
+            # only supplies a license expression and no explicit license_file path.
+            $rootEvidenceFiles = @(
+                Get-ChildItem -LiteralPath $packageDirectory -File -ErrorAction SilentlyContinue |
+                    Where-Object { $_.Name -match '^(LICENSE|LICENCE|COPYING|COPYRIGHT|NOTICE|UNLICENSE)([._-].*)?\z' } |
+                    Sort-Object Name
+            )
+            foreach ($evidenceFile in $rootEvidenceFiles) {
+                Add-LicenseEvidenceFile -TargetName $Target.Name -PackageName ([string]$package.name) -PackageVersion ([string]$package.version) -PackageId $packageId -PackageDirectory $packageDirectory -LicensePath $evidenceFile.FullName -Origin "package-root license/notice filename" -Records $licenseEvidenceRecords -EvidenceDirectory $licenseEvidenceDirectory -SeenPaths $seenLicenseEvidencePaths
+            }
+
+            $packageEvidence = @($licenseEvidenceRecords | Where-Object { $_.PackageId -eq $packageId -and $_.Project -eq $Target.Name })
 
             $source = [string]$package.source
             if ([string]::IsNullOrWhiteSpace($source)) {
@@ -172,7 +266,9 @@ function Get-LicenseInventory {
                 LicenseFileDeclared = $licenseFileDeclared
                 LicenseFileExists = $licenseFileExists
                 LicenseStatus = $licenseStatus
-                PackageId = [string]$package.id
+                LicenseEvidenceFileCount = $packageEvidence.Count
+                LicenseEvidenceFiles = (($packageEvidence | ForEach-Object { $_.RelativePath } | Sort-Object -Unique) -join "; ")
+                PackageId = $packageId
             })
         }
 
@@ -212,6 +308,20 @@ $inventory |
     Sort-Object Project, Name, Version, Source |
     Export-Csv -LiteralPath $csvPath -NoTypeInformation -Encoding UTF8
 
+
+$evidenceCsvPath = Join-Path $OutputDirectory "dependency-license-evidence-files.csv"
+if ($licenseEvidenceRecords.Count -gt 0) {
+    $licenseEvidenceRecords |
+        Sort-Object Project, Package, Version, RelativePath |
+        Select-Object Project, Package, Version, PackageId, Origin, RelativePath, ArtifactPath, SizeBytes, Sha256 |
+        Export-Csv -LiteralPath $evidenceCsvPath -NoTypeInformation -Encoding UTF8
+}
+else {
+    $evidenceHeader = @("Project", "Package", "Version", "PackageId", "Origin", "RelativePath", "ArtifactPath", "SizeBytes", "Sha256") -join ","
+    Set-Content -LiteralPath $evidenceCsvPath -Value $evidenceHeader -Encoding UTF8
+}
+
+
 $reportPath = Join-Path $OutputDirectory "dependency-license-inventory.md"
 $report = New-Object System.Collections.Generic.List[string]
 $report.Add("# meowCord Dependency License Inventory")
@@ -249,6 +359,8 @@ foreach ($target in $targets) {
     $report.Add("- SPDX license expressions declared: $($declared.Count)")
     $report.Add("- License-file-only declarations: $($fileOnly.Count)")
     $report.Add("- Missing declarations or missing declared files: $($missing.Count)")
+    $projectEvidence = @($licenseEvidenceRecords | Where-Object { $_.Project -eq $target.Name })
+    $report.Add("- Candidate license/notice source files captured: $($projectEvidence.Count)")
     $report.Add("- Lockfile: $lockOrigin")
     $report.Add('- Lockfile SHA-256: `' + $lock.Sha256 + '`')
     $report.Add("")
@@ -274,6 +386,13 @@ foreach ($item in ($inventory | Sort-Object Project, Name, Version, Source)) {
 }
 
 $report.Add("")
+$report.Add("## Source license and notice file evidence")
+$report.Add("")
+$report.Add("Candidate files matching common package-root names (LICENSE, LICENCE, COPYING, COPYRIGHT, NOTICE and UNLICENSE, including suffixed variants) and existing in-package `license_file` declarations are copied into the `license-files/` artifact directory. `dependency-license-evidence-files.csv` records package identity, source-relative path, evidence origin, file size and SHA-256.")
+$report.Add("")
+$report.Add("> These files are evidence for human review, not proof that a package has disclosed every applicable license, that a file is authoritative, or that the dependency graph is license-compatible.")
+$report.Add("")
+
 $report.Add("## Lockfile snapshots")
 $report.Add("")
 $report.Add('The corresponding `*-Cargo.lock` files are included in the workflow artifact. A lockfile generated only for this inventory run is deleted from the working tree after its snapshot is copied, so this script does not silently introduce unreviewed lockfiles.')
@@ -298,5 +417,7 @@ Write-Host ""
 Write-Host "Dependency license inventory complete."
 Write-Host "Markdown report: $reportPath"
 Write-Host "CSV inventory: $csvPath"
+Write-Host "License evidence CSV: $evidenceCsvPath"
+Write-Host "License text/notice copies: $licenseEvidenceDirectory"
 Write-Host "Lockfile snapshots: $OutputDirectory"
 Write-Host "Review the report and attached lockfiles; no license compatibility verdict was inferred."

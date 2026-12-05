@@ -1,6 +1,6 @@
-# Dependency license inventory procedure
+# Dependency license inventory and source-evidence procedure
 
-The repository contains two isolated binary proof-of-concepts, each with its own Cargo manifest. This procedure inventories the resolved dependency graph for both projects without choosing a license on the project owner's behalf.
+The repository contains two isolated binary proof-of-concepts, each with its own Cargo manifest and committed lockfile. This procedure records the resolved Cargo dependency graph and preserves candidate license/notice files from the exact package source trees used by the inventory. It does not select a project license or make compatibility decisions.
 
 ## Run locally
 
@@ -16,29 +16,41 @@ Windows PowerShell 5.1 is also supported:
 powershell.exe -NoProfile -File scripts/windows/Export-DependencyLicenseInventory.ps1
 ```
 
-The script resolves all features for each PoC using `cargo metadata --all-features --locked`. Both PoCs now have committed `Cargo.lock` files at `poc/slint-tokio-windows/Cargo.lock` and `poc/livekit-windows/Cargo.lock`. The inventory copies and hashes those exact files without modifying them. For a new PoC that does not yet have a lockfile, the script can still generate a temporary lockfile, snapshot it into the output directory, and remove it from the working tree.
+The script resolves all features using `cargo metadata --all-features --locked` for both PoCs. It copies and hashes the committed `Cargo.lock` files without modifying them. For a future PoC without a lockfile, it can create a temporary lockfile, snapshot it, and remove it from the working tree after inventory generation.
 
-By default, the Markdown report, CSV package list, lockfile snapshots and Cargo diagnostics are saved to a timestamped folder under the operating system's temporary directory. Supply `-OutputDirectory` to choose another folder.
+By default, the Markdown report, CSV files, source-evidence copies, lockfile snapshots and Cargo diagnostics are written to a timestamped folder under the operating system's temporary directory. Supply `-OutputDirectory` to choose another location.
 
 ## Continuous integration
 
-The `Dependency license inventory` workflow runs on pull requests and pushes that change either PoC manifest, the inventory script, or the audit documentation. It uploads the generated report, CSV, lockfile snapshots and diagnostics as a short-lived Actions artifact.
+The `Dependency license inventory` workflow runs on pull requests and pushes that change either PoC manifest or lockfile, the inventory script, its audit documentation, or the workflow itself. It uploads the report, CSV files, candidate source files, exact lockfile snapshots and diagnostics as a short-lived Actions artifact.
 
-## What the report means
+CI also verifies that each evidence CSV row points to a copied file inside the artifact directory and that the copied file's SHA-256 matches the recorded source hash.
 
-The report records package name, version, source, declared Cargo `license` expression, optional `license_file` path, whether that file exists in the resolved source tree, and the exact lockfile SHA-256 used for resolution.
+## What the inventory records
+
+The package CSV records package name, version, source, declared Cargo `license` expression, optional `license_file` path, whether that declared file exists, the inventory classification, and candidate evidence-file references.
+
+The source-evidence collector captures:
+- Existing in-package paths explicitly declared through Cargo's `license_file` field.
+- Common package-root license and notice filenames: `LICENSE`, `LICENCE`, `COPYING`, `COPYRIGHT`, `NOTICE`, and `UNLICENSE`, including suffixed variants such as `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE.txt`.
+
+The collector stores copies under `license-files/<project>/<package-version-id>/`. The `dependency-license-evidence-files.csv` file records the package ID, evidence origin, source-relative path, artifact path, byte count and SHA-256. Repeated references to the same file for one package are recorded once. Paths outside the resolved package directory are not copied.
+
+These are candidate files only. A package can contain license material under other names or in subdirectories, and a package's metadata or source archive can omit relevant notices. A captured file is not proof of completeness, legal authority, or license compatibility. Review the exact package source, bundled native/WebRTC components, generated binaries, attribution and notice obligations separately.
+
+## Inventory classifications
 
 Statuses are evidence labels, not approval:
 
-- `SPDX_DECLARED_UNVALIDATED`: Cargo declares a license expression. The script does not validate its SPDX syntax or compatibility.
+- `SPDX_DECLARED_UNVALIDATED`: Cargo declares a license expression. The script does not validate SPDX syntax or compatibility.
 - `LICENSE_FILE_PRESENT_REVIEW_REQUIRED`: no expression is declared, but the declared file exists and must be inspected manually.
-- `LICENSE_FILE_MISSING`: Cargo declares a license file path that could not be found.
+- `LICENSE_FILE_MISSING`: Cargo declares a license-file path that could not be found.
 - `LICENSE_UNDECLARED`: neither a license expression nor a license file is declared.
 
-The report is not a legal opinion and does not determine whether the project's dependencies are compatible with a selected distribution license. Review the actual license texts, bundled native/WebRTC components, copyright notices and attribution obligations.
+The report is not a legal opinion and does not determine whether dependencies are compatible with a selected distribution license. No automated status means "approved".
 
 ## Decisions still required
 
-The project owner must select the intended Slint licensing route before distributing binaries. The initial choices and links are recorded in `docs/architecture/TECHNOLOGY_EVALUATION.md`. Do not assume that a green inventory workflow resolves that decision.
+The project owner must select the intended Slint licensing route before distributing binaries. The initial choices and links are recorded in `docs/architecture/TECHNOLOGY_EVALUATION.md`. Do not assume that a successful inventory workflow resolves that decision.
 
 The committed lockfiles are the dependency-resolution source of truth for CI and local PoC builds. All Windows validation workflows and documented local build commands use `--locked` so Cargo fails instead of silently changing the resolved graph. Review lockfile updates as explicit dependency changes.
