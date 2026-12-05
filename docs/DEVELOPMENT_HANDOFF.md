@@ -235,11 +235,6 @@ The change prevents a delayed completion callback from an older task from overwr
 
 | Gate | Status |
 |---|---|
-| P0.5 local Windows Phase 0 acceptance collector | Done as tooling; PR #12 merged and both final-head Windows workflows passed. It still requires physical execution by the project owner to collect GUI/audio evidence. |
-| P0.6 Cargo dependency license inventory tooling | In progress; inventory script, procedure and artifact workflow added on the current feature branch. Human license and native-component review remains pending. |
-
-| Gate | Status |
-|---|---|
 | P0.2 Windows Format/Check/Test/Clippy/Release | Pass |
 | P0.2.1 Slint task lifecycle stale-completion guard | Done; PR #10 merged as `749606e6b41dfae9adbee4b14fe3093d081ccf21`; final Windows runs 47522851548 and 47522851528 passed all configured gates |
 | P0.3 Windows Format/Check/Test/Clippy/Release link | Pass |
@@ -260,6 +255,8 @@ The change prevents a delayed completion callback from an older task from overwr
 | Server/remote disconnect and physical audio-handle release | Not run |
 | P0.3.7 required LiveKit environment preflight | Merged in PR #8; final Windows CI run 47515921347 passed all five gates; physical device acceptance outstanding |
 | P0.3.8 LiveKit environment preflight process smoke test | Complete, PR #9 merged; final Windows run 47520171582 passed all checks including the 12-case smoke test |
+| P0.5 local Windows Phase 0 acceptance collector | Done as tooling; PR #12 merged and both final-head Windows workflows passed. Physical execution by the project owner is still required for GUI/audio evidence. |
+| P0.6 Cargo dependency license inventory tooling | In progress on the current feature branch; workflow will publish package metadata and lockfile snapshots. Human license/native-component review remains pending. |
 | Device removal/reconnect testing | Not run |
 | Performance measurement | Not run |
 | Full transitive dependency/native-component license audit | Not run |
