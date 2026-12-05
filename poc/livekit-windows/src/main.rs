@@ -3,7 +3,7 @@ use std::{env, error::Error};
 use livekit::{
     options::TrackPublishOptions,
     prelude::{
-        ConnectionState, LocalAudioTrack, LocalTrack, PlatformAudio, RemoteTrack, Room, RoomEvent,
+        LocalAudioTrack, LocalTrack, PlatformAudio, RemoteTrack, Room, RoomEvent,
         RoomOptions, TrackSource,
     },
 };
