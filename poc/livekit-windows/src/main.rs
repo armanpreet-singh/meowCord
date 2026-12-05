@@ -2,9 +2,7 @@ use std::{env, error::Error};
 
 use livekit::{
     options::TrackPublishOptions,
-    prelude::{
-        LocalAudioTrack, LocalTrack, PlatformAudio, Room, RoomOptions, TrackSource,
-    },
+    prelude::{LocalAudioTrack, LocalTrack, PlatformAudio, Room, RoomOptions, TrackSource},
 };
 
 type AppResult<T> = Result<T, Box<dyn Error>>;
@@ -74,10 +72,9 @@ fn select_devices(audio: &PlatformAudio) -> AppResult<()> {
 }
 
 async fn join_room() -> AppResult<()> {
-    let url = env::var("LIVEKIT_URL")
-        .map_err(|_| "LIVEKIT_URL is required when using --join")?;
-    let token = env::var("LIVEKIT_TOKEN")
-        .map_err(|_| "LIVEKIT_TOKEN is required when using --join")?;
+    let url = env::var("LIVEKIT_URL").map_err(|_| "LIVEKIT_URL is required when using --join")?;
+    let token =
+        env::var("LIVEKIT_TOKEN").map_err(|_| "LIVEKIT_TOKEN is required when using --join")?;
 
     // Create PlatformAudio before connecting and keep it alive for the room
     // so LiveKit's platform audio device module can capture and play audio.
@@ -87,8 +84,7 @@ async fn join_room() -> AppResult<()> {
     let (room, mut events) = Room::connect(&url, &token, RoomOptions::default()).await?;
     println!("Connected to LiveKit room: {}", room.name());
 
-    let microphone =
-        LocalAudioTrack::create_audio_track("microphone", audio.rtc_source());
+    let microphone = LocalAudioTrack::create_audio_track("microphone", audio.rtc_source());
 
     room.local_participant()
         .publish_track(
