@@ -44,7 +44,7 @@ The format is based on Keep a Changelog. No versioned release has been published
 - PR [#3](https://github.com/armanpreet-singh/meowCord/pull/3) merged as `e51d328882af5a0ad1e42d4f35aa0c37ddcd662c`. Final Windows run [47506461183](https://github.com/armanpreet-singh/meowCord/actions/runs/47506461183) passed Format, Check, Test, Clippy and Release link.
 - PR [#4](https://github.com/armanpreet-singh/meowCord/pull/4) merged as `a38e7318db1c338f9f44819fc218832d7bbd2a71`. Final-head Windows run [47508047432](https://github.com/armanpreet-singh/meowCord/actions/runs/47508047432) passed Format, Check, Test, Clippy and Release link.
 - PR [#5](https://github.com/armanpreet-singh/meowCord/pull/5) merged as `a7c9b9dae935c96bbe29c3cc253cc14dbc38627c`. Final PR-head Windows run [47510454573](https://github.com/armanpreet-singh/meowCord/actions/runs/47510454573) passed Format, Check, Test, Clippy and Release link. Earlier runs caught a rustfmt mismatch and an omitted test-module helper import; both were corrected before the passing run.
-- P0.3.5 terminal disconnect cleanup is implemented on `feature/livekit-terminal-disconnect-cleanup`; Windows CI validation is pending.
+- PR [#6](https://github.com/armanpreet-singh/meowCord/pull/6) contains P0.3.5. Initial Windows run [47511936334](https://github.com/armanpreet-singh/meowCord/actions/runs/47511936334) is queued on the initial PR head; verify all required gates on the final PR head after project-record updates.
 - Manual Windows GUI interaction, physical audio-device testing, two-client communication, performance measurement and full dependency-license audit remain outstanding.
 
 ### Notes
