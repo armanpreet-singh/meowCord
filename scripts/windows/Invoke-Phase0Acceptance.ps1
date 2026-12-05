@@ -111,32 +111,41 @@ function Get-CargoBinaryPath {
         [string]$Profile
     )
 
-    Push-Location $RepoRoot
+    if ($null -eq (Get-Command "cargo" -ErrorAction SilentlyContinue)) {
+        return $null
+    }
+
     try {
-        $metadataOutput = & cargo metadata --manifest-path (Join-Path $RepoRoot $Manifest) --no-deps --format-version 1 2>$null
-        $metadataExitCode = $LASTEXITCODE
-    }
-    finally {
-        Pop-Location
-    }
+        Push-Location $RepoRoot
+        try {
+            $metadataOutput = & cargo metadata --manifest-path (Join-Path $RepoRoot $Manifest) --no-deps --format-version 1 2>$null
+            $metadataExitCode = $LASTEXITCODE
+        }
+        finally {
+            Pop-Location
+        }
 
-    if ($metadataExitCode -ne 0) {
+        if ($metadataExitCode -ne 0) {
+            return $null
+        }
+
+        $metadata = ($metadataOutput -join [Environment]::NewLine) | ConvertFrom-Json
+        $package = $metadata.packages | Where-Object { $_.name -eq $PackageName } | Select-Object -First 1
+        if ($null -eq $package) {
+            return $null
+        }
+
+        $binaryTarget = $package.targets | Where-Object { $_.kind -contains "bin" } | Select-Object -First 1
+        if ($null -eq $binaryTarget) {
+            return $null
+        }
+
+        $binaryName = $binaryTarget.name.Replace("-", "_") + ".exe"
+        return Join-Path $metadata.target_directory (Join-Path $Target (Join-Path $Profile $binaryName))
+    }
+    catch {
         return $null
     }
-
-    $metadata = ($metadataOutput -join [Environment]::NewLine) | ConvertFrom-Json
-    $package = $metadata.packages | Where-Object { $_.name -eq $PackageName } | Select-Object -First 1
-    if ($null -eq $package) {
-        return $null
-    }
-
-    $binaryTarget = $package.targets | Where-Object { $_.kind -contains "bin" } | Select-Object -First 1
-    if ($null -eq $binaryTarget) {
-        return $null
-    }
-
-    $binaryName = $binaryTarget.name.Replace("-", "_") + ".exe"
-    return Join-Path $metadata.target_directory (Join-Path $Target (Join-Path $Profile $binaryName))
 }
 
 function Read-ManualCheck {
@@ -202,9 +211,11 @@ Invoke-Cargo -Name "slint-format" -Arguments @("fmt", "--manifest-path", $SlintM
 Invoke-Cargo -Name "slint-check" -Arguments @("check", "--manifest-path", $SlintManifest, "--target", $Target) | Out-Null
 Invoke-Cargo -Name "slint-tests" -Arguments @("test", "--manifest-path", $SlintManifest, "--target", $Target) | Out-Null
 Invoke-Cargo -Name "slint-clippy" -Arguments @("clippy", "--manifest-path", $SlintManifest, "--target", $Target, "--all-targets", "--", "-D", "warnings") | Out-Null
-Invoke-Cargo -Name "slint-release-build" -Arguments @("build", "--manifest-path", $SlintManifest, "--target", $Target, "--release") | Out-Null
-
-$slintExe = Get-CargoBinaryPath -Manifest $SlintManifest -PackageName "meowcord-slint-tokio-poc" -Profile "release"
+$slintReleaseBuildExit = Invoke-Cargo -Name "slint-release-build" -Arguments @("build", "--manifest-path", $SlintManifest, "--target", $Target, "--release")
+$slintExe = $null
+if ($slintReleaseBuildExit -eq 0) {
+    $slintExe = Get-CargoBinaryPath -Manifest $SlintManifest -PackageName "meowcord-slint-tokio-poc" -Profile "release"
+}
 if ($null -ne $slintExe -and (Test-Path -LiteralPath $slintExe -PathType Leaf)) {
     try {
         Write-Host ""
@@ -239,9 +250,11 @@ Write-Host "=== LiveKit Windows audio validation ==="
 Invoke-Cargo -Name "livekit-format" -Arguments @("fmt", "--manifest-path", $LiveKitManifest, "--", "--check") | Out-Null
 Invoke-Cargo -Name "livekit-check" -Arguments @("check", "--manifest-path", $LiveKitManifest, "--target", $Target) | Out-Null
 Invoke-Cargo -Name "livekit-tests" -Arguments @("test", "--manifest-path", $LiveKitManifest, "--target", $Target) | Out-Null
-Invoke-Cargo -Name "livekit-debug-build" -Arguments @("build", "--manifest-path", $LiveKitManifest, "--target", $Target) | Out-Null
-
-$livekitDebugExe = Get-CargoBinaryPath -Manifest $LiveKitManifest -PackageName "meowcord-livekit-windows-poc" -Profile "debug"
+$livekitDebugBuildExit = Invoke-Cargo -Name "livekit-debug-build" -Arguments @("build", "--manifest-path", $LiveKitManifest, "--target", $Target)
+$livekitDebugExe = $null
+if ($livekitDebugBuildExit -eq 0) {
+    $livekitDebugExe = Get-CargoBinaryPath -Manifest $LiveKitManifest -PackageName "meowcord-livekit-windows-poc" -Profile "debug"
+}
 $smokeScript = Join-Path $RepoRoot "poc/livekit-windows/scripts/test-env-preflight.ps1"
 if ($null -ne $livekitDebugExe -and (Test-Path -LiteralPath $livekitDebugExe -PathType Leaf)) {
     $currentPowerShell = (Get-Process -Id $PID).Path
@@ -252,9 +265,11 @@ else {
 }
 
 Invoke-Cargo -Name "livekit-clippy" -Arguments @("clippy", "--manifest-path", $LiveKitManifest, "--target", $Target, "--all-targets", "--", "-D", "warnings") | Out-Null
-Invoke-Cargo -Name "livekit-release-build" -Arguments @("build", "--manifest-path", $LiveKitManifest, "--target", $Target, "--release") | Out-Null
-
-$livekitReleaseExe = Get-CargoBinaryPath -Manifest $LiveKitManifest -PackageName "meowcord-livekit-windows-poc" -Profile "release"
+$livekitReleaseBuildExit = Invoke-Cargo -Name "livekit-release-build" -Arguments @("build", "--manifest-path", $LiveKitManifest, "--target", $Target, "--release")
+$livekitReleaseExe = $null
+if ($livekitReleaseBuildExit -eq 0) {
+    $livekitReleaseExe = Get-CargoBinaryPath -Manifest $LiveKitManifest -PackageName "meowcord-livekit-windows-poc" -Profile "release"
+}
 if ($null -ne $livekitReleaseExe -and (Test-Path -LiteralPath $livekitReleaseExe -PathType Leaf)) {
     $deviceListExitCode = Invoke-LoggedCommand -Name "livekit-audio-device-enumeration" -Executable $livekitReleaseExe -Arguments @("--list-devices") -WorkingDirectory $RepoRoot
     if ($deviceListExitCode -eq 0) {
