@@ -188,21 +188,20 @@ Windows CI proves source formatting, compilation, tests, lint and release linkin
 
 1. Complete P0.3.7 Windows PR checks on the final PR head.
 2. Run the manual P0.3.6 publish-denied-token test and P0.3.7 blank-configuration smoke test on Windows.
-2. Arrange physical Windows testing of the Slint UI and LiveKit audio path.
-3. Verify device enumeration, two-client audio, microphone mute, local speaker mute and publisher mute preservation.
-4. Verify terminal disconnect, reconnect, device removal and actual audio-handle release on Windows.
-5. Choose and record a Slint licensing route before binary distribution.
-6. Run a complete transitive dependency and bundled native-component license audit against a real lockfile before release.
-7. Keep P0.4 and production Phase 1 blocked until all Phase 0 exit criteria in `ROADMAP.md` are met.
+3. Arrange physical Windows testing of the Slint UI and LiveKit audio path.
+4. Verify device enumeration, two-client audio, microphone mute, local speaker mute and publisher mute preservation.
+5. Verify terminal disconnect, reconnect, device removal and actual audio-handle release on Windows.
+6. Choose and record a Slint licensing route before binary distribution.
+7. Run a complete transitive dependency and bundled native-component license audit against a real lockfile before release.
+8. Keep P0.4 and production Phase 1 blocked until all Phase 0 exit criteria in `ROADMAP.md` are met.
 
 ## 9. Exact next actions
 
-1. Review the P0.3.7 diff and open a PR against `main`.
-2. Verify Format, Check, Test, Clippy and Release link on the final PR head.
-3. Fix any failures and keep all three project records synchronized.
-4. Merge only after every required check passes, then verify the merge commit.
-5. Perform the physical Windows GUI/audio acceptance tests, including publish-rejected token and blank-configuration checks.
-6. Begin P0.4/Phase 1 integration only after Phase 0 is accepted.
+1. Verify Format, Check, Test, Clippy and Release link on the final PR #8 head.
+2. Fix any failures and keep all three project records synchronized.
+3. Merge only after every required check passes, then verify the merge commit.
+4. Perform the physical Windows GUI/audio acceptance tests, including publish-rejected token and blank-configuration checks.
+5. Begin P0.4/Phase 1 integration only after Phase 0 is accepted.
 
 ## 10. GitHub workflow
 
