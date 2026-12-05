@@ -240,7 +240,7 @@ function Get-LicenseInventory {
                 Add-LicenseEvidenceFile -TargetName $Target.Name -PackageName ([string]$package.name) -PackageVersion ([string]$package.version) -PackageId $packageId -PackageDirectory $packageDirectory -LicensePath $evidenceFile.FullName -Origin "package-root license/notice filename" -Records $licenseEvidenceRecords -EvidenceDirectory $licenseEvidenceDirectory -SeenPaths $seenLicenseEvidencePaths
             }
 
-            $packageEvidence = @($licenseEvidenceRecords | Where-Object { $_.PackageId -eq $packageId })
+            $packageEvidence = @($licenseEvidenceRecords | Where-Object { $_.PackageId -eq $packageId -and $_.Project -eq $Target.Name })
 
             $source = [string]$package.source
             if ([string]::IsNullOrWhiteSpace($source)) {
