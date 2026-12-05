@@ -3,7 +3,7 @@
 **Last reviewed:** 2026-12-05  
 **Current phase:** Phase 0, Windows technical validation  
 **Current task:** P0.3.3, interactive local microphone mute/unmute controls  
-**Overall status:** PRs #1, #2 and #3 are merged and their Windows build gates passed. P0.3.3 is implemented on a new feature branch and awaits fresh PR validation. Physical Windows GUI and audio acceptance remain outstanding.
+**Overall status:** PRs #1, #2 and #3 are merged and their Windows build gates passed. PR #4 contains P0.3.3 and its Windows workflow is running. Physical Windows GUI and audio acceptance remain outstanding.
 
 ## 1. Repository checkpoint
 
@@ -14,7 +14,7 @@
 - PR #3 merged as `e51d328882af5a0ad1e42d4f35aa0c37ddcd662c` on 2026-12-05 10:04:37 UTC.
 - PR #3 final Windows workflow [47506461183](https://github.com/armanpreet-singh/meowCord/actions/runs/47506461183) passed Format, Check, Test, Clippy and Release link.
 - Active development branch: `feature/livekit-microphone-mute-controls`.
-- PR #4 is the next pull request to create from this branch to `main`.
+- PR [#4, interactive microphone mute controls](https://github.com/armanpreet-singh/meowCord/pull/4) is open against `main`.
 - The original README and `GPT_new-session.txt` remain preserved.
 - No production app, production Cargo workspace or backend exists yet.
 
@@ -91,6 +91,7 @@ Implementation commits:
 - `482627fea1c2b0c6b328148466ff28eb025377e3`: document console commands and mute acceptance tests.
 - `7b49d2854adf99fda019598a1885184c3ce6ec7f`: roadmap status update.
 - `78092f9b3ad4eb5b2e8e6bd06a7b0a790b745dce`: changelog update.
+- `f2194f50baa86044c73d03a6f502313ef12a4126`: rustfmt-friendly test import layout and PR #4 head.
 
 Changes in `poc/livekit-windows/src/main.rs`:
 - Adds commands `mute`/`m`, `unmute`/`u`, `toggle`/`t`, `status`/`s`, `help`/`h`, and `quit`/`q`.
@@ -103,7 +104,9 @@ Changes in `poc/livekit-windows/src/main.rs`:
 
 README updates in `poc/livekit-windows/README.md` explain the command list and add manual two-client mute propagation, unmute, status and quit checks.
 
-**Validation:** P0.3.3 has not yet passed Windows CI. Open PR #4 and check Format, Check, Test, Clippy and Release link on its exact final head. Do not claim mute propagation works over the network until the physical two-client acceptance test is performed.
+**Pull request:** [#4, interactive microphone mute controls](https://github.com/armanpreet-singh/meowCord/pull/4). Current PR head: `f2194f50baa86044c73d03a6f502313ef12a4126`.
+
+**Validation:** Windows run [47507831392](https://github.com/armanpreet-singh/meowCord/actions/runs/47507831392) is running on this exact head. The runner is installing Rust; Format, Check, Test, Clippy and Release link are pending. Do not claim mute propagation works over the network until the physical two-client acceptance test is performed.
 
 ## 5. Current acceptance status
 
@@ -113,7 +116,7 @@ README updates in `poc/livekit-windows/README.md` explain the command list and a
 | P0.3 Windows Format/Check/Test/Clippy/Release link | Pass |
 | P0.3.1 Windows Format/Check/Test/Clippy/Release link | Pass |
 | P0.3.2 Windows Format/Check/Test/Clippy/Release link | Pass |
-| P0.3.3 console command parser and controls | Implemented; new Windows CI pending |
+| P0.3.3 console command parser and controls | Implemented; run 47507831392 is installing Rust, all test steps pending |
 | Manual Slint desktop launch and interaction | Not run |
 | Physical microphone/speaker enumeration | Not run |
 | Mic capture and remote speaker output | Not run |
@@ -129,7 +132,7 @@ GitHub Actions can validate source, tests, lint and release linking on a Windows
 
 ## 6. Remaining blockers
 
-1. Complete P0.3.3 Windows PR checks.
+1. Complete PR #4 Windows checks on the latest head SHA: Format, Check, Test, Clippy and Release link.
 2. Arrange physical Windows testing for the Slint UI and LiveKit audio path.
 3. Record Windows version, hardware and repeatable device/audio test outcomes.
 4. Verify two-client audio, mute/unmute propagation, echo behavior, noise suppression, gain consistency and disconnect/reconnect cleanup.
@@ -139,12 +142,11 @@ GitHub Actions can validate source, tests, lint and release linking on a Windows
 
 ## 7. Exact next actions
 
-1. Create PR #4 from `feature/livekit-microphone-mute-controls` to `main`.
-2. Verify all Windows LiveKit checks on PR #4's final head: Format, Check, Test, Clippy and Release link.
-3. Fix any failures and update all three project records.
-4. Merge only when required checks pass, then verify the merge commit.
-5. Arrange and perform the physical Windows GUI/audio acceptance tests.
-6. Begin P0.4/Phase 1 integration only after Phase 0 gates are satisfied.
+1. Verify Windows LiveKit checks on PR #4's latest head: Format, Check, Test, Clippy and Release link.
+2. Fix any failures and update all three project records.
+3. Merge only when required checks pass, then verify the merge commit.
+4. Arrange and perform the physical Windows GUI/audio acceptance tests.
+5. Begin P0.4/Phase 1 integration only after Phase 0 gates are satisfied.
 
 ## 8. GitHub workflow
 
