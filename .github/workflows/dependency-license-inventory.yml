@@ -1,0 +1,57 @@
+name: Dependency license inventory
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "poc/slint-tokio-windows/Cargo.toml"
+      - "poc/livekit-windows/Cargo.toml"
+      - ".cargo/config.toml"
+      - "scripts/windows/Export-DependencyLicenseInventory.ps1"
+      - "docs/DEPENDENCY_LICENSE_AUDIT.md"
+      - ".github/workflows/dependency-license-inventory.yml"
+  pull_request:
+    paths:
+      - "poc/slint-tokio-windows/Cargo.toml"
+      - "poc/livekit-windows/Cargo.toml"
+      - ".cargo/config.toml"
+      - "scripts/windows/Export-DependencyLicenseInventory.ps1"
+      - "docs/DEPENDENCY_LICENSE_AUDIT.md"
+      - ".github/workflows/dependency-license-inventory.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inventory:
+    name: Resolve and inventory Windows PoC dependencies
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@1.95.0
+
+      - name: Validate inventory script syntax
+        shell: pwsh
+        run: |
+          $scriptText = Get-Content -LiteralPath scripts/windows/Export-DependencyLicenseInventory.ps1 -Raw
+          [void][scriptblock]::Create($scriptText)
+
+      - name: Generate dependency license inventory
+        shell: pwsh
+        run: |
+          ./scripts/windows/Export-DependencyLicenseInventory.ps1 -OutputDirectory "$env:RUNNER_TEMP/meowCord-license-inventory"
+
+      - name: Upload inventory and exact lockfile snapshots
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: meowcord-dependency-license-inventory
+          path: ${{ runner.temp }}/meowCord-license-inventory
+          if-no-files-found: warn
+          retention-days: 14
