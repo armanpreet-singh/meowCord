@@ -3,8 +3,8 @@ use std::{env, error::Error, io::BufRead};
 use livekit::{
     options::TrackPublishOptions,
     prelude::{
-        AudioProcessingOptions, LocalAudioTrack, LocalTrack, PlatformAudio, RemoteAudioTrack,
-        RemoteTrack, Room, RoomEvent, RoomOptions, Track, TrackSource,
+        AudioProcessingOptions, ConnectionState, LocalAudioTrack, LocalTrack, PlatformAudio,
+        RemoteAudioTrack, RemoteTrack, Room, RoomEvent, RoomOptions, Track, TrackSource,
     },
 };
 
@@ -71,6 +71,10 @@ fn print_console_help() {
 
 fn should_enable_remote_audio(speaker_muted: bool, remote_track_muted: bool) -> bool {
     !speaker_muted && !remote_track_muted
+}
+
+fn should_close_room_on_exit(connection_state: ConnectionState) -> bool {
+    connection_state != ConnectionState::Disconnected
 }
 
 fn set_remote_speaker_muted(tracks: &[(RemoteAudioTrack, bool)], speaker_muted: bool) {
@@ -389,6 +393,9 @@ async fn join_room() -> AppResult<()> {
             event = events.recv() => {
                 match event {
                     Some(event) => {
+                        let room_disconnected =
+                            matches!(&event, RoomEvent::Disconnected { .. });
+
                         match &event {
                             RoomEvent::TrackSubscribed {
                                 track: RemoteTrack::Audio(track),
@@ -449,6 +456,12 @@ async fn join_room() -> AppResult<()> {
                             _ => {}
                         }
                         println!("{}", describe_room_event(&event));
+
+                        if room_disconnected {
+                            remote_audio_tracks.clear();
+                            println!("Room disconnected. Waiting for LiveKit session cleanup.");
+                            break;
+                        }
                     }
                     None => {
                         println!("LiveKit event stream closed.");
@@ -459,7 +472,15 @@ async fn join_room() -> AppResult<()> {
         }
     }
 
-    room.close().await?;
+    if should_close_room_on_exit(room.connection_state()) {
+        room.close().await?;
+    } else {
+        // The SDK starts its own close task for a non-client-initiated disconnect.
+        // The event dispatcher is cleared only after that task has joined its workers,
+        // so waiting for channel closure prevents dropping PlatformAudio too early.
+        while events.recv().await.is_some() {}
+    }
+
     drop(microphone);
     drop(audio);
 
@@ -487,10 +508,10 @@ async fn main() -> AppResult<()> {
 #[cfg(test)]
 mod tests {
     use super::{
-        describe_room_event, parse_console_command, should_enable_remote_audio,
-        voice_processing_options, ConsoleCommand,
+        describe_room_event, parse_console_command, should_close_room_on_exit,
+        should_enable_remote_audio, voice_processing_options, ConnectionState, ConsoleCommand,
     };
-    use livekit::prelude::{AudioProcessingOptions, ConnectionState, RoomEvent};
+    use livekit::prelude::{AudioProcessingOptions, RoomEvent};
 
     #[test]
     fn parses_microphone_control_commands() {
@@ -518,6 +539,13 @@ mod tests {
         assert!(!should_enable_remote_audio(true, false));
         assert!(!should_enable_remote_audio(false, true));
         assert!(!should_enable_remote_audio(true, true));
+    }
+
+    #[test]
+    fn closes_connected_or_reconnecting_rooms_on_exit() {
+        assert!(should_close_room_on_exit(ConnectionState::Connected));
+        assert!(should_close_room_on_exit(ConnectionState::Reconnecting));
+        assert!(!should_close_room_on_exit(ConnectionState::Disconnected));
     }
 
     #[test]
