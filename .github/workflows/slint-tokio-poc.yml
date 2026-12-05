@@ -42,13 +42,13 @@ jobs:
         run: cargo fmt --manifest-path poc/slint-tokio-windows/Cargo.toml -- --check
 
       - name: Check
-        run: cargo check --manifest-path poc/slint-tokio-windows/Cargo.toml --target x86_64-pc-windows-msvc
+        run: cargo check --locked --manifest-path poc/slint-tokio-windows/Cargo.toml --target x86_64-pc-windows-msvc
 
       - name: Test
-        run: cargo test --manifest-path poc/slint-tokio-windows/Cargo.toml --target x86_64-pc-windows-msvc
+        run: cargo test --locked --manifest-path poc/slint-tokio-windows/Cargo.toml --target x86_64-pc-windows-msvc
 
       - name: Clippy
-        run: cargo clippy --manifest-path poc/slint-tokio-windows/Cargo.toml --target x86_64-pc-windows-msvc --all-targets -- -D warnings
+        run: cargo clippy --locked --manifest-path poc/slint-tokio-windows/Cargo.toml --target x86_64-pc-windows-msvc --all-targets -- -D warnings
 
       - name: Release build
-        run: cargo build --manifest-path poc/slint-tokio-windows/Cargo.toml --target x86_64-pc-windows-msvc --release
+        run: cargo build --locked --manifest-path poc/slint-tokio-windows/Cargo.toml --target x86_64-pc-windows-msvc --release

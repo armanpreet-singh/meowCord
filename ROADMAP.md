@@ -1,7 +1,7 @@
 # meowCord Roadmap
 
 **Last reviewed:** 2026-12-05  
-**Current active task:** P0.6, dependency license inventory and release-readiness review
+**Current active task:** P0.7, reproducible Cargo lockfiles and locked Windows validation
 **Status:** Working roadmap. Items marked planned are targets, not claims of implementation.
 
 ## Product direction
@@ -37,7 +37,8 @@ The repository currently contains isolated proof-of-concepts, not a complete end
 | P0.3.8 | Add Windows CLI smoke coverage for LiveKit environment preflight | Done | PR [#9](https://github.com/armanpreet-singh/meowCord/pull/9) merged as `2de9eccf6916493e20e33bc72940bd5df0e30ed4`. Final PR-head Windows run [47520171582](https://github.com/armanpreet-singh/meowCord/actions/runs/47520171582) passed Format, Check, Test, debug executable build, all 12 process-level smoke cases, Clippy and Release link. The script uses dummy configuration only and does not connect to LiveKit; physical Windows audio acceptance remains outstanding. |
 | P0.4 | Verify combined UI, runtime and voice lifecycle on Windows | Blocked | Start only after P0.2 manual checks and P0.3 physical device/two-client checks pass. The native ADM playout path must be confirmed audibly on real Windows devices. |
 | P0.5 | Add a local Windows Phase 0 acceptance evidence collector | Done (tool/CI) | PR [#12](https://github.com/armanpreet-singh/meowCord/pull/12) merged as `b2581e64668f1250ddd95285b20553e66d15337b`. Final-head Slint run [47526017561](https://github.com/armanpreet-singh/meowCord/actions/runs/47526017561) and LiveKit run [47526017559](https://github.com/armanpreet-singh/meowCord/actions/runs/47526017559) passed all steps, including PowerShell syntax validation. The collector is ready for host use; physical GUI/audio results remain pending under P0.2/P0.3. |
-| P0.6 | Generate a complete Cargo dependency license inventory for both Windows PoCs | In progress | PR #13's Windows inventory run [47528058217](https://github.com/armanpreet-singh/meowCord/actions/runs/47528058217) succeeded and uploaded artifact `15936002007` (expires 2026-12-19). It resolved 527 Slint and 312 LiveKit package entries; all 837 third-party entries declare Cargo license metadata. The only two undeclared entries are the repo-owned PoC roots. Lockfile SHA-256 values and the report are recorded in the handoff. SPDX validation, source-text/compatibility review, bundled native notices, committed release lockfiles and Slint licensing remain open. |
+| P0.6 | Generate a complete Cargo dependency license inventory for both Windows PoCs | Inventory complete; legal review open | PR #13 merged as `2e11654c6a66bbb5deb5a3710f19a4a5bfe50d7b`. The final-head inventory [47528342768](https://github.com/armanpreet-singh/meowCord/actions/runs/47528342768) resolved 527 Slint and 312 LiveKit package entries; all 837 third-party entries declare Cargo license metadata. The two undeclared entries are the repo-owned PoC roots. SPDX syntax/source-text checks, bundled native notices, compatibility review and the Slint license route remain human review gates. |
+| P0.7 | Commit exact PoC dependency lockfiles and enforce locked builds | In progress | Both `Cargo.lock` files are committed on `feature/poc-cargo-lockfiles`. Their SHA-256 hashes match the successful PR #13 inventory artifact; Windows CI, the local Phase 0 collector, and README commands now use `--locked`. PR validation is pending. |
 
 ### Phase 0 exit criteria
 

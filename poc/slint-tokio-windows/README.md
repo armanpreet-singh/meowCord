@@ -27,10 +27,10 @@ From the repository root in PowerShell:
 ```powershell
 cd poc/slint-tokio-windows
 cargo fmt --check
-cargo check
-cargo test
-cargo clippy --all-targets -- -D warnings
-cargo run --release
+cargo check --locked
+cargo test --locked
+cargo clippy --locked --all-targets -- -D warnings
+cargo run --locked --release
 ```
 
 The Windows GitHub Actions workflow performs the formatting, check, test, Clippy, and release-build commands on a Windows runner.

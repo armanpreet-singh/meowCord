@@ -118,7 +118,7 @@ function Get-CargoBinaryPath {
     try {
         Push-Location $RepoRoot
         try {
-            $metadataOutput = & cargo metadata --manifest-path (Join-Path $RepoRoot $Manifest) --no-deps --format-version 1 2>$null
+            $metadataOutput = & cargo metadata --locked --manifest-path (Join-Path $RepoRoot $Manifest) --no-deps --format-version 1 2>$null
             $metadataExitCode = $LASTEXITCODE
         }
         finally {
@@ -216,10 +216,10 @@ Invoke-LoggedCommand -Name "install-windows-msvc-target" -Executable "rustup" -A
 Write-Host ""
 Write-Host "=== Slint + Tokio Windows validation ==="
 Invoke-Cargo -Name "slint-format" -Arguments @("fmt", "--manifest-path", $SlintManifest, "--", "--check") | Out-Null
-Invoke-Cargo -Name "slint-check" -Arguments @("check", "--manifest-path", $SlintManifest, "--target", $Target) | Out-Null
-Invoke-Cargo -Name "slint-tests" -Arguments @("test", "--manifest-path", $SlintManifest, "--target", $Target) | Out-Null
-Invoke-Cargo -Name "slint-clippy" -Arguments @("clippy", "--manifest-path", $SlintManifest, "--target", $Target, "--all-targets", "--", "-D", "warnings") | Out-Null
-$slintReleaseBuildExit = Invoke-Cargo -Name "slint-release-build" -Arguments @("build", "--manifest-path", $SlintManifest, "--target", $Target, "--release")
+Invoke-Cargo -Name "slint-check" -Arguments @("check", "--locked", "--manifest-path", $SlintManifest, "--target", $Target) | Out-Null
+Invoke-Cargo -Name "slint-tests" -Arguments @("test", "--locked", "--manifest-path", $SlintManifest, "--target", $Target) | Out-Null
+Invoke-Cargo -Name "slint-clippy" -Arguments @("clippy", "--locked", "--manifest-path", $SlintManifest, "--target", $Target, "--all-targets", "--", "-D", "warnings") | Out-Null
+$slintReleaseBuildExit = Invoke-Cargo -Name "slint-release-build" -Arguments @("build", "--locked", "--manifest-path", $SlintManifest, "--target", $Target, "--release")
 $slintExe = $null
 if ($slintReleaseBuildExit -eq 0) {
     $slintExe = Get-CargoBinaryPath -Manifest $SlintManifest -PackageName "meowcord-slint-tokio-poc" -Profile "release"
@@ -256,9 +256,9 @@ else {
 Write-Host ""
 Write-Host "=== LiveKit Windows audio validation ==="
 Invoke-Cargo -Name "livekit-format" -Arguments @("fmt", "--manifest-path", $LiveKitManifest, "--", "--check") | Out-Null
-Invoke-Cargo -Name "livekit-check" -Arguments @("check", "--manifest-path", $LiveKitManifest, "--target", $Target) | Out-Null
-Invoke-Cargo -Name "livekit-tests" -Arguments @("test", "--manifest-path", $LiveKitManifest, "--target", $Target) | Out-Null
-$livekitDebugBuildExit = Invoke-Cargo -Name "livekit-debug-build" -Arguments @("build", "--manifest-path", $LiveKitManifest, "--target", $Target)
+Invoke-Cargo -Name "livekit-check" -Arguments @("check", "--locked", "--manifest-path", $LiveKitManifest, "--target", $Target) | Out-Null
+Invoke-Cargo -Name "livekit-tests" -Arguments @("test", "--locked", "--manifest-path", $LiveKitManifest, "--target", $Target) | Out-Null
+$livekitDebugBuildExit = Invoke-Cargo -Name "livekit-debug-build" -Arguments @("build", "--locked", "--manifest-path", $LiveKitManifest, "--target", $Target)
 $livekitDebugExe = $null
 if ($livekitDebugBuildExit -eq 0) {
     $livekitDebugExe = Get-CargoBinaryPath -Manifest $LiveKitManifest -PackageName "meowcord-livekit-windows-poc" -Profile "debug"
@@ -272,8 +272,8 @@ else {
     Add-Result -Name "LiveKit environment preflight smoke" -Status "NOT RUN" -Details "Debug executable was not found; inspect the LiveKit build logs."
 }
 
-Invoke-Cargo -Name "livekit-clippy" -Arguments @("clippy", "--manifest-path", $LiveKitManifest, "--target", $Target, "--all-targets", "--", "-D", "warnings") | Out-Null
-$livekitReleaseBuildExit = Invoke-Cargo -Name "livekit-release-build" -Arguments @("build", "--manifest-path", $LiveKitManifest, "--target", $Target, "--release")
+Invoke-Cargo -Name "livekit-clippy" -Arguments @("clippy", "--locked", "--manifest-path", $LiveKitManifest, "--target", $Target, "--all-targets", "--", "-D", "warnings") | Out-Null
+$livekitReleaseBuildExit = Invoke-Cargo -Name "livekit-release-build" -Arguments @("build", "--locked", "--manifest-path", $LiveKitManifest, "--target", $Target, "--release")
 $livekitReleaseExe = $null
 if ($livekitReleaseBuildExit -eq 0) {
     $livekitReleaseExe = Get-CargoBinaryPath -Manifest $LiveKitManifest -PackageName "meowcord-livekit-windows-poc" -Profile "release"
