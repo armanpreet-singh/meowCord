@@ -40,7 +40,7 @@ cargo run --release -- --list-devices
 
 The command initializes LiveKit's `PlatformAudio` module and enumerates recording and playout devices. It must be run on a Windows machine with audio devices available. GitHub-hosted CI cannot validate access to a real microphone or speaker.
 
-## Join a room and publish the microphone
+## Join a room, publish the microphone, and receive remote audio
 
 Obtain a short-lived, room-scoped token from a trusted backend. Never put a LiveKit API secret in this desktop program.
 
@@ -55,7 +55,13 @@ $env:MEOWCORD_SPEAKER_DEVICE_ID = "DEVICE_ID"
 cargo run --release -- --join
 ```
 
-The program creates `PlatformAudio` before connecting, optionally selects devices, joins the room, publishes a microphone track, prints room events, and closes the room on Ctrl+C. The audio handle is kept alive for the duration of the room.
+The program creates `PlatformAudio` before connecting, optionally selects devices, joins the room with `auto_subscribe = true`, publishes a microphone track, reports participant/track/connection lifecycle events, and closes the room on Ctrl+C. The audio handle is kept alive for the duration of the room.
+
+### Remote audio playout
+
+This PoC uses LiveKit's native platform audio device module (ADM). With `PlatformAudio` initialized before connecting and room auto-subscription enabled, subscribed remote audio is routed through the selected/default speaker by the SDK. The PoC does not create a second `NativeAudioStream` playback pipeline or manually mix decoded frames. That alternative is for custom frame processing and would bypass the standard platform ADM playout path.
+
+When a remote audio track is subscribed, the console reports the participant identity and track SID. This confirms the SDK delivered the subscription event, not that a human listener heard sound. Actual speaker output still needs the two-client manual acceptance test on Windows.
 
 ## Acceptance checklist
 
@@ -66,6 +72,8 @@ The program creates `PlatformAudio` before connecting, optionally selects device
 5. Client B joins the same room and hears Client A.
 6. Client B can publish audio and Client A hears it.
 7. Disconnecting one client releases the room and audio resources cleanly.
+8. Each client logs remote audio track subscription from the other participant.
+9. Confirm both clients can actually hear one another through the selected/default Windows speakers.
 
 The source and CI workflow can establish compilation/linking only. Device enumeration, microphone access, speaker output, two-client audio, and lifecycle behavior require manual testing on real Windows machines with a configured LiveKit endpoint.
 

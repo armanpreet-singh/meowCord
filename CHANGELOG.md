@@ -8,6 +8,9 @@ The format is based on Keep a Changelog. No versioned release has been published
 
 ### Added
 
+- Added explicit LiveKit room auto-subscription and typed diagnostics for remote audio track subscription/unsubscription, participant lifecycle and reconnect state changes.
+- Added log-safety behavior that omits sensitive or user-provided RoomEvent payloads, including refreshed room tokens.
+- Documented that the pinned LiveKit v0.12.2 `PlatformAudio` ADM path handles subscribed remote audio speaker playout; no custom frame-pump is added.
 - Added the Phase 0 technology evaluation at `docs/architecture/TECHNOLOGY_EVALUATION.md`, including the proposed Rust/Slint/Tokio/LiveKit stack, platform constraints, licensing considerations and validation gates.
 - Added `docs/DEVELOPMENT_HANDOFF.md` to preserve the exact development checkpoint, known blockers, branch and CI state, and next engineering action.
 - Added an isolated Slint + Tokio Windows proof-of-concept under `poc/slint-tokio-windows/`. It demonstrates a native window, asynchronous work, cancellation, UI event-loop result dispatch and graceful runtime shutdown.
@@ -27,7 +30,8 @@ The format is based on Keep a Changelog. No versioned release has been published
 
 - Slint + Tokio Windows CI run [47501246155](https://github.com/armanpreet-singh/meowCord/actions/runs/47501246155) passed formatting, compile check, tests, Clippy and release build.
 - LiveKit Windows push run [47502010433](https://github.com/armanpreet-singh/meowCord/actions/runs/47502010433) passed formatting, compile check, tests and Clippy; the release-link step was still running at the last recorded check.
-- Pull request #1 validation runs [47502599434](https://github.com/armanpreet-singh/meowCord/actions/runs/47502599434) and [47502599440](https://github.com/armanpreet-singh/meowCord/actions/runs/47502599440) had passed formatting and were still in progress at the last recorded check.
+- Final PR #1 validation runs [47503047453](https://github.com/armanpreet-singh/meowCord/actions/runs/47503047453) (LiveKit) and [47503047456](https://github.com/armanpreet-singh/meowCord/actions/runs/47503047456) (Slint + Tokio) both passed all workflow steps, including release link/build.
+- PR [#2](https://github.com/armanpreet-singh/meowCord/pull/2) contains P0.3.1. Its first Windows run [47504786493](https://github.com/armanpreet-singh/meowCord/actions/runs/47504786493) failed at Format only; the import wrapping and spacing were corrected in commit `957fb859c7e1d0aff58a2c3cf1d1b678b3de76de`. Latest Windows run [47504897434](https://github.com/armanpreet-singh/meowCord/actions/runs/47504897434) passed Format; Check is in progress and Test, Clippy and Release link remain pending.
 - Manual Windows GUI interaction, physical audio-device testing, two-client communication, performance measurement and full dependency-license audit remain outstanding.
 
 ### Notes

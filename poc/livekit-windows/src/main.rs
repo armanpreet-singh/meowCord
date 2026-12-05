@@ -2,7 +2,10 @@ use std::{env, error::Error};
 
 use livekit::{
     options::TrackPublishOptions,
-    prelude::{LocalAudioTrack, LocalTrack, PlatformAudio, Room, RoomOptions, TrackSource},
+    prelude::{
+        LocalAudioTrack, LocalTrack, PlatformAudio, RemoteTrack, Room, RoomEvent, RoomOptions,
+        TrackSource,
+    },
 };
 
 type AppResult<T> = Result<T, Box<dyn Error>>;
@@ -78,6 +81,85 @@ fn select_devices(audio: &PlatformAudio) -> AppResult<()> {
     Ok(())
 }
 
+fn describe_room_event(event: &RoomEvent) -> String {
+    match event {
+        RoomEvent::ParticipantConnected(participant) => {
+            format!("Remote participant joined: {:?}", participant.identity())
+        }
+        RoomEvent::ParticipantActive(participant) => {
+            format!("Remote participant is active: {:?}", participant.identity())
+        }
+        RoomEvent::ParticipantDisconnected(participant) => {
+            format!("Remote participant left: {:?}", participant.identity())
+        }
+        RoomEvent::TrackSubscribed {
+            track: RemoteTrack::Audio(track),
+            participant,
+            ..
+        } => format!(
+            "Remote audio track subscribed from {:?} (track {:?}); PlatformAudio handles native speaker playout.",
+            participant.identity(),
+            track.sid()
+        ),
+        RoomEvent::TrackSubscribed {
+            track: RemoteTrack::Video(track),
+            participant,
+            ..
+        } => format!(
+            "Remote video track subscribed from {:?} (track {:?}); video rendering is not part of this audio-only PoC.",
+            participant.identity(),
+            track.sid()
+        ),
+        RoomEvent::TrackUnsubscribed {
+            track, participant, ..
+        } => format!(
+            "Remote {:?} track unsubscribed from {:?} (track {:?}).",
+            track.kind(),
+            participant.identity(),
+            track.sid()
+        ),
+        RoomEvent::TrackSubscriptionFailed {
+            participant,
+            error,
+            track_sid,
+        } => format!(
+            "Track subscription failed for {:?} (track {:?}): {error:?}",
+            participant.identity(),
+            track_sid
+        ),
+        RoomEvent::ConnectionStateChanged(state) => {
+            format!("LiveKit connection state changed: {state:?}")
+        }
+        RoomEvent::Reconnecting => "LiveKit reconnecting.".to_string(),
+        RoomEvent::Reconnected => "LiveKit reconnected.".to_string(),
+        RoomEvent::Disconnected { reason } => {
+            format!("LiveKit disconnected: {reason:?}")
+        }
+        RoomEvent::Connected {
+            participants_with_tracks,
+        } => format!(
+            "Room connection is ready; {} existing remote participant(s) were present.",
+            participants_with_tracks.len()
+        ),
+        RoomEvent::TrackMuted { participant, .. } => {
+            format!("A track was muted for participant {:?}", participant.identity())
+        }
+        RoomEvent::TrackUnmuted { participant, .. } => {
+            format!("A track was unmuted for participant {:?}", participant.identity())
+        }
+        RoomEvent::ActiveSpeakersChanged { speakers } => {
+            format!("Active speaker count changed: {}", speakers.len())
+        }
+        // TokenRefreshed contains the refreshed token. Never print the event payload.
+        RoomEvent::TokenRefreshed { .. } => {
+            "LiveKit refreshed the room token; token value omitted from logs.".to_string()
+        }
+        // Other events may contain chat, transcription or arbitrary data. Avoid
+        // dumping their payloads into logs.
+        _ => "Other LiveKit room event received; payload omitted from logs.".to_string(),
+    }
+}
+
 async fn join_room() -> AppResult<()> {
     let url = env::var("LIVEKIT_URL").map_err(|_| {
         std::io::Error::new(
@@ -97,8 +179,13 @@ async fn join_room() -> AppResult<()> {
     let audio = PlatformAudio::new()?;
     select_devices(&audio)?;
 
-    let (room, mut events) = Room::connect(&url, &token, RoomOptions::default()).await?;
+    let mut room_options = RoomOptions::default();
+    room_options.auto_subscribe = true;
+
+    let (room, mut events) = Room::connect(&url, &token, room_options).await?;
     println!("Connected to LiveKit room: {}", room.name());
+    println!("Remote track auto-subscription is enabled.");
+    println!("Subscribed remote audio is routed through PlatformAudio's native speaker playout.");
 
     let microphone = LocalAudioTrack::create_audio_track("microphone", audio.rtc_source());
 
@@ -127,7 +214,7 @@ async fn join_room() -> AppResult<()> {
             }
             event = events.recv() => {
                 match event {
-                    Some(event) => println!("LiveKit event: {event:?}"),
+                    Some(event) => println!("{}", describe_room_event(&event)),
                     None => {
                         println!("LiveKit event stream closed.");
                         break;
@@ -158,5 +245,31 @@ async fn main() -> AppResult<()> {
             print_usage();
             Ok(())
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::describe_room_event;
+    use livekit::prelude::{ConnectionState, RoomEvent};
+
+    #[test]
+    fn reports_connection_lifecycle_events() {
+        assert!(describe_room_event(&RoomEvent::Reconnecting).contains("reconnecting"));
+        assert!(describe_room_event(&RoomEvent::Reconnected).contains("reconnected"));
+        assert!(describe_room_event(&RoomEvent::ConnectionStateChanged(
+            ConnectionState::Connected
+        ))
+        .contains("Connected"));
+    }
+
+    #[test]
+    fn never_logs_refreshed_room_tokens() {
+        let message = describe_room_event(&RoomEvent::TokenRefreshed {
+            token: "sensitive-test-token".to_string(),
+        });
+
+        assert!(message.contains("omitted"));
+        assert!(!message.contains("sensitive-test-token"));
     }
 }

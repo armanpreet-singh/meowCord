@@ -1,6 +1,7 @@
 # meowCord Roadmap
 
 **Last reviewed:** 2026-12-05  
+**Current active task:** P0.3.1, LiveKit remote-audio subscription and lifecycle observability
 **Status:** Working roadmap. Items marked planned are targets, not claims of implementation.
 
 ## Product direction
@@ -23,9 +24,10 @@ The repository currently contains isolated proof-of-concepts, not a complete end
 | ID | Work item | Status | Acceptance evidence / next step |
 |---|---|---|---|
 | P0.1 | Inspect repository baseline and document technology, platform and licensing risks | Done | Baseline preserved; see `docs/architecture/TECHNOLOGY_EVALUATION.md` |
-| P0.2 | Build isolated Slint + Tokio Windows UI/runtime PoC | In progress | Windows CI run [47501246155](https://github.com/armanpreet-singh/meowCord/actions/runs/47501246155) passed format, check, tests, Clippy and release build. Manual window, responsiveness, cancellation and shutdown checks on a Windows desktop remain outstanding. |
-| P0.3 | Build isolated LiveKit Windows audio PoC | In progress | `--list-devices` and `--join` paths are implemented. PR validation runs [47502599434](https://github.com/armanpreet-singh/meowCord/actions/runs/47502599434) and [47502599440](https://github.com/armanpreet-singh/meowCord/actions/runs/47502599440) were still running at the last recorded check: Format passed, Check running, remaining steps pending. The push run [47502010433](https://github.com/armanpreet-singh/meowCord/actions/runs/47502010433) passed Check, Test and Clippy; release link was still running. Physical device and two-client tests are not done. |
-| P0.4 | Verify combined UI, runtime and voice lifecycle on Windows | Blocked | Start only after P0.2 manual checks and P0.3 Windows release link and real-device/two-client checks pass. |
+| P0.2 | Build isolated Slint + Tokio Windows UI/runtime PoC | In progress | Windows CI run [47503047456](https://github.com/armanpreet-singh/meowCord/actions/runs/47503047456) passed Format, Check, Test, Clippy and Release build on the merged PR head. Manual window, responsiveness, cancellation and shutdown checks on a Windows desktop remain outstanding. |
+| P0.3 | Build isolated LiveKit Windows audio PoC | In progress | Device enumeration, microphone publication, explicit remote auto-subscription and PlatformAudio speaker playout path are implemented. Merged-PR Windows run [47503047453](https://github.com/armanpreet-singh/meowCord/actions/runs/47503047453) passed Format, Check, Test, Clippy and Release link. Physical device enumeration, audible two-client audio and resource cleanup are still not manually verified. |
+| P0.3.1 | Make remote audio subscription and room lifecycle observable | In progress | PR [#2](https://github.com/armanpreet-singh/meowCord/pull/2) is open. The first Windows run [47504786493](https://github.com/armanpreet-singh/meowCord/actions/runs/47504786493) failed at Format only; rustfmt corrections were committed in `957fb859c7e1d0aff58a2c3cf1d1b678b3de76de`. Latest run [47504897434](https://github.com/armanpreet-singh/meowCord/actions/runs/47504897434) passed Format and has Check in progress; Test, Clippy and Release link are pending. |
+| P0.4 | Verify combined UI, runtime and voice lifecycle on Windows | Blocked | Start only after P0.2 manual checks and P0.3 physical device/two-client checks pass. The native ADM playout path must be confirmed audibly on real Windows devices. |
 
 ### Phase 0 exit criteria
 
