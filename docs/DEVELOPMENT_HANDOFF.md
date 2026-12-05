@@ -54,7 +54,7 @@
 - The join path reads LIVEKIT_URL and a short-lived LIVEKIT_TOKEN from environment variables, initializes PlatformAudio before connecting, optionally selects microphone/speaker device IDs, publishes a microphone track, logs room events, and closes on Ctrl+C
 - Added repository-root .cargo/config.toml with the Windows MSVC +crt-static rustflags specified by the pinned LiveKit release
 - Added .github/workflows/livekit-windows-poc.yml with Windows format, check, test, Clippy and release-link steps
-- Early CI attempts stopped at rustfmt; formatting fixes have been made. Run 4 [47501798163](https://github.com/armanpreet-singh/meowCord/actions/runs/47501798163) has passed Format and is compiling the earlier source revision. A missing-environment-variable error path was corrected to return a typed I/O error in commit `d3f5b81eb815881750ab55345427b7c4f45afa47`; run 5 [47502010433](https://github.com/armanpreet-singh/meowCord/actions/runs/47502010433) is queued for that latest source.
+- Early CI attempts stopped at rustfmt; formatting fixes have been made. Run 4 [47501798163](https://github.com/armanpreet-singh/meowCord/actions/runs/47501798163) has passed Format and is compiling the earlier source revision. A missing-environment-variable error path was corrected to return a typed I/O error in commit `d3f5b81eb815881750ab55345427b7c4f45afa47`; run 5 [47502010433](https://github.com/armanpreet-singh/meowCord/actions/runs/47502010433) has passed Format and is currently running Check for that latest source.
 - No LiveKit API key, API secret, or access token has been committed
 - Real device enumeration, microphone capture, speaker playout and two-client communication remain untested
 ## 4. Architecture Status
@@ -131,7 +131,7 @@
 | P0.2 cargo clippy | PASS on Windows run 4 |
 | P0.2 Windows release link | PASS on run 4 |
 | P0.3 cargo fmt --check | PASS on run 4; run 5 validates latest source after typed environment errors fix |
-| P0.3 cargo check | IN PROGRESS on run 4 for the previous source commit; run 5 is queued for latest source |
+| P0.3 cargo check | Run 4 is in progress on the preceding source; run 5 is in progress on the latest source after passing Format |
 | P0.3 cargo test | NOT RUN on latest source |
 | P0.3 cargo clippy | NOT RUN on latest source |
 | P0.3 Windows release link | NOT RUN on latest source |
@@ -174,7 +174,7 @@ Local Cargo commands remain NOT RUN because this session has no local Rust toolc
 - Repository baseline has no root `rust-toolchain.toml`, `Cargo.toml`, or `Cargo.lock`; the isolated PoC has its own manifest under `poc/slint-tokio-windows/`.
 - Current Slint upstream `master` manifest reviewed: version 1.20.0, Rust 1.95 MSRV. The PoC is pinned to published Slint and slint-build 1.19.1, which docs.rs reports with Rust 1.95 MSRV (sources: https://github.com/slint-ui/slint/blob/master/Cargo.toml and https://docs.rs/crate/slint/1.19.1).
 - LiveKit PoC pins `livekit = 0.12.2` (published 2026-12-02), uses Tokio and the official `PlatformAudio` API; the upstream Windows MSVC flags are in `.cargo/config.toml` (sources: https://docs.rs/crate/livekit/latest and https://github.com/livekit/rust-sdks/blob/livekit/v0.12.2/.cargo/config.toml).
-- GitHub Actions runner successfully installed Rust 1.95.0 for `x86_64-pc-windows-msvc`. P0.2 passed Format/Check/Test/Clippy/Release build. P0.3 run 4 passed Format and is at Check on the preceding source. Run 5 is queued for the latest source commit `d3f5b81eb815881750ab55345427b7c4f45afa47`. Manual Windows GUI/audio test remains not run.
+- GitHub Actions runner successfully installed Rust 1.95.0 for `x86_64-pc-windows-msvc`. P0.2 passed Format/Check/Test/Clippy/Release build. P0.3 run 4 passed Format and is at Check on the preceding source. Run 5 [47502010433](https://github.com/armanpreet-singh/meowCord/actions/runs/47502010433) is in progress on latest source commit `d3f5b81eb815881750ab55345427b7c4f45afa47`; Format passed and Check is running. Manual Windows GUI/audio test remains not run.
 - No credentials or secrets are stored in this handoff.
 
 ## 11. Exact Next Action
