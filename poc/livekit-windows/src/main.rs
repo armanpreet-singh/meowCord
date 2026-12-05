@@ -585,11 +585,10 @@ mod tests {
                 let error = ensure_non_empty_env_value(name, value.to_string())
                     .expect_err("empty or whitespace-only configuration should be rejected");
                 assert_eq!(error.kind(), std::io::ErrorKind::InvalidInput);
-                assert!(error.to_string().contains(name));
-
-                if !value.is_empty() {
-                    assert!(!error.to_string().contains(value));
-                }
+                assert_eq!(
+                    error.to_string(),
+                    format!("{name} must not be empty when using --join")
+                );
             }
         }
     }
