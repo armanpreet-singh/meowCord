@@ -92,10 +92,12 @@
 - **GitHub Actions runs before this task:** none returned
 - **Documentation branch commits:** `b1a2983a8e444e953be8ea4eeb39bc370e1e0309` (technology evaluation), `2a0f181da91bf60d46b835dd37fbbdfc22e58087` (handoff)
 - **PoC commits:** `f27b63ca8cbd2d17984e3b491debc93bcc758cab`, `4db5ce0c64226bc3c833c9fd5302971a05dff04b`, `8a9c7be034cc3be33620ef64ae62e2cfdb3aeb87`, `6da0ac108cc8ae4c20b02d4637d74ddbd1596ed6`, `32e26bc45aca2ca6c12eb647cd131190bb87753b`, `a88294cf981f6c372e9941d79efd1616141272e5`
-- **Follow-up fixes/docs:** `e22f9dc6b40b66a1e505ec998894750120a9fa33` (format source and improve dispatch error handling), `04737b1f67a200e05ba732d5547d7a70df62ddb0` (README checklist), `3c0ddda92a8a38304e36706bcbecbe91b3d9f842` (evaluation addendum)
-- **Current branch head before this handoff refresh:** `3c0ddda92a8a38304e36706bcbecbe91b3d9f842`
+- **Follow-up fixes/docs:** `e22f9dc6b40b66a1e505ec998894750120a9fa33` (format source and improve dispatch error handling), `04737b1f67a200e05ba732d5547d7a70df62ddb0` (README checklist), `3c0ddda92a8a38304e36706bcbecbe91b3d9f842` (PoC evaluation addendum)
+- **Published Slint pin correction:** `19a143007c15971545f3598f1692e078e8fba770` (Slint and slint-build pinned to 1.19.1)
+- **Published version evaluation update:** `466187ec0d5d7d10b2bc30d1934f75bb1e6ade5a`
+- **Current branch head before this handoff refresh:** `466187ec0d5d7d10b2bc30d1934f75bb1e6ade5a`
 - **GitHub Actions run 1:** [47501032308](https://github.com/armanpreet-singh/meowCord/actions/runs/47501032308), failed at Format. The source was fixed.
-- **Subsequent Windows runs:** run 2 [47501148078](https://github.com/armanpreet-singh/meowCord/actions/runs/47501148078) and run 3 [47501162034](https://github.com/armanpreet-singh/meowCord/actions/runs/47501162034) were in progress at last inspection.
+- **Subsequent Windows runs:** run 2 [47501148078](https://github.com/armanpreet-singh/meowCord/actions/runs/47501148078) and run 3 [47501162034](https://github.com/armanpreet-singh/meowCord/actions/runs/47501162034) passed Format and failed Check because 1.20.0 was unavailable on crates.io. A corrected manifest now pins published 1.19.1; verify the new run triggered by commit `19a143007c15971545f3598f1692e078e8fba770`.
 - **Pull request:** not created. No merge performed. Keep work on feature branches until validation and review are complete.
 
 ## 6. Testing Status
@@ -107,12 +109,12 @@
 | Slint official platform/license review | PASS (documentation only) |
 | LiveKit SDK manifest/platform/audio example review | PASS (documentation only) |
 | Tokio/Axum licensing review | PASS (documentation only) |
-| `cargo fmt --check` | First Windows CI run: FAIL (formatting-only diff); source corrected; rerun pending |
-| `cargo check` | Pending; skipped in failed run 1 |
-| `cargo clippy` | Pending; skipped in failed run 1 |
-| `cargo test` | Pending; skipped in failed run 1 |
-| Windows release build | Pending; skipped in failed run 1 |
-| Windows GitHub Actions | Run 1 failed at format; runs 2 and 3 were in progress at last check |
+| `cargo fmt --check` | Run 1: FAIL (formatting-only diff); runs 2 and 3: PASS |
+| `cargo check` | Runs 2 and 3: FAIL at dependency resolution (`slint = 1.20.0` unavailable); corrected manifest now pins 1.19.1; rerun pending |
+| `cargo clippy` | NOT RUN; earlier runs skipped after Check failed |
+| `cargo test` | NOT RUN; earlier runs skipped after Check failed |
+| Windows release build | NOT RUN; earlier runs skipped after Check failed |
+| Windows GitHub Actions | Run 1 failed at Format; runs 2 and 3 failed at Check due unpublished Slint 1.20.0; corrected pin to 1.19.1 and awaiting rerun |
 | Windows GUI build/run | NOT RUN |
 | LiveKit Windows compile/link | NOT RUN |
 | Microphone/speaker runtime | NOT RUN |
@@ -159,8 +161,8 @@ Local Cargo commands remain NOT RUN because this session has no local Rust toolc
 
 ## 11. Exact Next Action
 
-- **Next task ID:** P0.2 - complete Windows Slint + Tokio proof-of-concept validation
-- **Objective:** Verify a green Windows MSVC CI run, then manually launch the PoC on Windows and test UI responsiveness, task completion, cancellation, replacement of a running task, and clean shutdown.
+- **Next task ID:** P0.2 - validate the corrected Slint + Tokio Windows proof of concept
+- **Objective:** Inspect the new Windows workflow run after the 1.19.1 version pin, fix any compile/test issues revealed, and then manually launch the PoC on Windows to test UI responsiveness, task completion, cancellation, replacement of a running task, and clean shutdown.
 - **Expected files:** If CI finds further defects, limit changes to `poc/slint-tokio-windows/**` and its workflow. Refresh this handoff after each checkpoint.
 - **Prerequisites:** Completed Windows GitHub Actions run; a Windows 10/11 host for manual interaction; Rust 1.95+ and MSVC tools if reproducing locally; Slint license route selection before redistribution.
 - **Acceptance criteria:** `cargo fmt`, `cargo check`, `cargo test`, Clippy, and release build pass on Windows; app launches; controls work; UI stays responsive during async task; cancel/restart/shutdown behave correctly.
