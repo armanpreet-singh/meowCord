@@ -73,10 +73,7 @@ fn should_enable_remote_audio(speaker_muted: bool, remote_track_muted: bool) -> 
     !speaker_muted && !remote_track_muted
 }
 
-fn set_remote_speaker_muted(
-    tracks: &[(RemoteAudioTrack, bool)],
-    speaker_muted: bool,
-) {
+fn set_remote_speaker_muted(tracks: &[(RemoteAudioTrack, bool)], speaker_muted: bool) {
     for (track, publisher_muted) in tracks {
         if should_enable_remote_audio(speaker_muted, *publisher_muted) {
             track.enable();
