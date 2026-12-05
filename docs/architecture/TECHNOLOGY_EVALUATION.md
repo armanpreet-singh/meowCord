@@ -205,9 +205,7 @@ These flags are part of the published LiveKit v0.12.2 release and have been adde
 
 ### CI checkpoint
 
-The first Windows workflow run, [run 47501032308](https://github.com/armanpreet-singh/meowCord/actions/runs/47501032308), failed in the formatting step because rustfmt wanted to collapse the first `std` import. Rust 1.95.0 installation and checkout succeeded. Check, tests, Clippy, and release build were skipped and therefore have no result.
-
-The formatting issue has been corrected in a subsequent source commit. A new workflow run is expected from that push; its result must be inspected before marking the source-level PoC build checks as passing.
+Windows run 4, [47501246155](https://github.com/armanpreet-singh/meowCord/actions/runs/47501246155), passed Format, Check, Test, Clippy, and the Windows release build on the x86_64 MSVC target. This completes the automated P0.2 build gate. Manual launch and interaction testing on a Windows desktop is still required.
 
 ### Acceptance distinction
 
@@ -265,7 +263,7 @@ Source: https://github.com/livekit/rust-sdks/blob/livekit/v0.12.2/.cargo/config.
 ### Current CI evidence
 
 - LiveKit CI runs 1 and 2 ([47501722701](https://github.com/armanpreet-singh/meowCord/actions/runs/47501722701), [47501738865](https://github.com/armanpreet-singh/meowCord/actions/runs/47501738865)) stopped at rustfmt before compilation. The source was reformatted and device-selection errors were consolidated in a helper.
-- Run 4 ([47501798163](https://github.com/armanpreet-singh/meowCord/actions/runs/47501798163)) targets the latest source and was at Rust toolchain installation at the latest inspection.
+- Run 4 ([47501798163](https://github.com/armanpreet-singh/meowCord/actions/runs/47501798163)) targets the latest source. Rust toolchain installation and Format passed; Check is currently running.
 - No successful LiveKit Windows compilation or release link has been recorded yet.
 
 ### Acceptance distinction
