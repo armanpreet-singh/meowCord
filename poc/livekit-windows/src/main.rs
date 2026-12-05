@@ -3,8 +3,8 @@ use std::{env, error::Error, io::BufRead};
 use livekit::{
     options::TrackPublishOptions,
     prelude::{
-        AudioProcessingOptions, LocalAudioTrack, LocalTrack, PlatformAudio, RemoteTrack, Room,
-        RoomEvent, RoomOptions, TrackSource,
+        AudioProcessingOptions, LocalAudioTrack, LocalTrack, PlatformAudio, RemoteAudioTrack, RemoteTrack, Room,
+        RoomEvent, RoomOptions, Track, TrackSource,
     },
 };
 
@@ -15,6 +15,9 @@ enum ConsoleCommand {
     Mute,
     Unmute,
     Toggle,
+    SpeakerMute,
+    SpeakerUnmute,
+    SpeakerToggle,
     Status,
     Help,
     Quit,
@@ -26,6 +29,9 @@ fn parse_console_command(input: &str) -> ConsoleCommand {
         "mute" | "m" => ConsoleCommand::Mute,
         "unmute" | "u" => ConsoleCommand::Unmute,
         "toggle" | "t" => ConsoleCommand::Toggle,
+        "speaker-mute" | "sm" => ConsoleCommand::SpeakerMute,
+        "speaker-unmute" | "su" => ConsoleCommand::SpeakerUnmute,
+        "speaker-toggle" | "st" => ConsoleCommand::SpeakerToggle,
         "status" | "s" => ConsoleCommand::Status,
         "help" | "h" | "?" => ConsoleCommand::Help,
         "quit" | "q" | "exit" => ConsoleCommand::Quit,
@@ -57,7 +63,24 @@ fn spawn_console_input() -> tokio::sync::mpsc::UnboundedReceiver<String> {
 }
 
 fn print_console_help() {
-    println!("Voice controls: mute (m), unmute (u), toggle (t), status (s), help (h), quit (q).");
+    println!(
+        "Voice controls: mute (m), unmute (u), toggle (t), speaker-mute (sm), \
+         speaker-unmute (su), speaker-toggle (st), status (s), help (h), quit (q)."
+    );
+}
+
+fn should_enable_remote_audio(speaker_muted: bool, remote_track_muted: bool) -> bool {
+    !speaker_muted && !remote_track_muted
+}
+
+fn set_remote_speaker_muted(tracks: &[RemoteAudioTrack], speaker_muted: bool) {
+    for track in tracks {
+        if should_enable_remote_audio(speaker_muted, track.is_muted()) {
+            track.enable();
+        } else {
+            track.disable();
+        }
+    }
 }
 
 fn print_usage() {
@@ -284,6 +307,8 @@ async fn join_room() -> AppResult<()> {
     println!("Press Ctrl+C or enter quit to disconnect.");
 
     let mut console_commands = spawn_console_input();
+    let mut remote_audio_tracks: Vec<RemoteAudioTrack> = Vec::new();
+    let mut speaker_muted = false;
     let shutdown_signal = tokio::signal::ctrl_c();
     tokio::pin!(shutdown_signal);
 
@@ -314,10 +339,33 @@ async fn join_room() -> AppResult<()> {
                                 println!("Microphone muted.");
                             }
                         }
+                        ConsoleCommand::SpeakerMute => {
+                            speaker_muted = true;
+                            set_remote_speaker_muted(&remote_audio_tracks, speaker_muted);
+                            println!(
+                                "Remote speaker output muted for {} subscribed audio track(s).",
+                                remote_audio_tracks.len()
+                            );
+                        }
+                        ConsoleCommand::SpeakerUnmute => {
+                            speaker_muted = false;
+                            set_remote_speaker_muted(&remote_audio_tracks, speaker_muted);
+                            println!("Remote speaker output unmuted.");
+                        }
+                        ConsoleCommand::SpeakerToggle => {
+                            speaker_muted = !speaker_muted;
+                            set_remote_speaker_muted(&remote_audio_tracks, speaker_muted);
+                            println!(
+                                "Remote speaker output {}.",
+                                if speaker_muted { "muted" } else { "unmuted" }
+                            );
+                        }
                         ConsoleCommand::Status => {
                             println!(
-                                "Microphone status: {}.",
-                                if microphone.is_muted() { "muted" } else { "unmuted" }
+                                "Microphone: {}; speaker output: {}; subscribed remote audio tracks: {}.",
+                                if microphone.is_muted() { "muted" } else { "unmuted" },
+                                if speaker_muted { "muted" } else { "unmuted" },
+                                remote_audio_tracks.len()
                             );
                         }
                         ConsoleCommand::Help => print_console_help(),
@@ -340,7 +388,45 @@ async fn join_room() -> AppResult<()> {
             }
             event = events.recv() => {
                 match event {
-                    Some(event) => println!("{}", describe_room_event(&event)),
+                    Some(event) => {
+                        match &event {
+                            RoomEvent::TrackSubscribed {
+                                track: RemoteTrack::Audio(track),
+                                ..
+                            } => {
+                                if !remote_audio_tracks.iter().any(|existing| existing.sid() == track.sid()) {
+                                    remote_audio_tracks.push(track.clone());
+                                }
+                                if should_enable_remote_audio(speaker_muted, track.is_muted()) {
+                                    track.enable();
+                                } else {
+                                    track.disable();
+                                }
+                            }
+                            RoomEvent::TrackUnsubscribed {
+                                track: RemoteTrack::Audio(track),
+                                ..
+                            } => {
+                                remote_audio_tracks.retain(|existing| existing.sid() != track.sid());
+                            }
+                            RoomEvent::TrackMuted { publication, .. } => {
+                                if let Some(Track::RemoteAudio(track)) = publication.track() {
+                                    track.disable();
+                                }
+                            }
+                            RoomEvent::TrackUnmuted { publication, .. } => {
+                                if let Some(Track::RemoteAudio(track)) = publication.track() {
+                                    if should_enable_remote_audio(speaker_muted, track.is_muted()) {
+                                        track.enable();
+                                    } else {
+                                        track.disable();
+                                    }
+                                }
+                            }
+                            _ => {}
+                        }
+                        println!("{}", describe_room_event(&event));
+                    }
                     None => {
                         println!("LiveKit event stream closed.");
                         break;
@@ -394,6 +480,14 @@ mod tests {
             parse_console_command("unexpected"),
             ConsoleCommand::Unknown("unexpected".to_string())
         );
+    }
+
+    #[test]
+    fn remote_audio_is_enabled_only_when_speaker_and_remote_track_are_unmuted() {
+        assert!(should_enable_remote_audio(false, false));
+        assert!(!should_enable_remote_audio(true, false));
+        assert!(!should_enable_remote_audio(false, true));
+        assert!(!should_enable_remote_audio(true, true));
     }
 
     #[test]
