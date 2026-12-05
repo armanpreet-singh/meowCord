@@ -7,6 +7,7 @@ The format is based on Keep a Changelog. No versioned release has been published
 ## [Unreleased]
 
 ### Added
+- Extended the dependency-license inventory to copy candidate package license/notice files from resolved Cargo source trees, record package IDs, source-relative paths, byte sizes and SHA-256 hashes in `dependency-license-evidence-files.csv`, and verify copied files against those hashes in Windows CI. The evidence is for human review only and is not a legal or compatibility verdict.
 - Committed reproducible Cargo lockfiles for both Windows PoCs at `poc/slint-tokio-windows/Cargo.lock` and `poc/livekit-windows/Cargo.lock`. Windows CI workflows, local PoC build instructions and the Phase 0 acceptance collector now use `--locked`; dependency-license CI also reruns when either lockfile changes.
 - Added dependency license inventory tooling for both Windows PoCs: `scripts/windows/Export-DependencyLicenseInventory.ps1`, `docs/DEPENDENCY_LICENSE_AUDIT.md` and `.github/workflows/dependency-license-inventory.yml`. It records resolved package versions and Cargo license metadata, checks declared license-file presence, and exports Markdown/CSV plus exact Cargo.lock snapshots without retaining newly generated lockfiles in the working tree.
 - Added a local Windows Phase 0 acceptance collector at `scripts/windows/Invoke-Phase0Acceptance.ps1` and its procedure at `docs/WINDOWS_PHASE0_ACCEPTANCE.md`. It captures build logs and host results, launches the Slint GUI for manual checks, enumerates LiveKit devices and prompts for physical audio acceptance without reading or recording LiveKit credentials.
@@ -63,6 +64,7 @@ The format is based on Keep a Changelog. No versioned release has been published
 - Manual Windows GUI interaction, physical audio-device testing, two-client communication, performance measurement and full dependency-license audit remain outstanding.
 
 ### Notes
+- PR [#14](https://github.com/armanpreet-singh/meowCord/pull/14) merged as `53ba705673d3a45d9984edf9594a3f8d7612bf45`; its final-head Slint, LiveKit and dependency inventory Windows workflows passed. Reproducible lockfiles and `--locked` enforcement are complete.
 
 - These changes add validation tools and project documentation, not a complete end-user voice chat application.
 - The original `README.md` and `GPT_new-session.txt` are preserved.
