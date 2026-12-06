@@ -4,7 +4,7 @@
 **Current phase:** Phase 0, Windows technical validation  
 **Current task:** P0.18, audit native build/link dependencies and bundled native payloads  
 **Last completed task:** P0.17, source-provenance survey of 92 standard-SPDX package rows with missing captured evidence  
-**Active PR:** P0.17 changes are prepared on `docs/p0-17-standard-spdx-source-audit`; PR will be opened ready for review after this checkpoint is committed  
+**Active PR:** P0.17 standard-SPDX source review, ready for review on `docs/p0-17-standard-spdx-source-audit`  
 **Active branch:** `docs/p0-17-standard-spdx-source-audit`  
 **Current verified main head:** `838ed18be82c48b78b5d8bbae959f415e540802d`  
 **P0.14 validation:** PR #22 merged as `618ec71f30e6f1bb67ad76284ec42bc70fb05c5e`; dependency inventory push run [47631035552](https://github.com/armanpreet-singh/meowCord/actions/runs/47631035552) and final-head LiveKit Windows run [47626962359](https://github.com/armanpreet-singh/meowCord/actions/runs/47626962359) passed. Artifact [15977987405](https://github.com/armanpreet-singh/meowCord/actions/runs/47626554409/artifacts/15977987405) contains 839 unique queue rows, all OPEN; priorities P0=2, P1=45, P2=92, P3=700; 111 rows without candidate evidence and 167 native build/link rows.  
