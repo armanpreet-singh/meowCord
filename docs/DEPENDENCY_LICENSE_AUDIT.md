@@ -122,6 +122,55 @@ Priority is triage, not legal risk scoring. P0 covers missing declarations and S
 
 All queue records remain open. Captured candidate files may be incomplete, may not be authoritative and may not include nested notices or bundled native components. The queue does not rewrite Cargo metadata, infer what a slash means, resolve custom Slint terms, evaluate license compatibility or select the Slint licensing route. Human review is mandatory before distribution.
 
+## Slint 1.19.1 custom license-reference review (P0.15)
+
+### Scope and upstream provenance
+
+The P0.14 queue identifies 13 `slint-tokio` packages at version `1.19.1` with the same Cargo license expression:
+
+`GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0`.
+
+All 13 rows were classified `P1 / CUSTOM_REFERENCE_MISSING_EVIDENCE`, remained `OPEN`, and had `CandidateEvidenceCount=0` in the package artifact. This means the package-source evidence collector did not capture candidate files for those rows. It does not mean the upstream project has no license texts.
+
+The versioned upstream source was inspected at the official Slint tag [`v1.19.1`](https://github.com/slint-ui/slint/tree/v1.19.1), which resolves to commit `5d235f5fbf237c74d18c1c6af4dd1821fe46acd0`. The tag's root [`Cargo.toml`](https://github.com/slint-ui/slint/blob/v1.19.1/Cargo.toml) sets the shared `workspace.package.license` field to the expression above. The package manifests for all 13 crates carry the same SPDX header and inherit the workspace license through `license.workspace = true`.
+
+| Cargo package | Upstream manifest at `v1.19.1` |
+|---|---|
+| `i-slint-backend-linuxkms` | [`internal/backends/linuxkms/Cargo.toml`](https://github.com/slint-ui/slint/blob/v1.19.1/internal/backends/linuxkms/Cargo.toml) |
+| `i-slint-backend-selector` | [`internal/backends/selector/Cargo.toml`](https://github.com/slint-ui/slint/blob/v1.19.1/internal/backends/selector/Cargo.toml) |
+| `i-slint-backend-testing` | [`internal/backends/testing/Cargo.toml`](https://github.com/slint-ui/slint/blob/v1.19.1/internal/backends/testing/Cargo.toml) |
+| `i-slint-backend-winit` | [`internal/backends/winit/Cargo.toml`](https://github.com/slint-ui/slint/blob/v1.19.1/internal/backends/winit/Cargo.toml) |
+| `i-slint-common` | [`internal/common/Cargo.toml`](https://github.com/slint-ui/slint/blob/v1.19.1/internal/common/Cargo.toml) |
+| `i-slint-compiler` | [`internal/compiler/Cargo.toml`](https://github.com/slint-ui/slint/blob/v1.19.1/internal/compiler/Cargo.toml) |
+| `i-slint-core` | [`internal/core/Cargo.toml`](https://github.com/slint-ui/slint/blob/v1.19.1/internal/core/Cargo.toml) |
+| `i-slint-core-macros` | [`internal/core-macros/Cargo.toml`](https://github.com/slint-ui/slint/blob/v1.19.1/internal/core-macros/Cargo.toml) |
+| `i-slint-renderer-skia` | [`internal/renderers/skia/Cargo.toml`](https://github.com/slint-ui/slint/blob/v1.19.1/internal/renderers/skia/Cargo.toml) |
+| `i-slint-renderer-software` | [`internal/renderers/software/Cargo.toml`](https://github.com/slint-ui/slint/blob/v1.19.1/internal/renderers/software/Cargo.toml) |
+| `slint` | [`api/rs/slint/Cargo.toml`](https://github.com/slint-ui/slint/blob/v1.19.1/api/rs/slint/Cargo.toml) |
+| `slint-build` | [`api/rs/build/Cargo.toml`](https://github.com/slint-ui/slint/blob/v1.19.1/api/rs/build/Cargo.toml) |
+| `slint-macros` | [`api/rs/macros/Cargo.toml`](https://github.com/slint-ui/slint/blob/v1.19.1/api/rs/macros/Cargo.toml) |
+
+The authoritative license material is present in the same upstream tag:
+
+- [`LICENSE.md`](https://github.com/slint-ui/slint/blob/v1.19.1/LICENSE.md) explains that the Slint framework is offered under GPLv3, the royalty-free desktop/mobile/web license, or the commercial software license.
+- [`LICENSES/LicenseRef-Slint-Royalty-free-2.0.md`](https://github.com/slint-ui/slint/blob/v1.19.1/LICENSES/LicenseRef-Slint-Royalty-free-2.0.md) is version 2.0.
+- [`LICENSES/LicenseRef-Slint-Software-3.0.md`](https://github.com/slint-ui/slint/blob/v1.19.1/LICENSES/LicenseRef-Slint-Software-3.0.md) contains Slint Software License version 3.0.5.
+
+### Terms identified in the versioned texts
+
+| SPDX option | What the `v1.19.1` source says | Review consequence |
+|---|---|---|
+| `GPL-3.0-only` | GPLv3 is offered for open-source software under GPL-compatible terms, including desktop, mobile, web and embedded targets. | The project would need an intentional GPL-compatible distribution decision. The repository currently has no project-wide root license. |
+| `LicenseRef-Slint-Royalty-free-2.0` | Grants royalty-free use of Slint as part of a desktop, mobile or web application. It requires either the `AboutSlint` widget in an accessible top-level About dialog (or the splash screen if there is no such dialog), or the Slint attribution badge on a public webpage. It excludes embedded systems, standalone distribution of Slint, and applications that expose Slint APIs. Existing license notices must be preserved. | The initial Windows general-purpose desktop target appears to fit the license's defined desktop category, but the attribution requirement and all limitations must be met. This is an option to evaluate, not an automatic selection. |
+| `LicenseRef-Slint-Software-3.0` | The versioned text requires an appropriate paid license plan and enough seats to cover each individual involved in designing, developing or testing the application. Embedded-system distribution also requires the appropriate per-device royalties, subject to the text's stated non-commercial, personal and open-source royalty exception. The grant is limited to Slint versions made available under the paid plan. | Do not treat this as a free alternative. Any selection requires confirmation of the applicable paid plan, covered version and seat scope. |
+
+### meowCord applicability and unresolved decision
+
+meowCord's stated initial target is a native Windows application running on a general-purpose PC; Android and iOS are future targets. The `v1.19.1` royalty-free license explicitly defines desktop and mobile applications, while excluding embedded systems. This provides a plausible licensing path for those stated targets if the project and distribution satisfy the license conditions. It does not establish that meowCord has selected that path or fulfilled attribution obligations.
+
+The repository still does not declare whether meowCord will be distributed under GPL-compatible open-source terms or as a proprietary application, and it does not contain a project-wide root `LICENSE`. No Slint license option is selected by this review. The project owner must record the intended distribution model and approve the corresponding license route before binary distribution. The P0.14 queue remains a review tracker; its 13 rows must not be marked legally approved merely because their upstream texts were located.
+
+**P0.15 result:** the two custom references and all 13 affected package manifests are now mapped to authoritative, version-matched upstream source material. License-route selection, complete dependency compatibility analysis, third-party notices, and native-component redistribution review remain open.
 ## Inventory classifications
 
 Statuses are evidence labels, not approval:

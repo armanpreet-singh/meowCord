@@ -2,19 +2,21 @@
 
 **Last reviewed:** 2026-12-06  
 **Current phase:** Phase 0, Windows technical validation  
-**Current task:** Manual package license source/evidence audit using the validated P0.14 queue  
-**Last completed task:** P0.14, package-level license source review queue generation and Windows artifact validation  
-**Active PR:** [#22, package-level license source review queue](https://github.com/armanpreet-singh/meowCord/pull/22), open against `main`  
-**Active branch:** `feature/package-license-review-queue`  
-**Latest relevant implementation commit:** `47bdcdf73283339e3938a0e3212bf3e671e7270d` (`fix: correct native review note smoke assertion`)  
-**Changed files in latest code fix:** `scripts/windows/New-PackageLicenseReviewQueue.ps1`, `scripts/windows/Test-PackageLicenseReviewQueue.ps1`  
-**Overall status:** PRs #1 through #21 are merged. PR #22 remains open and unmerged. Its first exact-head dependency inventory run failed only because the fixture expected a native-review phrase that the generator did not emit. Commit `47bdcdf73283339e3938a0e3212bf3e671e7270d` aligned the emitted wording and assertion. Dependency inventory run [47626554409](https://github.com/armanpreet-singh/meowCord/actions/runs/47626554409) passed all steps on code-fix commit `47bdcdf`, including the fixture smoke test and artifact upload. Artifact [15977987405](https://github.com/armanpreet-singh/meowCord/actions/runs/47626554409/artifacts/15977987405) was inspected: 839 unique package rows, all 839 `OPEN`; priorities P0=2, P1=45, P2=92, P3=700; 111 rows have no captured candidate evidence; 167 rows have native build/link signals. LiveKit Windows run [47626554422](https://github.com/armanpreet-singh/meowCord/actions/runs/47626554422) remains in progress. Later branch commits update only project records; application and test code has not changed since `47bdcdf`.  PR #21 merged as `e35cfe7923567d316706d71a05a5bf155997ffc3`; its final-head LiveKit Windows run [47615948569](https://github.com/armanpreet-singh/meowCord/actions/runs/47615948569) passed. MergeGuard now filters `workflow_run` to the three project CI workflows and explicitly no-ops on non-PR completions. Its post-merge invocation and dedicated bot-secret configuration remain unverified. P0.13 processed all 839 package records: 792 valid expressions, 13 custom Slint references, 32 slash-separated legacy values and 2 undeclared PoC roots. P0.14 is building a package-level review queue; manual text/evidence and compatibility review, bundled native-component review, the Slint licensing choice, and physical Windows GUI/audio acceptance remain open.
+**Current task:** P0.16, review 32 legacy slash-separated Cargo license expressions  
+**Last completed task:** P0.15, source review of Slint 1.19.1 custom license references  
+**Active PR:** None yet; current work is on `docs/p0-15-slint-license-reference-audit`  
+**Active branch:** `docs/p0-15-slint-license-reference-audit`  
+**Current verified main head:** `618ec71f30e6f1bb67ad76284ec42bc70fb05c5e`  
+**P0.14 validation:** PR #22 merged as `618ec71f30e6f1bb67ad76284ec42bc70fb05c5e`; dependency inventory push run [47631035552](https://github.com/armanpreet-singh/meowCord/actions/runs/47631035552) and final-head LiveKit Windows run [47626962359](https://github.com/armanpreet-singh/meowCord/actions/runs/47626962359) passed. Artifact [15977987405](https://github.com/armanpreet-singh/meowCord/actions/runs/47626554409/artifacts/15977987405) contains 839 unique queue rows, all OPEN; priorities P0=2, P1=45, P2=92, P3=700; 111 rows without candidate evidence and 167 native build/link rows.  
+**MergeGuard updates:** PR #24 merged as `c54eec4a7bd3c380f956f297b82b10dabede5d3b`; PR #25 merged as `4cbcf04b971da96f68a2cf3ae4e49052e79e37c3`. MergeGuard run [47630937264](https://github.com/armanpreet-singh/meowCord/actions/runs/47630937264) verified the `FunctionFox-star` identity and merged PR #22 after exact-head checks. The secret value remains private.  
+**P0.15 result:** the 13 Slint 1.19.1 custom-reference rows were mapped to the exact upstream tag and both custom license texts. `docs/DEPENDENCY_LICENSE_AUDIT.md` records the source paths and conditions. No project license option has been selected.  
+**Overall status:** Phase 0 software/evidence tooling is progressing. Physical Windows GUI/audio acceptance, remaining package source-text review, bundled native component review, project-wide license decision and distribution compatibility review remain open.
 
 ## 1. Repository checkpoint
 
 - Repository: https://github.com/armanpreet-singh/meowCord
 - Default branch: `main`
-- Current verified `main` head: `e35cfe7923567d316706d71a05a5bf155997ffc3`.
+- Current verified `main` head: `618ec71f30e6f1bb67ad76284ec42bc70fb05c5e`.
 - PR #1 merged as `00a9f7db4f61fef09884c81eb2ede4d0fba119b4`.
 - PR #2 merged as `73e030cd0541f0622d1c03307a81a37f85afd167`.
 - PR #3 merged as `e51d328882af5a0ad1e42d4f35aa0c37ddcd662c`.
@@ -36,6 +38,9 @@
 - PR #19 merged as `d26ed406ce6e3b300f63c970fcf11735eacc4bfe`.
 - PR #20 merged as `553f789b5e02e4ca0b98440a02a5ec20d4eab24f`.
 - PR #21 merged as `e35cfe7923567d316706d71a05a5bf155997ffc3`.
+- PR #24 merged as `c54eec4a7bd3c380f956f297b82b10dabede5d3b` (event-driven MergeGuard).
+- PR #25 merged as `4cbcf04b971da96f68a2cf3ae4e49052e79e37c3` (remove empty legacy commit-status polling).
+- PR #22 merged as `618ec71f30e6f1bb67ad76284ec42bc70fb05c5e` (P0.14 package license source review queue).
 - PR #4 final Windows run [47508047432](https://github.com/armanpreet-singh/meowCord/actions/runs/47508047432) passed Format, Check, Test, Clippy and Release link.
 - PR #5 final Windows run [47510454573](https://github.com/armanpreet-singh/meowCord/actions/runs/47510454573) passed Format, Check, Test, Clippy and Release link.
 - PR #6 final Windows run [47511986906](https://github.com/armanpreet-singh/meowCord/actions/runs/47511986906) passed Format, Check, Test, Clippy and Release link.
@@ -44,11 +49,10 @@
 - PR #9 final Windows run [47520171582](https://github.com/armanpreet-singh/meowCord/actions/runs/47520171582) passed Format, Check, Test, the executable smoke build, all 12 process-level preflight cases, Clippy and Release link.
 - PR #10 final PR-head Slint Windows run [47522851548](https://github.com/armanpreet-singh/meowCord/actions/runs/47522851548) passed Format, Check, Test (6 tests), Clippy and Release build.
 - PR #10 final PR-head LiveKit Windows run [47522851528](https://github.com/armanpreet-singh/meowCord/actions/runs/47522851528) passed Format, Check, Test, debug executable build, all 12 process-level environment smoke cases, Clippy and Release link.
-- Current feature branch: `feature/package-license-review-queue`; PR #22 remains open and targets `main`.
-- Latest PR #22 head: `e1f531984c706a4dd287d4e11047a89743f023b4` (documentation checkpoint commit). The latest code-change commit is `47bdcdf73283339e3938a0e3212bf3e671e7270d`, parent `07ea3b4cfddc1a0bca4fdaa302d9df427bca99a5`.
-- Fix scope: the generator now emits the phrase `native build/link signals`, and the fixture asserts that same phrase. No classification, join, or licensing decision logic changed.
-- Dependency inventory run [47626554409](https://github.com/armanpreet-singh/meowCord/actions/runs/47626554409) passed every step, including the review queue smoke test and artifact upload. LiveKit Windows run [47626554422](https://github.com/armanpreet-singh/meowCord/actions/runs/47626554422) is still in progress. The CI job ran against code commit `47bdcdf`; the only later change is documentation.
-- PRs #7 through #21 are merged; P0.2.1, P0.5 tooling, P0.6 metadata inventory, P0.7 reproducible lockfiles, P0.8 source-file evidence collection, P0.9 Cargo native build/link metadata inventory, P0.10 direct Windows executable import inventory, P0.11 direct DLL resolution, P0.12 reviewed Windows direct-import baseline enforcement, P0.13 SPDX expression syntax validation and the MergeGuard event-filter correction are complete at the software/evidence-collection level. P0.14 package-level license review queue generation is in progress on `feature/package-license-review-queue`. Physical Windows acceptance under P0.2/P0.3 still blocks P0.4; human license/source-text/native-component review and the Slint licensing choice still block distribution.
+- Current development branch: `docs/p0-15-slint-license-reference-audit`, created from main commit `618ec71f30e6f1bb67ad76284ec42bc70fb05c5e`.
+- P0.14 queue implementation and Windows CI validation are complete. PR #22 merged; dependency inventory push run [47631035552](https://github.com/armanpreet-singh/meowCord/actions/runs/47631035552) passed all steps and uploaded the merged-main queue artifact.
+- PR #24 and PR #25 are merged. MergeGuard run [47630937264](https://github.com/armanpreet-singh/meowCord/actions/runs/47630937264) passed, verified as `FunctionFox-star` in the job log, and merged PR #22 after exact-head checks.
+- P0.15 records authoritative upstream v1.19.1 license references for all 13 Slint custom-reference packages. P0.16 is review of the 32 legacy slash-separated license values. Physical Windows acceptance under P0.2/P0.3 still blocks P0.4; the root project license choice and complete dependency/native-component compatibility review still block distribution.
 - The original `README.md` and `GPT_new-session.txt` remain preserved.
 - The repository still contains isolated PoCs, not a complete production desktop application, production Cargo workspace or backend.
 
@@ -349,8 +353,24 @@ Windows CI proves source formatting, compilation, tests, lint and release linkin
 - Initial exact-head run [47625249552](https://github.com/armanpreet-singh/meowCord/actions/runs/47625249552) generated the 839-row queue successfully, verified 1,336 evidence files and 167 native metadata records, then failed because the fixture searched for `native build/link` while the emitted action described build-script/Cargo-link/native-library review without that exact phrase.
 - Fix commit `47bdcdf73283339e3938a0e3212bf3e671e7270d` changes the action to explicitly say `native build/link signals` and makes the fixture assert that wording. No inventory classification or license decision logic changed.
 - Dependency inventory run [47626554409](https://github.com/armanpreet-singh/meowCord/actions/runs/47626554409) passed all steps: inventory generation, SPDX validation, evidence hash verification, native footprint validation, queue generation, fixture smoke test and artifact upload. It processed the full 839-package input.
-- LiveKit Windows run [47626554422](https://github.com/armanpreet-singh/meowCord/actions/runs/47626554422) remains in progress. P0.14 remains in progress until this run completes and the uploaded inventory artifact is inspected.
+- The exact-head LiveKit Windows run [47626962359](https://github.com/armanpreet-singh/meowCord/actions/runs/47626962359) passed. Post-merge dependency inventory push run [47631035552](https://github.com/armanpreet-singh/meowCord/actions/runs/47631035552) also passed every step and uploaded the merged-main queue artifact.
+- P0.14 is complete as an automated evidence-generation task only. All package rows remain OPEN for human review.
 
+### P0.15, Slint 1.19.1 custom license-reference source review
+
+- Branch: `docs/p0-15-slint-license-reference-audit`.
+- Scope: the 13 `slint-tokio` queue rows at version `1.19.1`, all with `GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0` and zero captured package-artifact candidate evidence files.
+- Upstream source is pinned to tag `v1.19.1`, commit `5d235f5fbf237c74d18c1c6af4dd1821fe46acd0`. The root workspace manifest and all 13 crate manifests were inspected. Each uses the same workspace license expression.
+- The versioned texts `LICENSES/LicenseRef-Slint-Royalty-free-2.0.md` (2.0) and `LICENSES/LicenseRef-Slint-Software-3.0.md` (3.0.5), plus root `LICENSE.md`, are documented in `docs/DEPENDENCY_LICENSE_AUDIT.md`.
+- The royalty-free option covers desktop/mobile/web applications subject to attribution and other limitations; it excludes embedded systems. GPLv3 is available for GPL-compatible open-source software. The Software License 3.0.5 requires an appropriate paid plan and seats, with additional embedded royalties under the terms.
+- The intended Windows general-purpose desktop target appears within the royalty-free license's defined desktop category, but the project distribution model and attribution plan are not selected. No legal route is approved. The root `LICENSE` is still absent.
+- P0.15 is complete for source provenance and term identification only. The project owner must still select a license route before distribution.
+
+### P0.16, legacy slash-separated Cargo license metadata review
+
+- Status: in progress.
+- Queue baseline: 32 rows carry `NON_STANDARD_SEPARATOR`. Review each exact package/version against authoritative upstream license and notice texts. Preserve the raw Cargo strings; do not translate slash to SPDX `AND` or `OR` automatically.
+- Record authoritative evidence and any remaining semantic ambiguity per package. If package metadata cannot be resolved from source evidence, leave it OPEN for owner/legal review.
 ### MergeGuard workflow trigger reliability
 
 - Branch: `fix/mergeguard-workflow-run-filter`.
@@ -358,7 +378,8 @@ Windows CI proves source formatting, compilation, tests, lint and release linkin
 - Final-head LiveKit Windows CI [47615948569](https://github.com/armanpreet-singh/meowCord/actions/runs/47615948569) passed on PR head `765373f21b792d6c42c167acb6fd5415debce70e`.
 - Four earlier push-triggered failures with zero jobs were caused by the job-level event filter. The merged workflow now listens only to the Slint, LiveKit and dependency-inventory workflow names; it always starts a job and returns successfully for non-PR completion events.
 - PR eligibility, stable CI waiting, required check/status success, exact-head SHA enforcement, merge-commit strategy and the dedicated `MERGEGUARD_BOT_TOKEN` requirement remain in place.
-- No subsequent project workflow completion has yet exercised the merged `workflow_run` trigger. The secret's configuration is not visible through this connector and remains unverified.
+- PR #24 made MergeGuard event-driven, using `pull_request` lifecycle events and exact workflow-run completion events instead of long polling. PR #25 removed legacy commit-status polling, which had treated an empty status list as an unknown/pending context. Both changes are merged into main.
+- Run [47630937264](https://github.com/armanpreet-singh/meowCord/actions/runs/47630937264) completed successfully. Its job log verifies the bot as `FunctionFox-star` and records automatic merge of PR #22 after exact-head checks. This confirms the secret was configured and authenticated correctly for that run; its value is not recorded.
 
 ## 10. Remaining blockers
 
@@ -373,14 +394,13 @@ Windows CI proves source formatting, compilation, tests, lint and release linkin
 
 ## 12. Exact next actions
 
-1. Confirm LiveKit Windows run [47626554422](https://github.com/armanpreet-singh/meowCord/actions/runs/47626554422) completes, then refresh PR #22's checks. PR #22 must remain unmerged until the authorized review/merge decision.
-2. Begin the manual source-text/evidence audit from the validated queue. Prioritize the 13 Slint custom-reference rows that have no captured candidate license/notice files, then the 32 legacy slash-separated rows and the two workspace-license decisions. Record authoritative sources and decisions per package without rewriting Cargo metadata automatically.
-3. Verify that the first new project CI completion on `main` triggers MergeGuard. Confirm that its no-op path succeeds for push events and that `MERGEGUARD_BOT_TOKEN` remains a secret configured for the dedicated bot; do not expose or commit its value.
-4. Review all 13 Slint 1.19.1 custom references against authoritative upstream license texts; no candidate license/notice files were captured for these packages.
-5. Inspect all 32 legacy slash-separated dependency values against their captured source files; keep Cargo metadata unchanged unless a separately reviewed metadata correction is justified.
-6. Record the local Slint visual test details supplied by the project owner: Windows version/build, checked-out commit, launch/render result, task completion, cancel/restart and close-during-work observations.
-7. Complete physical audio acceptance: real device enumeration, two-client bidirectional audio, mute behavior, disconnect/reconnect and resource cleanup. Never include LiveKit tokens or API secrets in report notes.
-8. Complete native-component and compatibility review and obtain the Slint licensing route decision before binary distribution. Start P0.4 only after P0.2 and P0.3 manual acceptance gates pass; keep production Phase 1 blocked until Phase 0 is accepted.
+1. Complete P0.16: inspect all 32 legacy slash-separated Cargo license values against the exact package-version source text; keep metadata unchanged unless a separately reviewed correction is justified.
+2. Review the two repository-owned PoC root packages with missing license declarations and decide whether to add a project license file or keep the PoCs explicitly unlicensed during technical validation.
+3. Inspect the 167 native build/link signal packages against actual Windows build outputs and upstream third-party notices; Cargo metadata signals alone do not prove redistribution.
+4. Obtain and record the project owner's Slint license-route decision. P0.15 identified available terms but did not select GPLv3, royalty-free or a paid commercial plan.
+5. Record physical Slint acceptance on Windows: OS build, checked-out commit, launch/render result, responsiveness, completion, cancel/restart and close-during-work observations.
+6. Complete physical LiveKit acceptance: actual device enumeration, two-client bidirectional audio, mute behavior, disconnect/reconnect and resource cleanup. Never include LiveKit tokens or API secrets in notes.
+7. Start P0.4 only after P0.2 and P0.3 manual acceptance gates pass; keep production Phase 1 blocked until Phase 0 is accepted.
 
 ## 13. GitHub workflow
 
