@@ -14,6 +14,9 @@ on:
       - "scripts/windows/Initialize-VerifiedWebRtcArchive.ps1"
       - "scripts/windows/Export-WebRtcNativeArchiveEvidence.ps1"
       - "scripts/windows/Export-WebRtcStaticArchiveProvenance.ps1"
+      - "scripts/windows/Export-WebRtcLinkerMapEvidence.ps1"
+      - "scripts/windows/Test-WebRtcLinkerMapEvidence.ps1"
+      - "docs/P0-22_WEBRTC_LINKER_MAP_AUDIT.md"
       - "docs/windows-native-import-baseline.csv"
   pull_request:
     paths:
@@ -61,6 +64,15 @@ jobs:
           [void][scriptblock]::Create($webrtcEvidenceScriptText)
           $webrtcProvenanceScriptText = Get-Content -LiteralPath scripts/windows/Export-WebRtcStaticArchiveProvenance.ps1 -Raw
           [void][scriptblock]::Create($webrtcProvenanceScriptText)
+          $webrtcLinkerMapScriptText = Get-Content -LiteralPath scripts/windows/Export-WebRtcLinkerMapEvidence.ps1 -Raw
+          [void][scriptblock]::Create($webrtcLinkerMapScriptText)
+          $webrtcLinkerMapTestText = Get-Content -LiteralPath scripts/windows/Test-WebRtcLinkerMapEvidence.ps1 -Raw
+          [void][scriptblock]::Create($webrtcLinkerMapTestText)
+
+      - name: Test WebRTC linker-map evidence parser
+        shell: pwsh
+        run: |
+          ./scripts/windows/Test-WebRtcLinkerMapEvidence.ps1
 
       - name: Verify and extract pinned WebRTC archive
         shell: pwsh
@@ -113,6 +125,36 @@ jobs:
 
       - name: Release link
         run: cargo build --locked --manifest-path poc/livekit-windows/Cargo.toml --target x86_64-pc-windows-msvc --release
+
+      - name: Capture final MSVC linker map
+        shell: pwsh
+        run: |
+          $linkerEvidenceDirectory = Join-Path $env:RUNNER_TEMP "meowCord-webrtc-linker-map"
+          New-Item -ItemType Directory -Path $linkerEvidenceDirectory -Force | Out-Null
+          $linkerMapPath = Join-Path $linkerEvidenceDirectory "meowcord-livekit-windows-poc.map"
+          $linkerLogPath = Join-Path $linkerEvidenceDirectory "cargo-rustc-link-capture.log"
+
+          $cargoArguments = @(
+            "rustc",
+            "--locked",
+            "--manifest-path", "poc/livekit-windows/Cargo.toml",
+            "--target", "x86_64-pc-windows-msvc",
+            "--release",
+            "--",
+            "-C", "link-arg=/MAP:$linkerMapPath"
+          )
+          & cargo @cargoArguments 2>&1 | Tee-Object -LiteralPath $linkerLogPath
+          $cargoExitCode = $LASTEXITCODE
+          if ($cargoExitCode -ne 0) {
+            throw "cargo rustc failed while generating the final MSVC linker map (exit $cargoExitCode)."
+          }
+          if (-not (Test-Path -LiteralPath $linkerMapPath -PathType Leaf)) {
+            throw "MSVC did not create the requested linker map: $linkerMapPath"
+          }
+          if ((Get-Item -LiteralPath $linkerMapPath).Length -eq 0) {
+            throw "MSVC created an empty linker map: $linkerMapPath"
+          }
+          Write-Host "[PASS] Captured final executable MSVC linker map and Cargo/rustc console output."
 
       - name: Export and verify executable DLL imports
         shell: pwsh
@@ -238,6 +280,32 @@ jobs:
         run: |
           ./scripts/windows/Export-WebRtcStaticArchiveProvenance.ps1 -SourceDirectory $env:LK_CUSTOM_WEBRTC -ArchiveManifestPath "$env:RUNNER_TEMP/meowCord-webrtc-native/native-webrtc-archive-members.csv" -StaticLibraryInfoPath "$env:RUNNER_TEMP/meowCord-webrtc-audit/webrtc-static-library-info.csv" -StaticLibraryMembersPath "$env:RUNNER_TEMP/meowCord-webrtc-audit/webrtc-static-library-members.txt" -OutputDirectory "$env:RUNNER_TEMP/meowCord-webrtc-audit"
 
+      - name: Export final WebRTC linker-map member evidence
+        shell: pwsh
+        run: |
+          $metadata = cargo metadata --locked --manifest-path poc/livekit-windows/Cargo.toml --no-deps --format-version 1 | ConvertFrom-Json
+          $package = $metadata.packages | Where-Object { $_.name -eq "meowcord-livekit-windows-poc" }
+          $binary = $package.targets | Where-Object { $_.kind -contains "bin" } | Select-Object -First 1
+          if ($null -eq $binary) {
+            throw "Could not resolve the LiveKit PoC binary target from cargo metadata."
+          }
+
+          $releaseDirectory = Join-Path $metadata.target_directory "x86_64-pc-windows-msvc/release"
+          $binaryNames = @($binary.name, $binary.name.Replace("-", "_"))
+          $executablePath = $null
+          foreach ($binaryName in $binaryNames) {
+            $candidate = Join-Path $releaseDirectory "$binaryName.exe"
+            if (Test-Path -LiteralPath $candidate -PathType Leaf) {
+              $executablePath = $candidate
+              break
+            }
+          }
+          if (-not $executablePath) {
+            throw "Could not find the release executable for '$($binary.name)' in '$releaseDirectory'."
+          }
+
+          ./scripts/windows/Export-WebRtcLinkerMapEvidence.ps1 -LinkerMapPath "$env:RUNNER_TEMP/meowCord-webrtc-linker-map/meowcord-livekit-windows-poc.map" -LinkerLogPath "$env:RUNNER_TEMP/meowCord-webrtc-linker-map/cargo-rustc-link-capture.log" -ArchiveMembersPath "$env:RUNNER_TEMP/meowCord-webrtc-audit/webrtc-static-library-members.txt" -StaticLibraryInfoPath "$env:RUNNER_TEMP/meowCord-webrtc-audit/webrtc-static-library-info.csv" -ExecutablePath $executablePath -OutputDirectory "$env:RUNNER_TEMP/meowCord-webrtc-audit"
+
       - name: Upload compact WebRTC provenance audit
         uses: actions/upload-artifact@v4
         if: success()
@@ -256,5 +324,6 @@ jobs:
             ${{ runner.temp }}/meowCord-native-imports-livekit
             ${{ runner.temp }}/meowCord-webrtc-native
             ${{ runner.temp }}/meowCord-webrtc-audit
+            ${{ runner.temp }}/meowCord-webrtc-linker-map
           if-no-files-found: warn
           retention-days: 14

@@ -2,7 +2,7 @@ name: MergeGuard Auto-Merge
 
 on:
   pull_request:
-    types: [opened, reopened, synchronize, ready_for_review]
+    types: [opened, reopened, synchronize, ready_for_review, edited]
   workflow_run:
     workflows:
       - Slint + Tokio Windows PoC
@@ -174,6 +174,11 @@ jobs:
                 const { data: current } = await github.rest.pulls.get({
                   owner, repo, pull_number: prNumber
                 });
+
+                if (!current.body?.includes('<!-- meowcord: merge-approved -->')) {
+                  core.info('PR #' + prNumber + ' has no explicit meowCord merge authorization marker. Skipping automatic merge.');
+                  continue;
+                }
 
                 if (
                   current.state !== 'open' ||
