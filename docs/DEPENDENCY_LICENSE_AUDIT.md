@@ -69,6 +69,14 @@ Each imported DLL is now classified by a bounded resolution search in this order
 
 CI rejects a direct import classified as `UNRESOLVED` on its Windows runner. This is a useful build-environment check, not a guarantee that the application can load on every supported Windows version or on a clean user machine.
 
+## Reviewed Windows direct-import baseline
+
+The initial reviewed direct-import baseline is stored in `docs/windows-native-import-baseline.csv`, captured from the final Windows release executables for both proof-of-concepts. The observed baseline contains 18 Slint + Tokio imports and 12 LiveKit imports. Every captured import resolved either to Windows `System32` or to a Windows API-set contract; neither release directory contained a sibling DLL.
+
+The Windows workflows compare each executable's direct import names and resolution classes against this CSV. They also reject imports resolved from the application directory, the general Windows directory or PATH, and reject sibling DLL files in the release directory. A new import or resolution class therefore requires a reviewed baseline change in the same pull request.
+
+This baseline is evidence from the configured Windows CI runner, not a promise that no runtime-loaded DLL, delay-loaded dependency, transitive dependency, static library or OS-version-specific dependency exists. Review changes to this file as changes to the native dependency surface.
+
 This is direct PE import evidence for the built executable, not a complete runtime dependency graph. It does not resolve transitive DLL dependencies, attribute imported DLLs to Cargo packages, identify static libraries or object files, detect every runtime-loaded library, or determine Windows system-DLL redistribution obligations. Review the executable, local DLL files, native/WebRTC notices and applicable licenses separately.
 
 ## Inventory classifications

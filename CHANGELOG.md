@@ -7,6 +7,7 @@ The format is based on Keep a Changelog. No versioned release has been published
 ## [Unreleased]
 
 ### Added
+- Added a reviewed Windows direct-import baseline at `docs/windows-native-import-baseline.csv`. Slint and LiveKit CI now compare direct DLL names and resolution classes against it, reject missing or unexpected imports, reject non-System32/non-API-set direct imports, and reject sibling DLLs next to the release executables. Baseline changes require deliberate review; this is not a full runtime dependency or OS compatibility guarantee.
 - Added Windows direct-DLL import resolution metadata to the native-binary inventory. Each import is classified as application-local, Windows System32, Windows directory, PATH-resolved, API-set contract or unresolved, with file metadata and hashes where a physical file exists. Windows CI rejects unresolved direct imports in its runner environment; this does not establish full runtime dependency closure or supported-OS compatibility.
 - Added a Windows native-binary import inventory script. The Slint and LiveKit release workflows use Visual Studio `dumpbin /DEPENDENTS` to record direct DLL imports, executable size and SHA-256, and sibling DLL files, then upload per-PoC evidence artifacts. This records direct PE imports only and does not resolve all runtime dependencies or legal obligations.
 - Added native build/link metadata evidence to the dependency inventory: `native-build-footprint.csv` records resolved packages with Cargo `links`, `custom-build` targets or native library crate types, together with resolved features and target metadata. Windows CI validates the output. This is a review aid, not a complete manifest of binaries actually shipped.
@@ -47,6 +48,8 @@ The format is based on Keep a Changelog. No versioned release has been published
 - Updated the LiveKit PoC's missing-environment-variable error path to return typed errors rather than string errors.
 
 ### Validation
+- P0.12 Windows direct-import baseline enforcement is implemented on `feature/windows-native-import-policy`. Exact-head Slint, LiveKit and dependency-inventory CI results are pending.
+
 - P0.11 Windows DLL import resolution is implemented on `feature/windows-import-resolution`. Exact-head Slint, LiveKit and dependency-inventory Windows CI results are pending.
 
 - P0.10 Windows executable import inventory is implemented on the `feature/windows-native-import-inventory` branch. PR #17 exact-head Windows CI validation is pending; no binary-import result is treated as accepted until both workflows pass.
