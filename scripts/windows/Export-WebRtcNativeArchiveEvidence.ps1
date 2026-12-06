@@ -217,7 +217,7 @@ $staticLibraryCsvPath = Join-Path $OutputDirectory "webrtc-static-library-info.c
     InspectionTool = "lib /nologo /LIST"
     InspectionToolPath = $libraryToolPath
     ArchiveMemberCount = $libraryMemberNames.Count
-    RawMemberListing = $dumpbinMembersPath
+    RawMemberListing = $libraryMembersPath
 } | Export-Csv -LiteralPath $staticLibraryCsvPath -NoTypeInformation -Encoding UTF8
 
 $summaryPath = Join-Path $OutputDirectory "native-webrtc-notice-and-library-summary.md"
