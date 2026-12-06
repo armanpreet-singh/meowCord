@@ -193,7 +193,7 @@ $sourceSymbolOutput = New-Object System.Collections.Generic.List[object]
 $sourceCandidateMembers = 0
 $exactSourceEdgeCandidates = 0
 $basenameOnlySourceCandidates = 0
-$mixedSourceEdgeCandidates = 0
+$sourceCandidatesWithBothPathSignals = 0
 $sourceCandidatesWithMapAttribution = 0
 $sourceCandidatesWithAmbiguousMapReference = 0
 $sourceCandidatesWithoutMapRows = 0
@@ -214,13 +214,12 @@ foreach ($member in $linkerArchiveMembers) {
     $hasExactSourceCandidate = ($exactSourceCount -gt 0)
     $hasBasenameSourceCandidate = ($basenameSourceCount -gt 0)
     $hasSourceCandidate = ($hasExactSourceCandidate -or $hasBasenameSourceCandidate)
-    if ($hasExactSourceCandidate -and $hasBasenameSourceCandidate) {
-        $sourceCandidateKind = "MIXED_EXACT_AND_BASENAME_SOURCE_CANDIDATES"
-        $mixedSourceEdgeCandidates++
-    }
-    elseif ($hasExactSourceCandidate) {
+    if ($hasExactSourceCandidate) {
         $sourceCandidateKind = "EXACT_SOURCE_PATH_CANDIDATE"
         $exactSourceEdgeCandidates++
+        if ($hasBasenameSourceCandidate) {
+            $sourceCandidatesWithBothPathSignals++
+        }
     }
     elseif ($hasBasenameSourceCandidate) {
         $sourceCandidateKind = "BASENAME_ONLY_SOURCE_CANDIDATE"
@@ -259,7 +258,7 @@ foreach ($member in $linkerArchiveMembers) {
                 $combinedStatus = "MAP_SYMBOL_ATTRIBUTION_AND_BASENAME_ONLY_SOURCE_CANDIDATE"
             }
             else {
-                $combinedStatus = "MAP_SYMBOL_ATTRIBUTION_AND_MIXED_SOURCE_CANDIDATES"
+                throw "Unsupported source candidate kind '$sourceCandidateKind' for '$($member.ArchiveMember)'."
             }
         }
         elseif ($hasAmbiguousMapAttribution) {
@@ -271,7 +270,7 @@ foreach ($member in $linkerArchiveMembers) {
                 $combinedStatus = "AMBIGUOUS_MAP_MEMBER_AND_BASENAME_ONLY_SOURCE_CANDIDATE"
             }
             else {
-                $combinedStatus = "AMBIGUOUS_MAP_MEMBER_AND_MIXED_SOURCE_CANDIDATES"
+                throw "Unsupported source candidate kind '$sourceCandidateKind' for '$($member.ArchiveMember)'."
             }
         }
         else {
@@ -283,7 +282,7 @@ foreach ($member in $linkerArchiveMembers) {
                 $combinedStatus = "BASENAME_ONLY_SOURCE_CANDIDATE_NO_MAP_SYMBOL_ROW"
             }
             else {
-                $combinedStatus = "MIXED_SOURCE_CANDIDATES_NO_MAP_SYMBOL_ROW"
+                throw "Unsupported source candidate kind '$sourceCandidateKind' for '$($member.ArchiveMember)'."
             }
         }
     }
@@ -332,17 +331,14 @@ foreach ($symbol in $linkerSymbolReferences) {
     if ($sourceCount -eq 0 -and $basenameSourceCount -eq 0) {
         continue
     }
-    if ($sourceCount -gt 0 -and $basenameSourceCount -gt 0) {
-        $symbolSourceCandidateKind = "MIXED_EXACT_AND_BASENAME_SOURCE_CANDIDATES"
-    }
-    elseif ($sourceCount -gt 0) {
+    if ($sourceCount -gt 0) {
         $symbolSourceCandidateKind = "EXACT_SOURCE_PATH_CANDIDATE"
     }
     elseif ($basenameSourceCount -gt 0) {
         $symbolSourceCandidateKind = "BASENAME_ONLY_SOURCE_CANDIDATE"
     }
     else {
-        $symbolSourceCandidateKind = "NO_SOURCE_PATH_CANDIDATE"
+        throw "Source symbol row $($symbol.MapLineNumber) has no source candidate despite entering the candidate output."
     }
     $sourceSymbolOutput.Add([pscustomobject]@{
         MapLineNumber = $symbol.MapLineNumber
@@ -365,8 +361,11 @@ foreach ($symbol in $linkerSymbolReferences) {
 if ($memberOutput.Count -ne $linkerArchiveMembers.Count) {
     throw "Joined member output count ($($memberOutput.Count)) differs from the P0.22 archive-member inventory."
 }
-if (($exactSourceEdgeCandidates + $basenameOnlySourceCandidates + $mixedSourceEdgeCandidates) -ne $sourceCandidateMembers) {
-    throw "Exact, basename-only and mixed source-edge candidate counts do not reconcile."
+if (($exactSourceEdgeCandidates + $basenameOnlySourceCandidates) -ne $sourceCandidateMembers) {
+    throw "Exact and basename-only source-edge candidate counts do not reconcile."
+}
+if ($sourceCandidatesWithBothPathSignals -gt $exactSourceEdgeCandidates) {
+    throw "Rows with both exact and basename signals exceed exact source-edge candidates."
 }
 if (($sourceCandidatesWithMapAttribution + $sourceCandidatesWithAmbiguousMapReference + $sourceCandidatesWithoutMapRows) -ne $sourceCandidateMembers) {
     throw "Source-edge candidate evidence counts do not reconcile."
@@ -401,7 +400,7 @@ $metricsPath = Join-Path $OutputDirectory "webrtc-linker-map-source-edge-metrics
     ExplicitSourceEdgeCandidates = $sourceCandidateMembers
     ExactSourceEdgeCandidates = $exactSourceEdgeCandidates
     BasenameOnlySourceCandidates = $basenameOnlySourceCandidates
-    MixedExactAndBasenameSourceCandidates = $mixedSourceEdgeCandidates
+    SourceCandidatesWithBothExactAndBasenameSignals = $sourceCandidatesWithBothPathSignals
     SourceCandidatesWithUniqueMapAttribution = $sourceCandidatesWithMapAttribution
     SourceCandidatesWithAmbiguousMapReference = $sourceCandidatesWithAmbiguousMapReference
     SourceCandidatesWithoutMapSymbolRows = $sourceCandidatesWithoutMapRows
@@ -427,7 +426,7 @@ $summaryLines = @(
     "- Explicit desktop_capture source-edge candidates: $sourceCandidateMembers",
     "- Exact source-path candidates: $exactSourceEdgeCandidates",
     "- Basename-only source-path candidates: $basenameOnlySourceCandidates",
-    "- Members with mixed exact and basename source candidates: $mixedSourceEdgeCandidates",
+    "- Exact candidates also carrying a basename-candidate signal (non-exclusive): $sourceCandidatesWithBothPathSignals",
     "- Source candidates with unique map symbol attribution: $sourceCandidatesWithMapAttribution",
     "- Source candidates with ambiguous map references: $sourceCandidatesWithAmbiguousMapReference",
     "- Source candidates without a map symbol row: $sourceCandidatesWithoutMapRows",

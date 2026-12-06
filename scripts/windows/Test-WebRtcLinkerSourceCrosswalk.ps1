@@ -27,7 +27,7 @@ try {
             ArchiveMemberLeaf = "foo.obj"
             LibraryInputPath = "obj/pc/foo.obj"
             ExactSourceEdgeMatchCount = 1
-            BasenameSourceCandidateCount = 0
+            BasenameSourceCandidateCount = 1
             SourceMatchKind = "EXACT_OBJECT_OUTPUT_PATH"
             CandidateObjectTargets = "obj/pc/foo.obj"
             CandidateSourceInputs = "../pc/foo.cc"
@@ -168,13 +168,15 @@ try {
     Assert-Equal $metrics.ExplicitSourceEdgeCandidates 2 "Explicit source-edge candidate count"
     Assert-Equal $metrics.ExactSourceEdgeCandidates 1 "Exact source-edge candidate count"
     Assert-Equal $metrics.BasenameOnlySourceCandidates 1 "Basename-only source-edge candidate count"
-    Assert-Equal $metrics.MixedExactAndBasenameSourceCandidates 0 "Mixed source-edge candidate count"
+    Assert-Equal $metrics.SourceCandidatesWithBothExactAndBasenameSignals 1 "Exact candidates with an additional basename signal"
     Assert-Equal $metrics.SourceCandidatesWithUniqueMapAttribution 1 "Source candidates with map attribution"
     Assert-Equal $metrics.SourceCandidatesWithoutMapSymbolRows 1 "Source candidates without map rows"
     Assert-Equal $metrics.MapAttributedMembersWithoutCapturedSourceEdge 1 "Map-attributed members without source candidates"
     Assert-Equal $metrics.AmbiguousSymbolRows 1 "Ambiguous map symbol rows"
 
     $foo = $memberRows | Where-Object { $_.ArchiveMember -eq "obj/pc/foo.obj" }
+    Assert-Equal $foo.SourceCandidateKind "EXACT_SOURCE_PATH_CANDIDATE" "Exact source candidate takes precedence over the auxiliary basename count"
+    Assert-Equal $foo.BasenameSourceCandidateCount 1 "Retained auxiliary basename candidate count"
     Assert-Equal $foo.CombinedEvidenceStatus "MAP_SYMBOL_ATTRIBUTION_AND_EXACT_SOURCE_PATH_CANDIDATE" "Joined positive candidate classification"
     $bar = $memberRows | Where-Object { $_.ArchiveMember -eq "obj/pc/bar.obj" }
     Assert-Equal $bar.CombinedEvidenceStatus "BASENAME_ONLY_SOURCE_CANDIDATE_NO_MAP_SYMBOL_ROW" "Basename-only source candidate without map row"
