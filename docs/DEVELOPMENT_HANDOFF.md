@@ -4,7 +4,7 @@
 **Current phase:** Phase 0, Windows technical validation  
 **Current task:** P0.19, verify native archive integrity and create a target-filtered Windows native payload manifest  
 **Last completed task:** P0.18, native build/link and payload source audit  
-**Active PR:** P0.18 native build/link and payload audit, ready for review on `docs/p0-18-native-payload-audit`  
+**Active PR:** [#29, native build/link and payload audit](https://github.com/armanpreet-singh/meowCord/pull/29), open and ready for review against `main`  
 **Active branch:** `docs/p0-18-native-payload-audit`  
 **Current verified main head:** `796bb0e955c57aa8d13874bbc7f135cfdab8887d`  
 **P0.14 validation:** PR #22 merged as `618ec71f30e6f1bb67ad76284ec42bc70fb05c5e`; dependency inventory push run [47631035552](https://github.com/armanpreet-singh/meowCord/actions/runs/47631035552) and final-head LiveKit Windows run [47626962359](https://github.com/armanpreet-singh/meowCord/actions/runs/47626962359) passed. Artifact [15977987405](https://github.com/armanpreet-singh/meowCord/actions/runs/47626554409/artifacts/15977987405) contains 839 unique queue rows, all OPEN; priorities P0=2, P1=45, P2=92, P3=700; 111 rows without candidate evidence and 167 native build/link rows.  
@@ -62,7 +62,7 @@
 - P0.16 mapped all 32 legacy slash-separated rows to source evidence and ambiguity categories. No Cargo metadata changed; all 32 queue rows remain OPEN.
 - P0.17 surveyed all 92 standard-SPDX missing-evidence rows against versioned upstream source material. The package evidence artifact still has zero candidate files for these 92 records, so every row remains OPEN.
 - P0.18 traced LiveKit's prebuilt WebRTC archive and static link, separated the selected Slint software renderer from optional Skia, and verified direct PE import artifacts: 12 LiveKit and 18 Slint imports, zero unresolved imports and zero sibling DLLs. The 167 inventory signals remain broad all-target metadata, not a Windows app-native bill of materials.
-- P0.17 is the next source-evidence task: review 92 standard-SPDX rows with no captured candidate license/notice files. Physical Windows acceptance under P0.2/P0.3 still blocks P0.4; the root project license choice and complete dependency/native-component compatibility review still block distribution.
+- P0.19 is next: verify the WebRTC native archive SHA-256 before extraction, add a target-filtered Windows native inventory, and capture archive-level static library/notice provenance. Physical Windows acceptance under P0.2/P0.3 still blocks P0.4; the project-wide license choice and complete dependency/native-component compatibility review still block distribution.
 - The original `README.md` and `GPT_new-session.txt` remain preserved.
 - The repository still contains isolated PoCs, not a complete production desktop application, production Cargo workspace or backend.
 
