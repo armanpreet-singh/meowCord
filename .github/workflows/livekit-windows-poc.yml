@@ -11,6 +11,7 @@ on:
       - ".github/workflows/livekit-windows-poc.yml"
       - "scripts/windows/Invoke-Phase0Acceptance.ps1"
       - "scripts/windows/Export-NativeBinaryInventory.ps1"
+      - "scripts/windows/Initialize-VerifiedWebRtcArchive.ps1"
       - "docs/windows-native-import-baseline.csv"
   pull_request:
     paths:
@@ -31,7 +32,7 @@ jobs:
   livekit-windows:
     name: LiveKit Windows MSVC validation
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -49,6 +50,13 @@ jobs:
           [void][scriptblock]::Create($scriptText)
           $nativeScriptText = Get-Content -LiteralPath scripts/windows/Export-NativeBinaryInventory.ps1 -Raw
           [void][scriptblock]::Create($nativeScriptText)
+          $webrtcArchiveScriptText = Get-Content -LiteralPath scripts/windows/Initialize-VerifiedWebRtcArchive.ps1 -Raw
+          [void][scriptblock]::Create($webrtcArchiveScriptText)
+
+      - name: Verify and extract pinned WebRTC archive
+        shell: pwsh
+        run: |
+          ./scripts/windows/Initialize-VerifiedWebRtcArchive.ps1 -OutputDirectory "$env:RUNNER_TEMP/meowCord-webrtc-native"
 
       - name: Format
         run: cargo fmt --manifest-path poc/livekit-windows/Cargo.toml -- --check
@@ -174,11 +182,50 @@ jobs:
           }
           Write-Host "[PASS] Verified LiveKit direct DLL import set against the reviewed Windows baseline."
 
-      - name: Upload native binary import inventory
+      - name: Verify extracted WebRTC member hashes after build
+        shell: pwsh
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:LK_CUSTOM_WEBRTC) -or -not (Test-Path -LiteralPath $env:LK_CUSTOM_WEBRTC -PathType Container)) {
+            throw "The LiveKit build did not receive the verified LK_CUSTOM_WEBRTC directory."
+          }
+
+          $manifestPath = Join-Path "$env:RUNNER_TEMP/meowCord-webrtc-native" "native-webrtc-archive-members.csv"
+          $archivePath = Join-Path "$env:RUNNER_TEMP/meowCord-webrtc-native/download" "webrtc-win-x64-release.zip"
+          $expectedArchiveSha256 = "862403fcb248c7d8803487e4c22b8821c6130e89100cb9c69be95ef45ff46146"
+          $actualArchiveSha256 = (Get-FileHash -LiteralPath $archivePath -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actualArchiveSha256 -ne $expectedArchiveSha256) {
+            throw "The WebRTC archive changed after its pre-extraction verification."
+          }
+
+          $members = @(Import-Csv -LiteralPath $manifestPath)
+          if ($members.Count -eq 0) {
+            throw "The verified WebRTC archive member manifest is empty."
+          }
+
+          foreach ($member in $members) {
+            $relativePath = $member.TargetRelativePath.Replace("/", "\")
+            $memberPath = Join-Path $env:LK_CUSTOM_WEBRTC $relativePath
+            if (-not (Test-Path -LiteralPath $memberPath -PathType Leaf)) {
+              throw "Verified WebRTC archive member is missing after build: $($member.MemberPath)"
+            }
+            $memberHash = (Get-FileHash -LiteralPath $memberPath -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($memberHash -ne $member.MemberSha256) {
+              throw "Verified WebRTC archive member changed after build: $($member.MemberPath)"
+            }
+          }
+
+          if (-not (Test-Path -LiteralPath (Join-Path $env:LK_CUSTOM_WEBRTC "lib/webrtc.lib") -PathType Leaf)) {
+            throw "The verified WebRTC static library is not present at the configured native build root."
+          }
+          Write-Host "[PASS] Verified archive digest and $($members.Count) extracted member hashes after the MSVC build."
+
+      - name: Upload native binary and WebRTC payload evidence
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: meowcord-native-imports-livekit
-          path: ${{ runner.temp }}/meowCord-native-imports-livekit
+          name: meowcord-native-payload-livekit
+          path: |
+            ${{ runner.temp }}/meowCord-native-imports-livekit
+            ${{ runner.temp }}/meowCord-webrtc-native
           if-no-files-found: warn
           retention-days: 14
