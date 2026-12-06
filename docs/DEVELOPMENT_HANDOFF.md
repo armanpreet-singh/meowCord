@@ -1,16 +1,16 @@
 # meowCord Development Handoff
 
-**Last reviewed:** 2026-12-05  
+**Last reviewed:** 2026-12-06  
 **Current phase:** Phase 0, Windows technical validation  
-**Current task:** P0.13, validate Cargo SPDX license-expression syntax and identifiers  
-**Last completed task:** P0.12, enforce the reviewed Windows direct-import baseline  
-**Overall status:** PRs #1 through #19 are merged. PR #19 merged as `d26ed406ce6e3b300f63c970fcf11735eacc4bfe`; its final-head Slint [47611879482](https://github.com/armanpreet-singh/meowCord/actions/runs/47611879482), LiveKit [47611879466](https://github.com/armanpreet-singh/meowCord/actions/runs/47611879466) and dependency inventory [47611879512](https://github.com/armanpreet-singh/meowCord/actions/runs/47611879512) workflows passed. P0.12 now enforces the reviewed 30-entry Windows direct-import baseline. P0.13 adds syntax and identifier validation for Cargo license expressions using a pinned SPDX License List 3.29.0 identifier/exception snapshot. P0.8 captured 1,336 candidate license/notice files (825 Slint + Tokio and 511 LiveKit). Human source-text, custom-reference, compatibility and bundled native-component review, the Slint licensing choice, and physical Windows GUI/audio acceptance remain open.
+**Current task:** MergeGuard workflow trigger reliability (PR #21)  
+**Last completed task:** P0.13, validate Cargo SPDX license-expression syntax and identifiers  
+**Overall status:** PRs #1 through #20 are merged. PR #20 merged as `553f789b5e02e4ca0b98440a02a5ec20d4eab24f`; exact-head dependency inventory [47613428072](https://github.com/armanpreet-singh/meowCord/actions/runs/47613428072) and LiveKit Windows [47613428077](https://github.com/armanpreet-singh/meowCord/actions/runs/47613428077) passed. Post-merge dependency inventory [47614188035](https://github.com/armanpreet-singh/meowCord/actions/runs/47614188035) passed SPDX parser smoke tests and all 839 package rows. Results: 792 valid, 13 custom Slint references, 32 legacy slash-separated metadata values, 2 undeclared repository-owned PoC roots, and zero malformed, unknown or deprecated SPDX identifiers. P0.14 will build a package-level source-review queue; manual text/evidence and compatibility review, bundled native-component review, the Slint licensing choice, and physical Windows GUI/audio acceptance remain open.
 
 ## 1. Repository checkpoint
 
 - Repository: https://github.com/armanpreet-singh/meowCord
 - Default branch: `main`
-- Current verified `main` head: `d26ed406ce6e3b300f63c970fcf11735eacc4bfe`.
+- Current verified `main` head: `553f789b5e02e4ca0b98440a02a5ec20d4eab24f`.
 - PR #1 merged as `00a9f7db4f61fef09884c81eb2ede4d0fba119b4`.
 - PR #2 merged as `73e030cd0541f0622d1c03307a81a37f85afd167`.
 - PR #3 merged as `e51d328882af5a0ad1e42d4f35aa0c37ddcd662c`.
@@ -30,6 +30,7 @@
 - PR #17 merged as `32326e0dd7bcb03974612120a1812257f7011b5d`.
 - PR #18 merged as `786325803ed0bfd38df7cc7144dd111684d6773f`.
 - PR #19 merged as `d26ed406ce6e3b300f63c970fcf11735eacc4bfe`.
+- PR #20 merged as `553f789b5e02e4ca0b98440a02a5ec20d4eab24f`.
 - PR #4 final Windows run [47508047432](https://github.com/armanpreet-singh/meowCord/actions/runs/47508047432) passed Format, Check, Test, Clippy and Release link.
 - PR #5 final Windows run [47510454573](https://github.com/armanpreet-singh/meowCord/actions/runs/47510454573) passed Format, Check, Test, Clippy and Release link.
 - PR #6 final Windows run [47511986906](https://github.com/armanpreet-singh/meowCord/actions/runs/47511986906) passed Format, Check, Test, Clippy and Release link.
@@ -38,8 +39,8 @@
 - PR #9 final Windows run [47520171582](https://github.com/armanpreet-singh/meowCord/actions/runs/47520171582) passed Format, Check, Test, the executable smoke build, all 12 process-level preflight cases, Clippy and Release link.
 - PR #10 final PR-head Slint Windows run [47522851548](https://github.com/armanpreet-singh/meowCord/actions/runs/47522851548) passed Format, Check, Test (6 tests), Clippy and Release build.
 - PR #10 final PR-head LiveKit Windows run [47522851528](https://github.com/armanpreet-singh/meowCord/actions/runs/47522851528) passed Format, Check, Test, debug executable build, all 12 process-level environment smoke cases, Clippy and Release link.
-- Current feature branch: `feature/spdx-expression-validation`.
-- PRs #7 through #19 are merged; P0.2.1, P0.5 tooling, P0.6 metadata inventory, P0.7 reproducible lockfiles, P0.8 source-file evidence collection, P0.9 Cargo native build/link metadata inventory, P0.10 direct Windows executable import inventory, P0.11 direct DLL resolution and P0.12 reviewed Windows direct-import baseline enforcement are complete at the software/evidence-collection level. P0.13 SPDX license-expression syntax validation is in progress. Physical Windows acceptance under P0.2/P0.3 still blocks P0.4; human license/source-text/native-component review and the Slint licensing choice still block distribution.
+- Current feature branch: `fix/mergeguard-workflow-run-filter`.
+- PRs #7 through #20 are merged; P0.2.1, P0.5 tooling, P0.6 metadata inventory, P0.7 reproducible lockfiles, P0.8 source-file evidence collection, P0.9 Cargo native build/link metadata inventory, P0.10 direct Windows executable import inventory, P0.11 direct DLL resolution, P0.12 reviewed Windows direct-import baseline enforcement and P0.13 SPDX expression syntax validation are complete at the software/evidence-collection level. MergeGuard event filtering is being corrected in PR #21. Physical Windows acceptance under P0.2/P0.3 still blocks P0.4; human license/source-text/native-component review and the Slint licensing choice still block distribution.
 - The original `README.md` and `GPT_new-session.txt` remain preserved.
 - The repository still contains isolated PoCs, not a complete production desktop application, production Cargo workspace or backend.
 
@@ -285,7 +286,7 @@ The change prevents a delayed completion callback from an older task from overwr
 | P0.10 Windows native executable import inventory | Done; PR #17 merged as `32326e0dd7bcb03974612120a1812257f7011b5d`. Final-head Slint [47542598876](https://github.com/armanpreet-singh/meowCord/actions/runs/47542598876), LiveKit [47542598913](https://github.com/armanpreet-singh/meowCord/actions/runs/47542598913) and dependency inventory [47542599096](https://github.com/armanpreet-singh/meowCord/actions/runs/47542599096) passed. Post-merge reruns [47543998442](https://github.com/armanpreet-singh/meowCord/actions/runs/47543998442), [47543998430](https://github.com/armanpreet-singh/meowCord/actions/runs/47543998430) and [47543998449](https://github.com/armanpreet-singh/meowCord/actions/runs/47543998449) passed. Captured 18 Slint and 12 LiveKit direct imports; no sibling DLLs found in either release directory. |
 | P0.11 Windows direct DLL import resolution | Done; PR #18 merged as `786325803ed0bfd38df7cc7144dd111684d6773f`. Final-head Slint [47609040886](https://github.com/armanpreet-singh/meowCord/actions/runs/47609040886), LiveKit [47609040923](https://github.com/armanpreet-singh/meowCord/actions/runs/47609040923) and dependency inventory [47609040840](https://github.com/armanpreet-singh/meowCord/actions/runs/47609040840) passed. Release artifacts show 18 Slint and 12 LiveKit imports, each resolved to System32 or an API-set contract, with no unresolved imports or sibling DLLs. |
 | P0.12 reviewed Windows direct-import baseline | Done; PR #19 merged as `d26ed406ce6e3b300f63c970fcf11735eacc4bfe`. Final-head Slint [47611879482](https://github.com/armanpreet-singh/meowCord/actions/runs/47611879482), LiveKit [47611879466](https://github.com/armanpreet-singh/meowCord/actions/runs/47611879466) and dependency inventory [47611879512](https://github.com/armanpreet-singh/meowCord/actions/runs/47611879512) passed. The workflows enforce the 30-entry direct import baseline, resolution classes and absence of sibling DLL files. |
-| P0.13 Cargo SPDX expression validation | In progress on `feature/spdx-expression-validation`; pins SPDX License List 3.29.0 identifiers/exceptions, parses SPDX grammar, checks identifier spelling, exports package-level validation results, and fails strict syntax/unknown-ID errors. Legacy slash separators and custom refs remain manual review items. |
+| P0.13 Cargo SPDX expression validation | Done; PR #20 merged as `553f789b5e02e4ca0b98440a02a5ec20d4eab24f`. Exact-head dependency inventory [47613428072](https://github.com/armanpreet-singh/meowCord/actions/runs/47613428072), LiveKit [47613428077](https://github.com/armanpreet-singh/meowCord/actions/runs/47613428077) and post-merge inventory [47614188035](https://github.com/armanpreet-singh/meowCord/actions/runs/47614188035) passed. 839 rows: 792 valid, 13 custom refs, 32 slash-separated values, 2 undeclared PoC roots; no syntax/unknown/deprecated failures. Human package-text/evidence review remains open. |
 | Device removal/reconnect testing | Not run |
 | Performance measurement | Not run |
 | Full transitive dependency/native-component license audit | Not run |
@@ -320,6 +321,20 @@ Windows CI proves source formatting, compilation, tests, lint and release linkin
 ### P0.13, Cargo SPDX license-expression validation
 
 - Branch: `feature/spdx-expression-validation`.
+- Pull request: [#20](https://github.com/armanpreet-singh/meowCord/pull/20), merged as `553f789b5e02e4ca0b98440a02a5ec20d4eab24f`.
+- Exact-head dependency inventory [47613428072](https://github.com/armanpreet-singh/meowCord/actions/runs/47613428072) and LiveKit Windows [47613428077](https://github.com/armanpreet-singh/meowCord/actions/runs/47613428077) passed. Post-merge dependency inventory [47614188035](https://github.com/armanpreet-singh/meowCord/actions/runs/47614188035) passed all steps.
+- The artifact processed 839 package rows: 792 `VALID`, 13 `VALID_WITH_CUSTOM_REFERENCE`, 32 `NON_STANDARD_SEPARATOR`, 2 `NO_LICENSE_DECLARATION`; zero `DEPRECATED_IDENTIFIER`, `UNKNOWN_IDENTIFIER` or `INVALID_SYNTAX`.
+- All 13 custom-reference records are Slint 1.19.1 packages. The source-evidence CSV lists no captured license/notice file for those rows, so resolving their custom references against the actual Slint license texts remains a priority.
+- The 32 slash-separated Cargo strings remain unchanged and require source-text inspection. The two undeclared rows are the repository-owned LiveKit and Slint PoC root packages.
+- This validates grammar and identifier spelling only. It does not evaluate compatibility, resolve custom references or select the Slint licensing route.
+
+### MergeGuard workflow trigger reliability
+
+- Branch: `fix/mergeguard-workflow-run-filter`.
+- The initial MergeGuard workflow generated four failed push-triggered runs with zero jobs (`47613644856`, `47613789115`, `47613912587`, `47614186920`). The job-level event filter hid the non-PR completion path instead of reporting an explicit no-op.
+- PR #21 scopes `workflow_run` to the three project CI workflows, removes the job-level filter so a job always starts, and returns successfully inside the script for non-PR workflow completions. This does not relax PR eligibility, check/status requirements, or the dedicated bot-token requirement.
+- The installed workflow still cannot merge until `MERGEGUARD_BOT_TOKEN` is configured with the dedicated bot account. Secret configuration is not visible through this connector and has not been verified.
+
 - Adds `scripts/windows/data/spdx-license-list-3.29.0.json`, a compact identifier/exception snapshot from the official SPDX `license-list-data` repository, release tag `v3.29.0`, commit `31ba1a50e5397e00a304dbadc76531740e89ee48`. Source JSON blob hashes are stored in the snapshot.
 - Adds `scripts/windows/Validate-DependencyLicenseExpressions.ps1`, a PowerShell recursive-descent parser for parenthesis grouping, `AND`, `OR`, and `WITH` exception expressions.
 - Parser smoke tests include valid alternatives/grouping, a known exception, custom `LicenseRef`, malformed syntax, unknown identifiers and slash-separated legacy forms.
@@ -339,12 +354,13 @@ Windows CI proves source formatting, compilation, tests, lint and release linkin
 
 ## 12. Exact next actions
 
-1. Verify P0.13 on the exact PR head: validate PowerShell parsing, parser smoke tests and all 839 package rows against the pinned SPDX 3.29.0 data. Investigate any unknown ID or malformed expression without rewriting package metadata silently.
-2. Review statuses for deprecated identifiers, custom `LicenseRef`/ `AdditionRef` values, slash-separated legacy strings and missing declarations. Match each custom reference to its package-level license/notice source files.
-3. Record the local Slint visual test details supplied by the project owner: Windows version/build, checked-out commit, launch/render result, task completion, cancel/restart and close-during-work observations. Do not mark manual criteria passed without actual result notes.
-4. Complete the broader physical audio acceptance: device enumeration, two-client bidirectional sound, mute behavior, reconnect/disconnect and resource cleanup. Never include LiveKit tokens or API secrets in report notes.
-5. Continue the human license review: inspect actual license texts, evaluate compatibility for the intended distribution model, and decide the Slint licensing route before binary distribution.
-6. Start P0.4 only after the P0.2 and P0.3 manual acceptance gates pass. Keep production Phase 1 blocked until Phase 0 is accepted.
+1. Complete PR #21's MergeGuard workflow correction and verify the resulting `workflow_run` no-op behavior after merge. Confirm that the dedicated token is configured through the repository's secure Actions secret settings; never commit or display it.
+2. Start P0.14 by building a package-level source-review queue from the SPDX report and existing source-evidence CSV. Prioritize Slint custom references because the current artifact captured no candidate license/notice files for those rows; keep legacy slash values unchanged.
+3. Review the 32 legacy slash-separated values and two root-package declarations against source files and the intended project licensing decisions. Do not infer compatibility or select a license automatically.
+4. Record the local Slint visual test details supplied by the project owner: Windows version/build, checked-out commit, launch/render result, task completion, cancel/restart and close-during-work observations. Do not mark manual criteria passed without actual result notes.
+5. Complete the broader physical audio acceptance: device enumeration, two-client bidirectional sound, mute behavior, reconnect/disconnect and resource cleanup. Never include LiveKit tokens or API secrets in report notes.
+6. Continue the human license review: inspect actual license texts, evaluate compatibility for the intended distribution model, and decide the Slint licensing route before binary distribution.
+7. Start P0.4 only after the P0.2 and P0.3 manual acceptance gates pass. Keep production Phase 1 blocked until Phase 0 is accepted.
 
 ## 13. GitHub workflow
 
