@@ -83,7 +83,7 @@ The lockfiles contain `r-efi 5.3.0` once and `r-efi 6.0.0` twice across the two 
 
 Do not reduce this expression to MIT OR Apache-2.0 or ignore LGPL-2.1-or-later. The available source gives recipients three declared alternatives; the project must choose and document its compliance route if this package is distributed. All three queue rows remain OPEN pending package archive evidence and choice/compatibility review.
 
-### 3.9 Other platform and tooling packages: 10 records
+### 3.9 Other platform and tooling packages: 12 records
 
 - **clipboard-win 5.5.0, BSL-1.0:** the [upstream manifest](https://github.com/DoumanAsh/clipboard-win/blob/master/Cargo.toml) matches version 5.5.0 and sets `include` to Rust sources, Cargo.toml and README only. The repository has a [Boost Software License 1.0 text](https://github.com/DoumanAsh/clipboard-win/blob/master/LICENSE), but that explicit package include list excludes `LICENSE`. This is a concrete reason not to use a repository-root file as proof that the registry package carries the evidence. OPEN.
 - **drm-fourcc 2.2.0, MIT:** the [versioned docs.rs source manifest](https://docs.rs/crate/drm-fourcc/2.2.0/source/Cargo.toml) identifies version 2.2.0, repository and MIT expression. A package-root MIT file and hash were not confirmed in this review. The package has a build-script signal. OPEN.
