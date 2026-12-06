@@ -378,7 +378,12 @@ foreach ($file in $reviewFiles) {
 }
 $hashRecords | Export-Csv -LiteralPath $hashManifestPath -NoTypeInformation -Encoding UTF8
 
-Write-Host "[PASS] Verified five selected WebRTC source-file Git blob identities at $SourceCommit."
+if ([string]::IsNullOrWhiteSpace($SourceRoot)) {
+    Write-Host "[PASS] Verified five selected WebRTC source-file Git blob identities at $SourceCommit."
+}
+else {
+    Write-Host "[PASS] Calculated fixture Git blob hashes for five selected WebRTC source files."
+}
 Write-Host "[PASS] Captured $($selectedSymbols.Count) map symbol rows across five uniquely attributed source-edge members."
 Write-Host "[PASS] Captured LICENSE, PATENTS and AUTHORS source references."
 Write-Host "[PASS] Refreshed compact review-package manifest with $($hashRecords.Count) files."

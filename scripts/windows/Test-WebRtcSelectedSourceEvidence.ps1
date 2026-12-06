@@ -123,9 +123,9 @@ Google hereby grants to you a perpetual, worldwide, non-exclusive patent license
         throw "Updated compact review-package manifest was not generated."
     }
     $manifest = @(Import-Csv -LiteralPath $manifestPath)
-    if ($manifest.Count -lt 30) {
-        throw "Updated review-package manifest contains too few files: $($manifest.Count)."
-    }
+    Assert-Equal $manifest.Count 2 "P0.24 fixture manifest file count"
+    Assert-Equal @($manifest | Where-Object { $_.RelativePath -eq "webrtc-selected-source-file-evidence.csv" }).Count 1 "P0.24 fixture CSV manifest row"
+    Assert-Equal @($manifest | Where-Object { $_.RelativePath -eq "webrtc-selected-source-file-evidence-summary.md" }).Count 1 "P0.24 fixture summary manifest row"
     foreach ($entry in $manifest) {
         $filePath = Join-Path $reviewDirectory $entry.RelativePath.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
         if (-not (Test-Path -LiteralPath $filePath -PathType Leaf)) {
