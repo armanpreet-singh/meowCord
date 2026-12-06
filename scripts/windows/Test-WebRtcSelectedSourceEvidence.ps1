@@ -159,7 +159,17 @@ Google hereby grants to you a perpetual, worldwide, non-exclusive patent license
 
     Write-Host "[TEST] Verify traversal source paths are rejected."
     $badCrosswalkPath = Join-Path $tempRoot "bad-crosswalk.csv"
-    $badRows = @($crosswalkRows)
+    $badRows = New-Object System.Collections.Generic.List[object]
+    foreach ($row in $crosswalkRows) {
+        $badRows.Add([pscustomobject]@{
+            ArchiveMember = $row.ArchiveMember
+            SourceCandidateKind = $row.SourceCandidateKind
+            ExactSourceEdgeMatchCount = $row.ExactSourceEdgeMatchCount
+            CandidateSourceInputs = $row.CandidateSourceInputs
+            MapEvidenceStatus = $row.MapEvidenceStatus
+            MapSymbolReferenceCount = $row.MapSymbolReferenceCount
+        })
+    }
     $badRows[0].CandidateSourceInputs = "../../../outside/modules/desktop_capture/cropping_window_capturer_win.cc"
     $badRows | Export-Csv -LiteralPath $badCrosswalkPath -NoTypeInformation -Encoding UTF8
     $rejected = $false
