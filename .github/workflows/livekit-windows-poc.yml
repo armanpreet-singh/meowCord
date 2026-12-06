@@ -20,7 +20,10 @@ on:
       - "scripts/windows/Test-WebRtcLinkerSourceCrosswalk.ps1"
       - "scripts/windows/Export-WebRtcSelectedSourceEvidence.ps1"
       - "scripts/windows/Test-WebRtcSelectedSourceEvidence.ps1"
+      - "scripts/windows/Export-WebRtcSelectedObjectBuildContext.ps1"
+      - "scripts/windows/Test-WebRtcSelectedObjectBuildContext.ps1"
       - "docs/P0-22_WEBRTC_LINKER_MAP_AUDIT.md"
+      - "docs/P0-25_WEBRTC_SELECTED_OBJECT_BUILD_CONTEXT.md"
       - "docs/P0-24_WEBRTC_SELECTED_SOURCE_EVIDENCE.md"
       - "docs/P0-23_WEBRTC_SELECTED_SOURCE_EDGE_CROSSWALK.md"
       - "docs/windows-native-import-baseline.csv"
@@ -38,7 +41,10 @@ on:
       - "scripts/windows/Test-WebRtcLinkerSourceCrosswalk.ps1"
       - "scripts/windows/Export-WebRtcSelectedSourceEvidence.ps1"
       - "scripts/windows/Test-WebRtcSelectedSourceEvidence.ps1"
+      - "scripts/windows/Export-WebRtcSelectedObjectBuildContext.ps1"
+      - "scripts/windows/Test-WebRtcSelectedObjectBuildContext.ps1"
       - "docs/P0-22_WEBRTC_LINKER_MAP_AUDIT.md"
+      - "docs/P0-25_WEBRTC_SELECTED_OBJECT_BUILD_CONTEXT.md"
       - "docs/P0-24_WEBRTC_SELECTED_SOURCE_EVIDENCE.md"
       - "docs/P0-23_WEBRTC_SELECTED_SOURCE_EDGE_CROSSWALK.md"
       - "docs/DEVELOPMENT_HANDOFF.md"
@@ -89,6 +95,10 @@ jobs:
           [void][scriptblock]::Create($webrtcSelectedSourceEvidenceText)
           $webrtcSelectedSourceEvidenceTestText = Get-Content -LiteralPath scripts/windows/Test-WebRtcSelectedSourceEvidence.ps1 -Raw
           [void][scriptblock]::Create($webrtcSelectedSourceEvidenceTestText)
+          $webrtcSelectedObjectBuildContextText = Get-Content -LiteralPath scripts/windows/Export-WebRtcSelectedObjectBuildContext.ps1 -Raw
+          [void][scriptblock]::Create($webrtcSelectedObjectBuildContextText)
+          $webrtcSelectedObjectBuildContextTestText = Get-Content -LiteralPath scripts/windows/Test-WebRtcSelectedObjectBuildContext.ps1 -Raw
+          [void][scriptblock]::Create($webrtcSelectedObjectBuildContextTestText)
 
       - name: Test WebRTC linker-map evidence parser
         shell: pwsh
@@ -104,6 +114,11 @@ jobs:
         shell: pwsh
         run: |
           ./scripts/windows/Test-WebRtcSelectedSourceEvidence.ps1
+
+      - name: Test selected WebRTC object build context
+        shell: pwsh
+        run: |
+          ./scripts/windows/Test-WebRtcSelectedObjectBuildContext.ps1
 
       - name: Verify and extract pinned WebRTC archive
         shell: pwsh
@@ -346,6 +361,11 @@ jobs:
         shell: pwsh
         run: |
           ./scripts/windows/Export-WebRtcSelectedSourceEvidence.ps1 -CrosswalkPath "$env:RUNNER_TEMP/meowCord-webrtc-audit/webrtc-linker-map-source-edge-crosswalk.csv" -SymbolPath "$env:RUNNER_TEMP/meowCord-webrtc-audit/webrtc-linker-map-source-edge-symbols.csv" -OutputDirectory "$env:RUNNER_TEMP/meowCord-webrtc-audit"
+
+      - name: Capture selected WebRTC object build context
+        shell: pwsh
+        run: |
+          ./scripts/windows/Export-WebRtcSelectedObjectBuildContext.ps1 -NinjaRoot $env:LK_CUSTOM_WEBRTC -StaticMemberCrosswalkPath "$env:RUNNER_TEMP/meowCord-webrtc-audit/webrtc-static-member-buildgraph-crosswalk.csv" -SelectedSourceCrosswalkPath "$env:RUNNER_TEMP/meowCord-webrtc-audit/webrtc-linker-map-source-edge-crosswalk.csv" -SelectedSourceEvidencePath "$env:RUNNER_TEMP/meowCord-webrtc-audit/webrtc-selected-source-file-evidence.csv" -OutputDirectory "$env:RUNNER_TEMP/meowCord-webrtc-audit"
 
       - name: Upload compact WebRTC provenance audit
         uses: actions/upload-artifact@v4
