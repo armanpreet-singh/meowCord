@@ -7,6 +7,7 @@ The format is based on Keep a Changelog. No versioned release has been published
 ## [Unreleased]
 
 ### Added
+- Added Windows direct-DLL import resolution metadata to the native-binary inventory. Each import is classified as application-local, Windows System32, Windows directory, PATH-resolved, API-set contract or unresolved, with file metadata and hashes where a physical file exists. Windows CI rejects unresolved direct imports in its runner environment; this does not establish full runtime dependency closure or supported-OS compatibility.
 - Added a Windows native-binary import inventory script. The Slint and LiveKit release workflows use Visual Studio `dumpbin /DEPENDENTS` to record direct DLL imports, executable size and SHA-256, and sibling DLL files, then upload per-PoC evidence artifacts. This records direct PE imports only and does not resolve all runtime dependencies or legal obligations.
 - Added native build/link metadata evidence to the dependency inventory: `native-build-footprint.csv` records resolved packages with Cargo `links`, `custom-build` targets or native library crate types, together with resolved features and target metadata. Windows CI validates the output. This is a review aid, not a complete manifest of binaries actually shipped.
 - Extended the dependency-license inventory to copy candidate package license/notice files from resolved Cargo source trees, record package IDs, source-relative paths, byte sizes and SHA-256 hashes in `dependency-license-evidence-files.csv`, and verify copied files against those hashes in Windows CI. The evidence is for human review only and is not a legal or compatibility verdict.
@@ -46,6 +47,8 @@ The format is based on Keep a Changelog. No versioned release has been published
 - Updated the LiveKit PoC's missing-environment-variable error path to return typed errors rather than string errors.
 
 ### Validation
+- P0.11 Windows DLL import resolution is implemented on `feature/windows-import-resolution`. Exact-head Slint, LiveKit and dependency-inventory Windows CI results are pending.
+
 - P0.10 Windows executable import inventory is implemented on the `feature/windows-native-import-inventory` branch. PR #17 exact-head Windows CI validation is pending; no binary-import result is treated as accepted until both workflows pass.
 
 - PR #13 merged as `2e11654c6a66bbb5deb5a3710f19a4a5bfe50d7b`. Final PR-head dependency inventory run [47528342768](https://github.com/armanpreet-singh/meowCord/actions/runs/47528342768) and LiveKit Windows run [47528342686](https://github.com/armanpreet-singh/meowCord/actions/runs/47528342686) passed. The inventory covered 839 package entries, with declared Cargo license metadata for all 837 third-party entries; the two undeclared entries were the repository-owned PoC root packages.
