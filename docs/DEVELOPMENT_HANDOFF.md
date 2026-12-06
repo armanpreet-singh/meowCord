@@ -4,7 +4,7 @@
 **Current phase:** Phase 0, Windows technical validation  
 **Current task:** P0.19, verify native archive integrity and create a target-filtered Windows native payload manifest  
 **Last completed task:** P0.18, native build/link and payload source audit  
-**Active PR:** P0.19 implementation on `feat/p0-19-verified-native-payload`; ready-for-review PR to be opened after validation  
+**Active PR:** [#30, verified native archive and Windows payload inventory](https://github.com/armanpreet-singh/meowCord/pull/30), open and ready for review against `main`  
 **Active branch:** `feat/p0-19-verified-native-payload`  
 **Current verified main head:** `778c61a376ae4e5dd7b954fef05f34b087205c69`  
 **P0.14 validation:** PR #22 merged as `618ec71f30e6f1bb67ad76284ec42bc70fb05c5e`; dependency inventory push run [47631035552](https://github.com/armanpreet-singh/meowCord/actions/runs/47631035552) and final-head LiveKit Windows run [47626962359](https://github.com/armanpreet-singh/meowCord/actions/runs/47626962359) passed. Artifact [15977987405](https://github.com/armanpreet-singh/meowCord/actions/runs/47626554409/artifacts/15977987405) contains 839 unique queue rows, all OPEN; priorities P0=2, P1=45, P2=92, P3=700; 111 rows without candidate evidence and 167 native build/link rows.  
