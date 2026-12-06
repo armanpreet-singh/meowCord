@@ -11,6 +11,8 @@ on:
       - "poc/livekit-windows/Cargo.lock"
       - ".cargo/config.toml"
       - "scripts/windows/Export-DependencyLicenseInventory.ps1"
+      - "scripts/windows/Validate-DependencyLicenseExpressions.ps1"
+      - "scripts/windows/data/spdx-license-list-3.29.0.json"
       - "docs/DEPENDENCY_LICENSE_AUDIT.md"
       - ".github/workflows/dependency-license-inventory.yml"
   pull_request:
@@ -45,11 +47,23 @@ jobs:
         run: |
           $scriptText = Get-Content -LiteralPath scripts/windows/Export-DependencyLicenseInventory.ps1 -Raw
           [void][scriptblock]::Create($scriptText)
+          $spdxScriptText = Get-Content -LiteralPath scripts/windows/Validate-DependencyLicenseExpressions.ps1 -Raw
+          [void][scriptblock]::Create($spdxScriptText)
+          $spdxData = Get-Content -LiteralPath scripts/windows/data/spdx-license-list-3.29.0.json -Raw | ConvertFrom-Json
+          if ($spdxData.licenseListVersion -ne "3.29.0" -or $spdxData.licenses.Count -lt 700 -or $spdxData.exceptions.Count -lt 80) {
+            throw "Pinned SPDX identifier data failed version or completeness checks."
+          }
 
       - name: Generate dependency license inventory
         shell: pwsh
         run: |
           ./scripts/windows/Export-DependencyLicenseInventory.ps1 -OutputDirectory "$env:RUNNER_TEMP/meowCord-license-inventory"
+
+      - name: Validate SPDX license expressions
+        shell: pwsh
+        run: |
+          $inventoryCsv = Join-Path "$env:RUNNER_TEMP/meowCord-license-inventory" "dependency-license-inventory.csv"
+          ./scripts/windows/Validate-DependencyLicenseExpressions.ps1 -InventoryCsvPath $inventoryCsv -OutputDirectory "$env:RUNNER_TEMP/meowCord-license-inventory"
 
       - name: Verify captured source-license evidence
         shell: pwsh
