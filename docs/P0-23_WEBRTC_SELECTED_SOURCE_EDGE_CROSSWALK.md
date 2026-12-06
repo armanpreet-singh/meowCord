@@ -1,6 +1,7 @@
 # P0.23 WebRTC Selected-Object Source-Edge Crosswalk
 
-**Base main:** 4f488af0baf4a1c947ffecdab7f3eea678f54278  
+**Initial implementation base:** 4f488af0baf4a1c947ffecdab7f3eea678f54278
+**Merged implementation:** PR [#34](https://github.com/armanpreet-singh/meowCord/pull/34), merge commit `417d40730d1af11fa157d47c441e33276d77ee60`  
 **P0.21 graph artifact:** [15996936339](https://github.com/armanpreet-singh/meowCord/actions/runs/47669733641/artifacts/15996936339)  
 **P0.22 final-link artifact:** [15999860894](https://github.com/armanpreet-singh/meowCord/actions/runs/47676768405/artifacts/15999860894)  
 **Static library:** lib/webrtc.lib from WebRTC release webrtc-a545de4  
@@ -20,7 +21,7 @@ The exporter consumes three P0.20-P0.22 review records:
 - `webrtc-linker-map-archive-members.csv`, with one row for every archive member and its P0.22 symbol-attribution status.
 - `webrtc-linker-map-symbol-references.csv`, with per-symbol MSVC map rows and their exact, unique-basename or ambiguous resolution status.
 
-The exporter requires equal archive-member row counts, unique member paths and a complete path join. P0.21 exact source-edge matches, basename-only source candidates and mixed candidates remain distinct output classifications. It verifies that the sum of per-member uniquely matched symbol references equals the count of symbol rows uniquely mapped to an archive member. Ambiguous symbol rows must not claim one member.
+The exporter requires equal archive-member row counts, unique member paths and a complete path join. `ExactSourceEdgeMatchCount` is the decisive exact-edge signal. `BasenameSourceCandidateCount` is an auxiliary count and may be non-zero on the same row as an exact edge; it is not a mutually exclusive candidate classification. A basename-only source candidate exists only when the exact-edge count is zero and the basename candidate count is positive. It verifies that the sum of per-member uniquely matched symbol references equals the count of symbol rows uniquely mapped to an archive member. Ambiguous symbol rows must not claim one member.
 
 ## 3. Join procedure
 
@@ -30,7 +31,7 @@ The exporter requires equal archive-member row counts, unique member paths and a
 2. Joins each P0.21 archive-member row to its P0.22 member evidence by normalized full archive-member path.
 3. Preserves separate classifications for map attribution, ambiguous map basenames, no map symbol row, exact Ninja source-edge candidates, basename-only source candidates and no source edge in the captured fragments.
 4. Exports a 3,156-row member crosswalk and a per-symbol file containing only map rows that resolve to an archive member with a source-path candidate.
-5. Records aggregate metrics that separately count exact, basename-only and mixed source-edge candidates, and refreshes the compact review-package SHA-256 index after adding the P0.23 outputs.
+5. Records aggregate metrics for exact candidates, basename-only candidates and the non-exclusive overlap signal, then refreshes the compact review-package SHA-256 index after adding the P0.23 outputs.
 
 Map rows expose object basenames rather than archive-relative paths. A source-edge row is joined only after P0.22 maps the object basename to one unique archive member. Duplicate basenames remain unresolved and are never guessed.
 
@@ -53,8 +54,9 @@ The MSVC map exposed no archive-relative object paths, so there were no exact-pa
 
 The 54 P0.21 explicit `desktop_capture.ninja` source-path candidates intersect as follows:
 
-- Five source-edge candidate objects have unique P0.22 map attribution, covering seven symbol rows and five distinct source-path candidates. In this P0.21 artifact all 54 source-path candidates are exact object-output edge matches; the exporter still distinguishes basename-only candidates if a future graph capture contains them.
-- Forty-nine source-edge candidate objects have no map symbol row.
+- All 54 source-edge candidate objects have `ExactSourceEdgeMatchCount = 1` and `BasenameSourceCandidateCount = 1`. The latter is an auxiliary basename signal that overlaps the exact path match; it does not create a mixed or basename-only classification. Therefore the correct mutually exclusive baseline is 54 exact source-path candidates and 0 basename-only candidates.
+- Five exact source-edge candidate objects have unique P0.22 map attribution, covering seven symbol rows and five distinct source-path candidates.
+- Forty-nine exact source-edge candidate objects have no map symbol row.
 - The remaining map-attributed objects do not have explicit source edges in the captured `desktop_capture.ninja` fragment.
 
 These counts do not mean the 49 objects were not linked. The map symbol tables are not a complete object-extraction trace.
@@ -65,6 +67,12 @@ These counts do not mean the 49 objects were not linked. The map symbol tables a
 - A P0.21 source path is an explicit input on a captured Ninja object-output edge. It is a source-path candidate, not proof that the source was compiled in this application build.
 - The link-to-source join is only as strong as the unique-basename member match. P0.22's ambiguous names are not assigned to one archive member. P0.21 exact source-path candidates are also kept separate from any basename-only source leads.
 - The crosswalk does not fetch or hash source bytes, identify an exact upstream Git revision, prove full source closure, close license queue rows, determine notice completeness or approve redistribution.
+
+## 6. P0.23 implementation artifact inspection
+
+PR #34 exact-head LiveKit Windows run [47679047868](https://github.com/armanpreet-singh/meowCord/actions/runs/47679047868) passed all workflow steps. Compact artifact [15999974243](https://github.com/armanpreet-singh/meowCord/actions/runs/47679047868/artifacts/15999974243) contains 28 SHA-256 manifest entries; all 28 file sizes and hashes were independently verified. The initial exporter output contained 3,156 joined member rows and 7 symbol rows. Artifact inspection found that it labelled all 54 exact candidates as mixed because it treated the auxiliary basename count as mutually exclusive evidence. The correction in review changes precedence to exact-first and retains the basename count as a separate, non-exclusive metric.
+
+## 7. Acceptance
 - No missing map row or missing source-edge row is interpreted as proof of absence.
 
 ## 6. Acceptance
