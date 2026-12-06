@@ -203,6 +203,90 @@ $executableRecords = New-Object System.Collections.Generic.List[object]
 $importRecords = New-Object System.Collections.Generic.List[object]
 $localDllRecords = New-Object System.Collections.Generic.List[object]
 
+function Resolve-ImportedDll {
+    param(
+        [string]$DllName,
+        [string]$ExecutableDirectory
+    )
+
+    if ($DllName -match "^(api-ms-win-|ext-ms-win-)") {
+        return [pscustomobject]@{
+            ResolutionKind = "API_SET_CONTRACT"
+            ResolvedPath = ""
+            SizeBytes = ""
+            Sha256 = ""
+            ProductName = ""
+            FileVersion = ""
+        }
+    }
+
+    $windowsDirectory = [Environment]::GetEnvironmentVariable("WINDIR")
+    $systemDirectory = Join-Path $windowsDirectory "System32"
+    $searchDirectories = New-Object System.Collections.Generic.List[object]
+    [void]$searchDirectories.Add([pscustomobject]@{
+        Path = $ExecutableDirectory
+        Kind = "APPLICATION_DIRECTORY"
+    })
+    [void]$searchDirectories.Add([pscustomobject]@{
+        Path = $systemDirectory
+        Kind = "WINDOWS_SYSTEM32"
+    })
+    [void]$searchDirectories.Add([pscustomobject]@{
+        Path = $windowsDirectory
+        Kind = "WINDOWS_DIRECTORY"
+    })
+
+    foreach ($pathEntry in ($env:PATH -split [System.IO.Path]::PathSeparator)) {
+        if ([string]::IsNullOrWhiteSpace($pathEntry)) {
+            continue
+        }
+
+        $expandedPath = [Environment]::ExpandEnvironmentVariables($pathEntry.Trim('"'))
+        if (Test-Path -LiteralPath $expandedPath -PathType Container) {
+            [void]$searchDirectories.Add([pscustomobject]@{
+                Path = $expandedPath
+                Kind = "PATH_DIRECTORY"
+            })
+        }
+    }
+
+    $seenDirectories = @{}
+    foreach ($directory in $searchDirectories) {
+        $fullDirectory = [System.IO.Path]::GetFullPath($directory.Path)
+        $directoryKey = $fullDirectory.ToUpperInvariant()
+        if ($seenDirectories.ContainsKey($directoryKey)) {
+            continue
+        }
+        $seenDirectories[$directoryKey] = $true
+
+        $candidate = Join-Path $fullDirectory $DllName
+        if (-not (Test-Path -LiteralPath $candidate -PathType Leaf)) {
+            continue
+        }
+
+        $resolvedPath = (Resolve-Path -LiteralPath $candidate).Path
+        $fileInfo = Get-Item -LiteralPath $resolvedPath
+        $versionInfo = [System.Diagnostics.FileVersionInfo]::GetVersionInfo($resolvedPath)
+        return [pscustomobject]@{
+            ResolutionKind = $directory.Kind
+            ResolvedPath = $resolvedPath
+            SizeBytes = $fileInfo.Length
+            Sha256 = (Get-FileHash -LiteralPath $resolvedPath -Algorithm SHA256).Hash
+            ProductName = $versionInfo.ProductName
+            FileVersion = $versionInfo.FileVersion
+        }
+    }
+
+    return [pscustomobject]@{
+        ResolutionKind = "UNRESOLVED"
+        ResolvedPath = ""
+        SizeBytes = ""
+        Sha256 = ""
+        ProductName = ""
+        FileVersion = ""
+    }
+}
+
 $localDllNames = @($localDllFiles | ForEach-Object { $_.Name })
 [void]$executableRecords.Add([pscustomobject]@{
     Project = $Project
@@ -219,12 +303,19 @@ $localDllNames = @($localDllFiles | ForEach-Object { $_.Name })
 })
 
 foreach ($dllName in $importedDlls) {
+    $resolution = Resolve-ImportedDll -DllName $dllName -ExecutableDirectory $executableInfo.DirectoryName
     [void]$importRecords.Add([pscustomobject]@{
         Project = $Project
         Executable = $executableInfo.Name
         ExecutableSha256 = $executableHash
         ImportedDll = $dllName
         ImportKind = "Direct PE dependency"
+        ResolutionKind = $resolution.ResolutionKind
+        ResolvedPath = $resolution.ResolvedPath
+        SizeBytes = $resolution.SizeBytes
+        Sha256 = $resolution.Sha256
+        ProductName = $resolution.ProductName
+        FileVersion = $resolution.FileVersion
     })
 }
 
@@ -244,11 +335,19 @@ Export-RecordList -Records $executableRecords -Path (Join-Path $OutputDirectory 
     "DirectImportCount", "LocalDllCount", "LocalDllNames", "ImportTool"
 )
 Export-RecordList -Records $importRecords -Path (Join-Path $OutputDirectory "native-binary-imports.csv") -Headers @(
-    "Project", "Executable", "ExecutableSha256", "ImportedDll", "ImportKind"
+    "Project", "Executable", "ExecutableSha256", "ImportedDll", "ImportKind", "ResolutionKind",
+    "ResolvedPath", "SizeBytes", "Sha256", "ProductName", "FileVersion"
 )
 Export-RecordList -Records $localDllRecords -Path (Join-Path $OutputDirectory "native-binary-local-dlls.csv") -Headers @(
     "Project", "Executable", "DllName", "RelativePath", "SizeBytes", "Sha256"
 )
+
+$resolutionGroups = @(
+    $importRecords.ToArray() |
+        Group-Object ResolutionKind |
+        Sort-Object Name
+)
+$unresolvedImports = @($importRecords.ToArray() | Where-Object { $_.ResolutionKind -eq "UNRESOLVED" })
 
 $reportLines = @(
     "# Windows native binary import inventory",
@@ -261,13 +360,31 @@ $reportLines = @(
     "- Executable size: $($executableInfo.Length) bytes",
     "- Direct DLL imports: $($importedDlls.Count)",
     "- DLL files beside executable: $($localDllFiles.Count)",
+    "- Unresolved direct imports: $($unresolvedImports.Count)",
     "- Import inspection: dumpbin /DEPENDENTS",
+    "- Resolution order: application directory, Windows System32, Windows directory, PATH",
+    "",
+    "## Direct import resolution counts",
+    ""
+)
+foreach ($group in $resolutionGroups) {
+    $reportLines += "- $($group.Name): $($group.Count)"
+}
+$reportLines += @(
     "",
     "## Direct imports",
     ""
 )
-foreach ($dllName in $importedDlls) {
-    $reportLines += "- $dllName"
+foreach ($record in $importRecords) {
+    if ($record.ResolutionKind -eq "API_SET_CONTRACT") {
+        $reportLines += "- $($record.ImportedDll): API-set contract (resolved by the Windows loader)"
+    }
+    elseif ($record.ResolutionKind -eq "UNRESOLVED") {
+        $reportLines += "- $($record.ImportedDll): UNRESOLVED in the searched locations"
+    }
+    else {
+        $reportLines += "- $($record.ImportedDll): $($record.ResolutionKind), $($record.ResolvedPath), $($record.FileVersion)"
+    }
 }
 $reportLines += @(
     "",
@@ -286,10 +403,11 @@ $reportLines += @(
     "",
     "## Scope limitations",
     "",
-    "This report records direct PE DLL dependencies reported by dumpbin for this exact executable, plus DLL files located beside it. It does not resolve the full transitive DLL dependency tree, identify the originating Cargo crate for an imported DLL, inspect static libraries or object files, or detect every runtime-loaded library (for example, LoadLibrary calls). Windows system DLL availability and redistribution obligations must be reviewed separately. A successful inventory is not a license approval or proof that every runtime dependency has been captured."
+    "Resolution classifies direct PE imports by searching the executable directory, Windows System32, the Windows directory and PATH. API-set contracts are identified as loader-managed contracts, not physical files. UNRESOLVED means the file was not found in these searched locations and requires review; it is not by itself proof that Windows cannot load the application. This report does not resolve transitive DLL dependencies, inspect static libraries or object files, detect every runtime-loaded library, or determine redistribution/licensing obligations. A successful inventory is not a complete runtime dependency or legal-compliance verdict."
 )
 Set-Content -LiteralPath (Join-Path $OutputDirectory "native-binary-inventory.md") -Value $reportLines -Encoding UTF8
 
 Write-Host "[PASS] Exported $($importedDlls.Count) direct DLL imports for $($executableInfo.Name)."
+Write-Host "[INFO] Unresolved direct imports in searched locations: $($unresolvedImports.Count)."
 Write-Host "[PASS] Recorded $($localDllFiles.Count) DLL files beside the executable."
 Write-Host "Inventory directory: $OutputDirectory"

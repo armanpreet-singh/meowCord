@@ -65,6 +65,10 @@ The script uses the Visual Studio x64 `dumpbin.exe` tool to inspect the exact re
 
 The Slint and LiveKit Windows workflows run this script after their release builds, verify the executable hash and imported-DLL row count, and upload separate short-lived Actions artifacts.
 
+Each imported DLL is now classified by a bounded resolution search in this order: application directory, Windows `System32`, Windows directory, and the current process `PATH`. The report records the resolved path, file size, SHA-256, product name and file version where a physical file was found. Windows API-set contracts (`api-ms-win-*` and `ext-ms-win-*`) are identified separately because they are loader-managed contracts, not necessarily physical DLL files.
+
+CI rejects a direct import classified as `UNRESOLVED` on its Windows runner. This is a useful build-environment check, not a guarantee that the application can load on every supported Windows version or on a clean user machine.
+
 This is direct PE import evidence for the built executable, not a complete runtime dependency graph. It does not resolve transitive DLL dependencies, attribute imported DLLs to Cargo packages, identify static libraries or object files, detect every runtime-loaded library, or determine Windows system-DLL redistribution obligations. Review the executable, local DLL files, native/WebRTC notices and applicable licenses separately.
 
 ## Inventory classifications

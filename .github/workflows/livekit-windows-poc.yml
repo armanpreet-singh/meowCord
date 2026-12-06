@@ -110,6 +110,20 @@ jobs:
           if ($imports.Count -ne [int]$executables[0].DirectImportCount) {
             throw "LiveKit executable import count does not match the import CSV."
           }
+          $allowedResolutionKinds = @("APPLICATION_DIRECTORY", "WINDOWS_SYSTEM32", "WINDOWS_DIRECTORY", "PATH_DIRECTORY", "API_SET_CONTRACT", "UNRESOLVED")
+          $invalidResolutionRows = @($imports | Where-Object {
+            [string]::IsNullOrWhiteSpace($_.ResolutionKind) -or
+            $_.ResolutionKind -notin $allowedResolutionKinds
+          })
+          if ($invalidResolutionRows.Count -gt 0) {
+            throw "LiveKit import inventory contains $($invalidResolutionRows.Count) invalid resolution classifications."
+          }
+
+          $unresolvedImports = @($imports | Where-Object { $_.ResolutionKind -eq "UNRESOLVED" })
+          if ($unresolvedImports.Count -gt 0) {
+            $unresolvedNames = ($unresolvedImports | Select-Object -ExpandProperty ImportedDll) -join ", "
+            throw "LiveKit has unresolved direct DLL imports in the searched locations: $unresolvedNames"
+          }
           if (($imports | Select-Object -ExpandProperty ImportedDll -Unique).Count -ne $imports.Count) {
             throw "LiveKit executable import inventory contains duplicate DLL names."
           }
