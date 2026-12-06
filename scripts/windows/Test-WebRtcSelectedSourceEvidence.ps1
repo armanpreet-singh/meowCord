@@ -1,0 +1,163 @@
+[CmdletBinding()]
+param()
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = "Stop"
+
+$exporter = Join-Path $PSScriptRoot "Export-WebRtcSelectedSourceEvidence.ps1"
+if (-not (Test-Path -LiteralPath $exporter -PathType Leaf)) {
+    throw "Selected source evidence exporter not found: $exporter"
+}
+
+function Assert-Equal {
+    param([object]$Actual, [object]$Expected, [string]$Description)
+    if ([string]$Actual -cne [string]$Expected) {
+        throw "$Description failed. Expected '$Expected', got '$Actual'."
+    }
+}
+
+$tempRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("meowCord-selected-source-evidence-" + [guid]::NewGuid().ToString("N"))
+$sourceRoot = Join-Path $tempRoot "source-root"
+$outputRoot = Join-Path $tempRoot "output"
+New-Item -ItemType Directory -Path $sourceRoot -Force | Out-Null
+
+$sourcePaths = @(
+    "modules/desktop_capture/cropping_window_capturer_win.cc",
+    "modules/desktop_capture/win/dxgi_duplicator_controller.cc",
+    "modules/desktop_capture/win/full_screen_win_application_handler.cc",
+    "modules/desktop_capture/win/dxgi_desktop_frame.cc",
+    "modules/desktop_capture/win/wgc_capture_session.cc"
+)
+$archiveMembers = @(
+    "obj/modules/desktop_capture/desktop_capture/cropping_window_capturer_win.obj",
+    "obj/modules/desktop_capture/desktop_capture/dxgi_duplicator_controller.obj",
+    "obj/modules/desktop_capture/desktop_capture/full_screen_win_application_handler.obj",
+    "obj/modules/desktop_capture/desktop_capture/dxgi_desktop_frame.obj",
+    "obj/modules/desktop_capture/desktop_capture/wgc_capture_session.obj"
+)
+$symbolCounts = @(1, 1, 1, 3, 1)
+
+try {
+    $sourceHeader = @"
+/*
+ * Copyright (c) 2026 The WebRTC project authors. All Rights Reserved.
+ * Use of this source code is governed by a BSD-style license
+ * that can be found in the LICENSE file. An additional intellectual
+ * property rights grant can be found in PATENTS. All project authors
+ * may be found in AUTHORS.
+ */
+int selected_source_fixture() { return 1; }
+"@
+    for ($index = 0; $index -lt $sourcePaths.Count; $index++) {
+        $destination = Join-Path $sourceRoot $sourcePaths[$index].Replace("/", [System.IO.Path]::DirectorySeparatorChar)
+        New-Item -ItemType Directory -Path (Split-Path -Parent $destination) -Force | Out-Null
+        Set-Content -LiteralPath $destination -Value $sourceHeader -Encoding utf8
+    }
+
+    Set-Content -LiteralPath (Join-Path $sourceRoot "LICENSE") -Value @"
+Copyright (c) 2011, The WebRTC project authors. All rights reserved.
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met.
+Neither the name of Google nor the names of its contributors may be used.
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS".
+"@ -Encoding utf8
+    Set-Content -LiteralPath (Join-Path $sourceRoot "PATENTS") -Value @"
+Additional IP Rights Grant (Patents)
+Google hereby grants a patent license to use and propagate this implementation.
+"@ -Encoding utf8
+    Set-Content -LiteralPath (Join-Path $sourceRoot "AUTHORS") -Value @"
+# Names should be added to this file with this pattern:
+#   Name <email address>
+"@ -Encoding utf8
+
+    $crosswalkPath = Join-Path $tempRoot "crosswalk.csv"
+    $crosswalkRows = New-Object System.Collections.Generic.List[object]
+    for ($index = 0; $index -lt $sourcePaths.Count; $index++) {
+        $crosswalkRows.Add([pscustomobject]@{
+            ArchiveMember = $archiveMembers[$index]
+            SourceCandidateKind = "EXACT_SOURCE_PATH_CANDIDATE"
+            ExactSourceEdgeMatchCount = 1
+            CandidateSourceInputs = "../" + $sourcePaths[$index]
+            MapEvidenceStatus = "MAP_SYMBOL_REFERENCE_UNIQUE_BASENAME"
+            MapSymbolReferenceCount = $symbolCounts[$index]
+        })
+    }
+    $crosswalkRows | Export-Csv -LiteralPath $crosswalkPath -NoTypeInformation -Encoding UTF8
+
+    $symbolPath = Join-Path $tempRoot "symbols.csv"
+    $symbols = New-Object System.Collections.Generic.List[object]
+    $line = 1000
+    for ($index = 0; $index -lt $sourcePaths.Count; $index++) {
+        for ($number = 0; $number -lt $symbolCounts[$index]; $number++) {
+            $line++
+            $symbolName = "?SelectedFixture{0}_{1}" -f $index, $number
+            $symbols.Add([pscustomobject]@{
+                MapLineNumber = $line
+                MapSymbol = $symbolName
+                MatchKind = "UNIQUE_ARCHIVE_MEMBER_BASENAME"
+                MatchedArchiveMember = $archiveMembers[$index]
+                SourceCandidateKind = "EXACT_SOURCE_PATH_CANDIDATE"
+            })
+        }
+    }
+    $symbols | Export-Csv -LiteralPath $symbolPath -NoTypeInformation -Encoding UTF8
+
+    & $exporter -CrosswalkPath $crosswalkPath -SymbolPath $symbolPath -OutputDirectory $outputRoot -SourceRoot $sourceRoot
+
+    $evidencePath = Join-Path $outputRoot "webrtc-selected-source-file-evidence.csv"
+    $evidence = @(Import-Csv -LiteralPath $evidencePath)
+    Assert-Equal $evidence.Count 8 "Selected source and root-reference evidence row count"
+    Assert-Equal @($evidence | Where-Object { $_.EvidenceType -eq "SELECTED_SOURCE_FILE" }).Count 5 "Selected source-file count"
+    Assert-Equal @($evidence | Where-Object { $_.EvidenceType -ne "SELECTED_SOURCE_FILE" }).Count 3 "Root legal/attribution reference count"
+    Assert-Equal @($evidence | Where-Object { $_.GitBlobVerification -eq "FIXTURE_GIT_BLOB_HASH_CALCULATED" }).Count 8 "Fixture Git blob calculation count"
+    Assert-Equal @($evidence | Where-Object { $_.Sha256 -notmatch "^[0-9a-f]{64}$" }).Count 0 "SHA-256 output shape"
+    Assert-Equal @($evidence | Where-Object { $_.GitBlobSha1 -notmatch "^[0-9a-f]{40}$" }).Count 0 "Git blob SHA-1 output shape"
+
+    $dxgi = $evidence | Where-Object { $_.SourcePath -eq "modules/desktop_capture/win/dxgi_desktop_frame.cc" }
+    Assert-Equal $dxgi.MapSymbolReferenceCount 3 "Three map symbol rows for DXGI desktop frame source"
+    Assert-Equal $dxgi.HeaderClassification "WEBRTC_BSD_STYLE_LICENSE_AND_PATENTS_AUTHORS_REFERENCES" "Source header license classification"
+
+    $reviewDirectory = Join-Path $outputRoot "review-package"
+    $manifestPath = Join-Path $reviewDirectory "review-package-sha256.csv"
+    if (-not (Test-Path -LiteralPath $manifestPath -PathType Leaf)) {
+        throw "Updated compact review-package manifest was not generated."
+    }
+    $manifest = @(Import-Csv -LiteralPath $manifestPath)
+    if ($manifest.Count -lt 30) {
+        throw "Updated review-package manifest contains too few files: $($manifest.Count)."
+    }
+    foreach ($entry in $manifest) {
+        $filePath = Join-Path $reviewDirectory $entry.RelativePath.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
+        if (-not (Test-Path -LiteralPath $filePath -PathType Leaf)) {
+            throw "Manifest path is missing from review package: $($entry.RelativePath)"
+        }
+        $fileInfo = Get-Item -LiteralPath $filePath
+        $fileHash = (Get-FileHash -LiteralPath $filePath -Algorithm SHA256).Hash.ToLowerInvariant()
+        Assert-Equal $fileInfo.Length $entry.SizeBytes "Review-package size for $($entry.RelativePath)"
+        Assert-Equal $fileHash $entry.Sha256 "Review-package SHA-256 for $($entry.RelativePath)"
+    }
+
+    $badCrosswalkPath = Join-Path $tempRoot "bad-crosswalk.csv"
+    $badRows = @($crosswalkRows)
+    $badRows[0].CandidateSourceInputs = "../../../outside/modules/desktop_capture/cropping_window_capturer_win.cc"
+    $badRows | Export-Csv -LiteralPath $badCrosswalkPath -NoTypeInformation -Encoding UTF8
+    $rejected = $false
+    try {
+        & $exporter -CrosswalkPath $badCrosswalkPath -SymbolPath $symbolPath -OutputDirectory (Join-Path $tempRoot "bad-output") -SourceRoot $sourceRoot
+    }
+    catch {
+        $rejected = $true
+    }
+    if (-not $rejected) {
+        throw "Traversal source path was not rejected."
+    }
+
+    Write-Host "[PASS] Selected WebRTC source evidence fixture verified five file records and three root references."
+    Write-Host "[PASS] SHA-256, Git blob hashing, symbol-count reconciliation and review-package manifest checks passed."
+    Write-Host "[PASS] Traversal source path was rejected."
+}
+finally {
+    if (Test-Path -LiteralPath $tempRoot) {
+        Remove-Item -LiteralPath $tempRoot -Recurse -Force
+    }
+}
