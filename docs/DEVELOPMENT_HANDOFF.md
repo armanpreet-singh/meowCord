@@ -4,7 +4,7 @@
 **Current phase:** Phase 0, Windows technical validation  
 **Current task:** P0.16, review 32 legacy slash-separated Cargo license expressions  
 **Last completed task:** P0.15, source review of Slint 1.19.1 custom license references  
-**Active PR:** None yet; current work is on `docs/p0-15-slint-license-reference-audit`  
+**Active PR:** [#26, Slint 1.19.1 custom license-reference source review](https://github.com/armanpreet-singh/meowCord/pull/26), open against `main`  
 **Active branch:** `docs/p0-15-slint-license-reference-audit`  
 **Current verified main head:** `618ec71f30e6f1bb67ad76284ec42bc70fb05c5e`  
 **P0.14 validation:** PR #22 merged as `618ec71f30e6f1bb67ad76284ec42bc70fb05c5e`; dependency inventory push run [47631035552](https://github.com/armanpreet-singh/meowCord/actions/runs/47631035552) and final-head LiveKit Windows run [47626962359](https://github.com/armanpreet-singh/meowCord/actions/runs/47626962359) passed. Artifact [15977987405](https://github.com/armanpreet-singh/meowCord/actions/runs/47626554409/artifacts/15977987405) contains 839 unique queue rows, all OPEN; priorities P0=2, P1=45, P2=92, P3=700; 111 rows without candidate evidence and 167 native build/link rows.  
@@ -358,7 +358,8 @@ Windows CI proves source formatting, compilation, tests, lint and release linkin
 
 ### P0.15, Slint 1.19.1 custom license-reference source review
 
-- Branch: `docs/p0-15-slint-license-reference-audit`.
+- Branch: `docs/p0-15-slint-license-reference-audit`, PR [#26](https://github.com/armanpreet-singh/meowCord/pull/26) open against `main`.
+- The documentation commit `39b873d3d403b0be83dde63c2ba28060191c1764` contains the P0.15 source review and corrected checkpoint records. Exact-head Windows checks are expected because watched project documentation files changed.
 - Scope: the 13 `slint-tokio` queue rows at version `1.19.1`, all with `GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0` and zero captured package-artifact candidate evidence files.
 - Upstream source is pinned to tag `v1.19.1`, commit `5d235f5fbf237c74d18c1c6af4dd1821fe46acd0`. The root workspace manifest and all 13 crate manifests were inspected. Each uses the same workspace license expression.
 - The versioned texts `LICENSES/LicenseRef-Slint-Royalty-free-2.0.md` (2.0) and `LICENSES/LicenseRef-Slint-Software-3.0.md` (3.0.5), plus root `LICENSE.md`, are documented in `docs/DEPENDENCY_LICENSE_AUDIT.md`.
