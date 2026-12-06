@@ -4,7 +4,7 @@
 **Current phase:** Phase 0, Windows technical validation  
 **Current task:** P0.17, review 92 standard-SPDX packages with no captured candidate license/notice files  
 **Last completed task:** P0.16, source-evidence review of 32 legacy slash-separated license expressions  
-**Active PR:** P0.16 evidence review, PR pending creation from the active feature branch  
+**Active PR:** [#27, legacy slash-separated license metadata review](https://github.com/armanpreet-singh/meowCord/pull/27), open and ready for review against `main`  
 **Active branch:** `docs/p0-16-legacy-separator-license-audit`  
 **Current verified main head:** `f7f31fe114d35d897f3b6adb7527a1056de36bac`  
 **P0.14 validation:** PR #22 merged as `618ec71f30e6f1bb67ad76284ec42bc70fb05c5e`; dependency inventory push run [47631035552](https://github.com/armanpreet-singh/meowCord/actions/runs/47631035552) and final-head LiveKit Windows run [47626962359](https://github.com/armanpreet-singh/meowCord/actions/runs/47626962359) passed. Artifact [15977987405](https://github.com/armanpreet-singh/meowCord/actions/runs/47626554409/artifacts/15977987405) contains 839 unique queue rows, all OPEN; priorities P0=2, P1=45, P2=92, P3=700; 111 rows without candidate evidence and 167 native build/link rows.  
