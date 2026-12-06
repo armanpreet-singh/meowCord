@@ -2,17 +2,18 @@
 
 **Last reviewed:** 2026-12-06  
 **Current phase:** Phase 0, Windows technical validation  
-**Current task:** P0.18, audit native build/link dependencies and bundled native payloads  
-**Last completed task:** P0.17, source-provenance survey of 92 standard-SPDX package rows with missing captured evidence  
-**Active PR:** P0.17 standard-SPDX source review, ready for review on `docs/p0-17-standard-spdx-source-audit`  
-**Active branch:** `docs/p0-17-standard-spdx-source-audit`  
-**Current verified main head:** `838ed18be82c48b78b5d8bbae959f415e540802d`  
+**Current task:** P0.19, verify native archive integrity and create a target-filtered Windows native payload manifest  
+**Last completed task:** P0.18, native build/link and payload source audit  
+**Active PR:** P0.18 native build/link and payload audit, ready for review on `docs/p0-18-native-payload-audit`  
+**Active branch:** `docs/p0-18-native-payload-audit`  
+**Current verified main head:** `796bb0e955c57aa8d13874bbc7f135cfdab8887d`  
 **P0.14 validation:** PR #22 merged as `618ec71f30e6f1bb67ad76284ec42bc70fb05c5e`; dependency inventory push run [47631035552](https://github.com/armanpreet-singh/meowCord/actions/runs/47631035552) and final-head LiveKit Windows run [47626962359](https://github.com/armanpreet-singh/meowCord/actions/runs/47626962359) passed. Artifact [15977987405](https://github.com/armanpreet-singh/meowCord/actions/runs/47626554409/artifacts/15977987405) contains 839 unique queue rows, all OPEN; priorities P0=2, P1=45, P2=92, P3=700; 111 rows without candidate evidence and 167 native build/link rows.  
 **MergeGuard updates:** PR #24 merged as `c54eec4a7bd3c380f956f297b82b10dabede5d3b`; PR #25 merged as `4cbcf04b971da96f68a2cf3ae4e49052e79e37c3`. MergeGuard run [47630937264](https://github.com/armanpreet-singh/meowCord/actions/runs/47630937264) verified the `FunctionFox-star` identity and merged PR #22 after exact-head checks. The secret value remains private.  
 **P0.15 result:** PR #26 merged as `f7f31fe114d35d897f3b6adb7527a1056de36bac`. The 13 Slint 1.19.1 custom-reference rows were mapped to the exact upstream tag and both custom license texts. No project license option has been selected.  
 **P0.16 result:** 32 legacy slash-separated rows were reviewed: 17 explicit either-at-option statements, 2 ambiguous dual-license statements, 9 cases without a clearly established choice grant, and 4 with no package-captured candidate files. No Cargo metadata was rewritten; all queue rows remain OPEN. PR #27 merged as `838ed18be82c48b78b5d8bbae959f415e540802d`; final-head dependency inventory and LiveKit Windows workflows passed, and post-merge inventory run [47635013786](https://github.com/armanpreet-singh/meowCord/actions/runs/47635013786) passed.  
 **P0.17 result:** reviewed 92 standard-SPDX rows with no package-captured evidence (34 LiveKit, 58 Slint/Tokio; 79 package/version identities). All 92 remain OPEN until exact archive/upstream evidence files are captured with SHA-256 and the queue is regenerated. Source report: `docs/P0-17_STANDARD_SPDX_SOURCE_REVIEW.md`; source artifact [15981074521](https://github.com/armanpreet-singh/meowCord/actions/runs/47635013786/artifacts/15981074521).  
-**Overall status:** Phase 0 software/evidence tooling is progressing. Physical Windows GUI/audio acceptance, remaining package source-text review, bundled native component review, project-wide license decision and distribution compatibility review remain open.
+**P0.18 result:** 167 broad all-features/all-target native footprint signals were audited (62 LiveKit, 105 Slint/Tokio). The LiveKit Windows build statically links a prebuilt WebRTC archive; its exact asset and published SHA-256 are recorded, but the build helper does not enforce that digest. The current Slint PoC selects the software renderer; Skia remains conditional. Windows PE artifacts report 12 LiveKit and 18 Slint direct imports, all System32/API-set, with zero sibling DLLs. These scans do not prove full static/transitive/runtime closure. See `docs/P0-18_NATIVE_BUILD_LINK_AUDIT.md`.  
+**Overall status:** Physical Windows GUI/audio acceptance, package/source evidence closure, native archive integrity/notice review, project-wide license choice and distribution compatibility remain open.
 
 ## 1. Repository checkpoint
 
@@ -45,6 +46,7 @@
 - PR #22 merged as `618ec71f30e6f1bb67ad76284ec42bc70fb05c5e` (P0.14 package license source review queue).
 - PR #26 merged as `f7f31fe114d35d897f3b6adb7527a1056de36bac` (P0.15 Slint 1.19.1 custom license-reference source review).
 - PR #27 merged as `838ed18be82c48b78b5d8bbae959f415e540802d` (P0.16 legacy slash-separated license evidence review).
+- PR #28 merged as `796bb0e955c57aa8d13874bbc7f135cfdab8887d` (P0.17 standard-SPDX package source-provenance survey).
 - PR #4 final Windows run [47508047432](https://github.com/armanpreet-singh/meowCord/actions/runs/47508047432) passed Format, Check, Test, Clippy and Release link.
 - PR #5 final Windows run [47510454573](https://github.com/armanpreet-singh/meowCord/actions/runs/47510454573) passed Format, Check, Test, Clippy and Release link.
 - PR #6 final Windows run [47511986906](https://github.com/armanpreet-singh/meowCord/actions/runs/47511986906) passed Format, Check, Test, Clippy and Release link.
@@ -59,6 +61,7 @@
 - P0.15 records authoritative upstream v1.19.1 license references for all 13 Slint custom-reference packages; PR #26 is merged as `f7f31fe114d35d897f3b6adb7527a1056de36bac`.
 - P0.16 mapped all 32 legacy slash-separated rows to source evidence and ambiguity categories. No Cargo metadata changed; all 32 queue rows remain OPEN.
 - P0.17 surveyed all 92 standard-SPDX missing-evidence rows against versioned upstream source material. The package evidence artifact still has zero candidate files for these 92 records, so every row remains OPEN.
+- P0.18 traced the two Windows PoC native build paths and direct PE imports; 167 all-target metadata signals remain a broad inventory, not an app-native bill of materials.
 - P0.17 is the next source-evidence task: review 92 standard-SPDX rows with no captured candidate license/notice files. Physical Windows acceptance under P0.2/P0.3 still blocks P0.4; the root project license choice and complete dependency/native-component compatibility review still block distribution.
 - The original `README.md` and `GPT_new-session.txt` remain preserved.
 - The repository still contains isolated PoCs, not a complete production desktop application, production Cargo workspace or backend.
