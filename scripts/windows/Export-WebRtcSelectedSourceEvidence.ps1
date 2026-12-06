@@ -29,9 +29,9 @@ $expectedSources = @(
     [pscustomobject]@{ Path = "modules/desktop_capture/win/wgc_capture_session.cc"; GitBlobSha1 = "9a887d7c0edcc89299b9867de0c918eee1c3be2a" }
 )
 $rootDocuments = @(
-    [pscustomobject]@{ Path = "LICENSE"; GitBlobSha1 = "4c41b7b251e2f7606c70fad48eb92c8a2bc8e357"; EvidenceType = "ROOT_LICENSE"; ExpectedText = "Redistribution and use in source and binary forms"; HeaderClassification = "BSD_STYLE_THREE_CONDITION_LICENSE_TEXT" },
-    [pscustomobject]@{ Path = "PATENTS"; GitBlobSha1 = "190607ac2619bcb28f5c3af61a2fda3953364f7c"; EvidenceType = "PATENT_GRANT_REFERENCE"; ExpectedText = "Additional IP Rights Grant (Patents)"; HeaderClassification = "ADDITIONAL_PATENT_RIGHTS_GRANT_TEXT" },
-    [pscustomobject]@{ Path = "AUTHORS"; GitBlobSha1 = "e9f6f9b90cd4ecb805a1b8cf31ea73c49bbb4456"; EvidenceType = "AUTHORS_INDEX"; ExpectedText = "Names should be added to this file"; HeaderClassification = "UPSTREAM_AUTHORS_ATTRIBUTION_INDEX" }
+    [pscustomobject]@{ Path = "LICENSE"; GitBlobSha1 = "4c41b7b251e2f7606c70fad48eb92c8a2bc8e357"; EvidenceType = "ROOT_LICENSE"; RequiredTexts = @("Redistribution and use in source and binary forms", "Neither the name of Google nor the names of its contributors", "THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS"); HeaderClassification = "BSD_STYLE_THREE_CONDITION_LICENSE_TEXT" },
+    [pscustomobject]@{ Path = "PATENTS"; GitBlobSha1 = "190607ac2619bcb28f5c3af61a2fda3953364f7c"; EvidenceType = "PATENT_GRANT_REFERENCE"; RequiredTexts = @("Additional IP Rights Grant (Patents)", "Google hereby grants to you a perpetual, worldwide"); HeaderClassification = "ADDITIONAL_PATENT_RIGHTS_GRANT_TEXT" },
+    [pscustomobject]@{ Path = "AUTHORS"; GitBlobSha1 = "e9f6f9b90cd4ecb805a1b8cf31ea73c49bbb4456"; EvidenceType = "AUTHORS_INDEX"; RequiredTexts = @("Names should be added to this file", "Name <email address>"); HeaderClassification = "UPSTREAM_AUTHORS_ATTRIBUTION_INDEX" }
 )
 
 function ConvertTo-HexString {
@@ -274,8 +274,10 @@ try {
         }
 
         $text = [System.Text.Encoding]::UTF8.GetString($bytes)
-        if ($text -notmatch [regex]::Escape($document.ExpectedText)) {
-            throw "Upstream root document '$relativePath' did not contain expected evidence text '$($document.ExpectedText)'."
+        foreach ($requiredText in $document.RequiredTexts) {
+            if ($text -notmatch [regex]::Escape($requiredText)) {
+                throw "Upstream root document '$relativePath' did not contain required evidence text '$requiredText'."
+            }
         }
 
         $records.Add([pscustomobject]@{

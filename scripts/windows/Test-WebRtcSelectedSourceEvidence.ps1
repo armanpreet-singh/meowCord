@@ -63,7 +63,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS".
 "@ -Encoding utf8
     Set-Content -LiteralPath (Join-Path $sourceRoot "PATENTS") -Value @"
 Additional IP Rights Grant (Patents)
-Google hereby grants a patent license to use and propagate this implementation.
+Google hereby grants to you a perpetual, worldwide, non-exclusive patent license to use and propagate this implementation.
 "@ -Encoding utf8
     Set-Content -LiteralPath (Join-Path $sourceRoot "AUTHORS") -Value @"
 # Names should be added to this file with this pattern:
