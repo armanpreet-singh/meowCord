@@ -17,6 +17,8 @@ on:
       - ".github/workflows/dependency-license-inventory.yml"
   pull_request:
     paths:
+      - "scripts/windows/Validate-DependencyLicenseExpressions.ps1"
+      - "scripts/windows/data/spdx-license-list-3.29.0.json"
       - "poc/slint-tokio-windows/Cargo.toml"
       - "poc/livekit-windows/Cargo.toml"
       - "poc/slint-tokio-windows/Cargo.lock"
