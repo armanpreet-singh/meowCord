@@ -335,12 +335,6 @@ Windows CI proves source formatting, compilation, tests, lint and release linkin
 - PR #21 scopes `workflow_run` to the three project CI workflows, removes the job-level filter so a job always starts, and returns successfully inside the script for non-PR workflow completions. This does not relax PR eligibility, check/status requirements, or the dedicated bot-token requirement.
 - The installed workflow still cannot merge until `MERGEGUARD_BOT_TOKEN` is configured with the dedicated bot account. Secret configuration is not visible through this connector and has not been verified.
 
-- Adds `scripts/windows/data/spdx-license-list-3.29.0.json`, a compact identifier/exception snapshot from the official SPDX `license-list-data` repository, release tag `v3.29.0`, commit `31ba1a50e5397e00a304dbadc76531740e89ee48`. Source JSON blob hashes are stored in the snapshot.
-- Adds `scripts/windows/Validate-DependencyLicenseExpressions.ps1`, a PowerShell recursive-descent parser for parenthesis grouping, `AND`, `OR`, and `WITH` exception expressions.
-- Parser smoke tests include valid alternatives/grouping, a known exception, custom `LicenseRef`, malformed syntax, unknown identifiers and slash-separated legacy forms.
-- Adds per-package CSV and Markdown results to the existing dependency-inventory artifact. Invalid syntax and unknown IDs fail CI. Deprecated IDs, custom refs, slash separators and empty declarations are categorized for human review.
-- This validates expression grammar and identifier spelling only. It does not match package license texts, decide compatibility, or grant legal approval. Exact-head Windows CI has not yet run.
-
 ## 10. Remaining blockers
 
 1. Run the Slint PoC on a physical Windows 10/11 desktop and record launch/rendering, UI responsiveness, start/cancel/restart, completion and close-during-work results using `poc/slint-tokio-windows/README.md`.
