@@ -40,3 +40,21 @@ Expected evidence outputs:
 P0.20 CI acceptance requires a non-empty candidate list, successful per-candidate hash reconciliation, an exact `webrtc.lib` manifest match, successful `dumpbin /LIST`, and upload of the evidence artifact.
 
 Passing these checks does not prove notice completeness, third-party component coverage, binary redistribution compatibility or a final SBOM. Continue to keep static library object members, selected linker inputs, direct PE imports, transitive/runtime-loaded modules and device/driver dependencies as separate evidence classes. Project-wide licensing and physical Windows audio acceptance remain unresolved.
+
+## 6. Executed result
+
+PR [#31](https://github.com/armanpreet-singh/meowCord/pull/31) merged as 0580ef43c0686673dc3e74939e5c14b37ff7a502.
+
+On exact PR head 64acffbee99c8344242f5750f6d3fd9041feee17:
+
+- LiveKit Windows run [47658910862](https://github.com/armanpreet-singh/meowCord/actions/runs/47658910862) passed all workflow steps, including archive integrity, post-build verification of 38,755 extracted member hashes, the notice exporter, static-library hash reconciliation, dumpbin /LIST, and artifact upload.
+- Dependency inventory run [47658910879](https://github.com/armanpreet-singh/meowCord/actions/runs/47658910879) passed.
+- MergeGuard run [47658910848](https://github.com/armanpreet-singh/meowCord/actions/runs/47658910848) passed.
+- The name/directory-based collector identified 1 notice/license candidate. This low discovery count is a review warning, not evidence that the archive contains only one applicable notice or that the notice set is complete.
+- The static library was reconciled to its P0.19 manifest row and the raw COFF member listing was generated successfully.
+
+Artifact [15991918368](https://github.com/armanpreet-singh/meowCord/actions/runs/47658910862/artifacts/15991918368) is 223,970,006 bytes with artifact digest b4d01efa7c003870528c6a79e87fe9fe008f8c0f430d80bbc0c5f60faf4debfc.
+
+The post-merge dependency inventory run [47660195628](https://github.com/armanpreet-singh/meowCord/actions/runs/47660195628) passed. Post-merge LiveKit run [47660195749](https://github.com/armanpreet-singh/meowCord/actions/runs/47660195749) was still running at the time of this record.
+
+P0.20 is complete as automated evidence collection. Notice completeness, upstream component/rights mapping, static-member provenance, selected linker inputs, and redistribution compatibility remain open. P0.21 adds a version-pinned Ninja build-graph crosswalk and a separately downloadable compact review artifact.
