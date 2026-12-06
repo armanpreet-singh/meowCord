@@ -7,6 +7,7 @@ The format is based on Keep a Changelog. No versioned release has been published
 ## [Unreleased]
 
 ### Added
+- Added pinned SPDX license-expression validation for Cargo dependency metadata. The workflow uses SPDX License List 3.29.0 license and exception identifiers, validates expression grammar and identifier spelling, exports package-level CSV/Markdown results, and fails CI for malformed syntax or unknown identifiers. Custom references, deprecated identifiers, missing declarations and legacy slash-separated strings remain explicitly reviewable and are not treated as license approval.
 - Added a reviewed Windows direct-import baseline at `docs/windows-native-import-baseline.csv`. Slint and LiveKit CI now compare direct DLL names and resolution classes against it, reject missing or unexpected imports, reject non-System32/non-API-set direct imports, and reject sibling DLLs next to the release executables. Baseline changes require deliberate review; this is not a full runtime dependency or OS compatibility guarantee.
 - Added Windows direct-DLL import resolution metadata to the native-binary inventory. Each import is classified as application-local, Windows System32, Windows directory, PATH-resolved, API-set contract or unresolved, with file metadata and hashes where a physical file exists. Windows CI rejects unresolved direct imports in its runner environment; this does not establish full runtime dependency closure or supported-OS compatibility.
 - Added a Windows native-binary import inventory script. The Slint and LiveKit release workflows use Visual Studio `dumpbin /DEPENDENTS` to record direct DLL imports, executable size and SHA-256, and sibling DLL files, then upload per-PoC evidence artifacts. This records direct PE imports only and does not resolve all runtime dependencies or legal obligations.
@@ -48,6 +49,8 @@ The format is based on Keep a Changelog. No versioned release has been published
 - Updated the LiveKit PoC's missing-environment-variable error path to return typed errors rather than string errors.
 
 ### Validation
+- P0.13 SPDX license-expression validation is implemented on `feature/spdx-expression-validation`. Exact-head Windows dependency-inventory CI is pending; parser smoke tests are part of the script and run before package-row validation.
+
 - P0.12 Windows direct-import baseline enforcement is implemented on `feature/windows-native-import-policy`. Exact-head Slint, LiveKit and dependency-inventory CI results are pending.
 
 - P0.11 Windows DLL import resolution is implemented on `feature/windows-import-resolution`. Exact-head Slint, LiveKit and dependency-inventory Windows CI results are pending.
