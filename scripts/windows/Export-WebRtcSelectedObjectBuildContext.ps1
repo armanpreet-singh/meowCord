@@ -319,7 +319,7 @@ foreach ($dependency in $inputDepsGroup.ExplicitInputs) {
         EvidenceBoundary = "Target-wide generated dependency group shared by desktop_capture object edges."
     })
 }
-$allDependencies = @($objectDependencyRecords) + @($groupDependencyRecords)
+$allDependencies = $objectDependencyRecords.ToArray() + $groupDependencyRecords.ToArray()
 if ($allDependencies.Count -eq 0) { throw "P0.25 found no object or target dependency records." }
 
 New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
