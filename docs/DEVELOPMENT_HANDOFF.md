@@ -330,6 +330,16 @@ Windows CI proves source formatting, compilation, tests, lint and release linkin
 - The 32 slash-separated Cargo strings remain unchanged and require source-text inspection. The two undeclared rows are the repository-owned LiveKit and Slint PoC root packages.
 - This validates grammar and identifier spelling only. It does not evaluate compatibility, resolve custom references or select the Slint licensing route.
 
+### P0.14, package-level license source review queue
+
+- Branch: `feature/package-license-review-queue`.
+- Adds `scripts/windows/New-PackageLicenseReviewQueue.ps1` to join each dependency inventory row with its SPDX expression result, candidate license/notice file records and Cargo native build/link signals using `Project + PackageId`.
+- Produces `package-license-review-queue.csv` with one OPEN review row per package and `package-license-review-queue.md` with counts by priority, category and project.
+- Every row carries the license expression and validation status, custom references, candidate artifact-relative paths and SHA-256 values, native build signals and a recommended human action. Priority values are triage labels, not legal risk scores.
+- Adds `scripts/windows/Test-PackageLicenseReviewQueue.ps1`, which creates a temporary fixture inventory and verifies custom-reference, slash-separator, missing-declaration, missing-evidence, evidence-hash/path and native-build classification behavior.
+- The December 6 evidence artifact has 839 package rows, 1,336 candidate license/notice files and 167 Cargo native build/link signal rows. P0.14 preserves all 839 packages in the review queue; it does not treat captured files as complete or authoritative and does not resolve licenses or choose the Slint route.
+- The dependency-inventory workflow now syntax-checks both scripts, generates the queue and runs the fixture smoke tests before uploading the combined artifact. Exact-head Windows CI is pending.
+
 ### MergeGuard workflow trigger reliability
 
 - Branch: `fix/mergeguard-workflow-run-filter`.
