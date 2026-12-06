@@ -55,6 +55,6 @@ On exact PR head 64acffbee99c8344242f5750f6d3fd9041feee17:
 
 Artifact [15991918368](https://github.com/armanpreet-singh/meowCord/actions/runs/47658910862/artifacts/15991918368) is 223,970,006 bytes with artifact digest b4d01efa7c003870528c6a79e87fe9fe008f8c0f430d80bbc0c5f60faf4debfc.
 
-The post-merge dependency inventory run [47660195628](https://github.com/armanpreet-singh/meowCord/actions/runs/47660195628) passed. Post-merge LiveKit run [47660195749](https://github.com/armanpreet-singh/meowCord/actions/runs/47660195749) was still running at the time of this record.
+The post-merge dependency inventory run [47660195628](https://github.com/armanpreet-singh/meowCord/actions/runs/47660195628) and post-merge LiveKit run [47660195749](https://github.com/armanpreet-singh/meowCord/actions/runs/47660195749) both passed.
 
 P0.20 is complete as automated evidence collection. Notice completeness, upstream component/rights mapping, static-member provenance, selected linker inputs, and redistribution compatibility remain open. P0.21 adds a version-pinned Ninja build-graph crosswalk and a separately downloadable compact review artifact.
