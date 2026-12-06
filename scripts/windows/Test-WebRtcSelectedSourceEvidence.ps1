@@ -4,6 +4,13 @@ param()
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
+trap {
+    Write-Host "[FAIL] $($_.Exception.ToString())"
+    Write-Host "[FAIL] Position: $($_.InvocationInfo.PositionMessage)"
+    Write-Host "[FAIL] Stack: $($_.ScriptStackTrace)"
+    throw
+}
+
 $exporter = Join-Path $PSScriptRoot "Export-WebRtcSelectedSourceEvidence.ps1"
 if (-not (Test-Path -LiteralPath $exporter -PathType Leaf)) {
     throw "Selected source evidence exporter not found: $exporter"
@@ -104,6 +111,7 @@ Google hereby grants to you a perpetual, worldwide, non-exclusive patent license
 
     & $exporter -CrosswalkPath $crosswalkPath -SymbolPath $symbolPath -OutputDirectory $outputRoot -SourceRoot $sourceRoot
 
+    Write-Host "[TEST] Validate the eight evidence records and hashes."
     $evidencePath = Join-Path $outputRoot "webrtc-selected-source-file-evidence.csv"
     $evidence = @(Import-Csv -LiteralPath $evidencePath)
     $sourceRecords = @($evidence | Where-Object { $_.EvidenceType -eq "SELECTED_SOURCE_FILE" })
@@ -124,6 +132,7 @@ Google hereby grants to you a perpetual, worldwide, non-exclusive patent license
     Assert-Equal $dxgi.MapSymbolReferenceCount 3 "Three map symbol rows for DXGI desktop frame source"
     Assert-Equal $dxgi.HeaderClassification "WEBRTC_BSD_STYLE_LICENSE_AND_PATENTS_AUTHORS_REFERENCES" "Source header license classification"
 
+    Write-Host "[TEST] Validate the P0.24 compact manifest entries."
     $reviewDirectory = Join-Path $outputRoot "review-package"
     $manifestPath = Join-Path $reviewDirectory "review-package-sha256.csv"
     if (-not (Test-Path -LiteralPath $manifestPath -PathType Leaf)) {
@@ -135,6 +144,7 @@ Google hereby grants to you a perpetual, worldwide, non-exclusive patent license
     $summaryManifestRows = @($manifest | Where-Object { $_.RelativePath -eq "webrtc-selected-source-file-evidence-summary.md" })
     Assert-Equal $csvManifestRows.Count 1 "P0.24 fixture CSV manifest row"
     Assert-Equal $summaryManifestRows.Count 1 "P0.24 fixture summary manifest row"
+    Write-Host "[TEST] Verify every manifest path, file size and SHA-256."
     foreach ($entry in $manifest) {
         $relativeWindowsPath = ([string]$entry.RelativePath) -replace "/", [string][System.IO.Path]::DirectorySeparatorChar
         $filePath = Join-Path $reviewDirectory $relativeWindowsPath
@@ -147,6 +157,7 @@ Google hereby grants to you a perpetual, worldwide, non-exclusive patent license
         Assert-Equal $fileHash $entry.Sha256 "Review-package SHA-256 for $($entry.RelativePath)"
     }
 
+    Write-Host "[TEST] Verify traversal source paths are rejected."
     $badCrosswalkPath = Join-Path $tempRoot "bad-crosswalk.csv"
     $badRows = @($crosswalkRows)
     $badRows[0].CandidateSourceInputs = "../../../outside/modules/desktop_capture/cropping_window_capturer_win.cc"
