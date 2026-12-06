@@ -1,7 +1,7 @@
 # meowCord Roadmap
 
 **Last reviewed:** 2026-12-06  
-**Current active task:** MergeGuard workflow trigger reliability (PR #21)
+**Current active task:** P0.14, package-level license source review queue
 **Status:** Working roadmap. Items marked planned are targets, not claims of implementation.
 
 ## Product direction
@@ -45,7 +45,7 @@ The repository currently contains isolated proof-of-concepts, not a complete end
 | P0.11 | Classify direct Windows DLL import resolution | Done (Windows CI evidence) | PR [#18](https://github.com/armanpreet-singh/meowCord/pull/18) merged as `786325803ed0bfd38df7cc7144dd111684d6773f`. Final-head Slint [47609040886](https://github.com/armanpreet-singh/meowCord/actions/runs/47609040886), LiveKit [47609040923](https://github.com/armanpreet-singh/meowCord/actions/runs/47609040923) and dependency inventory [47609040840](https://github.com/armanpreet-singh/meowCord/actions/runs/47609040840) passed. Artifact inspection confirmed 18 Slint and 12 LiveKit direct imports; all physical DLLs resolve from System32, API-set contracts are separately identified, and there are no unresolved imports or sibling DLLs. This does not establish transitive dependency closure or minimum-OS compatibility. |
 | P0.12 | Enforce the reviewed Windows direct-import baseline | Done (Windows CI guard) | PR [#19](https://github.com/armanpreet-singh/meowCord/pull/19) merged as `d26ed406ce6e3b300f63c970fcf11735eacc4bfe`. Final-head Slint [47611879482](https://github.com/armanpreet-singh/meowCord/actions/runs/47611879482), LiveKit [47611879466](https://github.com/armanpreet-singh/meowCord/actions/runs/47611879466) and dependency inventory [47611879512](https://github.com/armanpreet-singh/meowCord/actions/runs/47611879512) passed. CI now pins and enforces 18 Slint and 12 LiveKit imports, their OS resolution classes, and absence of sibling DLL files. |
 | P0.13 | Validate Cargo SPDX license-expression syntax and identifiers | Done (Windows CI and artifact evidence) | PR [#20](https://github.com/armanpreet-singh/meowCord/pull/20) merged as `553f789b5e02e4ca0b98440a02a5ec20d4eab24f`. Exact-head dependency inventory [47613428072](https://github.com/armanpreet-singh/meowCord/actions/runs/47613428072) and LiveKit Windows [47613428077](https://github.com/armanpreet-singh/meowCord/actions/runs/47613428077) passed; post-merge dependency inventory [47614188035](https://github.com/armanpreet-singh/meowCord/actions/runs/47614188035) passed parser smoke tests and all 839 package rows. Results: 792 VALID, 13 custom-reference, 32 legacy slash-separator, 2 missing root declarations; zero deprecated, unknown or malformed identifiers. Human evidence/source-text review remains open. |
-| P0.14 | Build a package-level license source review queue | Planned | Join the SPDX status report with package source evidence so maintainers can review custom Slint LicenseRef rows, legacy slash-separated metadata and missing workspace-root declarations alongside candidate file paths and hashes. Do not rewrite Cargo metadata or mark package licenses as approved automatically. |
+| P0.14 | Build a package-level license source review queue | In progress | Add a PowerShell generator that joins all 839 dependency rows with SPDX validation, 1,336 candidate evidence files and 167 native build/link package signals. Emit one CSV row per package plus a Markdown summary; validate identity joins, evidence counts and hash formatting; add fixture-based smoke tests. The queue must preserve every package row and keep all entries OPEN for human review. |
 
 ### Phase 0 exit criteria
 
@@ -64,7 +64,7 @@ Do not call Phase 0 complete based only on `cargo check` or CI success. Compile/
 
 ## Cross-cutting automation
 
-- MergeGuard workflow reliability is being corrected in PR #21. The workflow will subscribe only to the Slint, LiveKit and dependency-inventory workflows, and explicitly no-op on push completions. It must still require `MERGEGUARD_BOT_TOKEN`, a dedicated bot identity, and successful PR checks before merge.
+- MergeGuard workflow event filtering was corrected in PR [#21](https://github.com/armanpreet-singh/meowCord/pull/21), merged as `e35cfe7923567d316706d71a05a5bf155997ffc3`. Final-head LiveKit Windows run [47615948569](https://github.com/armanpreet-singh/meowCord/actions/runs/47615948569) passed. The trigger now scopes to the three project CI workflows and treats non-PR completions as successful no-ops. A post-merge invocation has not yet been observed; the dedicated `MERGEGUARD_BOT_TOKEN` configuration is not verified.
 
 ## Phase 1: Native desktop foundation
 
