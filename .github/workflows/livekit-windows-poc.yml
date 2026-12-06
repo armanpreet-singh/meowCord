@@ -20,6 +20,7 @@ on:
       - "poc/livekit-windows/**"
       - "scripts/windows/Export-NativeBinaryInventory.ps1"
       - "scripts/windows/Export-WebRtcNativeArchiveEvidence.ps1"
+      - "scripts/windows/Export-WebRtcStaticArchiveProvenance.ps1"
       - "scripts/windows/Initialize-VerifiedWebRtcArchive.ps1"
       - "scripts/windows/Invoke-Phase0Acceptance.ps1"
       - ".cargo/config.toml"
