@@ -39,7 +39,7 @@ function Assert-CsvHeaders {
 
 function Get-PackageKey {
     param([string]$Project, [string]$PackageId)
-    return "$Project::$PackageId"
+    return "${Project}::${PackageId}"
 }
 
 function Get-QueueDecision {
