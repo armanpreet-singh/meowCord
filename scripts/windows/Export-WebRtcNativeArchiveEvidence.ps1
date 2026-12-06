@@ -142,12 +142,12 @@ if ([int64]$libraryInfo.Length -ne [int64]$libraryManifestRow[0].MemberSizeBytes
     throw "lib/webrtc.lib size or SHA-256 differs from the verified archive member manifest."
 }
 
-$dumpbinCommand = Get-Command "dumpbin.exe" -ErrorAction SilentlyContinue
-$dumpbinPath = $null
-if ($null -ne $dumpbinCommand) {
-    $dumpbinPath = $dumpbinCommand.Source
+$libraryToolCommand = Get-Command "lib.exe" -ErrorAction SilentlyContinue
+$libraryToolPath = $null
+if ($null -ne $libraryToolCommand) {
+    $libraryToolPath = $libraryToolCommand.Source
 }
-if ([string]::IsNullOrWhiteSpace($dumpbinPath)) {
+if ([string]::IsNullOrWhiteSpace($libraryToolPath)) {
     $programFilesX86 = [Environment]::GetFolderPath("ProgramFilesX86")
     $vswherePath = Join-Path $programFilesX86 "Microsoft Visual Studio/Installer/vswhere.exe"
     if (Test-Path -LiteralPath $vswherePath -PathType Leaf) {
@@ -159,31 +159,50 @@ if ([string]::IsNullOrWhiteSpace($dumpbinPath)) {
                     Get-ChildItem -LiteralPath $msvcRoot -Directory |
                         Sort-Object Name -Descending |
                         ForEach-Object {
-                            Join-Path $_.FullName "bin/Hostx64/x64/dumpbin.exe"
+                            Join-Path $_.FullName "bin/Hostx64/x64/lib.exe"
                         } |
                         Where-Object { Test-Path -LiteralPath $_ -PathType Leaf }
                 )
                 if ($toolCandidates.Count -gt 0) {
-                    $dumpbinPath = $toolCandidates[0]
+                    $libraryToolPath = $toolCandidates[0]
                 }
             }
         }
     }
 }
-if ([string]::IsNullOrWhiteSpace($dumpbinPath) -or -not (Test-Path -LiteralPath $dumpbinPath -PathType Leaf)) {
-    throw "dumpbin.exe was not found. The MSVC static-library member inventory cannot be generated."
+if ([string]::IsNullOrWhiteSpace($libraryToolPath) -or -not (Test-Path -LiteralPath $libraryToolPath -PathType Leaf)) {
+    throw "lib.exe was not found. The MSVC static-library member inventory cannot be generated."
 }
 
-$dumpbinOutput = @(& $dumpbinPath /nologo /LIST $libraryPath 2>&1)
-$dumpbinExitCode = $LASTEXITCODE
-if ($dumpbinExitCode -ne 0) {
-    $diagnostics = ($dumpbinOutput | ForEach-Object { $_.ToString() }) -join [Environment]::NewLine
-    throw "dumpbin /LIST failed for lib/webrtc.lib with exit code $dumpbinExitCode. $diagnostics"
+# /LIST is a LIB.exe option, not a DUMPBIN option. DUMPBIN silently ignores it
+# (LNK4044) and prints a PE summary, which is not an archive member inventory.
+$libraryListingOutput = @(& $libraryToolPath /nologo /LIST $libraryPath 2>&1)
+$libraryListingExitCode = $LASTEXITCODE
+if ($libraryListingExitCode -ne 0) {
+    $diagnostics = ($libraryListingOutput | ForEach-Object { $_.ToString() }) -join [Environment]::NewLine
+    throw "lib.exe /LIST failed for lib/webrtc.lib with exit code $libraryListingExitCode. $diagnostics"
 }
 
-$dumpbinText = ($dumpbinOutput | ForEach-Object { $_.ToString() }) -join [Environment]::NewLine
-$dumpbinMembersPath = Join-Path $OutputDirectory "webrtc-static-library-members.txt"
-Set-Content -LiteralPath $dumpbinMembersPath -Value $dumpbinText -Encoding UTF8
+$libraryMemberNames = New-Object System.Collections.Generic.List[string]
+foreach ($line in $libraryListingOutput) {
+    $memberLine = $line.ToString().Trim().Trim('"')
+    if ([string]::IsNullOrWhiteSpace($memberLine)) {
+        continue
+    }
+
+    $memberLeaf = [System.IO.Path]::GetFileName($memberLine)
+    if ($memberLeaf -match '(?i)\.obj$') {
+        $libraryMemberNames.Add($memberLine)
+    }
+}
+if ($libraryMemberNames.Count -eq 0) {
+    $diagnostics = ($libraryListingOutput | ForEach-Object { $_.ToString() }) -join [Environment]::NewLine
+    throw "lib.exe /LIST returned successfully but no .obj archive members were identified. Output: $diagnostics"
+}
+
+$libraryListingText = ($libraryListingOutput | ForEach-Object { $_.ToString() }) -join [Environment]::NewLine
+$libraryMembersPath = Join-Path $OutputDirectory "webrtc-static-library-members.txt"
+Set-Content -LiteralPath $libraryMembersPath -Value $libraryListingText -Encoding UTF8
 
 $staticLibraryCsvPath = Join-Path $OutputDirectory "webrtc-static-library-info.csv"
 [pscustomobject]@{
@@ -195,9 +214,10 @@ $staticLibraryCsvPath = Join-Path $OutputDirectory "webrtc-static-library-info.c
     FileName = [System.IO.Path]::GetFileName($libraryPath)
     SizeBytes = [int64]$libraryInfo.Length
     Sha256 = $libraryHash
-    InspectionTool = "dumpbin /nologo /LIST"
-    InspectionToolPath = $dumpbinPath
-    RawMemberListing = $dumpbinMembersPath
+    InspectionTool = "lib /nologo /LIST"
+    InspectionToolPath = $libraryToolPath
+    ArchiveMemberCount = $libraryMemberNames.Count
+    RawMemberListing = $libraryMembersPath
 } | Export-Csv -LiteralPath $staticLibraryCsvPath -NoTypeInformation -Encoding UTF8
 
 $summaryPath = Join-Path $OutputDirectory "native-webrtc-notice-and-library-summary.md"
@@ -220,7 +240,7 @@ $summary = @(
     "",
     "Candidate files are identified by legal/notice-related names or by README files inside third-party/license/notice directories. They are source leads, not proof that every bundled component has been disclosed or that all notices are complete.",
     "",
-    "The static-library member listing is produced by the Visual Studio dumpbin tool. It records archive member names, not definitive source-package provenance, object-to-license mapping, symbols actually linked into the application, or legal redistribution approval.",
+    "The static-library member listing is produced by the Visual Studio LIB.exe /LIST option. The exporter requires at least one .obj member name, so an unrelated PE summary or an ignored command-line switch cannot pass as an archive listing. The member names are not definitive source-package provenance, object-to-license mapping, symbols actually linked into the application, or legal redistribution approval.",
     "",
     "No Cargo license expression, lockfile, project distribution license or dependency queue state is changed by this report."
 )
@@ -228,5 +248,5 @@ Set-Content -LiteralPath $summaryPath -Value $summary -Encoding UTF8
 
 Write-Host "[PASS] Verified and copied $($licenseRecords.Count) WebRTC notice/license candidate files."
 Write-Host "[PASS] Verified lib/webrtc.lib size and SHA-256 against the P0.19 archive manifest."
-Write-Host "[PASS] Generated the static-library member listing with dumpbin."
+Write-Host "[PASS] Generated and validated $($libraryMemberNames.Count) static-library member names with LIB.exe /LIST."
 Write-Host "Evidence directory: $OutputDirectory"
