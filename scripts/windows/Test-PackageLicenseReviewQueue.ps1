@@ -83,7 +83,7 @@ try {
     Assert-Equal $nativeRow.HasNativeBuildSignal "True" "Native build signal flag"
     Assert-Equal $nativeRow.NativeBuildSignals "custom-build" "Native build signal value"
     Assert-Equal $nativeRow.CandidateEvidenceCount "1" "Native package evidence count"
-    if ($nativeRow.RecommendedAction -notlike "*native build/link*") { throw "Native package action did not include a native build review note." }
+    if ($nativeRow.RecommendedAction -notlike "*native build/link signals*") { throw "Native package action did not include a native build review note." }
 
     $normal = $queue | Where-Object { $_.Name -eq "valid-with-evidence" }
     Assert-Equal $normal.CandidateEvidencePaths "license-files/fixture/valid-1.0/LICENSE-MIT" "Normalized artifact evidence path"

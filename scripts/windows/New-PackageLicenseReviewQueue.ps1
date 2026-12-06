@@ -105,7 +105,7 @@ function Get-QueueDecision {
     }
 
     if ($HasNativeBuildSignal) {
-        $action += " Review build-script, Cargo links and native-library outputs separately, including any upstream third-party notices."
+        $action += " Review native build/link signals separately, including build scripts, Cargo links, native-library outputs and upstream third-party notices."
     }
 
     return [pscustomobject]@{
