@@ -2,15 +2,15 @@
 
 **Last reviewed:** 2026-12-05  
 **Current phase:** Phase 0, Windows technical validation  
-**Current task:** P0.10, capture direct DLL imports from Windows PoC executables  
-**Last completed task:** P0.9, native build/link metadata inventory  
-**Overall status:** PRs #1 through #16 are merged. PR #16 merged as `b3aadd271f90ad74d9f1f09b80bae5c58aa431c9`; final-head dependency inventory [47536281808](https://github.com/armanpreet-singh/meowCord/actions/runs/47536281808) and LiveKit Windows validation [47536281802](https://github.com/armanpreet-singh/meowCord/actions/runs/47536281802) passed. P0.9 Cargo native metadata inventory is complete at the tooling/CI level. P0.10 now adds direct PE DLL-import inventory for the built Windows release executables. P0.8 captured 1,336 candidate license/notice files (825 Slint + Tokio and 511 LiveKit). Human source-text, SPDX, compatibility and bundled native-component review, the Slint licensing choice, and physical Windows GUI/audio acceptance remain open.
+**Current task:** P0.11, classify Windows DLL import resolution  
+**Last completed task:** P0.10, direct DLL import inventory from Windows release executables  
+**Overall status:** PRs #1 through #17 are merged. PR #17 merged as `32326e0dd7bcb03974612120a1812257f7011b5d`; its final-head Slint [47542598876](https://github.com/armanpreet-singh/meowCord/actions/runs/47542598876), LiveKit [47542598913](https://github.com/armanpreet-singh/meowCord/actions/runs/47542598913) and dependency inventory [47542599096](https://github.com/armanpreet-singh/meowCord/actions/runs/47542599096) runs passed. Post-merge Slint [47543998442](https://github.com/armanpreet-singh/meowCord/actions/runs/47543998442), LiveKit [47543998430](https://github.com/armanpreet-singh/meowCord/actions/runs/47543998430) and dependency inventory [47543998449](https://github.com/armanpreet-singh/meowCord/actions/runs/47543998449) reruns also passed. P0.10 captured 18 direct Slint DLL imports and 12 direct LiveKit DLL imports; neither release directory contained sibling DLLs. P0.11 classifies where direct imports resolve on the Windows runner. P0.8 captured 1,336 candidate license/notice files (825 Slint + Tokio and 511 LiveKit). Human source-text, SPDX, compatibility and bundled native-component review, the Slint licensing choice, and physical Windows GUI/audio acceptance remain open.
 
 ## 1. Repository checkpoint
 
 - Repository: https://github.com/armanpreet-singh/meowCord
 - Default branch: `main`
-- Current verified `main` head: `b3aadd271f90ad74d9f1f09b80bae5c58aa431c9`.
+- Current verified `main` head: `32326e0dd7bcb03974612120a1812257f7011b5d`.
 - PR #1 merged as `00a9f7db4f61fef09884c81eb2ede4d0fba119b4`.
 - PR #2 merged as `73e030cd0541f0622d1c03307a81a37f85afd167`.
 - PR #3 merged as `e51d328882af5a0ad1e42d4f35aa0c37ddcd662c`.
@@ -27,6 +27,7 @@
 - PR #14 merged as `53ba705673d3a45d9984edf9594a3f8d7612bf45`.
 - PR #15 merged as `93f3064d256035097e4f02f1675e1979f5a67277`.
 - PR #16 merged as `b3aadd271f90ad74d9f1f09b80bae5c58aa431c9`.
+- PR #17 merged as `32326e0dd7bcb03974612120a1812257f7011b5d`.
 - PR #4 final Windows run [47508047432](https://github.com/armanpreet-singh/meowCord/actions/runs/47508047432) passed Format, Check, Test, Clippy and Release link.
 - PR #5 final Windows run [47510454573](https://github.com/armanpreet-singh/meowCord/actions/runs/47510454573) passed Format, Check, Test, Clippy and Release link.
 - PR #6 final Windows run [47511986906](https://github.com/armanpreet-singh/meowCord/actions/runs/47511986906) passed Format, Check, Test, Clippy and Release link.
@@ -35,8 +36,8 @@
 - PR #9 final Windows run [47520171582](https://github.com/armanpreet-singh/meowCord/actions/runs/47520171582) passed Format, Check, Test, the executable smoke build, all 12 process-level preflight cases, Clippy and Release link.
 - PR #10 final PR-head Slint Windows run [47522851548](https://github.com/armanpreet-singh/meowCord/actions/runs/47522851548) passed Format, Check, Test (6 tests), Clippy and Release build.
 - PR #10 final PR-head LiveKit Windows run [47522851528](https://github.com/armanpreet-singh/meowCord/actions/runs/47522851528) passed Format, Check, Test, debug executable build, all 12 process-level environment smoke cases, Clippy and Release link.
-- Current feature branch: `feature/windows-native-import-inventory`.
-- PRs #7 through #16 are merged; P0.2.1, P0.5 tooling, P0.6 metadata inventory, P0.7 reproducible lockfiles, P0.8 source-file evidence collection and P0.9 Cargo native build/link metadata inventory are complete at the software/evidence-collection level. P0.10 direct Windows executable import inventory is in progress. Physical Windows acceptance under P0.2/P0.3 still blocks P0.4; human license/source-text/native-component review and the Slint licensing choice still block distribution.
+- Current feature branch: `feature/windows-import-resolution`.
+- PRs #7 through #17 are merged; P0.2.1, P0.5 tooling, P0.6 metadata inventory, P0.7 reproducible lockfiles, P0.8 source-file evidence collection, P0.9 Cargo native build/link metadata inventory and P0.10 direct Windows executable import inventory are complete at the software/evidence-collection level. P0.11 Windows DLL import resolution is in progress. Physical Windows acceptance under P0.2/P0.3 still blocks P0.4; human license/source-text/native-component review and the Slint licensing choice still block distribution.
 - The original `README.md` and `GPT_new-session.txt` remain preserved.
 - The repository still contains isolated PoCs, not a complete production desktop application, production Cargo workspace or backend.
 
@@ -263,7 +264,7 @@ The change prevents a delayed completion callback from an older task from overwr
 | P0.3.4 Windows CI | Pass |
 | P0.3.5 terminal disconnect cleanup | Pass, PR #6 merged; final Windows CI run 47511986906 passed all five gates |
 | P0.3.6 post-connect microphone publication failure cleanup | Pass, PR #7 merged; final Windows CI run 47513379696 passed all five gates |
-| Slint GUI launch/render/responsiveness/manual controls | Not run |
+| Slint GUI launch/render/responsiveness/manual controls | User reported local test completed on 2026-12-06; Windows version, exact commit and per-check outcomes have not yet been recorded in this handoff, so formal manual acceptance remains unverified |
 | Physical recording/playout device enumeration | Not run |
 | Physical mic capture and audible remote speaker output | Not run |
 | Two-client bidirectional audio | Not run |
@@ -279,7 +280,8 @@ The change prevents a delayed completion callback from an older task from overwr
 | P0.7 committed Cargo lockfiles and locked CI | Done; PR #14 merged as `53ba705673d3a45d9984edf9594a3f8d7612bf45`, with passing final-head Slint, LiveKit and inventory workflows. |
 | P0.8 candidate package license/notice source evidence | Done as tooling/CI; PR #15 merged and final-head source-file SHA-256 verification passed. The artifact contains 1,336 candidate files for human review. |
 | P0.9 native build/link metadata inventory | Done; PR #16 merged as `b3aadd271f90ad74d9f1f09b80bae5c58aa431c9`. Final-head dependency inventory [47536281808](https://github.com/armanpreet-singh/meowCord/actions/runs/47536281808) and LiveKit run [47536281802](https://github.com/armanpreet-singh/meowCord/actions/runs/47536281802) passed. |
-| P0.10 Windows native executable import inventory | In progress on `feature/windows-native-import-inventory`; adds `dumpbin /DEPENDENTS` capture, executable SHA-256/size, direct DLL imports, sibling DLL files and per-PoC artifacts. Exact-head CI is pending. |
+| P0.10 Windows native executable import inventory | Done; PR #17 merged as `32326e0dd7bcb03974612120a1812257f7011b5d`. Final-head Slint [47542598876](https://github.com/armanpreet-singh/meowCord/actions/runs/47542598876), LiveKit [47542598913](https://github.com/armanpreet-singh/meowCord/actions/runs/47542598913) and dependency inventory [47542599096](https://github.com/armanpreet-singh/meowCord/actions/runs/47542599096) passed. Post-merge reruns [47543998442](https://github.com/armanpreet-singh/meowCord/actions/runs/47543998442), [47543998430](https://github.com/armanpreet-singh/meowCord/actions/runs/47543998430) and [47543998449](https://github.com/armanpreet-singh/meowCord/actions/runs/47543998449) passed. Captured 18 Slint and 12 LiveKit direct imports; no sibling DLLs found in either release directory. |
+| P0.11 Windows direct DLL import resolution | In progress on `feature/windows-import-resolution`; classifies direct imports as app-local, Windows System32, Windows directory, PATH-resolved, API-set contract or unresolved. Adds path/version/hash evidence and Windows CI rejection for unresolved imports. |
 | Device removal/reconnect testing | Not run |
 | Performance measurement | Not run |
 | Full transitive dependency/native-component license audit | Not run |
@@ -294,6 +296,14 @@ Windows CI proves source formatting, compilation, tests, lint and release linkin
 - The import list is not a transitive runtime dependency graph. It does not map each DLL to a Cargo crate, inspect static link inputs, detect every runtime-loaded library or make licensing decisions.
 - Exact-head Windows CI has not yet run for this PR.
 
+### P0.11, Windows direct DLL import resolution
+
+- Branch: `feature/windows-import-resolution`.
+- Extends `scripts/windows/Export-NativeBinaryInventory.ps1` to classify direct imports as application-directory files, Windows System32 files, Windows-directory files, PATH-resolved files, Windows API-set contracts or unresolved.
+- Records the resolved path, file size, SHA-256, product name and file version for physical DLLs. API-set contracts are identified separately because the Windows loader resolves them to implementation DLLs.
+- Both Slint and LiveKit Windows workflows validate the resolution classifications and fail if any direct import remains unresolved in the runner's search locations.
+- This is a bounded import-resolution check on the Windows CI host. It does not guarantee that every DLL is available on every supported end-user Windows version, and it is not full transitive/runtime dependency closure.
+
 ## 10. Remaining blockers
 
 1. Run the Slint PoC on a physical Windows 10/11 desktop and record launch/rendering, UI responsiveness, start/cancel/restart, completion and close-during-work results using `poc/slint-tokio-windows/README.md`.
@@ -307,10 +317,10 @@ Windows CI proves source formatting, compilation, tests, lint and release linkin
 
 ## 12. Exact next actions
 
-1. Verify P0.10 on the exact PR head: both Slint and LiveKit Windows workflows must build their locked release executables, parse the PowerShell inventory script, capture direct DLL imports, verify the executable SHA-256 and import counts, and upload their artifacts.
-2. Inspect both `native-binary-imports.csv` artifacts and the sibling-DLL inventory. Treat them as direct PE import evidence only; do not infer full transitive/runtime dependency closure or license compatibility.
-3. On the physical Windows 10/11 development machine, run `cargo run --locked --release` from `poc/slint-tokio-windows` and complete the visual checklist. Then run `pwsh -NoProfile -File scripts/windows/Invoke-Phase0Acceptance.ps1` from the repository root for the broader GUI/audio checks.
-4. Review the generated acceptance report and command logs; resolve failures and record genuine manual GUI/audio results. Never include LiveKit tokens or API secrets in report notes.
+1. Verify P0.11 on the exact PR head: both Slint and LiveKit Windows workflows must classify every direct DLL import, validate allowed resolution kinds, reject unresolved imports and upload the enriched artifacts.
+2. Inspect `native-binary-imports.csv` for each PoC. Separate physical Windows DLLs from API-set contracts and preserve the runner's version/path evidence; do not infer transitive/runtime dependency closure or minimum-OS compatibility.
+3. Record the local Slint visual test details supplied by the project owner: Windows version/build, checked-out commit, launch/render result, task completion, cancel/restart and close-during-work observations. Do not mark manual criteria passed without actual result notes.
+4. Complete the broader physical audio acceptance: device enumeration, two-client bidirectional sound, mute behavior, reconnect/disconnect and resource cleanup. Never include LiveKit tokens or API secrets in report notes.
 5. Continue the human license review: inspect actual license texts, validate SPDX expressions, evaluate compatibility for the intended distribution model, and decide the Slint licensing route before binary distribution.
 6. Start P0.4 only after the P0.2 and P0.3 manual acceptance gates pass. Keep production Phase 1 blocked until Phase 0 is accepted.
 
