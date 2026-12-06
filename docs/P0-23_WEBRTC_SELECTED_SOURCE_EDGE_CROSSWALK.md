@@ -28,7 +28,7 @@ The exporter requires equal archive-member row counts, unique member paths and a
 
 1. Validates required CSV fields and unique archive-member path keys.
 2. Joins each P0.21 archive-member row to its P0.22 member evidence by normalized full archive-member path.
-3. Preserves separate classifications for map attribution, ambiguous map basenames, no map symbol row, exact Ninja source-edge candidates and no source edge in the captured fragments.
+3. Preserves separate classifications for map attribution, ambiguous map basenames, no map symbol row, exact Ninja source-edge candidates, basename-only source candidates and no source edge in the captured fragments.
 4. Exports a 3,156-row member crosswalk and a per-symbol file containing only map rows that resolve to an archive member with a source-path candidate.
 5. Records aggregate metrics and refreshes the compact review-package SHA-256 index after adding the P0.23 outputs.
 
@@ -53,7 +53,7 @@ The MSVC map exposed no archive-relative object paths, so there were no exact-pa
 
 The 54 P0.21 explicit \`desktop_capture.ninja\` source-path candidates intersect as follows:
 
-- Five source-edge candidate objects have unique P0.22 map attribution, covering seven symbol rows and five distinct source-path candidates.
+- Five source-edge candidate objects have unique P0.22 map attribution, covering seven symbol rows and five distinct source-path candidates. In this P0.21 artifact all 54 source-path candidates are exact object-output edge matches; the exporter still distinguishes basename-only candidates if a future graph capture contains them.
 - Forty-nine source-edge candidate objects have no map symbol row.
 - The remaining map-attributed objects do not have explicit source edges in the captured \`desktop_capture.ninja\` fragment.
 
@@ -63,7 +63,7 @@ These counts do not mean the 49 objects were not linked. The map symbol tables a
 
 - A P0.22 map row is positive symbol-attribution evidence for an object from the native WebRTC sys archive. It is not a complete list of all extracted objects or all section contributions.
 - A P0.21 source path is an explicit input on a captured Ninja object-output edge. It is a source-path candidate, not proof that the source was compiled in this application build.
-- The link-to-source join is only as strong as the unique-basename member match. P0.22's ambiguous names are not assigned to one archive member.
+- The link-to-source join is only as strong as the unique-basename member match. P0.22's ambiguous names are not assigned to one archive member. P0.21 exact source-path candidates are also kept separate from any basename-only source leads.
 - The crosswalk does not fetch or hash source bytes, identify an exact upstream Git revision, prove full source closure, close license queue rows, determine notice completeness or approve redistribution.
 - No missing map row or missing source-edge row is interpreted as proof of absence.
 

@@ -191,6 +191,9 @@ $memberOutput = New-Object System.Collections.Generic.List[object]
 $sourceSymbolOutput = New-Object System.Collections.Generic.List[object]
 
 $sourceCandidateMembers = 0
+$exactSourceEdgeCandidates = 0
+$basenameOnlySourceCandidates = 0
+$mixedSourceEdgeCandidates = 0
 $sourceCandidatesWithMapAttribution = 0
 $sourceCandidatesWithAmbiguousMapReference = 0
 $sourceCandidatesWithoutMapRows = 0
@@ -208,7 +211,24 @@ foreach ($member in $linkerArchiveMembers) {
     $mapStatus = [string]$member.EvidenceStatus
     $exactSourceCount = [int]$graph.ExactSourceEdgeMatchCount
     $basenameSourceCount = [int]$graph.BasenameSourceCandidateCount
-    $hasSourceCandidate = ($exactSourceCount -gt 0 -or $basenameSourceCount -gt 0)
+    $hasExactSourceCandidate = ($exactSourceCount -gt 0)
+    $hasBasenameSourceCandidate = ($basenameSourceCount -gt 0)
+    $hasSourceCandidate = ($hasExactSourceCandidate -or $hasBasenameSourceCandidate)
+    if ($hasExactSourceCandidate -and $hasBasenameSourceCandidate) {
+        $sourceCandidateKind = "MIXED_EXACT_AND_BASENAME_SOURCE_CANDIDATES"
+        $mixedSourceEdgeCandidates++
+    }
+    elseif ($hasExactSourceCandidate) {
+        $sourceCandidateKind = "EXACT_SOURCE_PATH_CANDIDATE"
+        $exactSourceEdgeCandidates++
+    }
+    elseif ($hasBasenameSourceCandidate) {
+        $sourceCandidateKind = "BASENAME_ONLY_SOURCE_CANDIDATE"
+        $basenameOnlySourceCandidates++
+    }
+    else {
+        $sourceCandidateKind = "NO_SOURCE_PATH_CANDIDATE"
+    }
     $hasUniqueMapAttribution = $mapStatus -in @(
         "MAP_SYMBOL_REFERENCE_EXACT_PATH",
         "MAP_SYMBOL_REFERENCE_UNIQUE_BASENAME"
@@ -232,15 +252,39 @@ foreach ($member in $linkerArchiveMembers) {
         $sourceCandidateMembers++
         if ($hasUniqueMapAttribution) {
             $sourceCandidatesWithMapAttribution++
-            $combinedStatus = "MAP_SYMBOL_ATTRIBUTION_AND_EXPLICIT_SOURCE_PATH_CANDIDATE"
+            if ($sourceCandidateKind -eq "EXACT_SOURCE_PATH_CANDIDATE") {
+                $combinedStatus = "MAP_SYMBOL_ATTRIBUTION_AND_EXACT_SOURCE_PATH_CANDIDATE"
+            }
+            elseif ($sourceCandidateKind -eq "BASENAME_ONLY_SOURCE_CANDIDATE") {
+                $combinedStatus = "MAP_SYMBOL_ATTRIBUTION_AND_BASENAME_ONLY_SOURCE_CANDIDATE"
+            }
+            else {
+                $combinedStatus = "MAP_SYMBOL_ATTRIBUTION_AND_MIXED_SOURCE_CANDIDATES"
+            }
         }
         elseif ($hasAmbiguousMapAttribution) {
             $sourceCandidatesWithAmbiguousMapReference++
-            $combinedStatus = "AMBIGUOUS_MAP_MEMBER_AND_EXPLICIT_SOURCE_PATH_CANDIDATE"
+            if ($sourceCandidateKind -eq "EXACT_SOURCE_PATH_CANDIDATE") {
+                $combinedStatus = "AMBIGUOUS_MAP_MEMBER_AND_EXACT_SOURCE_PATH_CANDIDATE"
+            }
+            elseif ($sourceCandidateKind -eq "BASENAME_ONLY_SOURCE_CANDIDATE") {
+                $combinedStatus = "AMBIGUOUS_MAP_MEMBER_AND_BASENAME_ONLY_SOURCE_CANDIDATE"
+            }
+            else {
+                $combinedStatus = "AMBIGUOUS_MAP_MEMBER_AND_MIXED_SOURCE_CANDIDATES"
+            }
         }
         else {
             $sourceCandidatesWithoutMapRows++
-            $combinedStatus = "EXPLICIT_SOURCE_PATH_CANDIDATE_NO_MAP_SYMBOL_ROW"
+            if ($sourceCandidateKind -eq "EXACT_SOURCE_PATH_CANDIDATE") {
+                $combinedStatus = "EXACT_SOURCE_PATH_CANDIDATE_NO_MAP_SYMBOL_ROW"
+            }
+            elseif ($sourceCandidateKind -eq "BASENAME_ONLY_SOURCE_CANDIDATE") {
+                $combinedStatus = "BASENAME_ONLY_SOURCE_CANDIDATE_NO_MAP_SYMBOL_ROW"
+            }
+            else {
+                $combinedStatus = "MIXED_SOURCE_CANDIDATES_NO_MAP_SYMBOL_ROW"
+            }
         }
     }
     elseif ($hasUniqueMapAttribution) {
@@ -262,6 +306,7 @@ foreach ($member in $linkerArchiveMembers) {
         LibraryInputPath = $graph.LibraryInputPath
         MappingStatus = $graph.MappingStatus
         SourceMatchKind = $graph.SourceMatchKind
+        SourceCandidateKind = $sourceCandidateKind
         ExactSourceEdgeMatchCount = $exactSourceCount
         BasenameSourceCandidateCount = $basenameSourceCount
         CandidateObjectTargets = $graph.CandidateObjectTargets
@@ -272,7 +317,7 @@ foreach ($member in $linkerArchiveMembers) {
         MapSymbols = $member.MapSymbols
         MapLineNumbers = $member.MapLineNumbers
         CombinedEvidenceStatus = $combinedStatus
-        EvidenceBoundary = "MSVC map symbol attribution and explicit Ninja source-path candidate joined by verified archive-member path; not proof of compilation, source bytes, upstream revision, complete source closure or licensing."
+        EvidenceBoundary = "MSVC map symbol attribution and explicit Ninja source-path candidate joined by verified archive-member path; SourceCandidateKind distinguishes exact from basename-only graph evidence. Not proof of compilation, source bytes, upstream revision, complete source closure or licensing."
     })
 }
 
@@ -296,11 +341,12 @@ foreach ($symbol in $linkerSymbolReferences) {
         MatchKind = $symbol.MatchKind
         MatchedArchiveMember = $symbol.MatchedArchiveMember
         MappingStatus = $graph.MappingStatus
+        SourceCandidateKind = if ($sourceCount -gt 0 -and $basenameSourceCount -gt 0) { "MIXED_EXACT_AND_BASENAME_SOURCE_CANDIDATES" } elseif ($sourceCount -gt 0) { "EXACT_SOURCE_PATH_CANDIDATE" } elseif ($basenameSourceCount -gt 0) { "BASENAME_ONLY_SOURCE_CANDIDATE" } else { "NO_SOURCE_PATH_CANDIDATE" }
         ExactSourceEdgeMatchCount = $sourceCount
         BasenameSourceCandidateCount = $basenameSourceCount
         CandidateObjectTargets = $graph.CandidateObjectTargets
         CandidateSourceInputs = $graph.CandidateSourceInputs
-        EvidenceBoundary = "Symbol row is attributed to a unique archive member by P0.22; source path is an explicit P0.21 Ninja edge candidate only."
+        EvidenceBoundary = "Symbol row is attributed to a unique archive member by P0.22; source path is an explicit P0.21 Ninja edge candidate only. SourceCandidateKind distinguishes exact object-output edges from basename-only candidates."
     })
 }
 
@@ -338,6 +384,9 @@ $metricsPath = Join-Path $OutputDirectory "webrtc-linker-map-source-edge-metrics
     AmbiguousMapMemberRows = $ambiguousMapMembers
     MembersWithoutMapSymbolRows = $membersWithoutMapRows
     ExplicitSourceEdgeCandidates = $sourceCandidateMembers
+    ExactSourceEdgeCandidates = $exactSourceEdgeCandidates
+    BasenameOnlySourceCandidates = $basenameOnlySourceCandidates
+    MixedExactAndBasenameSourceCandidates = $mixedSourceEdgeCandidates
     SourceCandidatesWithUniqueMapAttribution = $sourceCandidatesWithMapAttribution
     SourceCandidatesWithAmbiguousMapReference = $sourceCandidatesWithAmbiguousMapReference
     SourceCandidatesWithoutMapSymbolRows = $sourceCandidatesWithoutMapRows
@@ -361,6 +410,9 @@ $summaryLines = @(
     "- Archive-member rows affected by ambiguous map basenames: $ambiguousMapMembers",
     "- Archive members with no map symbol row: $membersWithoutMapRows",
     "- Explicit desktop_capture source-edge candidates: $sourceCandidateMembers",
+    "- Exact source-path candidates: $exactSourceEdgeCandidates",
+    "- Basename-only source-path candidates: $basenameOnlySourceCandidates",
+    "- Members with mixed exact and basename source candidates: $mixedSourceEdgeCandidates",
     "- Source candidates with unique map symbol attribution: $sourceCandidatesWithMapAttribution",
     "- Source candidates with ambiguous map references: $sourceCandidatesWithAmbiguousMapReference",
     "- Source candidates without a map symbol row: $sourceCandidatesWithoutMapRows",

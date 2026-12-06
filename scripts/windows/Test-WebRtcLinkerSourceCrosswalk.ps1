@@ -38,13 +38,13 @@ try {
             ArchiveMember = "obj/pc/bar.obj"
             ArchiveMemberLeaf = "bar.obj"
             LibraryInputPath = "obj/pc/bar.obj"
-            ExactSourceEdgeMatchCount = 1
-            BasenameSourceCandidateCount = 0
-            SourceMatchKind = "EXACT_OBJECT_OUTPUT_PATH"
+            ExactSourceEdgeMatchCount = 0
+            BasenameSourceCandidateCount = 1
+            SourceMatchKind = "BASENAME_SOURCE_CANDIDATE"
             CandidateObjectTargets = "obj/pc/bar.obj"
             CandidateSourceInputs = "../pc/bar.cc"
-            MappingStatus = "EXACT_LIBRARY_INPUT_AND_SOURCE_PATH_CANDIDATE"
-            EvidenceBoundary = "Explicit edge candidate only"
+            MappingStatus = "LIBRARY_INPUT_WITH_BASENAME_ONLY_SOURCE_CANDIDATE"
+            EvidenceBoundary = "Basename-only edge candidate"
         },
         [pscustomobject]@{
             ArchiveMember = "obj/audio/baz.obj"
@@ -166,6 +166,8 @@ try {
     Assert-Equal $memberRows.Count 4 "Joined archive-member row count"
     Assert-Equal $sourceSymbolRows.Count 2 "Symbol rows joined to source candidates"
     Assert-Equal $metrics.ExplicitSourceEdgeCandidates 2 "Explicit source-edge candidate count"
+    Assert-Equal $metrics.ExactSourceEdgeCandidates 1 "Exact source-edge candidate count"
+    Assert-Equal $metrics.BasenameOnlySourceCandidates 1 "Basename-only source-edge candidate count"
     Assert-Equal $metrics.SourceCandidatesWithUniqueMapAttribution 1 "Source candidates with map attribution"
     Assert-Equal $metrics.SourceCandidatesWithoutMapSymbolRows 1 "Source candidates without map rows"
     Assert-Equal $metrics.MapAttributedMembersWithoutCapturedSourceEdge 1 "Map-attributed members without source candidates"
@@ -174,7 +176,8 @@ try {
     $foo = $memberRows | Where-Object { $_.ArchiveMember -eq "obj/pc/foo.obj" }
     Assert-Equal $foo.CombinedEvidenceStatus "MAP_SYMBOL_ATTRIBUTION_AND_EXPLICIT_SOURCE_PATH_CANDIDATE" "Joined positive candidate classification"
     $bar = $memberRows | Where-Object { $_.ArchiveMember -eq "obj/pc/bar.obj" }
-    Assert-Equal $bar.CombinedEvidenceStatus "EXPLICIT_SOURCE_PATH_CANDIDATE_NO_MAP_SYMBOL_ROW" "Source candidate without map row"
+    Assert-Equal $bar.CombinedEvidenceStatus "BASENAME_ONLY_SOURCE_CANDIDATE_NO_MAP_SYMBOL_ROW" "Basename-only source candidate without map row"
+    Assert-Equal $bar.SourceCandidateKind "BASENAME_ONLY_SOURCE_CANDIDATE" "Basename-only source candidate classification"
     $baz = $memberRows | Where-Object { $_.ArchiveMember -eq "obj/audio/baz.obj" }
     Assert-Equal $baz.CombinedEvidenceStatus "MAP_SYMBOL_ATTRIBUTION_NO_SOURCE_EDGE_IN_CAPTURED_FRAGMENTS" "Map member without source path"
     $qux = $memberRows | Where-Object { $_.ArchiveMember -eq "obj/video/qux.obj" }
