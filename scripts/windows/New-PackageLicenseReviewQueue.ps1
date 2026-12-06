@@ -189,7 +189,7 @@ foreach ($row in $evidenceRows) {
         throw "Evidence row has no matching dependency inventory package: $($row.Project) $($row.PackageId)"
     }
     if (-not $evidenceByKey.ContainsKey($key)) {
-        $evidenceByKey[$key] = New-Object System.Collections.Generic.List[object]
+        $evidenceByKey[$key] = New-Object -TypeName 'System.Collections.Generic.List[object]'
     }
     if ([string]$row.Sha256 -notmatch "^[0-9A-Fa-f]{64}$") {
         throw "Evidence row has an invalid SHA-256 value: $($row.Project) $($row.Package) $($row.RelativePath)"
