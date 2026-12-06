@@ -17,10 +17,6 @@ permissions:
   pull-requests: read
   statuses: read
 
-concurrency:
-  group: mergeguard-${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number || github.run_id }}
-  cancel-in-progress: false
-
 jobs:
   merge:
     if: github.event_name == 'pull_request' || (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request')
@@ -35,7 +31,8 @@ jobs:
           script: |
             const { owner, repo } = context.repo;
             const repositoryName = `${owner}/${repo}`;
-            const defaultBranch = (await github.rest.repos.get({ owner, repo })).data.default_branch;
+            const { data: repository } = await github.rest.repos.get({ owner, repo });
+            const defaultBranch = repository.default_branch;
 
             let headSha;
             let candidateNumbers = [];
@@ -50,12 +47,17 @@ jobs:
               candidateNumbers = [payloadPr.number];
             } else {
               const workflowRun = context.payload.workflow_run;
-              if (workflowRun.event !== 'pull_request') {
-                core.info(`MergeGuard ignored '${workflowRun.event}' workflow completion.`);
+              const allowedTriggers = [
+                'Slint + Tokio Windows PoC',
+                'LiveKit Windows Audio PoC',
+                'Dependency license inventory'
+              ];
+              if (workflowRun.event !== 'pull_request' || !allowedTriggers.includes(workflowRun.name)) {
+                core.info(`MergeGuard ignored workflow completion '${workflowRun.name}' from event '${workflowRun.event}'.`);
                 return;
               }
               if (workflowRun.conclusion !== 'success') {
-                core.info(`MergeGuard will not merge after workflow '${workflowRun.name}' concluded ${workflowRun.conclusion}.`);
+                core.info(`MergeGuard will not merge after '${workflowRun.name}' concluded ${workflowRun.conclusion}.`);
                 return;
               }
 
@@ -64,7 +66,7 @@ jobs:
                 .filter(pr => pr.head?.sha === headSha)
                 .map(pr => pr.number);
 
-              // Workflow-run payloads normally include associated PRs. Use the API as a fallback.
+              // Use the event payload first, then the paginated commit association API.
               if (!candidateNumbers.length) {
                 const associated = await github.paginate(
                   github.rest.repos.listPullRequestsAssociatedWithCommit,
@@ -87,17 +89,19 @@ jobs:
               { owner, repo, head_sha: headSha, per_page: 100 }
             );
             const prRuns = allRuns.filter(run =>
-              run.event === 'pull_request' && run.head_sha === headSha
+              run.id !== Number(context.runId) &&
+              run.event === 'pull_request' &&
+              run.head_sha === headSha
             );
 
             if (!prRuns.length) {
-              core.info(`No pull_request Actions runs found for ${headSha}. Waiting for CI completion event.`);
+              core.info(`No completed project CI runs are visible yet for ${headSha}.`);
               return;
             }
 
             const pendingRuns = prRuns.filter(run => run.status !== 'completed');
             if (pendingRuns.length) {
-              core.info(`CI is still running for ${headSha}: ${pendingRuns.map(run => run.name).join(', ')}. The next workflow completion will re-check the PR.`);
+              core.info(`CI is still running for ${headSha}: ${pendingRuns.map(run => run.name).join(', ')}. The next CI completion will re-check this PR.`);
               return;
             }
 
@@ -107,9 +111,16 @@ jobs:
               return;
             }
 
-            const checkRuns = await github.paginate(
+            // Exclude this MergeGuard run's own check suite for direct pull_request events.
+            const { data: currentRun } = await github.rest.actions.getWorkflowRun({
+              owner, repo, run_id: Number(context.runId)
+            });
+            const allChecks = await github.paginate(
               github.rest.checks.listForRef,
               { owner, repo, ref: headSha, per_page: 100 }
+            );
+            const checkRuns = allChecks.filter(check =>
+              !currentRun.check_suite_id || check.check_suite?.id !== currentRun.check_suite_id
             );
             const commitStatuses = await github.paginate(
               github.rest.repos.listCommitStatuses,
@@ -117,7 +128,7 @@ jobs:
             );
 
             if (!checkRuns.length) {
-              core.info(`No check runs are published yet for ${headSha}. Waiting for another completion event.`);
+              core.info(`No external check runs are published yet for ${headSha}.`);
               return;
             }
 
@@ -187,7 +198,6 @@ jobs:
                   continue;
                 }
 
-                // GitHub rejects this merge if the PR head changed after the check above.
                 const { data: result } = await bot.rest.pulls.merge({
                   owner,
                   repo,
