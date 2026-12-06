@@ -33,6 +33,7 @@ $lockfileRecords = New-Object System.Collections.Generic.List[object]
 $licenseEvidenceRecords = New-Object System.Collections.Generic.List[object]
 $licenseEvidenceDirectory = Join-Path $OutputDirectory "license-files"
 $nativeBuildRecords = New-Object System.Collections.Generic.List[object]
+$windowsNativeBuildRecords = New-Object System.Collections.Generic.List[object]
 
 function Invoke-CargoLockGeneration {
     param(
@@ -359,6 +360,129 @@ function Get-LicenseInventory {
     }
 }
 
+
+function Get-WindowsTargetNativeInventory {
+    param([pscustomobject]$Target)
+
+    $targetTriple = "x86_64-pc-windows-msvc"
+    $manifestPath = Join-Path $RepoRoot $Target.Manifest
+    $metadataLog = Join-Path $OutputDirectory "$($Target.Name)-windows-target-metadata-stderr.log"
+
+    if (-not (Test-Path -LiteralPath $manifestPath -PathType Leaf)) {
+        throw "Cargo manifest not found for target-filtered inventory: $manifestPath"
+    }
+
+    Push-Location $RepoRoot
+    try {
+        $metadataLines = @(& cargo metadata --manifest-path $manifestPath --all-features --filter-platform $targetTriple --format-version 1 --locked 2> $metadataLog)
+        $metadataExitCode = $LASTEXITCODE
+    }
+    finally {
+        Pop-Location
+    }
+
+    if ($metadataExitCode -ne 0) {
+        $diagnostics = ""
+        if (Test-Path -LiteralPath $metadataLog -PathType Leaf) {
+            $diagnostics = Get-Content -LiteralPath $metadataLog -Raw
+        }
+        throw "Target-filtered cargo metadata failed for '$($Target.Manifest)' with exit code $metadataExitCode. $diagnostics"
+    }
+
+    $metadataJson = $metadataLines -join [Environment]::NewLine
+    $metadata = $metadataJson | ConvertFrom-Json
+    if ($null -eq $metadata.resolve -or $null -eq $metadata.resolve.nodes) {
+        throw "Target-filtered Cargo metadata returned no resolved dependency graph for '$($Target.Manifest)'."
+    }
+
+    $resolvedIds = @{}
+    $resolvedFeaturesById = @{}
+    foreach ($node in $metadata.resolve.nodes) {
+        $nodeId = [string]$node.id
+        $resolvedIds[$nodeId] = $true
+        $resolvedFeaturesById[$nodeId] = @($node.features)
+    }
+    if ($resolvedIds.Count -eq 0) {
+        throw "Target-filtered Cargo metadata resolved zero packages for '$($Target.Manifest)'."
+    }
+
+    $packages = @(
+        $metadata.packages |
+            Where-Object { $resolvedIds.ContainsKey([string]$_.id) } |
+            Sort-Object name, version, id
+    )
+
+    foreach ($package in $packages) {
+        $packageTargets = @($package.targets)
+        $buildScriptTargets = @(
+            $packageTargets |
+                Where-Object { @($_.kind) -contains "custom-build" } |
+                ForEach-Object { [string]$_.name } |
+                Sort-Object -Unique
+        )
+        $nativeCrateTypes = @(
+            $packageTargets |
+                ForEach-Object { $_.crate_types } |
+                Where-Object { $_ -in @("cdylib", "staticlib", "dylib") } |
+                Sort-Object -Unique
+        )
+        $cargoLinks = [string]$package.links
+        $nativeSignals = New-Object System.Collections.Generic.List[string]
+        if (-not [string]::IsNullOrWhiteSpace($cargoLinks)) {
+            [void]$nativeSignals.Add("cargo-links:$cargoLinks")
+        }
+        if ($buildScriptTargets.Count -gt 0) {
+            [void]$nativeSignals.Add("custom-build")
+        }
+        if ($nativeCrateTypes.Count -gt 0) {
+            [void]$nativeSignals.Add("native-crate-type:" + ($nativeCrateTypes -join ","))
+        }
+        if ($nativeSignals.Count -eq 0) {
+            continue
+        }
+
+        $source = [string]$package.source
+        if ([string]::IsNullOrWhiteSpace($source)) {
+            $source = "local/workspace"
+        }
+        $enabledFeatures = @()
+        if ($resolvedFeaturesById.ContainsKey([string]$package.id)) {
+            $enabledFeatures = @($resolvedFeaturesById[[string]$package.id] | Sort-Object -Unique)
+        }
+        $targetSummary = @(
+            $packageTargets |
+                ForEach-Object {
+                    $targetKinds = @($_.kind) -join "+"
+                    $targetCrateTypes = @($_.crate_types) -join "+"
+                    "$([string]$_.name) [$targetKinds; $targetCrateTypes]"
+                }
+        )
+
+        [void]$windowsNativeBuildRecords.Add([pscustomobject]@{
+            Project = $Target.Name
+            TargetTriple = $targetTriple
+            FeatureSelection = "all-features"
+            Package = [string]$package.name
+            Version = [string]$package.version
+            PackageId = [string]$package.id
+            Source = $source
+            CargoLinks = $cargoLinks
+            HasBuildScript = ($buildScriptTargets.Count -gt 0)
+            BuildScriptTargets = ($buildScriptTargets -join "; ")
+            NativeCrateTypes = ($nativeCrateTypes -join "; ")
+            TargetSummary = ($targetSummary -join "; ")
+            EnabledFeatures = ($enabledFeatures -join "; ")
+            Signals = ($nativeSignals -join "; ")
+        })
+    }
+
+    $projectNativeRecords = @($windowsNativeBuildRecords | Where-Object { $_.Project -eq $Target.Name })
+    if ($projectNativeRecords.Count -eq 0) {
+        throw "No native build/link metadata signals were found in the Windows target-filtered graph for '$($Target.Name)'."
+    }
+    Write-Host "[PASS] Target-filtered native inventory for $($Target.Name): $($packages.Count) resolved packages; $($projectNativeRecords.Count) native build/link signal rows."
+}
+
 Get-Command "cargo" -ErrorAction Stop | Out-Null
 & cargo --version
 if ($LASTEXITCODE -ne 0) {
@@ -367,6 +491,7 @@ if ($LASTEXITCODE -ne 0) {
 
 foreach ($target in $targets) {
     Get-LicenseInventory -Target $target
+    Get-WindowsTargetNativeInventory -Target $target
 }
 
 $csvPath = Join-Path $OutputDirectory "dependency-license-inventory.csv"
@@ -400,6 +525,16 @@ else {
     Set-Content -LiteralPath $nativeCsvPath -Value $nativeHeader -Encoding UTF8
 }
 
+$windowsNativeCsvPath = Join-Path $OutputDirectory "windows-x64-msvc-native-build-footprint.csv"
+if ($windowsNativeBuildRecords.Count -gt 0) {
+    $windowsNativeBuildRecords |
+        Sort-Object Project, Package, Version, PackageId |
+        Export-Csv -LiteralPath $windowsNativeCsvPath -NoTypeInformation -Encoding UTF8
+}
+else {
+    throw "No target-filtered Windows native build/link records were generated."
+}
+
 
 $reportPath = Join-Path $OutputDirectory "dependency-license-inventory.md"
 $report = New-Object System.Collections.Generic.List[string]
@@ -413,6 +548,7 @@ if ($LASTEXITCODE -ne 0) {
 $report.Add("- Generated: $generatedAt")
 $report.Add("- Cargo: $cargoVersion")
 $report.Add('- Resolution: `cargo metadata --all-features --locked` for each isolated PoC')
+$report.Add('- Additional Windows graph: `cargo metadata --all-features --filter-platform x86_64-pc-windows-msvc --format-version 1 --locked`')
 $report.Add('- Output directory: ' + $OutputDirectory)
 $report.Add("")
 $report.Add("> This is a machine-generated inventory of Cargo package metadata. It is not a legal opinion, an SPDX expression validation, a license compatibility decision, or a review of bundled native binaries and source license texts.")
@@ -482,6 +618,21 @@ foreach ($target in $targets) {
 }
 $report.Add("")
 
+$report.Add("## Target-filtered Windows x64 MSVC native build/link footprint")
+$report.Add("")
+$report.Add("`windows-x64-msvc-native-build-footprint.csv` contains native build/link signal rows from an additional `cargo metadata --all-features --filter-platform x86_64-pc-windows-msvc --format-version 1 --locked` resolution for each PoC.")
+$report.Add("")
+$report.Add("> Cargo filters the resolved dependency graph for the requested target triple. The metadata packages array still describes package manifests, and package target summaries can contain non-Windows targets. This CSV is a target-filtered dependency-graph signal inventory, not a record of libraries actually linked into the executable or an SBOM of shipped payloads.")
+$report.Add("")
+foreach ($target in $targets) {
+    $projectNativeRecords = @($windowsNativeBuildRecords | Where-Object { $_.Project -eq $target.Name })
+    $withLinks = @($projectNativeRecords | Where-Object { -not [string]::IsNullOrWhiteSpace($_.CargoLinks) })
+    $withBuildScripts = @($projectNativeRecords | Where-Object { $_.HasBuildScript })
+    $withNativeCrateTypes = @($projectNativeRecords | Where-Object { -not [string]::IsNullOrWhiteSpace($_.NativeCrateTypes) })
+    $report.Add("- $($target.Name): $($projectNativeRecords.Count) target-filtered packages with native build/link signals; $($withLinks.Count) declare links; $($withBuildScripts.Count) expose build scripts; $($withNativeCrateTypes.Count) declare native library crate types.")
+}
+$report.Add("")
+
 $report.Add("## Source license and notice file evidence")
 $report.Add("")
 $report.Add("Candidate files matching common package-root names (LICENSE, LICENCE, COPYING, COPYRIGHT, NOTICE and UNLICENSE, including suffixed variants) and existing in-package `license_file` declarations are copied into the `license-files/` artifact directory. `dependency-license-evidence-files.csv` records package identity, source-relative path, evidence origin, file size and SHA-256.")
@@ -516,5 +667,6 @@ Write-Host "CSV inventory: $csvPath"
 Write-Host "License evidence CSV: $evidenceCsvPath"
 Write-Host "License text/notice copies: $licenseEvidenceDirectory"
 Write-Host "Native build footprint CSV: $nativeCsvPath"
+Write-Host "Target-filtered Windows native footprint CSV: $windowsNativeCsvPath"
 Write-Host "Lockfile snapshots: $OutputDirectory"
 Write-Host "Review the report and attached lockfiles; no license compatibility verdict was inferred."
