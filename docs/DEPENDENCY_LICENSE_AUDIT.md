@@ -248,7 +248,7 @@ These counts refer to queue rows, not unique crate names. A crate resolved by bo
 
 **No Cargo license expression was rewritten. All 32 rows remain OPEN.** The 17 explicit option statements are source-provenance findings only, not approval of meowCord's dependency compatibility or an instruction to normalize metadata. The unresolved cases remain open for further package-scope/legal review. Candidate files and recorded hashes remain in the P0.14 artifact; this review did not alter that artifact or either `Cargo.lock`.
 
-**P0.16 result:** complete as a version-specific source-evidence and ambiguity review. No legacy slash value was converted to SPDX `AND` or `OR`. The next task is P0.17: review the 92 P2 standard-SPDX rows that have no captured candidate license/notice files.
+**P0.16 result:** complete as a version-specific source-evidence and ambiguity review. No legacy slash value was converted to SPDX `AND` or `OR`. P0.17 was subsequently completed as a source-provenance survey; all 92 queue rows remain OPEN pending exact package/archive evidence capture. The next task is P0.18: audit native build/link dependencies and bundled native payloads.
 
 
 ## Standard-SPDX packages with no captured evidence (P0.17)
