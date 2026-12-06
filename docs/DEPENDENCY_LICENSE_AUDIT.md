@@ -102,6 +102,26 @@ Statuses are deliberately distinct:
 
 The validator checks spelling and syntax only. It does not match an identifier to the actual package license text, resolve a custom reference, establish evidence completeness, evaluate license compatibility or select a project distribution license. Deprecated identifiers, custom references, slash-separated strings and missing declarations remain human-review items. Passing CI is not legal approval.
 
+## Package-level license source review queue
+
+After the SPDX validator and native build-footprint inventory run, generate a joined review queue:
+
+```powershell
+$outputDirectory = Join-Path $env:TEMP "meowCord-license-inventory"
+pwsh -NoProfile -File scripts/windows/New-PackageLicenseReviewQueue.ps1 -InventoryCsvPath (Join-Path $outputDirectory "dependency-license-inventory.csv") -SpdxValidationCsvPath (Join-Path $outputDirectory "spdx-license-expression-validation.csv") -EvidenceCsvPath (Join-Path $outputDirectory "dependency-license-evidence-files.csv") -NativeBuildFootprintCsvPath (Join-Path $outputDirectory "native-build-footprint.csv") -OutputDirectory $outputDirectory
+pwsh -NoProfile -File scripts/windows/Test-PackageLicenseReviewQueue.ps1
+```
+
+The generator joins inventory and SPDX rows by the composite `Project + PackageId` identity. It checks row counts, duplicate identities, metadata-expression consistency, evidence counts, evidence SHA-256 formatting and package references. It joins captured license/notice paths and hashes and adds any matching Cargo native build/link signals.
+
+The output consists of:
+- `package-license-review-queue.csv`: one row for every package, sorted by review priority, with package metadata, SPDX status, custom references, candidate evidence paths and SHA-256 values, native build signals, recommended manual action and an initial `OPEN` state.
+- `package-license-review-queue.md`: summary counts by priority, category and project.
+
+Priority is triage, not legal risk scoring. P0 covers missing declarations and SPDX metadata errors. P1 covers custom references and slash-separated legacy metadata. P2 covers standard SPDX identifiers for which the collector captured no candidate source file or a declared license_file is missing. P3 covers standard identifiers with candidate files that still need direct text matching. Native build/link packages receive an additional review action regardless of their SPDX priority.
+
+All queue records remain open. Captured candidate files may be incomplete, may not be authoritative and may not include nested notices or bundled native components. The queue does not rewrite Cargo metadata, infer what a slash means, resolve custom Slint terms, evaluate license compatibility or select the Slint licensing route. Human review is mandatory before distribution.
+
 ## Inventory classifications
 
 Statuses are evidence labels, not approval:
