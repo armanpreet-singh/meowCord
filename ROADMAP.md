@@ -1,7 +1,7 @@
 # meowCord Roadmap
 
 **Last reviewed:** 2026-12-06  
-**Current active task:** P0.18, audit native build/link dependencies and bundled native payloads
+**Current active task:** P0.19, verify native archive integrity and create a target-filtered Windows native payload manifest
 **Status:** Working roadmap. Items marked planned are targets, not claims of implementation.
 
 ## Product direction
@@ -49,7 +49,8 @@ The repository currently contains isolated proof-of-concepts, not a complete end
 | P0.15 | Review Slint 1.19.1 custom license references against authoritative upstream terms | Done (source provenance and terms documented; license route unresolved) | The 13 custom-reference queue rows all use `GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0` and have zero captured candidate package evidence files. Official Slint tag `v1.19.1` resolves to `5d235f5fbf237c74d18c1c6af4dd1821fe46acd0`; its workspace manifest and all 13 crate manifests were checked. `docs/DEPENDENCY_LICENSE_AUDIT.md` records the exact versioned license texts, obligations, package paths and unresolved project choice. No distribution license is selected. |
 | P0.16 | Review 32 legacy slash-separated Cargo license expressions | Done (source evidence and ambiguity mapped; no metadata rewritten) | The P0.14 artifact has 32 rows: 14 LiveKit and 18 Slint/Tokio. Version-specific source review found 17 explicit either-at-option statements, 2 ambiguous dual-license statements, 9 cases with license text/metadata but insufficient choice wording, and 4 without package-captured candidate files. All 32 rows remain OPEN and raw Cargo values are unchanged. See `docs/DEPENDENCY_LICENSE_AUDIT.md`. |
 | P0.17 | Review 92 standard-SPDX packages with no captured candidate license/notice files | Done (source-provenance survey; package-evidence capture and queue closure remain open) | Reviewed 92 records across 34 LiveKit and 58 Slint/Tokio rows (79 package/version identities) from merged-main artifact [15981074521](https://github.com/armanpreet-singh/meowCord/actions/runs/47635013786/artifacts/15981074521). The full source map, limitations and row appendix are in `docs/P0-17_STANDARD_SPDX_SOURCE_REVIEW.md`. All 92 rows remain OPEN pending package/archive evidence, paths and SHA-256 hashes. No Cargo metadata or lockfile was changed. |
-| P0.18 | Audit native build/link dependencies and bundled native payloads | Planned | Start with the 167 P0.14 native build/link signals. Trace build scripts, prebuilt/downloaded native assets, transitive notices and package/source provenance. Keep the native footprint inventory separate from package license approval. |
+| P0.18 | Audit native build/link dependencies and bundled native payloads | Done (source/build-path and Windows direct-import audit; complete payload closure remains open) | Reviewed 167 broad all-features/all-target metadata signals (62 LiveKit, 105 Slint/Tokio); traced LiveKit's prebuilt WebRTC ZIP and static link, documented its published SHA-256 versus the build helper's missing checksum enforcement, distinguished the Slint software-renderer PoC from optional Skia, and verified direct PE import artifacts (12 LiveKit, 18 Slint; zero unresolved imports and sibling DLLs). Full details: `docs/P0-18_NATIVE_BUILD_LINK_AUDIT.md`. |
+| P0.19 | Verify native archive integrity and create a target-filtered Windows native payload manifest | Planned | Enforce the pinned WebRTC archive SHA-256 before extraction; add `--filter-platform x86_64-pc-windows-msvc` output distinct from the all-target inventory; capture archive members, static library identity, notices and hashes; keep runtime-loaded dependencies separate from PE imports. |
 
 ### Phase 0 exit criteria
 
