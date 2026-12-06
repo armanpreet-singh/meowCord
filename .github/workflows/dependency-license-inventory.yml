@@ -12,12 +12,16 @@ on:
       - ".cargo/config.toml"
       - "scripts/windows/Export-DependencyLicenseInventory.ps1"
       - "scripts/windows/Validate-DependencyLicenseExpressions.ps1"
+      - "scripts/windows/New-PackageLicenseReviewQueue.ps1"
+      - "scripts/windows/Test-PackageLicenseReviewQueue.ps1"
       - "scripts/windows/data/spdx-license-list-3.29.0.json"
       - "docs/DEPENDENCY_LICENSE_AUDIT.md"
       - ".github/workflows/dependency-license-inventory.yml"
   pull_request:
     paths:
       - "scripts/windows/Validate-DependencyLicenseExpressions.ps1"
+      - "scripts/windows/New-PackageLicenseReviewQueue.ps1"
+      - "scripts/windows/Test-PackageLicenseReviewQueue.ps1"
       - "scripts/windows/data/spdx-license-list-3.29.0.json"
       - "poc/slint-tokio-windows/Cargo.toml"
       - "poc/livekit-windows/Cargo.toml"
@@ -51,6 +55,10 @@ jobs:
           [void][scriptblock]::Create($scriptText)
           $spdxScriptText = Get-Content -LiteralPath scripts/windows/Validate-DependencyLicenseExpressions.ps1 -Raw
           [void][scriptblock]::Create($spdxScriptText)
+          $queueScriptText = Get-Content -LiteralPath scripts/windows/New-PackageLicenseReviewQueue.ps1 -Raw
+          [void][scriptblock]::Create($queueScriptText)
+          $queueTestText = Get-Content -LiteralPath scripts/windows/Test-PackageLicenseReviewQueue.ps1 -Raw
+          [void][scriptblock]::Create($queueTestText)
           $spdxData = Get-Content -LiteralPath scripts/windows/data/spdx-license-list-3.29.0.json -Raw | ConvertFrom-Json
           if ($spdxData.licenseListVersion -ne "3.29.0" -or $spdxData.licenses.Count -lt 700 -or $spdxData.exceptions.Count -lt 80) {
             throw "Pinned SPDX identifier data failed version or completeness checks."
@@ -139,6 +147,16 @@ jobs:
           }
 
           Write-Host "[PASS] Verified $($nativeRecords.Count) Cargo native build/link metadata records."
+
+      - name: Build package license review queue
+        shell: pwsh
+        run: |
+          $outputDirectory = "$env:RUNNER_TEMP/meowCord-license-inventory"
+          ./scripts/windows/New-PackageLicenseReviewQueue.ps1 -InventoryCsvPath (Join-Path $outputDirectory "dependency-license-inventory.csv") -SpdxValidationCsvPath (Join-Path $outputDirectory "spdx-license-expression-validation.csv") -EvidenceCsvPath (Join-Path $outputDirectory "dependency-license-evidence-files.csv") -NativeBuildFootprintCsvPath (Join-Path $outputDirectory "native-build-footprint.csv") -OutputDirectory $outputDirectory
+
+      - name: Test package license review queue
+        shell: pwsh
+        run: ./scripts/windows/Test-PackageLicenseReviewQueue.ps1
 
       - name: Upload inventory and exact lockfile snapshots
         uses: actions/upload-artifact@v4
