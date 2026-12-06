@@ -43,18 +43,17 @@ try {
         " Start         Length     Name                   Class",
         " 0001:00000000 00000020H .text                   CODE",
         " Address         Publics by Value              Rva+Base             Lib:Object",
-        " 0001:00000000   ?foo@@YAXXZ                   0000000140001000     webrtc.lib:obj/modules/example/foo.obj",
-        " 0001:00000010   ?bar@@YAXXZ                   0000000140001010     webrtc.lib(bar.obj)",
+        " 0001:00000000   ?foo@@YAXXZ                   0000000140001000     libwebrtc_sys-0123456789abcdef:obj/modules/example/foo.obj",
+        " 0001:00000010   ?bar@@YAXXZ                   0000000140001010     libwebrtc_sys-0123456789abcdef:bar.obj",
         " Static symbols",
-        " 0001:00000018   ?baz@@YAXXZ                   0000000140001018     webrtc.lib:baz.obj",
-        " 0001:0000001C   ?other@@YAXXZ                  000000014000101C     other.lib:other.obj"
+        " 0001:00000018   ?baz@@YAXXZ                   0000000140001018     libwebrtc_sys-0123456789abcdef:baz.obj",
+        " 0001:0000001C   ?other@@YAXXZ                  000000014000101C     otherlib:other.obj"
     ) | Set-Content -LiteralPath $mapPath -Encoding UTF8
 
     $linkLogPath = Join-Path $tempRoot "linker.log"
     @(
-        "Searching C:\fixture\webrtc.lib:",
-        "  Found ?foo@@YAXXZ",
-        "    Loaded webrtc.lib(obj/modules/example/foo.obj)"
+        "Compiling meowcord-livekit-windows-poc v0.1.0",
+        "Finished `release` profile [optimized] target(s) in 35.52s"
     ) | Set-Content -LiteralPath $linkLogPath -Encoding UTF8
 
     $executablePath = Join-Path $tempRoot "fixture.exe"

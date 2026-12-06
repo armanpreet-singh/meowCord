@@ -111,10 +111,11 @@ $unresolvedRows = New-Object System.Collections.Generic.List[object]
 $matchedByArchivePath = @{}
 $ambiguousLeafNames = @{}
 $mapLines = @(Get-Content -LiteralPath $LinkerMapPath)
-$mapWebRtcLines = @($mapLines | Where-Object { $_ -match '(?i)webrtc\.lib' })
-# MSVC map files normally use Lib:Object with a colon, but accept the
-# parenthesized library-member form as well for toolchain-format tolerance.
-$mapPattern = '(?i)(?<library>[^\s]*webrtc\.lib)\s*(?:\s*:\s*|\s*\(\s*)(?<object>[^)\s]+?\.obj)"?\)?(?=\s|$)'
+# The Rust webrtc-sys build exposes the pinned native archive's COFF objects
+# under LINK's libwebrtc_sys-<crate-hash>:member.obj library label.
+# Keep this exact label family separate from the Rust libwebrtc crate archive.
+$mapWebRtcLines = @($mapLines | Where-Object { $_ -match '(?i)libwebrtc_sys-[0-9a-f]{16}:' })
+$mapPattern = '(?i)(?<library>libwebrtc_sys-[0-9a-f]{16})\s*:\s*(?<object>[^\s]+?\.obj)(?=\s|$)'
 
 for ($lineIndex = 0; $lineIndex -lt $mapLines.Count; $lineIndex++) {
     $mapLine = [string]$mapLines[$lineIndex]
@@ -216,18 +217,13 @@ $ambiguousMembers = @($archiveEvidence | Where-Object { $_.EvidenceStatus -eq "A
 $membersWithoutMapRows = @($archiveEvidence | Where-Object { $_.EvidenceStatus -eq "NO_MAP_SYMBOL_REFERENCE" }).Count
 $unknownMapReferences = @($mapRows | Where-Object { $_.MatchKind -eq "NOT_IN_P020_ARCHIVE_LIST" }).Count
 
-$linkLogLines = @(Get-Content -LiteralPath $LinkerLogPath)
-if ($linkLogLines.Count -eq 0) {
-    throw "The captured MSVC /VERBOSE:LIB log is empty."
+$linkCaptureLines = @(Get-Content -LiteralPath $LinkerLogPath)
+if ($linkCaptureLines.Count -eq 0) {
+    throw "The Cargo/rustc link-capture output log is empty."
 }
-$webrtcLogLines = @($linkLogLines | Where-Object { $_ -match '(?i)webrtc\.lib' })
-if ($webrtcLogLines.Count -eq 0) {
-    throw "The MSVC /VERBOSE:LIB log contains no references to webrtc.lib."
-}
-$loadedWebRtcLogLines = @($webrtcLogLines | Where-Object { $_ -match '(?i)\bLoaded\b' })
 
 $mapSha256 = (Get-FileHash -LiteralPath $LinkerMapPath -Algorithm SHA256).Hash.ToLowerInvariant()
-$linkLogSha256 = (Get-FileHash -LiteralPath $LinkerLogPath -Algorithm SHA256).Hash.ToLowerInvariant()
+$captureLogSha256 = (Get-FileHash -LiteralPath $LinkerLogPath -Algorithm SHA256).Hash.ToLowerInvariant()
 $executableSha256 = (Get-FileHash -LiteralPath $ExecutablePath -Algorithm SHA256).Hash.ToLowerInvariant()
 $mapSizeBytes = [int64](Get-Item -LiteralPath $LinkerMapPath).Length
 
@@ -266,14 +262,13 @@ $infoPath = Join-Path $OutputDirectory "webrtc-linker-map-info.csv"
     LinkerMapSizeBytes = $mapSizeBytes
     LinkerMapSha256 = $mapSha256
     LinkerLogPath = $LinkerLogPath
-    LinkerLogSha256 = $linkLogSha256
+    CargoRustcCaptureLogSha256 = $captureLogSha256
     StaticLibrary = "webrtc.lib"
     StaticLibrarySha256 = $staticLibrarySha256
     ArchiveMemberCount = $archiveMembers.Count
-    MapLinesMentioningWebRtcLibrary = $mapWebRtcLines.Count
+    MapLinesWithWebRtcSysLibrary = $mapWebRtcLines.Count
     MapSymbolReferenceRows = $mapRows.Count
-    WebRtcLibraryLogLines = $webrtcLogLines.Count
-    WebRtcLoadedLogLines = $loadedWebRtcLogLines.Count
+    CargoRustcCaptureLogLines = $linkCaptureLines.Count
 } | Export-Csv -LiteralPath $infoPath -NoTypeInformation -Encoding UTF8
 
 $summaryPath = Join-Path $OutputDirectory "webrtc-linker-map-summary.md"
@@ -284,26 +279,27 @@ $summaryLines = @(
     "- Executable SHA-256: $executableSha256",
     "- Linker map SHA-256: $mapSha256",
     "- Linker map size: $mapSizeBytes bytes",
-    "- Linker verbose log SHA-256: $linkLogSha256",
+    "- Cargo/rustc link-capture output log SHA-256: $captureLogSha256",
     "- WebRTC static library SHA-256: $staticLibrarySha256",
     "- P0.20 archive members: $($archiveMembers.Count)",
-    "- Linker-map lines mentioning webrtc.lib: $($mapWebRtcLines.Count)",
+    "- Linker-map rows attributed to libwebrtc_sys: $($mapWebRtcLines.Count)",
     "- WebRTC library symbol rows in linker map: $($mapRows.Count)",
     "- Archive members with exact-path map symbol references: $exactMatches",
     "- Archive members with unique-basename map symbol references: $basenameMatches",
     "- Archive members with ambiguous basename references: $ambiguousMembers",
     "- Archive members without a map symbol reference: $membersWithoutMapRows",
     "- Map object references not found in the P0.20 listing: $unknownMapReferences",
-    "- Verbose-link log lines mentioning webrtc.lib: $($webrtcLogLines.Count)",
-    "- Verbose-link log lines containing Loaded and webrtc.lib: $($loadedWebRtcLogLines.Count)",
+    "- Cargo/rustc link-capture output lines: $($linkCaptureLines.Count)",
     "",
     "The MSVC /MAP symbol table records the library and object associated with map-exposed public/static symbols. A member with a matching webrtc.lib:object.obj row has positive evidence of symbol contribution to this linked executable.",
     "",
     "The absence of a member from the map symbol tables is not proof that the linker did not extract or process that member. The map is a symbol-attribution record, not a complete object-extraction trace or a complete list of every section contribution.",
     "",
-    "The /VERBOSE:LIB log is retained as corroborating linker search/load evidence. Its raw text is preserved so the exact tool output can be reviewed independently.",
+    "The map's libwebrtc_sys-<crate-hash>:object.obj labels are the MSVC symbol attribution emitted for the native WebRTC sys archive. They are reconciled to the P0.20 native webrtc.lib member inventory by exact normalized path first and unique basename second.",
     "",
-    "Path matches are exact when the map's object path matches a P0.20 archive member path. If the map exposes only a basename, a unique basename match is marked separately and duplicate basenames remain ambiguous.",
+    "The captured Cargo/rustc console output is retained for build provenance, but Cargo/rustc did not forward MSVC /VERBOSE:LIB diagnostics into that stream in the observed CI run. This artifact does not claim that this file is a raw linker verbose trace. The /MAP symbol attribution is the primary final-link evidence.",
+    "",
+    "Path matches are exact when the map's object path matches a P0.20 archive member path. The observed MSVC map exposes basenames; a unique basename match is marked separately and duplicate basenames remain ambiguous.",
     "",
     "This evidence does not identify exact upstream source revisions, source-file hashes, complete source closure, license scope, notice completeness or redistribution approval."
 )
@@ -311,13 +307,13 @@ if ($mapRows.Count -eq 0) {
     if ($mapWebRtcLines.Count -gt 0) {
         $summaryLines += @(
             "",
-            "PARSER REVIEW REQUIRED: The map mentions webrtc.lib but no recognized Lib:Object rows were parsed. The raw map and WebRTC mention extract are retained for format review. Do not treat this as proof that no WebRTC archive members were extracted or processed."
+            "PARSER REVIEW REQUIRED: The map contains libwebrtc_sys labels but no recognized object rows were parsed. The raw map and library-label extract are retained for format review. Do not treat this as proof that no WebRTC archive members were extracted or processed."
         )
     }
     else {
         $summaryLines += @(
             "",
-            "NO MAP ATTRIBUTION OBSERVED: The exporter found no WebRTC Lib:Object symbol rows and no linker-map lines mentioning webrtc.lib. This is a no-observation result, not proof that no WebRTC archive members were extracted or processed. Review the retained raw linker map and /VERBOSE:LIB log before drawing conclusions."
+            "NO MAP ATTRIBUTION OBSERVED: The exporter found no libwebrtc_sys Lib:Object symbol rows. This is a no-observation result, not proof that no WebRTC archive members were extracted or processed. Review the retained raw linker map and Cargo/rustc capture output before drawing conclusions."
         )
     }
 }
@@ -327,7 +323,7 @@ $reviewDirectory = Join-Path $OutputDirectory "review-package"
 $reviewLinkerDirectory = Join-Path $reviewDirectory "linker-map"
 New-Item -ItemType Directory -Path $reviewLinkerDirectory -Force | Out-Null
 Copy-Item -LiteralPath $LinkerMapPath -Destination (Join-Path $reviewLinkerDirectory "meowcord-livekit-windows-poc.map") -Force
-Copy-Item -LiteralPath $LinkerLogPath -Destination (Join-Path $reviewLinkerDirectory "msvc-link-verbose-library.log") -Force
+Copy-Item -LiteralPath $LinkerLogPath -Destination (Join-Path $reviewLinkerDirectory "cargo-rustc-link-capture.log") -Force
 
 foreach ($file in @(
     @{ Source = $mapRowsPath; Name = "webrtc-linker-map-symbol-references.csv" },
@@ -357,7 +353,7 @@ foreach ($file in $reviewFiles) {
 }
 $hashRecords | Export-Csv -LiteralPath $hashManifestPath -NoTypeInformation -Encoding UTF8
 
-Write-Host "[INFO] Linker-map lines mentioning webrtc.lib: $($mapWebRtcLines.Count)."
+Write-Host "[INFO] Linker-map rows attributed to libwebrtc_sys: $($mapWebRtcLines.Count)."
 if ($mapRows.Count -eq 0) {
     Write-Warning "No WebRTC Lib:Object symbol rows were observed; raw map evidence was retained for review."
 }

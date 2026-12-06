@@ -126,13 +126,13 @@ jobs:
       - name: Release link
         run: cargo build --locked --manifest-path poc/livekit-windows/Cargo.toml --target x86_64-pc-windows-msvc --release
 
-      - name: Capture final MSVC linker map and verbose library trace
+      - name: Capture final MSVC linker map
         shell: pwsh
         run: |
           $linkerEvidenceDirectory = Join-Path $env:RUNNER_TEMP "meowCord-webrtc-linker-map"
           New-Item -ItemType Directory -Path $linkerEvidenceDirectory -Force | Out-Null
           $linkerMapPath = Join-Path $linkerEvidenceDirectory "meowcord-livekit-windows-poc.map"
-          $linkerLogPath = Join-Path $linkerEvidenceDirectory "msvc-link-verbose-library.log"
+          $linkerLogPath = Join-Path $linkerEvidenceDirectory "cargo-rustc-link-capture.log"
 
           $cargoArguments = @(
             "rustc",
@@ -141,8 +141,7 @@ jobs:
             "--target", "x86_64-pc-windows-msvc",
             "--release",
             "--",
-            "-C", "link-arg=/MAP:$linkerMapPath",
-            "-C", "link-arg=/VERBOSE:LIB"
+            "-C", "link-arg=/MAP:$linkerMapPath"
           )
           & cargo @cargoArguments 2>&1 | Tee-Object -LiteralPath $linkerLogPath
           $cargoExitCode = $LASTEXITCODE
@@ -155,7 +154,7 @@ jobs:
           if ((Get-Item -LiteralPath $linkerMapPath).Length -eq 0) {
             throw "MSVC created an empty linker map: $linkerMapPath"
           }
-          Write-Host "[PASS] Captured final executable linker map and /VERBOSE:LIB output."
+          Write-Host "[PASS] Captured final executable MSVC linker map and Cargo/rustc console output."
 
       - name: Export and verify executable DLL imports
         shell: pwsh
@@ -305,7 +304,7 @@ jobs:
             throw "Could not find the release executable for '$($binary.name)' in '$releaseDirectory'."
           }
 
-          ./scripts/windows/Export-WebRtcLinkerMapEvidence.ps1 -LinkerMapPath "$env:RUNNER_TEMP/meowCord-webrtc-linker-map/meowcord-livekit-windows-poc.map" -LinkerLogPath "$env:RUNNER_TEMP/meowCord-webrtc-linker-map/msvc-link-verbose-library.log" -ArchiveMembersPath "$env:RUNNER_TEMP/meowCord-webrtc-audit/webrtc-static-library-members.txt" -StaticLibraryInfoPath "$env:RUNNER_TEMP/meowCord-webrtc-audit/webrtc-static-library-info.csv" -ExecutablePath $executablePath -OutputDirectory "$env:RUNNER_TEMP/meowCord-webrtc-audit"
+          ./scripts/windows/Export-WebRtcLinkerMapEvidence.ps1 -LinkerMapPath "$env:RUNNER_TEMP/meowCord-webrtc-linker-map/meowcord-livekit-windows-poc.map" -LinkerLogPath "$env:RUNNER_TEMP/meowCord-webrtc-linker-map/cargo-rustc-link-capture.log" -ArchiveMembersPath "$env:RUNNER_TEMP/meowCord-webrtc-audit/webrtc-static-library-members.txt" -StaticLibraryInfoPath "$env:RUNNER_TEMP/meowCord-webrtc-audit/webrtc-static-library-info.csv" -ExecutablePath $executablePath -OutputDirectory "$env:RUNNER_TEMP/meowCord-webrtc-audit"
 
       - name: Upload compact WebRTC provenance audit
         uses: actions/upload-artifact@v4
