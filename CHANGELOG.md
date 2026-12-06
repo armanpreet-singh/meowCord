@@ -7,6 +7,7 @@ The format is based on Keep a Changelog. No versioned release has been published
 ## [Unreleased]
 
 ### Added
+- Stabilized MergeGuard trigger handling in the current development branch: scope `workflow_run` to the three project CI workflows, always start a visible job, and return successfully for non-PR completions. The merge script continues to require the dedicated `MERGEGUARD_BOT_TOKEN` and successful PR checks.
 - Added pinned SPDX license-expression validation for Cargo dependency metadata. The workflow uses SPDX License List 3.29.0 license and exception identifiers, validates expression grammar and identifier spelling, exports package-level CSV/Markdown results, and fails CI for malformed syntax or unknown identifiers. Custom references, deprecated identifiers, missing declarations and legacy slash-separated strings remain explicitly reviewable and are not treated as license approval.
 - Added a reviewed Windows direct-import baseline at `docs/windows-native-import-baseline.csv`. Slint and LiveKit CI now compare direct DLL names and resolution classes against it, reject missing or unexpected imports, reject non-System32/non-API-set direct imports, and reject sibling DLLs next to the release executables. Baseline changes require deliberate review; this is not a full runtime dependency or OS compatibility guarantee.
 - Added Windows direct-DLL import resolution metadata to the native-binary inventory. Each import is classified as application-local, Windows System32, Windows directory, PATH-resolved, API-set contract or unresolved, with file metadata and hashes where a physical file exists. Windows CI rejects unresolved direct imports in its runner environment; this does not establish full runtime dependency closure or supported-OS compatibility.
@@ -49,7 +50,9 @@ The format is based on Keep a Changelog. No versioned release has been published
 - Updated the LiveKit PoC's missing-environment-variable error path to return typed errors rather than string errors.
 
 ### Validation
-- P0.13 SPDX license-expression validation is implemented on `feature/spdx-expression-validation`. Exact-head Windows dependency-inventory CI is pending; parser smoke tests are part of the script and run before package-row validation.
+- P0.13 SPDX license-expression validation is complete. PR #20 merged as `553f789b5e02e4ca0b98440a02a5ec20d4eab24f`; exact-head dependency inventory [47613428072](https://github.com/armanpreet-singh/meowCord/actions/runs/47613428072) and LiveKit [47613428077](https://github.com/armanpreet-singh/meowCord/actions/runs/47613428077) passed. Post-merge inventory [47614188035](https://github.com/armanpreet-singh/meowCord/actions/runs/47614188035) processed 839 rows: 792 valid, 13 custom-reference, 32 slash-separated, 2 undeclared workspace roots, and zero malformed, unknown or deprecated identifiers. Manual license-text/evidence review remains open.
+
+- MergeGuard event-filter reliability is in progress on `fix/mergeguard-workflow-run-filter` (PR #21): scope the trigger to the three CI workflows and make non-PR completions explicit successful no-ops.
 
 - P0.12 Windows direct-import baseline enforcement is implemented on `feature/windows-native-import-policy`. Exact-head Slint, LiveKit and dependency-inventory CI results are pending.
 
