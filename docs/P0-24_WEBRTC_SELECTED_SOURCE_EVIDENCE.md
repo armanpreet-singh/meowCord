@@ -68,3 +68,8 @@ The exporter adds `webrtc-selected-source-file-evidence.csv` and `webrtc-selecte
 ## 7. Acceptance
 
 P0.24 CI acceptance requires five selected source files, seven symbol rows reconciled to their members, exact Git blob SHA-1 matches against the immutable upstream commit, SHA-256 hashes for all five source files and three root references, valid source header/license-reference classifications, traversal rejection and an updated compact artifact manifest whose file hashes and sizes reconcile.
+
+
+## 8. Verified implementation result
+
+PR [#36](https://github.com/armanpreet-singh/meowCord/pull/36) merged as `aaa6d3c4fdd36b49ebe0f80b6e18be6ba2eb26e7`. Exact-head LiveKit Windows run [47690936619](https://github.com/armanpreet-singh/meowCord/actions/runs/47690936619) passed all 26 workflow steps, including real upstream source retrieval and evidence export. Compact artifact [16005611505](https://github.com/armanpreet-singh/meowCord/actions/runs/47690936619/artifacts/16005611505) contains eight records, five selected source files and three root references. All five source Git blob SHA-1 values matched the immutable commit, and all 30 manifest file sizes and SHA-256 values were independently verified. The records contain file byte sizes and SHA-256 values; the raw upstream source files were not included.
