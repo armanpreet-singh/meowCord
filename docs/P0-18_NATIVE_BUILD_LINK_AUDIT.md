@@ -148,7 +148,7 @@ Both workflow jobs passed Format, Check, Test, Clippy, Release build/link, execu
 
 For both executables, the imported PE dependencies resolved to `WINDOWS_SYSTEM32` or Windows `API_SET_CONTRACT`. There were no direct imports classified as unresolved and no DLL files next to either executable. The Windows system files recorded by the runner had version strings in the `10.0.26100.x` family.
 
-To ensure the older build artifacts still match the current PoC inputs, I compared the Git tree entries at their build commit `d26ed406ce6e3b300f63c970fcf11735eacc4bfe` against current `main`. All **14** tracked files under both PoCs, `.cargo/config.toml`, `scripts/windows/Export-NativeBinaryInventory.ps1` and `docs/windows-native-import-baseline.csv` had identical blob SHAs. Thus the imported executables correspond to the present tracked PoC inputs.
+To ensure the older build artifacts still match the current PoC inputs, I compared the Git tree entries at their build commit `d26ed406ce6e3b300f63c970fcf11735eacc4bfe` against current `main`. The **14 compared tracked paths** (both PoC source trees plus `.cargo/config.toml`, `scripts/windows/Export-NativeBinaryInventory.ps1` and `docs/windows-native-import-baseline.csv`) had identical blob SHAs. Thus the imported executables correspond to the present tracked PoC inputs.
 
 ### Direct PE imports
 
