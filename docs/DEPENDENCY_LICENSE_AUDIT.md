@@ -79,6 +79,29 @@ This baseline is evidence from the configured Windows CI runner, not a promise t
 
 This is direct PE import evidence for the built executable, not a complete runtime dependency graph. It does not resolve transitive DLL dependencies, attribute imported DLLs to Cargo packages, identify static libraries or object files, detect every runtime-loaded library, or determine Windows system-DLL redistribution obligations. Review the executable, local DLL files, native/WebRTC notices and applicable licenses separately.
 
+## SPDX license-expression syntax validation
+
+The dependency inventory workflow validates each Cargo `license` expression against a pinned SPDX identifier index at `scripts/windows/data/spdx-license-list-3.29.0.json`. The index is derived from the official SPDX `license-list-data` repository, tag `v3.29.0`, commit `31ba1a50e5397e00a304dbadc76531740e89ee48`. It includes license IDs and exception IDs with deprecation flags; the index records the source blob hashes so the snapshot can be traced to its published source.
+
+Run the validator after creating the dependency inventory:
+
+```powershell
+pwsh -NoProfile -File scripts/windows/Export-DependencyLicenseInventory.ps1 -OutputDirectory "$env:TEMP/meowCord-license-inventory"
+pwsh -NoProfile -File scripts/windows/Validate-DependencyLicenseExpressions.ps1 -InventoryCsvPath "$env:TEMP/meowCord-license-inventory/dependency-license-inventory.csv" -OutputDirectory "$env:TEMP/meowCord-license-inventory"
+```
+
+The validator writes `spdx-license-expression-validation.csv` and `spdx-license-expression-validation.md`. It checks the SPDX expression operators and grouping, validates standard license and exception identifiers, preserves valid `LicenseRef` / `AdditionRef` syntax as custom references, and records deprecated identifiers. Parser smoke tests cover valid alternatives, grouping, `WITH` exceptions, custom references, malformed expressions, unknown identifiers and slash-separated legacy metadata.
+
+Statuses are deliberately distinct:
+- `VALID`: syntax and standard identifiers match the pinned SPDX list.
+- `VALID_WITH_CUSTOM_REFERENCE`: syntax is valid, but custom reference text still needs package-level review.
+- `DEPRECATED_IDENTIFIER`: listed identifier is deprecated and needs review.
+- `UNKNOWN_IDENTIFIER` or `INVALID_SYNTAX`: strict CI failures.
+- `NON_STANDARD_SEPARATOR`: a slash-separated Cargo metadata value is preserved unchanged for human review; it is not silently converted to an SPDX expression.
+- `NO_LICENSE_DECLARATION`: Cargo metadata contains no expression.
+
+The validator checks spelling and syntax only. It does not match an identifier to the actual package license text, resolve a custom reference, establish evidence completeness, evaluate license compatibility or select a project distribution license. Deprecated identifiers, custom references, slash-separated strings and missing declarations remain human-review items. Passing CI is not legal approval.
+
 ## Inventory classifications
 
 Statuses are evidence labels, not approval:
