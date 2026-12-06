@@ -248,4 +248,13 @@ These counts refer to queue rows, not unique crate names. A crate resolved by bo
 
 **No Cargo license expression was rewritten. All 32 rows remain OPEN.** The 17 explicit option statements are source-provenance findings only, not approval of meowCord's dependency compatibility or an instruction to normalize metadata. The unresolved cases remain open for further package-scope/legal review. Candidate files and recorded hashes remain in the P0.14 artifact; this review did not alter that artifact or either `Cargo.lock`.
 
-**P0.16 result:** complete as a version-specific source-evidence and ambiguity review. No legacy slash value was converted to SPDX `AND` or `OR`. The next task is P0.17: review the 92 P2 standard-SPDX rows that have no captured candidate license/notice files.
+**P0.16 result:** complete as a version-specific source-evidence and ambiguity review. No legacy slash value was converted to SPDX `AND` or `OR`. P0.17 was subsequently completed as a source-provenance survey; all 92 queue rows remain OPEN pending exact package/archive evidence capture. The next task is P0.18: audit native build/link dependencies and bundled native payloads.
+
+
+## Standard-SPDX packages with no captured evidence (P0.17)
+
+P0.17 reviewed all 92 `STANDARD_ID_MISSING_EVIDENCE` records from the merged-main inventory run [47635013786](https://github.com/armanpreet-singh/meowCord/actions/runs/47635013786), artifact [15981074521](https://github.com/armanpreet-singh/meowCord/actions/runs/47635013786/artifacts/15981074521). The rows comprise 34 LiveKit and 58 Slint/Tokio records, covering 79 package/version identities. Versioned upstream source leads, package families, evidence gaps, native-build flags and the full 92-row selection are recorded in [P0.17 Standard-SPDX Package Source Review](P0-17_STANDARD_SPDX_SOURCE_REVIEW.md).
+
+The source review found versioned or version-matched upstream license provenance for several groups, including the LiveKit v0.12.2 workspace, JNI v0.22.4 / jni-sys v0.4.1, Slint v1.19.1 helper crates, pbjson v0.9.0, r-efi v5.3.0 / v6.0.0 and other packages described in the P0.17 report. It also documented limitations that prevent closing a package row: Apple SDK-derived Objective-C bindings, current-branch rather than release-pinned source, repository files excluded from a crate archive, missing libseat license text, unresolved crate provenance, and separately built/downloaded Skia native payloads.
+
+**All 92 P0.17 queue records remain OPEN.** The report is source-provenance research, not the package evidence artifact. Do not mark a row complete until its exact package/archive or correctly scoped upstream source file is captured with path, size and SHA-256, then the queue is regenerated and reviewed. No Cargo expression, lockfile or queue-state change was made.

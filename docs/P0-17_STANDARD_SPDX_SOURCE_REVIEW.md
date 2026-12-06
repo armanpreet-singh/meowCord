@@ -1,0 +1,217 @@
+# P0.17 Standard-SPDX Package Source Review
+
+**Review date:** 2026-12-06  
+**Baseline commit:** `838ed18be82c48b78b5d8bbae959f415e540802d`  
+**Inventory run:** [47635013786](https://github.com/armanpreet-singh/meowCord/actions/runs/47635013786)  
+**Inventory artifact:** [15981074521](https://github.com/armanpreet-singh/meowCord/actions/runs/47635013786/artifacts/15981074521)  
+**Artifact SHA-256:** `9cf8f943aaf66330d67916a597959d8386f74233a27b2846428e61706db1e6be`
+
+## 1. Executive result
+
+P0.17 reviewed the full set of **92** `STANDARD_ID_MISSING_EVIDENCE` queue records: **34** from `livekit-windows` and **58** from `slint-tokio`. They represent **79 distinct package/version identities** because several packages occur in both PoC lockfiles.
+
+Every selected row had `ReviewState=OPEN`, `CandidateEvidenceCount=0`, and no candidate evidence path or hash in the P0.14 inventory artifact. Every row had a syntactically valid standard SPDX expression. This task therefore reviewed the provenance of upstream license declarations and likely source locations. It did not turn an SPDX identifier into proof that the published package archive carries a complete license or notice set.
+
+**Disposition:** source-provenance review complete for all 92 queue records. **All 92 records remain OPEN.** No queue status, Cargo manifest, Cargo lockfile, package metadata or inventory script was changed. A row may only be reconsidered after evidence is captured for the exact registry package/version, path and SHA-256, and the full license/notice scope is checked. No dependency is approved for distribution by this review.
+
+## 2. Method and limits
+
+The review started from the merged-main P0.14 artifact, not an inferred dependency list. Each selected row was matched to its package name, exact locked version, project and declared Cargo expression. Upstream source was then checked where available, prioritizing exact release tags, workspace manifests, package manifests, license texts and versioned docs.rs package pages.
+
+Where an exact release ref was unavailable, the finding is explicitly identified as a current-branch match, package-page lead or incomplete provenance. A current upstream branch is not silently treated as the historical source archive. A workspace-level license is only applied to a member when the relevant manifest uses the workspace metadata. Generated bindings and native packages require additional source and payload inspection.
+
+The inventory collector only copies common license/notice filenames and declared `license_file` paths located inside the resolved Cargo package directory. This review found several reasons why an upstream repository license may not resolve the package-artifact gap: a workspace-only file may not be included in the published crate, the crate manifest may exclude it, a source package may be generated from external SDK material, or the build may fetch native binary payloads separately. See the inventory method in `docs/DEPENDENCY_LICENSE_AUDIT.md`.
+
+## 3. Source findings by package family
+
+### 3.1 LiveKit Rust SDK workspace: 12 records
+
+The 12 records are `device-info 0.1.1`, `libwebrtc 0.4.2`, `livekit 0.12.2`, `livekit-common 0.2.1`, `livekit-data-stream 0.3.1`, `livekit-datatrack 0.3.1`, `livekit-net 0.2.0`, `livekit-protocol 0.10.0`, `livekit-region 0.1.2`, `livekit-rpc 0.4.1`, `livekit-signaling 0.4.0`, and `webrtc-sys-build 0.3.21`. Their queue expressions are all `Apache-2.0`.
+
+The release source is [LiveKit Rust SDK tag livekit/v0.12.2](https://github.com/livekit/rust-sdks/tree/livekit/v0.12.2). Its workspace root manifest declares `workspace.package.license = "Apache-2.0"`, the package family is under that workspace, and the tag contains the root [Apache-2.0 LICENSE](https://github.com/livekit/rust-sdks/blob/livekit/v0.12.2/LICENSE). The exact `device-info 0.1.1` and `libwebrtc 0.4.2` manifests explicitly inherit `license.workspace = true`: [device-info manifest](https://github.com/livekit/rust-sdks/blob/livekit/v0.12.2/device-info/Cargo.toml), [libwebrtc manifest](https://github.com/livekit/rust-sdks/blob/livekit/v0.12.2/libwebrtc/Cargo.toml).
+
+This is a strong upstream workspace-level provenance match, not a copy of the package-level files into the P0.14 artifact. The queue rows remain OPEN pending exact crate archive evidence capture. The presence of `webrtc-sys-build` also does not resolve the separate licensing and redistribution review for WebRTC/native binaries and third-party components.
+
+### 3.2 Objective-C bindings and dispatch crates: 47 records
+
+This family includes the `block2`, `dispatch2`, `dispatch`, `objc-sys`, `objc2`, `objc2-*` and `objc2-encode` package rows listed in the appendix.
+
+The [objc2 framework release workspace](https://github.com/madsmtm/objc2/tree/frameworks-0.3.2) has a [versioned LICENSE.md](https://github.com/madsmtm/objc2/blob/frameworks-0.3.2/LICENSE.md) that distinguishes package groups: `objc2`, `block2`, `objc2-foundation` and `objc2-encode` are stated as MIT; other framework crates are stated as `Zlib OR Apache-2.0 OR MIT`. The workspace manifest [sets the framework default](https://github.com/madsmtm/objc2/blob/frameworks-0.3.2/Cargo.toml), and the exact Slint v1.19.1 helper and framework manifests are in the repository's [v1.19.1 tag](https://github.com/slint-ui/slint/tree/v1.19.1). Slint's published [third-party component inventory](https://docs.slint.dev/latest/docs/cpp/thirdparty/) also lists package/version-specific entries for the 0.2.2 and 0.3.2 framework generations.
+
+Important limitations remain:
+- The framework `0.3.2` source map does not automatically establish the exact contents of every published 0.3.2 crate archive. The `0.2.2` package rows require their own exact package source/archive match; the Slint third-party page is a provenance lead, not a substitute for those files.
+- The inspected `frameworks-0.3.2` branch's `block2` and `dispatch2` manifests showed versions that do not match every locked version in this queue. Those mismatches are not represented as exact release matches.
+- The objc2 license notice says these crates are usually automatically derived from Apple SDKs and expressly raises uncertainty about whether distribution of derived works is permitted under the Xcode license. Locating the objc2 repository license text does not resolve that underlying third-party/SDK rights question.
+- `objc-sys 0.3.5` is documented as part of the objc2 project, but its package-level license files still need exact package capture.
+- `dispatch 0.2.0` is a distinct crate from `dispatch2`. Its [upstream manifest](https://github.com/SSheldon/rust-dispatch/blob/master/Cargo.toml) states MIT; this does not supply the absent package evidence copy.
+
+**Disposition:** all 47 rows remain OPEN. Require per-version package evidence and a separate Apple SDK-derived material review before distribution.
+
+### 3.3 JNI family: 4 records
+
+The queue contains `jni 0.22.4`, `jni-macros 0.22.4` and `jni-sys-macros 0.4.1`, with `jni-sys-macros` appearing in both PoCs. The [jni-rs v0.22.4 workspace manifest](https://github.com/jni-rs/jni-rs/blob/v0.22.4/Cargo.toml) declares `MIT OR Apache-2.0`; the [jni-macros v0.22.4 manifest](https://github.com/jni-rs/jni-rs/blob/v0.22.4/crates/jni-macros/Cargo.toml) carries the same expression. The [jni-sys v0.4.1 manifest](https://github.com/jni-rs/jni-sys/blob/v0.4.1/Cargo.toml) and its `jni-sys-macros` member declare `MIT OR Apache-2.0`; its repository includes [LICENSE-MIT](https://github.com/jni-rs/jni-sys/blob/v0.4.1/LICENSE-MIT), with the paired Apache text in the tagged source.
+
+These are version-matched upstream manifest and license-file leads. Capture the files into the exact registry package evidence and verify the complete notice set before changing any queue row. All four rows remain OPEN.
+
+### 3.4 Protobuf JSON family: 3 records
+
+`pbjson 0.9.0`, `pbjson-build 0.9.0` and `pbjson-types 0.9.0` are members of the [InfluxData pbjson 0.9.0 workspace](https://github.com/influxdata/pbjson/tree/0.9.0). The tagged root manifest declares workspace version 0.9.0 and MIT, and the tag contains the [MIT LICENSE](https://github.com/influxdata/pbjson/blob/0.9.0/LICENSE). This includes a build-script-bearing `pbjson-types` row, so the native/build footprint flag should remain visible independently of its license text.
+
+This provides exact workspace provenance but does not populate the P0.14 package evidence artifact. All three rows remain OPEN.
+
+### 3.5 Android NDK family: 3 records
+
+The rows are `ndk 0.9.0`, `ndk-context 0.1.1` and `ndk-sys 0.6.0+11769913`. Their manifests or package metadata identify `MIT OR Apache-2.0`. The [ndk 0.9.0 package manifest](https://github.com/rust-mobile/ndk/blob/master/ndk/Cargo.toml) matches the locked package version, and the upstream repository contains [LICENSE-MIT](https://github.com/rust-mobile/ndk/blob/master/LICENSE-MIT) and [LICENSE-APACHE](https://github.com/rust-mobile/ndk/blob/master/LICENSE-APACHE). The [ndk-context 0.1.1 manifest](https://github.com/rust-mobile/ndk-context/blob/master/ndk-context/Cargo.toml) also matches the locked version; its repository contains the corresponding MIT and Apache texts. The versioned [ndk-sys 0.6.0+11769913 package page](https://docs.rs/crate/ndk-sys/0.6.0+11769913) is an exact package identity lead.
+
+The NDK and ndk-context GitHub manifests were checked on their current repository branches rather than a verified release tag for every package, so this is not treated as complete source-archive provenance. All three rows remain OPEN until the corresponding crate archive contents and hashes are recorded.
+
+### 3.6 Slint helper crates: 4 records
+
+The rows are `const-field-offset 0.2.1`, `const-field-offset-macro 0.2.1`, `vtable 0.5.1` and `vtable-macro 0.5.1`. Their exact manifests are available in Slint tag [v1.19.1](https://github.com/slint-ui/slint/tree/v1.19.1) and declare `MIT OR Apache-2.0`: [const-field-offset](https://github.com/slint-ui/slint/blob/v1.19.1/helper_crates/const-field-offset/Cargo.toml), [const-field-offset-macro](https://github.com/slint-ui/slint/blob/v1.19.1/helper_crates/const-field-offset/macro/Cargo.toml), [vtable](https://github.com/slint-ui/slint/blob/v1.19.1/helper_crates/vtable/Cargo.toml), and [vtable-macro](https://github.com/slint-ui/slint/blob/v1.19.1/helper_crates/vtable/macro/Cargo.toml). The tag contains [MIT](https://github.com/slint-ui/slint/blob/v1.19.1/LICENSES/MIT.txt) and [Apache-2.0](https://github.com/slint-ui/slint/blob/v1.19.1/LICENSES/Apache-2.0.txt) source texts.
+
+All four exact release-manifest matches are documented; the package artifacts still need their evidence files and hashes. All four rows remain OPEN.
+
+### 3.7 Lyon geometry family: 4 records
+
+The rows are `lyon_algorithms 1.0.22`, `lyon_extra 1.1.0`, `lyon_geom 1.0.20` and `lyon_path 1.0.19`. The upstream manifests currently report those exact package versions and `MIT OR Apache-2.0`: [algorithms](https://github.com/nical/lyon/blob/main/crates/algorithms/Cargo.toml), [extra](https://github.com/nical/lyon/blob/main/crates/extra/Cargo.toml), [geom](https://github.com/nical/lyon/blob/main/crates/geom/Cargo.toml), and [path](https://github.com/nical/lyon/blob/main/crates/path/Cargo.toml). The repository contains [LICENSE-MIT](https://github.com/nical/lyon/blob/main/LICENSE-MIT) and [LICENSE-APACHE](https://github.com/nical/lyon/blob/main/LICENSE-APACHE).
+
+The checked source is the repository's current branch, not a pinned release ref for all four packages. These version matches are therefore leads rather than historical package evidence. All four rows remain OPEN.
+
+### 3.8 r-efi: 3 records
+
+The lockfiles contain `r-efi 5.3.0` once and `r-efi 6.0.0` twice across the two PoCs. The exact [v5.3.0 manifest](https://github.com/r-efi/r-efi/blob/v5.3.0/Cargo.toml) and [v6.0.0 manifest](https://github.com/r-efi/r-efi/blob/v6.0.0/Cargo.toml) declare `MIT OR Apache-2.0 OR LGPL-2.1-or-later`. Their versioned [AUTHORS file for v5.3.0](https://github.com/r-efi/r-efi/blob/v5.3.0/AUTHORS) and [AUTHORS file for v6.0.0](https://github.com/r-efi/r-efi/blob/v6.0.0/AUTHORS) state the triple-license grant and include license text.
+
+Do not reduce this expression to MIT OR Apache-2.0 or ignore LGPL-2.1-or-later. The available source gives recipients three declared alternatives; the project must choose and document its compliance route if this package is distributed. All three queue rows remain OPEN pending package archive evidence and choice/compatibility review.
+
+### 3.9 Other platform and tooling packages: 12 records
+
+- **clipboard-win 5.5.0, BSL-1.0:** the [upstream manifest](https://github.com/DoumanAsh/clipboard-win/blob/master/Cargo.toml) matches version 5.5.0 and sets `include` to Rust sources, Cargo.toml and README only. The repository has a [Boost Software License 1.0 text](https://github.com/DoumanAsh/clipboard-win/blob/master/LICENSE), but that explicit package include list excludes `LICENSE`. This is a concrete reason not to use a repository-root file as proof that the registry package carries the evidence. OPEN.
+- **drm-fourcc 2.2.0, MIT:** the [versioned docs.rs source manifest](https://docs.rs/crate/drm-fourcc/2.2.0/source/Cargo.toml) identifies version 2.2.0, repository and MIT expression. A package-root MIT file and hash were not confirmed in this review. The package has a build-script signal. OPEN.
+- **gl_generator 0.14.0, Apache-2.0:** the [versioned source manifest](https://docs.rs/crate/gl_generator/0.14.0/source/Cargo.toml) and [source header](https://docs.rs/crate/gl_generator/0.14.0/source/src/lib.rs) provide Apache provenance; a complete versioned license-file capture remains outstanding. OPEN.
+- **khronos_api 3.1.0, Apache-2.0:** the [versioned package page](https://docs.rs/crate/khronos_api/3.1.0) identifies the crate as data sourced from Khronos specifications/registry material. It has a build-script signal. Verify source-data notices and redistribution scope, not only the Rust wrapper package. OPEN.
+- **libseat 0.2.4 and libseat-sys 0.2.0, MIT:** the [libseat manifest](https://github.com/PolyMeilex/libseat-rs/blob/master/Cargo.toml) and [libseat-sys manifest](https://github.com/PolyMeilex/libseat-rs/blob/master/libseat-sys/Cargo.toml) match versions and declare MIT. The upstream repository listing and checked root paths did not yield a license text. Both have native build/link signals. Treat the missing text as unresolved, not as an automatic compatibility issue. OPEN.
+- **profiling 1.0.18, MIT OR Apache-2.0:** the [upstream package manifest](https://github.com/aclysma/profiling/blob/master/profiling/Cargo.toml) matches version 1.0.18 and declares the dual-license expression. The repository has [LICENSE-MIT](https://github.com/aclysma/profiling/blob/master/LICENSE-MIT) and [LICENSE-APACHE](https://github.com/aclysma/profiling/blob/master/LICENSE-APACHE). The source branch is not pinned to a verified release tag here. OPEN.
+- **rspolib 0.1.2, MIT:** the exact [docs.rs package page](https://docs.rs/crate/rspolib/0.1.2) confirms the package/version but this review did not establish a reliable upstream repository and license-file source. It has a custom-build signal. OPEN.
+- **skia-bindings 0.157.0 and skia-safe 0.157.0, MIT:** the [skia-bindings package page](https://docs.rs/crate/skia-bindings/0.157.0) and [skia-safe package page](https://docs.rs/crate/skia-safe/0.157.0) establish the exact package identities. The rust-skia repository includes an MIT [LICENSE](https://github.com/rust-skia/rust-skia/blob/master/LICENSE). The bindings build is materially more than the Rust crate: upstream build documentation describes fetching/building Skia and third-party/native inputs, including possible prebuilt binary use. Review the actual binary/native payload provenance, notices and source revisions separately. OPEN.
+- **spirv 0.4.0+sdk-1.4.341.0, Apache-2.0:** the [exact docs.rs page](https://docs.rs/spirv/0.4.0+sdk-1.4.341.0) identifies the version and describes the crate as SPIR-V header definitions. This review did not establish a sufficiently reliable exact source repository/package license file. Do not infer source-material rights only from the crate expression. OPEN.
+- **taffy 0.15.1, MIT:** the [v0.15.1 manifest](https://github.com/DioxusLabs/taffy/blob/v0.15.1/Cargo.toml) matches the package and declares MIT; the matching tag contains its [LICENSE](https://github.com/DioxusLabs/taffy/blob/v0.15.1/LICENSE). OPEN pending evidence artifact capture.
+
+## 4. Resulting risk register
+
+| Risk | Affected records | Required follow-up |
+|---|---:|---|
+| Exact package archive still absent from P0.14 evidence artifact | All 92 | Capture the actual locked registry package's license/notice files, source-relative paths, sizes and SHA-256; regenerate the queue and compare row-by-row. |
+| Apple SDK-derived/generated Objective-C binding terms | 47 Objective-C/dispatch family records | Trace generated files and SDK source provenance; review Xcode terms, redistribution scope, package exceptions and the applicable notice obligations. |
+| Native or external payload closure | `skia-bindings`, `livekit`, `libseat`, `khronos_api`, `drm-fourcc`, `pbjson-types`, `jni`, `jni-macros`, `objc-sys`, `rspolib` build-signalled records | Inspect build scripts, actual downloaded/generated sources and binaries, native transitive dependencies, notices and reproducible source versions. |
+| Additional LGPL choice declared | 3 `r-efi` rows | Preserve the full expression; decide the selected compliance path and validate it against meowCord's eventual distribution model. |
+| Repository/package evidence mismatch or source not located | `clipboard-win`, `libseat`, `rspolib`, `spirv`, and selected older framework packages | Retrieve the exact published crate archive and authoritative rights-holder material; do not substitute an unrelated current branch or third-party summary. |
+
+## 5. Next steps
+
+1. Extend the evidence collector so it can retain an upstream evidence record when the crate archive omits license/notice files. Keep package-archive evidence and upstream repository evidence as distinct evidence origins.
+2. For every selected row, record exact package ID, source, package-relative or upstream-relative path, release/tag/commit, byte count and SHA-256. Require explicit package/workspace membership proof before sharing a workspace license file across packages.
+3. Rebuild the review queue from the source evidence and compare all 92 rows to this audit. Do not infer closure from the SPDX expression or from a repository-level license badge.
+4. Perform the independent native payload and third-party notice review. Keep this separate from the manifest license review.
+
+**P0.17 is complete as a package/version provenance survey and ambiguity triage. The 92 original queue records stay OPEN until steps 1-3 produce and validate the evidence artifact.** The next planned task is P0.18, the native build/link and bundled payload source/notice audit. The root meowCord distribution license and compatibility decision remain unresolved.
+
+## Appendix A. Exact P0.17 queue rows
+
+This table is the complete P0.14 source queue selection, preserving project, package, locked version, raw SPDX expression and native build signal. Repeated project entries are intentionally retained.
+
+| Project | Package | Version | Cargo SPDX | Native signal |
+|---|---|---:|---|---|
+| `livekit-windows` | `block2` | `0.6.2` | `MIT` | No |
+| `livekit-windows` | `device-info` | `0.1.1` | `Apache-2.0` | No |
+| `livekit-windows` | `dispatch2` | `0.3.1` | `Zlib OR Apache-2.0 OR MIT` | No |
+| `livekit-windows` | `jni-sys-macros` | `0.4.1` | `MIT OR Apache-2.0` | No |
+| `livekit-windows` | `libwebrtc` | `0.4.2` | `Apache-2.0` | No |
+| `livekit-windows` | `livekit` | `0.12.2` | `Apache-2.0` | Yes |
+| `livekit-windows` | `livekit-common` | `0.2.1` | `Apache-2.0` | No |
+| `livekit-windows` | `livekit-data-stream` | `0.3.1` | `Apache-2.0` | No |
+| `livekit-windows` | `livekit-datatrack` | `0.3.1` | `Apache-2.0` | No |
+| `livekit-windows` | `livekit-net` | `0.2.0` | `Apache-2.0` | No |
+| `livekit-windows` | `livekit-protocol` | `0.10.0` | `Apache-2.0` | No |
+| `livekit-windows` | `livekit-region` | `0.1.2` | `Apache-2.0` | No |
+| `livekit-windows` | `livekit-rpc` | `0.4.1` | `Apache-2.0` | No |
+| `livekit-windows` | `livekit-signaling` | `0.4.0` | `Apache-2.0` | No |
+| `livekit-windows` | `objc2` | `0.6.5` | `MIT` | Yes |
+| `livekit-windows` | `objc2-cloud-kit` | `0.3.2` | `Zlib OR Apache-2.0 OR MIT` | No |
+| `livekit-windows` | `objc2-core-data` | `0.3.2` | `Zlib OR Apache-2.0 OR MIT` | No |
+| `livekit-windows` | `objc2-core-foundation` | `0.3.2` | `Zlib OR Apache-2.0 OR MIT` | No |
+| `livekit-windows` | `objc2-core-graphics` | `0.3.2` | `Zlib OR Apache-2.0 OR MIT` | No |
+| `livekit-windows` | `objc2-core-image` | `0.3.2` | `Zlib OR Apache-2.0 OR MIT` | No |
+| `livekit-windows` | `objc2-core-location` | `0.3.2` | `Zlib OR Apache-2.0 OR MIT` | No |
+| `livekit-windows` | `objc2-core-text` | `0.3.2` | `Zlib OR Apache-2.0 OR MIT` | No |
+| `livekit-windows` | `objc2-encode` | `4.1.0` | `MIT` | No |
+| `livekit-windows` | `objc2-foundation` | `0.3.2` | `MIT` | No |
+| `livekit-windows` | `objc2-io-surface` | `0.3.2` | `Zlib OR Apache-2.0 OR MIT` | No |
+| `livekit-windows` | `objc2-quartz-core` | `0.3.2` | `Zlib OR Apache-2.0 OR MIT` | No |
+| `livekit-windows` | `objc2-ui-kit` | `0.3.2` | `Zlib OR Apache-2.0 OR MIT` | No |
+| `livekit-windows` | `objc2-user-notifications` | `0.3.2` | `Zlib OR Apache-2.0 OR MIT` | No |
+| `livekit-windows` | `pbjson` | `0.9.0` | `MIT` | No |
+| `livekit-windows` | `pbjson-build` | `0.9.0` | `MIT` | No |
+| `livekit-windows` | `pbjson-types` | `0.9.0` | `MIT` | Yes |
+| `livekit-windows` | `r-efi` | `5.3.0` | `MIT OR Apache-2.0 OR LGPL-2.1-or-later` | No |
+| `livekit-windows` | `r-efi` | `6.0.0` | `MIT OR Apache-2.0 OR LGPL-2.1-or-later` | No |
+| `livekit-windows` | `webrtc-sys-build` | `0.3.21` | `Apache-2.0` | No |
+| `slint-tokio` | `block2` | `0.5.1` | `MIT` | No |
+| `slint-tokio` | `block2` | `0.6.2` | `MIT` | No |
+| `slint-tokio` | `clipboard-win` | `5.5.0` | `BSL-1.0` | No |
+| `slint-tokio` | `const-field-offset` | `0.2.1` | `MIT OR Apache-2.0` | No |
+| `slint-tokio` | `const-field-offset-macro` | `0.2.1` | `MIT OR Apache-2.0` | No |
+| `slint-tokio` | `dispatch` | `0.2.0` | `MIT` | No |
+| `slint-tokio` | `dispatch2` | `0.3.1` | `Zlib OR Apache-2.0 OR MIT` | No |
+| `slint-tokio` | `drm-fourcc` | `2.2.0` | `MIT` | Yes |
+| `slint-tokio` | `gl_generator` | `0.14.0` | `Apache-2.0` | No |
+| `slint-tokio` | `jni` | `0.22.4` | `MIT OR Apache-2.0` | Yes |
+| `slint-tokio` | `jni-macros` | `0.22.4` | `MIT OR Apache-2.0` | Yes |
+| `slint-tokio` | `jni-sys-macros` | `0.4.1` | `MIT OR Apache-2.0` | No |
+| `slint-tokio` | `khronos_api` | `3.1.0` | `Apache-2.0` | Yes |
+| `slint-tokio` | `libseat` | `0.2.4` | `MIT` | Yes |
+| `slint-tokio` | `libseat-sys` | `0.2.0` | `MIT` | Yes |
+| `slint-tokio` | `lyon_algorithms` | `1.0.22` | `MIT OR Apache-2.0` | No |
+| `slint-tokio` | `lyon_extra` | `1.1.0` | `MIT OR Apache-2.0` | No |
+| `slint-tokio` | `lyon_geom` | `1.0.20` | `MIT OR Apache-2.0` | No |
+| `slint-tokio` | `lyon_path` | `1.0.19` | `MIT OR Apache-2.0` | No |
+| `slint-tokio` | `ndk` | `0.9.0` | `MIT OR Apache-2.0` | No |
+| `slint-tokio` | `ndk-context` | `0.1.1` | `MIT OR Apache-2.0` | No |
+| `slint-tokio` | `ndk-sys` | `0.6.0+11769913` | `MIT OR Apache-2.0` | No |
+| `slint-tokio` | `objc-sys` | `0.3.5` | `MIT` | Yes |
+| `slint-tokio` | `objc2` | `0.5.3` | `MIT` | No |
+| `slint-tokio` | `objc2` | `0.6.5` | `MIT` | Yes |
+| `slint-tokio` | `objc2-app-kit` | `0.2.2` | `MIT` | No |
+| `slint-tokio` | `objc2-app-kit` | `0.3.2` | `Zlib OR Apache-2.0 OR MIT` | No |
+| `slint-tokio` | `objc2-cloud-kit` | `0.2.2` | `MIT` | No |
+| `slint-tokio` | `objc2-contacts` | `0.2.2` | `MIT` | No |
+| `slint-tokio` | `objc2-core-data` | `0.2.2` | `MIT` | No |
+| `slint-tokio` | `objc2-core-foundation` | `0.3.2` | `Zlib OR Apache-2.0 OR MIT` | No |
+| `slint-tokio` | `objc2-core-graphics` | `0.3.2` | `Zlib OR Apache-2.0 OR MIT` | No |
+| `slint-tokio` | `objc2-core-image` | `0.2.2` | `MIT` | No |
+| `slint-tokio` | `objc2-core-location` | `0.2.2` | `MIT` | No |
+| `slint-tokio` | `objc2-core-text` | `0.3.2` | `Zlib OR Apache-2.0 OR MIT` | No |
+| `slint-tokio` | `objc2-encode` | `4.1.0` | `MIT` | No |
+| `slint-tokio` | `objc2-foundation` | `0.2.2` | `MIT` | No |
+| `slint-tokio` | `objc2-foundation` | `0.3.2` | `MIT` | No |
+| `slint-tokio` | `objc2-io-surface` | `0.3.2` | `Zlib OR Apache-2.0 OR MIT` | No |
+| `slint-tokio` | `objc2-link-presentation` | `0.2.2` | `MIT` | No |
+| `slint-tokio` | `objc2-metal` | `0.2.2` | `MIT` | No |
+| `slint-tokio` | `objc2-metal` | `0.3.2` | `Zlib OR Apache-2.0 OR MIT` | No |
+| `slint-tokio` | `objc2-quartz-core` | `0.2.2` | `MIT` | No |
+| `slint-tokio` | `objc2-quartz-core` | `0.3.2` | `Zlib OR Apache-2.0 OR MIT` | No |
+| `slint-tokio` | `objc2-symbols` | `0.2.2` | `MIT` | No |
+| `slint-tokio` | `objc2-ui-kit` | `0.2.2` | `MIT` | No |
+| `slint-tokio` | `objc2-ui-kit` | `0.3.2` | `Zlib OR Apache-2.0 OR MIT` | No |
+| `slint-tokio` | `objc2-uniform-type-identifiers` | `0.2.2` | `MIT` | No |
+| `slint-tokio` | `objc2-user-notifications` | `0.2.2` | `MIT` | No |
+| `slint-tokio` | `profiling` | `1.0.18` | `MIT OR Apache-2.0` | No |
+| `slint-tokio` | `r-efi` | `6.0.0` | `MIT OR Apache-2.0 OR LGPL-2.1-or-later` | No |
+| `slint-tokio` | `rspolib` | `0.1.2` | `MIT` | Yes |
+| `slint-tokio` | `skia-bindings` | `0.157.0` | `MIT` | Yes |
+| `slint-tokio` | `skia-safe` | `0.157.0` | `MIT` | No |
+| `slint-tokio` | `spirv` | `0.4.0+sdk-1.4.341.0` | `Apache-2.0` | No |
+| `slint-tokio` | `taffy` | `0.15.1` | `MIT` | No |
+| `slint-tokio` | `vtable` | `0.5.1` | `MIT OR Apache-2.0` | No |
+| `slint-tokio` | `vtable-macro` | `0.5.1` | `MIT OR Apache-2.0` | No |
+
+**Queue-state invariant:** this appendix reproduces the 92 rows as inventoried. All rows remain `OPEN`; the inventory source file was not modified.
