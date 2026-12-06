@@ -308,16 +308,18 @@ $summaryLines = @(
     "This evidence does not identify exact upstream source revisions, source-file hashes, complete source closure, license scope, notice completeness or redistribution approval."
 )
 if ($mapRows.Count -eq 0) {
-    $summaryLines += @(
-        "",
-        "NO MAP ATTRIBUTION OBSERVED: The exporter found no WebRTC Lib:Object symbol rows. This is a no-observation result, not proof that no WebRTC archive members were extracted or processed. Review the retained raw linker map, WebRTC mention extract and /VERBOSE:LIB log before drawing conclusions."
-    )
-}
-elseif ($mapWebRtcLines.Count -gt 0 -and $mapRows.Count -eq 0) {
-    $summaryLines += @(
-        "",
-        "PARSER REVIEW REQUIRED: The map mentions webrtc.lib but no recognized Lib:Object rows were parsed. The raw map and WebRTC mention extract are retained for format review."
-    )
+    if ($mapWebRtcLines.Count -gt 0) {
+        $summaryLines += @(
+            "",
+            "PARSER REVIEW REQUIRED: The map mentions webrtc.lib but no recognized Lib:Object rows were parsed. The raw map and WebRTC mention extract are retained for format review. Do not treat this as proof that no WebRTC archive members were extracted or processed."
+        )
+    }
+    else {
+        $summaryLines += @(
+            "",
+            "NO MAP ATTRIBUTION OBSERVED: The exporter found no WebRTC Lib:Object symbol rows and no linker-map lines mentioning webrtc.lib. This is a no-observation result, not proof that no WebRTC archive members were extracted or processed. Review the retained raw linker map and /VERBOSE:LIB log before drawing conclusions."
+        )
+    }
 }
 Set-Content -LiteralPath $summaryPath -Value $summaryLines -Encoding UTF8
 
