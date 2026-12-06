@@ -78,7 +78,7 @@ function Read-NinjaBuildEntries {
             Variables = $variables
         })
     }
-    return @($entries)
+    return $entries.ToArray()
 }
 function Read-NinjaSettings {
     param([Parameter(Mandatory = $true)][string]$Path,[Parameter(Mandatory = $true)][string]$Scope)
@@ -97,7 +97,7 @@ function Read-NinjaSettings {
             })
         }
     }
-    return @($settings)
+    return $settings.ToArray()
 }
 function Read-GnArgs {
     param([Parameter(Mandatory = $true)][string]$Path)
@@ -115,7 +115,7 @@ function Read-GnArgs {
             })
         }
     }
-    return @($settings)
+    return $settings.ToArray()
 }
 function Get-SingleBuildEntry {
     param([object[]]$Entries,[string]$OutputPath,[string]$Description)

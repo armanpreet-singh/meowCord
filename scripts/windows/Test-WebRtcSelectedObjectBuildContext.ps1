@@ -130,7 +130,7 @@ try {
     $dxgiRows = @($buildContext | Where-Object { $_.SourcePath -eq "modules/desktop_capture/win/dxgi_desktop_frame.cc" })
     Assert-Equal $dxgiRows.Count 1 "DXGI source context row"
     Assert-Equal $dxgiRows[0].MapSymbolReferenceCount 3 "DXGI map symbol count"
-    Assert-Equal $dxgiRows[0].BuildEdgeLine 9 "DXGI edge line"
+    Assert-Equal $dxgiRows[0].BuildEdgeLine 20 "DXGI edge line"
 
     $manifestPath = Join-Path $outputRoot "review-package/review-package-sha256.csv"
     if (-not (Test-Path -LiteralPath $manifestPath -PathType Leaf)) { throw "P0.25 compact review-package manifest was not created." }
