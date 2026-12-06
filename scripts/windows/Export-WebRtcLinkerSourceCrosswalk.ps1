@@ -332,6 +332,18 @@ foreach ($symbol in $linkerSymbolReferences) {
     if ($sourceCount -eq 0 -and $basenameSourceCount -eq 0) {
         continue
     }
+    if ($sourceCount -gt 0 -and $basenameSourceCount -gt 0) {
+        $symbolSourceCandidateKind = "MIXED_EXACT_AND_BASENAME_SOURCE_CANDIDATES"
+    }
+    elseif ($sourceCount -gt 0) {
+        $symbolSourceCandidateKind = "EXACT_SOURCE_PATH_CANDIDATE"
+    }
+    elseif ($basenameSourceCount -gt 0) {
+        $symbolSourceCandidateKind = "BASENAME_ONLY_SOURCE_CANDIDATE"
+    }
+    else {
+        $symbolSourceCandidateKind = "NO_SOURCE_PATH_CANDIDATE"
+    }
     $sourceSymbolOutput.Add([pscustomobject]@{
         MapLineNumber = $symbol.MapLineNumber
         MapAddress = $symbol.MapAddress
@@ -341,7 +353,7 @@ foreach ($symbol in $linkerSymbolReferences) {
         MatchKind = $symbol.MatchKind
         MatchedArchiveMember = $symbol.MatchedArchiveMember
         MappingStatus = $graph.MappingStatus
-        SourceCandidateKind = if ($sourceCount -gt 0 -and $basenameSourceCount -gt 0) { "MIXED_EXACT_AND_BASENAME_SOURCE_CANDIDATES" } elseif ($sourceCount -gt 0) { "EXACT_SOURCE_PATH_CANDIDATE" } elseif ($basenameSourceCount -gt 0) { "BASENAME_ONLY_SOURCE_CANDIDATE" } else { "NO_SOURCE_PATH_CANDIDATE" }
+        SourceCandidateKind = $symbolSourceCandidateKind
         ExactSourceEdgeMatchCount = $sourceCount
         BasenameSourceCandidateCount = $basenameSourceCount
         CandidateObjectTargets = $graph.CandidateObjectTargets
@@ -352,6 +364,9 @@ foreach ($symbol in $linkerSymbolReferences) {
 
 if ($memberOutput.Count -ne $linkerArchiveMembers.Count) {
     throw "Joined member output count ($($memberOutput.Count)) differs from the P0.22 archive-member inventory."
+}
+if (($exactSourceEdgeCandidates + $basenameOnlySourceCandidates + $mixedSourceEdgeCandidates) -ne $sourceCandidateMembers) {
+    throw "Exact, basename-only and mixed source-edge candidate counts do not reconcile."
 }
 if (($sourceCandidatesWithMapAttribution + $sourceCandidatesWithAmbiguousMapReference + $sourceCandidatesWithoutMapRows) -ne $sourceCandidateMembers) {
     throw "Source-edge candidate evidence counts do not reconcile."
@@ -370,7 +385,7 @@ if ($sourceSymbolOutput.Count -gt 0) {
     $sourceSymbolOutput | Export-Csv -LiteralPath $sourceSymbolOutputPath -NoTypeInformation -Encoding UTF8
 }
 else {
-    Set-Content -LiteralPath $sourceSymbolOutputPath -Value '"MapLineNumber","MapAddress","MapSymbol","LibraryReference","MapObjectReference","MatchKind","MatchedArchiveMember","MappingStatus","ExactSourceEdgeMatchCount","BasenameSourceCandidateCount","CandidateObjectTargets","CandidateSourceInputs","EvidenceBoundary"' -Encoding UTF8
+    Set-Content -LiteralPath $sourceSymbolOutputPath -Value '"MapLineNumber","MapAddress","MapSymbol","LibraryReference","MapObjectReference","MatchKind","MatchedArchiveMember","MappingStatus","SourceCandidateKind","ExactSourceEdgeMatchCount","BasenameSourceCandidateCount","CandidateObjectTargets","CandidateSourceInputs","EvidenceBoundary"' -Encoding UTF8
 }
 
 $metricsPath = Join-Path $OutputDirectory "webrtc-linker-map-source-edge-metrics.csv"

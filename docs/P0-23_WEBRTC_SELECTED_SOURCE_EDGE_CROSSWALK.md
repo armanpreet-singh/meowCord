@@ -16,21 +16,21 @@ P0.23 does not expand Ninja rules, compile objects, fetch source files or prove 
 
 The exporter consumes three P0.20-P0.22 review records:
 
-- \`webrtc-static-member-buildgraph-crosswalk.csv\`, with one row for every verified archive member and explicit source-path candidates from \`desktop_capture.ninja\`.
-- \`webrtc-linker-map-archive-members.csv\`, with one row for every archive member and its P0.22 symbol-attribution status.
-- \`webrtc-linker-map-symbol-references.csv\`, with per-symbol MSVC map rows and their exact, unique-basename or ambiguous resolution status.
+- `webrtc-static-member-buildgraph-crosswalk.csv`, with one row for every verified archive member and explicit source-path candidates from `desktop_capture.ninja`.
+- `webrtc-linker-map-archive-members.csv`, with one row for every archive member and its P0.22 symbol-attribution status.
+- `webrtc-linker-map-symbol-references.csv`, with per-symbol MSVC map rows and their exact, unique-basename or ambiguous resolution status.
 
-The exporter requires equal archive-member row counts, unique member paths and a complete path join. It verifies that the sum of per-member uniquely matched symbol references equals the count of symbol rows uniquely mapped to an archive member. Ambiguous symbol rows must not claim one member.
+The exporter requires equal archive-member row counts, unique member paths and a complete path join. P0.21 exact source-edge matches, basename-only source candidates and mixed candidates remain distinct output classifications. It verifies that the sum of per-member uniquely matched symbol references equals the count of symbol rows uniquely mapped to an archive member. Ambiguous symbol rows must not claim one member.
 
 ## 3. Join procedure
 
-\`scripts/windows/Export-WebRtcLinkerSourceCrosswalk.ps1\`:
+`scripts/windows/Export-WebRtcLinkerSourceCrosswalk.ps1`:
 
 1. Validates required CSV fields and unique archive-member path keys.
 2. Joins each P0.21 archive-member row to its P0.22 member evidence by normalized full archive-member path.
 3. Preserves separate classifications for map attribution, ambiguous map basenames, no map symbol row, exact Ninja source-edge candidates, basename-only source candidates and no source edge in the captured fragments.
 4. Exports a 3,156-row member crosswalk and a per-symbol file containing only map rows that resolve to an archive member with a source-path candidate.
-5. Records aggregate metrics and refreshes the compact review-package SHA-256 index after adding the P0.23 outputs.
+5. Records aggregate metrics that separately count exact, basename-only and mixed source-edge candidates, and refreshes the compact review-package SHA-256 index after adding the P0.23 outputs.
 
 Map rows expose object basenames rather than archive-relative paths. A source-edge row is joined only after P0.22 maps the object basename to one unique archive member. Duplicate basenames remain unresolved and are never guessed.
 
@@ -51,11 +51,11 @@ P0.22 reported:
 
 The MSVC map exposed no archive-relative object paths, so there were no exact-path member matches. The unique-basename and ambiguous classifications are retained separately.
 
-The 54 P0.21 explicit \`desktop_capture.ninja\` source-path candidates intersect as follows:
+The 54 P0.21 explicit `desktop_capture.ninja` source-path candidates intersect as follows:
 
 - Five source-edge candidate objects have unique P0.22 map attribution, covering seven symbol rows and five distinct source-path candidates. In this P0.21 artifact all 54 source-path candidates are exact object-output edge matches; the exporter still distinguishes basename-only candidates if a future graph capture contains them.
 - Forty-nine source-edge candidate objects have no map symbol row.
-- The remaining map-attributed objects do not have explicit source edges in the captured \`desktop_capture.ninja\` fragment.
+- The remaining map-attributed objects do not have explicit source edges in the captured `desktop_capture.ninja` fragment.
 
 These counts do not mean the 49 objects were not linked. The map symbol tables are not a complete object-extraction trace.
 
