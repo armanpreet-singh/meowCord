@@ -4,56 +4,51 @@
 **WebRTC release:** webrtc-a545de4  
 **Windows archive:** webrtc-win-x64-release.zip  
 **Static library:** lib/webrtc.lib  
-**Previous evidence:** P0.20 artifact [15991918368](https://github.com/armanpreet-singh/meowCord/actions/runs/47658910862/artifacts/15991918368)
+**Prior P0.20 evidence:** [PR #32 LiveKit workflow run 47666233901](https://github.com/armanpreet-singh/meowCord/actions/runs/47666233901)
 
 ## 1. Objective
 
-Create a reviewable crosswalk between the object member names recorded by Visual Studio lib.exe /nologo /LIST and object targets/compile commands described by the exact Ninja build graphs shipped in the verified WebRTC archive.
+Create a reviewable crosswalk between the COFF archive member names recorded by Visual Studio `lib.exe /nologo /LIST` and the explicit object/source paths declared in the exact Ninja graph fragments shipped in the verified WebRTC archive.
 
-The goal is source-provenance leads for subsequent human review. This does not determine which static-library members were selected by the final application link and does not resolve license obligations.
+The goal is to preserve provenance leads for subsequent human review. This does not determine which static-library members were selected by the final application link and does not resolve license obligations.
 
 ## 2. Inputs and integrity
 
 The exporter consumes:
 
-- The P0.19 native-webrtc-archive-members.csv file manifest.
-- P0.20 webrtc-static-library-info.csv and raw webrtc-static-library-members.txt. The P0.20 exporter validates that the list contains at least one .obj member and records its count.
-- The verified archive files webrtc.ninja, desktop_capture.ninja, args.gn and LICENSE.md.
+- The P0.19 `native-webrtc-archive-members.csv` file manifest.
+- P0.20 `webrtc-static-library-info.csv` and raw `webrtc-static-library-members.txt`. The P0.20 exporter validates that the list contains at least one `.obj` member and records its count.
+- The verified archive files `webrtc.ninja`, `desktop_capture.ninja`, `args.gn` and `LICENSE.md`.
 
-Before querying the graph files, the exporter verifies their byte sizes and SHA-256 values against the P0.19 archive manifest. It also confirms that the P0.20 static-library size and SHA-256 equal the exact lib/webrtc.lib manifest row.
+Before parsing graph edges, the exporter verifies their byte sizes and SHA-256 values against the P0.19 archive manifest. It also confirms that the P0.20 static-library size and SHA-256 equal the exact `lib/webrtc.lib` manifest row, and that the recorded archive-member count matches the parsed listing.
 
 ## 3. Crosswalk procedure
 
-The Windows CI job uses the Ninja executable available on the hosted Windows runner to query both archive-contained graph files without building or modifying the native payload:
+The archive files are not self-contained Ninja build files. They are exported graph fragments: both contain build edges but omit `rule` declarations, including the `alink` rule. Running `ninja -f webrtc.ninja -t targets all` therefore fails before Ninja can answer the query. The exporter does not add guessed rule definitions or try to execute the build.
 
-- ninja -f webrtc.ninja -t targets all
-- ninja -f webrtc.ninja -t commands
-- ninja -f desktop_capture.ninja -t targets all
-- ninja -f desktop_capture.ninja -t commands
+Instead, the PowerShell exporter parses the verified explicit `build` edge records:
 
-It records object-file target paths and compile-command object outputs/source-path candidates. The exporter extracts .obj member names from the validated P0.20 LIB listing and joins them to graph records by case-insensitive object-file leaf name.
+1. It locates the single `obj/webrtc.lib` edge in `webrtc.ninja` and extracts its explicit `.obj` inputs.
+2. It reconciles each `lib.exe /LIST` member path against those object input paths using normalized full relative paths, rather than relying on basename-only matching.
+3. It parses `.obj` output edges from `desktop_capture.ninja` and records source files only when a supported source extension appears as an explicit input on the same edge.
+4. It retains exact path matches, basename-only leads, ambiguous names and missing source-edge rows as distinct statuses.
+5. It exports the raw graph files, the archive-member manifest/listing, object-input inventory, source-edge inventory, crosswalk and SHA-256 index in a compact review artifact.
 
-The CSV classifies each archive member as:
-
-- MATCHED_COMMAND_SOURCE_CANDIDATE
-- MATCHED_WITHOUT_SOURCE_PATH
-- AMBIGUOUS_GRAPH_MATCH
-- NO_BUILD_GRAPH_MATCH
-
-It also emits graph target and compile-command inventories plus a summary with counts. A name-based join deliberately retains ambiguous and unmatched rows rather than forcing a source assignment.
+The PR #32 exact-head LiveKit run [47666233901](https://github.com/armanpreet-singh/meowCord/actions/runs/47666233901) verified the corrected P0.20 `lib.exe /LIST` evidence: 3,156 object member names were parsed and the P0.20 member-count reconciliation passed. That run then exposed the standalone-Ninja query defect described above; the edge parser in the follow-up revision is intended to replace that failing query.
 
 ## 4. Compact review artifact
 
-The workflow separately uploads meowcord-webrtc-provenance-audit, containing the crosswalk, graph outputs, source metadata files, P0.19 manifest, P0.20 static-library listing and metadata, selected notice candidates, and a SHA-256 manifest for the review package. This keeps the review evidence independently retrievable from the larger native payload artifact.
+The workflow separately uploads `meowcord-webrtc-provenance-audit`, containing the crosswalk, graph outputs/raw metadata, P0.19 manifest, P0.20 static-library listing and metadata, selected notice candidates, and a SHA-256 manifest for the review package. This keeps the review evidence independently retrievable from the larger native payload artifact.
 
 ## 5. Evidence boundaries
 
-- Ninja target and command paths are build-graph declarations, not proof that the corresponding object was compiled in this exact build.
-- The crosswalk joins by basename. Identical object names in different graph locations can produce ambiguous matches; unmatched names can reflect generated objects, response files, naming conventions or graph scope.
-- Command-line source paths are candidate inputs only. Their source bytes are not included or hashed here, and a source path does not identify a license by itself.
-- Neither lib.exe /LIST nor this crosswalk proves which archive members survived the final executable link. A linker map or equivalent link trace is a separate evidence requirement.
+- The `obj/webrtc.lib` edge exposes 3,156 explicit object input paths, which are reconciled to the 3,156 names from the static archive listing. This demonstrates path agreement between those two records, not that each object was compiled during the exact application build.
+- `desktop_capture.ninja` contains per-object build edges. A source path appearing as an explicit input is a candidate reference, not proof that the file is the complete source closure or was compiled in the current build.
+- The parser does not expand Ninja variables, rules, response files or implicit dependencies. It does not invoke a compiler, link editor or Ninja build.
+- The crosswalk is not linker-map evidence. Neither `lib.exe /LIST` nor a Ninja build edge proves which archive members survived the final executable link. A linker map or equivalent link trace is a separate requirement.
+- Source files are not fetched or hashed here, so exact upstream source revision and applicable file-level license terms are not established.
 - No native component is approved for redistribution and no package-level license queue row is closed by P0.21.
 
 ## 6. Acceptance
 
-P0.21 CI acceptance requires successful parsing of a non-empty static-member listing and reconciliation with the P0.20 recorded member count, successful Ninja target and command queries for both pinned graphs, a crosswalk row for every parsed archive member, verification of the library and graph input hashes, and upload of the compact evidence artifact.
+P0.21 CI acceptance requires successful parsing of the non-empty static-member listing, reconciliation with P0.20's recorded member count, an exact object-input path match for every listed member in the `obj/webrtc.lib` edge, successful parsing of both verified graph fragments, a crosswalk row for every archive member, integrity verification of the library and graph inputs, and upload of the compact evidence artifact. The exported counts must distinguish explicit source-edge candidates from unmatched or basename-only leads.
