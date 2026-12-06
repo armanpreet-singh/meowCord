@@ -106,14 +106,21 @@ Google hereby grants to you a perpetual, worldwide, non-exclusive patent license
 
     $evidencePath = Join-Path $outputRoot "webrtc-selected-source-file-evidence.csv"
     $evidence = @(Import-Csv -LiteralPath $evidencePath)
+    $sourceRecords = @($evidence | Where-Object { $_.EvidenceType -eq "SELECTED_SOURCE_FILE" })
+    $rootReferenceRecords = @($evidence | Where-Object { $_.EvidenceType -ne "SELECTED_SOURCE_FILE" })
+    $fixtureBlobRecords = @($evidence | Where-Object { $_.GitBlobVerification -eq "FIXTURE_GIT_BLOB_HASH_CALCULATED" })
+    $invalidSha256Records = @($evidence | Where-Object { $_.Sha256 -notmatch "^[0-9a-f]{64}$" })
+    $invalidGitBlobRecords = @($evidence | Where-Object { $_.GitBlobSha1 -notmatch "^[0-9a-f]{40}$" })
     Assert-Equal $evidence.Count 8 "Selected source and root-reference evidence row count"
-    Assert-Equal @($evidence | Where-Object { $_.EvidenceType -eq "SELECTED_SOURCE_FILE" }).Count 5 "Selected source-file count"
-    Assert-Equal @($evidence | Where-Object { $_.EvidenceType -ne "SELECTED_SOURCE_FILE" }).Count 3 "Root legal/attribution reference count"
-    Assert-Equal @($evidence | Where-Object { $_.GitBlobVerification -eq "FIXTURE_GIT_BLOB_HASH_CALCULATED" }).Count 8 "Fixture Git blob calculation count"
-    Assert-Equal @($evidence | Where-Object { $_.Sha256 -notmatch "^[0-9a-f]{64}$" }).Count 0 "SHA-256 output shape"
-    Assert-Equal @($evidence | Where-Object { $_.GitBlobSha1 -notmatch "^[0-9a-f]{40}$" }).Count 0 "Git blob SHA-1 output shape"
+    Assert-Equal $sourceRecords.Count 5 "Selected source-file count"
+    Assert-Equal $rootReferenceRecords.Count 3 "Root legal/attribution reference count"
+    Assert-Equal $fixtureBlobRecords.Count 8 "Fixture Git blob calculation count"
+    Assert-Equal $invalidSha256Records.Count 0 "SHA-256 output shape"
+    Assert-Equal $invalidGitBlobRecords.Count 0 "Git blob SHA-1 output shape"
 
-    $dxgi = $evidence | Where-Object { $_.SourcePath -eq "modules/desktop_capture/win/dxgi_desktop_frame.cc" }
+    $dxgiRecords = @($evidence | Where-Object { $_.SourcePath -eq "modules/desktop_capture/win/dxgi_desktop_frame.cc" })
+    Assert-Equal $dxgiRecords.Count 1 "DXGI desktop frame source row count"
+    $dxgi = $dxgiRecords[0]
     Assert-Equal $dxgi.MapSymbolReferenceCount 3 "Three map symbol rows for DXGI desktop frame source"
     Assert-Equal $dxgi.HeaderClassification "WEBRTC_BSD_STYLE_LICENSE_AND_PATENTS_AUTHORS_REFERENCES" "Source header license classification"
 
@@ -124,10 +131,13 @@ Google hereby grants to you a perpetual, worldwide, non-exclusive patent license
     }
     $manifest = @(Import-Csv -LiteralPath $manifestPath)
     Assert-Equal $manifest.Count 2 "P0.24 fixture manifest file count"
-    Assert-Equal @($manifest | Where-Object { $_.RelativePath -eq "webrtc-selected-source-file-evidence.csv" }).Count 1 "P0.24 fixture CSV manifest row"
-    Assert-Equal @($manifest | Where-Object { $_.RelativePath -eq "webrtc-selected-source-file-evidence-summary.md" }).Count 1 "P0.24 fixture summary manifest row"
+    $csvManifestRows = @($manifest | Where-Object { $_.RelativePath -eq "webrtc-selected-source-file-evidence.csv" })
+    $summaryManifestRows = @($manifest | Where-Object { $_.RelativePath -eq "webrtc-selected-source-file-evidence-summary.md" })
+    Assert-Equal $csvManifestRows.Count 1 "P0.24 fixture CSV manifest row"
+    Assert-Equal $summaryManifestRows.Count 1 "P0.24 fixture summary manifest row"
     foreach ($entry in $manifest) {
-        $filePath = Join-Path $reviewDirectory $entry.RelativePath.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
+        $relativeWindowsPath = ([string]$entry.RelativePath) -replace "/", [string][System.IO.Path]::DirectorySeparatorChar
+        $filePath = Join-Path $reviewDirectory $relativeWindowsPath
         if (-not (Test-Path -LiteralPath $filePath -PathType Leaf)) {
             throw "Manifest path is missing from review package: $($entry.RelativePath)"
         }
