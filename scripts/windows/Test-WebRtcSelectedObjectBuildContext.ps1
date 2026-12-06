@@ -125,7 +125,8 @@ try {
     Assert-Equal $membership.Count 5 "Selected archive membership rows"
     Assert-Equal @($membership | Where-Object { $_.DesktopCaptureExplicitInputOccurrences -eq 1 -and $_.WebRtcExplicitInputOccurrences -eq 1 }).Count 5 "Unique archive-edge memberships"
     Assert-Equal @($buildContext | Where-Object { $_.RuleCommandDefinitionAvailable -eq "False" }).Count 5 "Missing rule command boundary"
-    Assert-Equal [int](($buildContext | Measure-Object -Property MapSymbolReferenceCount -Sum).Sum) 7 "Map symbol row total"
+    $symbolTotal = [int](($buildContext | Measure-Object -Property MapSymbolReferenceCount -Sum).Sum)
+    Assert-Equal $symbolTotal 7 "Map symbol row total"
 
     $dxgiRows = @($buildContext | Where-Object { $_.SourcePath -eq "modules/desktop_capture/win/dxgi_desktop_frame.cc" })
     Assert-Equal $dxgiRows.Count 1 "DXGI source context row"
