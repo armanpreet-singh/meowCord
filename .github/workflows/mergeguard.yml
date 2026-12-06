@@ -2,6 +2,10 @@ name: MergeGuard Auto-Merge
 
 on:
   workflow_run:
+    workflows:
+      - Slint + Tokio Windows PoC
+      - LiveKit Windows Audio PoC
+      - Dependency license inventory
     types: [completed]
 
 permissions:
@@ -17,7 +21,6 @@ concurrency:
 
 jobs:
   merge:
-    if: ${{ github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.name != 'MergeGuard Auto-Merge' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -29,6 +32,12 @@ jobs:
           script: |
             const { owner, repo } = context.repo;
             const eventRun = context.payload.workflow_run;
+
+            if (eventRun.event !== 'pull_request') {
+              core.info(`MergeGuard ignored '${eventRun.event}' completion; only pull_request runs are eligible.`);
+              return;
+            }
+
             const botToken = process.env.MERGEGUARD_BOT_TOKEN;
 
             if (!botToken) {
