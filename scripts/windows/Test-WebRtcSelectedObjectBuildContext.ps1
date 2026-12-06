@@ -47,7 +47,7 @@ function New-SelectedFixture {
         "include_dirs = -I.. -Igen",
         "cflags = /W4 /WX",
         "cflags_cc = /std:c++20 /GR-",
-        "cc_module_name = //modules/desktop_capture$:desktop_capture",
+        'cc_module_name = //modules/desktop_capture$:desktop_capture',
         "label_name = desktop_capture",
         "target_out_dir = obj/modules/desktop_capture",
         "target_output_name = desktop_capture",
