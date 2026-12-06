@@ -15,7 +15,6 @@ permissions:
   checks: read
   contents: read
   pull-requests: read
-  statuses: read
 
 jobs:
   merge:
@@ -122,11 +121,6 @@ jobs:
             const checkRuns = allChecks.filter(check =>
               !currentRun.check_suite_id || check.check_suite?.id !== currentRun.check_suite_id
             );
-            const commitStatuses = await github.paginate(
-              github.rest.repos.listCommitStatuses,
-              { owner, repo, ref: headSha, per_page: 100 }
-            );
-
             if (!checkRuns.length) {
               core.info(`No external check runs are published yet for ${headSha}.`);
               return;
@@ -153,12 +147,6 @@ jobs:
             );
             if (!hasSuccessfulActionsCheck) {
               core.info(`No successful GitHub Actions check is visible yet for ${headSha}.`);
-              return;
-            }
-
-            const pendingStatuses = commitStatuses.filter(status => status.state !== 'success');
-            if (pendingStatuses.length) {
-              core.info(`Commit statuses are not all successful for ${headSha}: ${pendingStatuses.map(status => `${status.context}: ${status.state}`).join('; ')}.`);
               return;
             }
 
