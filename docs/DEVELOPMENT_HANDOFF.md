@@ -2,19 +2,19 @@
 
 **Last reviewed:** 2026-12-06  
 **Current phase:** Phase 0, Windows technical validation  
-**Current task:** P0.20, inventory WebRTC archive license/notice candidates and inspect static-library members  
-**Last completed task:** P0.19, verified WebRTC native archive and Windows target-filtered native inventory  
-**Active PR:** [#31, WebRTC archive notice and static-library evidence](https://github.com/armanpreet-singh/meowCord/pull/31), open and ready for review against `main`  
-**Active branch:** `audit/p0-20-webrtc-native-notices`  
-**Current verified main head:** `ea17300512ca9b01c2ff1902773691a9d252a188`  
+**Current task:** P0.21, correlate WebRTC static archive members with pinned Ninja build graphs  
+**Last completed task:** P0.20, indexed WebRTC archive notice candidates and captured static-library member evidence  
+**Active PR:** P0.21 PR pending creation; branch is prepared for a normal review-ready PR against `main`  
+**Active branch:** `audit/p0-21-webrtc-static-member-provenance`  
+**Current verified main head:** `0580ef43c0686673dc3e74939e5c14b37ff7a502`  
 **P0.14 validation:** PR #22 merged as `618ec71f30e6f1bb67ad76284ec42bc70fb05c5e`; dependency inventory push run [47631035552](https://github.com/armanpreet-singh/meowCord/actions/runs/47631035552) and final-head LiveKit Windows run [47626962359](https://github.com/armanpreet-singh/meowCord/actions/runs/47626962359) passed. Artifact [15977987405](https://github.com/armanpreet-singh/meowCord/actions/runs/47626554409/artifacts/15977987405) contains 839 unique queue rows, all OPEN; priorities P0=2, P1=45, P2=92, P3=700; 111 rows without candidate evidence and 167 native build/link rows.  
 **MergeGuard updates:** PR #24 merged as `c54eec4a7bd3c380f956f297b82b10dabede5d3b`; PR #25 merged as `4cbcf04b971da96f68a2cf3ae4e49052e79e37c3`. MergeGuard run [47630937264](https://github.com/armanpreet-singh/meowCord/actions/runs/47630937264) verified the `FunctionFox-star` identity and merged PR #22 after exact-head checks. The secret value remains private.  
 **P0.15 result:** PR #26 merged as `f7f31fe114d35d897f3b6adb7527a1056de36bac`. The 13 Slint 1.19.1 custom-reference rows were mapped to the exact upstream tag and both custom license texts. No project license option has been selected.  
 **P0.16 result:** 32 legacy slash-separated rows were reviewed: 17 explicit either-at-option statements, 2 ambiguous dual-license statements, 9 cases without a clearly established choice grant, and 4 with no package-captured candidate files. No Cargo metadata was rewritten; all queue rows remain OPEN. PR #27 merged as `838ed18be82c48b78b5d8bbae959f415e540802d`; final-head dependency inventory and LiveKit Windows workflows passed, and post-merge inventory run [47635013786](https://github.com/armanpreet-singh/meowCord/actions/runs/47635013786) passed.  
 **P0.17 result:** reviewed 92 standard-SPDX rows with no package-captured evidence (34 LiveKit, 58 Slint/Tokio; 79 package/version identities). All 92 remain OPEN until exact archive/upstream evidence files are captured with SHA-256 and the queue is regenerated. Source report: `docs/P0-17_STANDARD_SPDX_SOURCE_REVIEW.md`; source artifact [15981074521](https://github.com/armanpreet-singh/meowCord/actions/runs/47635013786/artifacts/15981074521).  
 **P0.18 result:** 167 broad all-features/all-target native footprint signals were audited (62 LiveKit, 105 Slint/Tokio). The LiveKit Windows build statically links a prebuilt WebRTC archive; its exact asset and published SHA-256 are recorded, but the build helper does not enforce that digest. The current Slint PoC selects the software renderer; Skia remains conditional. Windows PE artifacts report 12 LiveKit and 18 Slint direct imports, all System32/API-set, with zero sibling DLLs. These scans do not prove full static/transitive/runtime closure. See `docs/P0-18_NATIVE_BUILD_LINK_AUDIT.md`.  
-**P0.19 result:** PR #30 merged as `ea17300512ca9b01c2ff1902773691a9d252a188`. PR-head LiveKit [47655892298](https://github.com/armanpreet-singh/meowCord/actions/runs/47655892298), dependency inventory [47655892289](https://github.com/armanpreet-singh/meowCord/actions/runs/47655892289), and post-merge LiveKit [47657133345](https://github.com/armanpreet-singh/meowCord/actions/runs/47657133345) passed. All 38,755 extracted WebRTC files matched their P0.19 manifest hashes after build; the target-filtered inventory contains 92 native signal records. Artifact [15991255211](https://github.com/armanpreet-singh/meowCord/actions/runs/47655892298/artifacts/15991255211) records the archive, extracted payload, member manifest and PE import evidence.  
-**Overall status:** Physical Windows GUI/audio acceptance, package/source evidence closure, native notice completeness, static archive object provenance, project-wide license choice and distribution compatibility remain open. P0.20 is in progress.
+**P0.19 result:** PR #30 merged as `ea17300512ca9b01c2ff1902773691a9d252a188`. PR-head LiveKit [47655892298](https://github.com/armanpreet-singh/meowCord/actions/runs/47655892298), dependency inventory [47655892289](https://github.com/armanpreet-singh/meowCord/actions/runs/47655892289), and post-merge LiveKit [47657133345](https://github.com/armanpreet-singh/meowCord/actions/runs/47657133345) passed. All 38,755 extracted WebRTC files matched their P0.19 manifest hashes after build; the target-filtered inventory contains 92 native signal records. Artifact [15991255211](https://github.com/armanpreet-singh/meowCord/actions/runs/47655892298/artifacts/15991255211) records the archive, extracted payload, member manifest and PE import evidence.  **P0.20 result:** PR #31 merged as `0580ef43c0686673dc3e74939e5c14b37ff7a502`. Exact-head LiveKit [47658910862](https://github.com/armanpreet-singh/meowCord/actions/runs/47658910862), dependency inventory [47658910879](https://github.com/armanpreet-singh/meowCord/actions/runs/47658910879), and MergeGuard [47658910848](https://github.com/armanpreet-singh/meowCord/actions/runs/47658910848) passed. The post-build check revalidated 38,755 archive member hashes; the notice collector found 1 candidate; lib/webrtc.lib matched its P0.19 manifest size/hash and dumpbin /LIST succeeded. Artifact [15991918368](https://github.com/armanpreet-singh/meowCord/actions/runs/47658910862/artifacts/15991918368) is 223,970,006 bytes, digest b4d01efa7c003870528c6a79e87fe9fe008f8c0f430d80bbc0c5f60faf4debfc. A single candidate does not establish notice completeness. Post-merge dependency inventory [47660195628](https://github.com/armanpreet-singh/meowCord/actions/runs/47660195628) passed; post-merge LiveKit run [47660195749](https://github.com/armanpreet-singh/meowCord/actions/runs/47660195749) was still running at the last check.  
+**Overall status:** Physical Windows GUI/audio acceptance, package/source evidence closure, native notice completeness, selected-linker-member provenance, project-wide license choice and distribution compatibility remain open. P0.21 is in progress.
 
 ## 1. Repository checkpoint
 
@@ -50,6 +50,7 @@
 - PR #28 merged as `796bb0e955c57aa8d13874bbc7f135cfdab8887d` (P0.17 standard-SPDX package source-provenance survey).
 - PR #29 merged as `778c61a376ae4e5dd7b954fef05f34b087205c69` (P0.18 native build/link and payload source audit).
 - PR #30 merged as `ea17300512ca9b01c2ff1902773691a9d252a188` (P0.19 verified native archive and target-filtered Windows native inventory).
+- PR #31 merged as `0580ef43c0686673dc3e74939e5c14b37ff7a502` (P0.20 WebRTC notice candidate and static-library member evidence).
 - PR #4 final Windows run [47508047432](https://github.com/armanpreet-singh/meowCord/actions/runs/47508047432) passed Format, Check, Test, Clippy and Release link.
 - PR #5 final Windows run [47510454573](https://github.com/armanpreet-singh/meowCord/actions/runs/47510454573) passed Format, Check, Test, Clippy and Release link.
 - PR #6 final Windows run [47511986906](https://github.com/armanpreet-singh/meowCord/actions/runs/47511986906) passed Format, Check, Test, Clippy and Release link.
@@ -66,7 +67,8 @@
 - P0.17 surveyed all 92 standard-SPDX missing-evidence rows against versioned upstream source material. The package evidence artifact still has zero candidate files for these 92 records, so every row remains OPEN.
 - P0.18 traced LiveKit's prebuilt WebRTC archive and static link, separated the selected Slint software renderer from optional Skia, and verified direct PE import artifacts: 12 LiveKit and 18 Slint imports, zero unresolved imports and zero sibling DLLs. The 167 inventory signals remain broad all-target metadata, not a Windows app-native bill of materials.
 - P0.19 is complete for the pinned Windows archive integrity and target-filtered Cargo metadata evidence. PR #30 passed PR-head and post-merge LiveKit CI; see `docs/P0-19_NATIVE_ARCHIVE_INTEGRITY.md`.
-- P0.20 is underway on `audit/p0-20-webrtc-native-notices`: copy archive candidate notices/third-party attribution files with path, size and SHA-256, and inspect the `lib/webrtc.lib` member list with the Visual Studio toolchain. Physical Windows acceptance under P0.2/P0.3 still blocks P0.4; project-wide license selection, complete native notice mapping and dependency/native-component compatibility review still block distribution.
+- P0.20 is complete as automated evidence collection. The exact WebRTC archive yielded one filename/directory-based notice candidate, the static library was hash-reconciled, and dumpbin /LIST output was captured. This is not notice completeness or legal approval; see `docs/P0-20_WEBRTC_NATIVE_NOTICE_AUDIT.md`.
+- P0.21 is underway on `audit/p0-21-webrtc-static-member-provenance`: correlate static archive member names to object targets and compile-command source-path candidates from the pinned Ninja graphs, and upload a compact SHA-256-indexed review package. This is heuristic provenance evidence only. Physical Windows acceptance under P0.2/P0.3 still blocks P0.4; project-wide license selection, complete native notice mapping and dependency/native-component compatibility review still block distribution.
 - The original `README.md` and `GPT_new-session.txt` remain preserved.
 - The repository still contains isolated PoCs, not a complete production desktop application, production Cargo workspace or backend.
 
@@ -416,13 +418,13 @@ Windows CI proves source formatting, compilation, tests, lint and release linkin
 
 ## 12. Exact next actions
 
-1. Complete P0.17: locate authoritative, version-matched license/notice sources for the 92 standard-SPDX queue rows with zero candidate evidence; record paths, hashes and package scope, and leave unresolved rows OPEN.
-2. Review the two repository-owned PoC root packages with missing license declarations and decide whether to add a project license file or keep the PoCs explicitly unlicensed during technical validation.
-3. Inspect the 167 native build/link signal packages against actual Windows build outputs and upstream third-party notices; Cargo metadata signals alone do not prove redistribution.
-4. Obtain and record the project owner's Slint license-route decision. P0.15 identified available terms but did not select GPLv3, royalty-free or a paid commercial plan.
-5. Record physical Slint acceptance on Windows: OS build, checked-out commit, launch/render result, responsiveness, completion, cancel/restart and close-during-work observations.
-6. Complete physical LiveKit acceptance: actual device enumeration, two-client bidirectional audio, mute behavior, disconnect/reconnect and resource cleanup. Never include LiveKit tokens or API secrets in notes.
-7. Start P0.4 only after P0.2 and P0.3 manual acceptance gates pass; keep production Phase 1 blocked until Phase 0 is accepted.
+1. Complete P0.21 on the active branch. Validate both archive-contained Ninja graphs, generate the static-member crosswalk and inspect the exact-head CI artifact.
+2. Review unique, ambiguous, target-only and unmatched member records separately. Treat source paths as leads until exact upstream source revisions and source-file hashes are established.
+3. Define a follow-on link-trace task using an MSVC linker map or equivalent evidence to distinguish all archive members from the members actually selected into the executable.
+4. Continue the package-level dependency license queue review. Keep unresolved rows OPEN and do not infer SPDX AND/OR choices from slash-separated metadata.
+5. Obtain and record the project owner's Slint license-route decision. P0.15 identified available terms but did not select GPLv3, royalty-free or a paid commercial plan.
+6. Complete physical Windows acceptance: Slint rendering/responsiveness/lifecycle; actual microphone and speaker enumeration; audible two-client bidirectional audio; mute behavior; disconnect/reconnect and resource cleanup.
+7. Start P0.4 only after the P0.2 and P0.3 manual acceptance gates pass. Keep production Phase 1 and binary distribution blocked until all Phase 0 and licensing exit criteria are met.
 
 ## 13. GitHub workflow
 
