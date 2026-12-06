@@ -4,8 +4,9 @@
 **Current phase:** Phase 0, Windows technical validation  
 **Current task:** P0.22, capture MSVC linker-map evidence for WebRTC archive members in the LiveKit executable  
 **Last completed task:** P0.21, reconcile all 3,156 WebRTC archive members against the pinned Ninja archive edge and publish the verified provenance artifact  
-**Active PR:** P0.22 WebRTC linker-map evidence; branch `audit/p0-22-webrtc-linker-map` (PR will be recorded after creation)  
+**Active PR:** [#33, WebRTC final-link linker-map evidence](https://github.com/armanpreet-singh/meowCord/pull/33), open and ready for review against `main`  
 **Active branch:** `audit/p0-22-webrtc-linker-map`  
+**Latest task commit:** `8bcfb6a36127631c86ba12c1e43582ef745e7314`  
 **Current verified main head:** `e952a4a2af40e66fa96970fa8edcb1872847cec4`  
 **P0.14 validation:** PR #22 merged as `618ec71f30e6f1bb67ad76284ec42bc70fb05c5e`; dependency inventory push run [47631035552](https://github.com/armanpreet-singh/meowCord/actions/runs/47631035552) and final-head LiveKit Windows run [47626962359](https://github.com/armanpreet-singh/meowCord/actions/runs/47626962359) passed. Artifact [15977987405](https://github.com/armanpreet-singh/meowCord/actions/runs/47626554409/artifacts/15977987405) contains 839 unique queue rows, all OPEN; priorities P0=2, P1=45, P2=92, P3=700; 111 rows without candidate evidence and 167 native build/link rows.  
 **MergeGuard updates:** PR #24 merged as `c54eec4a7bd3c380f956f297b82b10dabede5d3b`; PR #25 merged as `4cbcf04b971da96f68a2cf3ae4e49052e79e37c3`. MergeGuard run [47630937264](https://github.com/armanpreet-singh/meowCord/actions/runs/47630937264) verified the `FunctionFox-star` identity and merged PR #22 after exact-head checks. The secret value remains private.  

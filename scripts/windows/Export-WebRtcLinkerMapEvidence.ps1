@@ -214,7 +214,13 @@ $membersWithoutMapRows = @($archiveEvidence | Where-Object { $_.EvidenceStatus -
 $unknownMapReferences = @($mapRows | Where-Object { $_.MatchKind -eq "NOT_IN_P020_ARCHIVE_LIST" }).Count
 
 $linkLogLines = @(Get-Content -LiteralPath $LinkerLogPath)
+if ($linkLogLines.Count -eq 0) {
+    throw "The captured MSVC /VERBOSE:LIB log is empty."
+}
 $webrtcLogLines = @($linkLogLines | Where-Object { $_ -match '(?i)webrtc\.lib' })
+if ($webrtcLogLines.Count -eq 0) {
+    throw "The MSVC /VERBOSE:LIB log contains no references to webrtc.lib."
+}
 $loadedWebRtcLogLines = @($webrtcLogLines | Where-Object { $_ -match '(?i)\bLoaded\b' })
 
 $mapSha256 = (Get-FileHash -LiteralPath $LinkerMapPath -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -228,7 +234,13 @@ $mapRows | Export-Csv -LiteralPath $mapRowsPath -NoTypeInformation -Encoding UTF
 $archiveEvidencePath = Join-Path $OutputDirectory "webrtc-linker-map-archive-members.csv"
 $archiveEvidence | Export-Csv -LiteralPath $archiveEvidencePath -NoTypeInformation -Encoding UTF8
 $unresolvedPath = Join-Path $OutputDirectory "webrtc-linker-map-unresolved-references.csv"
-$unresolvedRows | Export-Csv -LiteralPath $unresolvedPath -NoTypeInformation -Encoding UTF8
+if ($unresolvedRows.Count -gt 0) {
+    $unresolvedRows | Export-Csv -LiteralPath $unresolvedPath -NoTypeInformation -Encoding UTF8
+}
+else {
+    $emptyCsvHeader = '"MapLineNumber","MapAddress","MapSymbol","LibraryReference","MapObjectReference","ObjectLeaf","MatchKind","MatchedArchiveMember","RawMapLine"'
+    Set-Content -LiteralPath $unresolvedPath -Value $emptyCsvHeader -Encoding UTF8
+}
 
 $infoPath = Join-Path $OutputDirectory "webrtc-linker-map-info.csv"
 [pscustomobject]@{
