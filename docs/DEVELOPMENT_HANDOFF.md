@@ -19,7 +19,7 @@
 
 - Repository: https://github.com/armanpreet-singh/meowCord
 - Default branch: `main`
-- Current verified `main` head: `838ed18be82c48b78b5d8bbae959f415e540802d`.
+- Current verified `main` head: `796bb0e955c57aa8d13874bbc7f135cfdab8887d`.
 - PR #1 merged as `00a9f7db4f61fef09884c81eb2ede4d0fba119b4`.
 - PR #2 merged as `73e030cd0541f0622d1c03307a81a37f85afd167`.
 - PR #3 merged as `e51d328882af5a0ad1e42d4f35aa0c37ddcd662c`.
@@ -55,13 +55,13 @@
 - PR #9 final Windows run [47520171582](https://github.com/armanpreet-singh/meowCord/actions/runs/47520171582) passed Format, Check, Test, the executable smoke build, all 12 process-level preflight cases, Clippy and Release link.
 - PR #10 final PR-head Slint Windows run [47522851548](https://github.com/armanpreet-singh/meowCord/actions/runs/47522851548) passed Format, Check, Test (6 tests), Clippy and Release build.
 - PR #10 final PR-head LiveKit Windows run [47522851528](https://github.com/armanpreet-singh/meowCord/actions/runs/47522851528) passed Format, Check, Test, debug executable build, all 12 process-level environment smoke cases, Clippy and Release link.
-- Current development branch: `docs/p0-17-standard-spdx-source-audit`, created from main commit `838ed18be82c48b78b5d8bbae959f415e540802d`.
+- Current development branch: `docs/p0-18-native-payload-audit`, created from main commit `796bb0e955c57aa8d13874bbc7f135cfdab8887d`.
 - P0.14 queue implementation and Windows CI validation are complete. PR #22 merged; dependency inventory push run [47631035552](https://github.com/armanpreet-singh/meowCord/actions/runs/47631035552) passed all steps and uploaded the merged-main queue artifact.
 - PR #24 and PR #25 are merged. MergeGuard run [47630937264](https://github.com/armanpreet-singh/meowCord/actions/runs/47630937264) passed, verified as `FunctionFox-star` in the job log, and merged PR #22 after exact-head checks.
 - P0.15 records authoritative upstream v1.19.1 license references for all 13 Slint custom-reference packages; PR #26 is merged as `f7f31fe114d35d897f3b6adb7527a1056de36bac`.
 - P0.16 mapped all 32 legacy slash-separated rows to source evidence and ambiguity categories. No Cargo metadata changed; all 32 queue rows remain OPEN.
 - P0.17 surveyed all 92 standard-SPDX missing-evidence rows against versioned upstream source material. The package evidence artifact still has zero candidate files for these 92 records, so every row remains OPEN.
-- P0.18 traced the two Windows PoC native build paths and direct PE imports; 167 all-target metadata signals remain a broad inventory, not an app-native bill of materials.
+- P0.18 traced LiveKit's prebuilt WebRTC archive and static link, separated the selected Slint software renderer from optional Skia, and verified direct PE import artifacts: 12 LiveKit and 18 Slint imports, zero unresolved imports and zero sibling DLLs. The 167 inventory signals remain broad all-target metadata, not a Windows app-native bill of materials.
 - P0.17 is the next source-evidence task: review 92 standard-SPDX rows with no captured candidate license/notice files. Physical Windows acceptance under P0.2/P0.3 still blocks P0.4; the root project license choice and complete dependency/native-component compatibility review still block distribution.
 - The original `README.md` and `GPT_new-session.txt` remain preserved.
 - The repository still contains isolated PoCs, not a complete production desktop application, production Cargo workspace or backend.
