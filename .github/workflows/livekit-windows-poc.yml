@@ -16,7 +16,10 @@ on:
       - "scripts/windows/Export-WebRtcStaticArchiveProvenance.ps1"
       - "scripts/windows/Export-WebRtcLinkerMapEvidence.ps1"
       - "scripts/windows/Test-WebRtcLinkerMapEvidence.ps1"
+      - "scripts/windows/Export-WebRtcLinkerSourceCrosswalk.ps1"
+      - "scripts/windows/Test-WebRtcLinkerSourceCrosswalk.ps1"
       - "docs/P0-22_WEBRTC_LINKER_MAP_AUDIT.md"
+      - "docs/P0-23_WEBRTC_SELECTED_SOURCE_EDGE_CROSSWALK.md"
       - "docs/windows-native-import-baseline.csv"
   pull_request:
     paths:
@@ -28,6 +31,10 @@ on:
       - "scripts/windows/Invoke-Phase0Acceptance.ps1"
       - ".cargo/config.toml"
       - ".github/workflows/livekit-windows-poc.yml"
+      - "scripts/windows/Export-WebRtcLinkerSourceCrosswalk.ps1"
+      - "scripts/windows/Test-WebRtcLinkerSourceCrosswalk.ps1"
+      - "docs/P0-22_WEBRTC_LINKER_MAP_AUDIT.md"
+      - "docs/P0-23_WEBRTC_SELECTED_SOURCE_EDGE_CROSSWALK.md"
       - "docs/DEVELOPMENT_HANDOFF.md"
       - "ROADMAP.md"
       - "CHANGELOG.md"
@@ -68,11 +75,20 @@ jobs:
           [void][scriptblock]::Create($webrtcLinkerMapScriptText)
           $webrtcLinkerMapTestText = Get-Content -LiteralPath scripts/windows/Test-WebRtcLinkerMapEvidence.ps1 -Raw
           [void][scriptblock]::Create($webrtcLinkerMapTestText)
+          $webrtcLinkerSourceCrosswalkText = Get-Content -LiteralPath scripts/windows/Export-WebRtcLinkerSourceCrosswalk.ps1 -Raw
+          [void][scriptblock]::Create($webrtcLinkerSourceCrosswalkText)
+          $webrtcLinkerSourceCrosswalkTestText = Get-Content -LiteralPath scripts/windows/Test-WebRtcLinkerSourceCrosswalk.ps1 -Raw
+          [void][scriptblock]::Create($webrtcLinkerSourceCrosswalkTestText)
 
       - name: Test WebRTC linker-map evidence parser
         shell: pwsh
         run: |
           ./scripts/windows/Test-WebRtcLinkerMapEvidence.ps1
+
+      - name: Test WebRTC linker-source crosswalk
+        shell: pwsh
+        run: |
+          ./scripts/windows/Test-WebRtcLinkerSourceCrosswalk.ps1
 
       - name: Verify and extract pinned WebRTC archive
         shell: pwsh
@@ -305,6 +321,11 @@ jobs:
           }
 
           ./scripts/windows/Export-WebRtcLinkerMapEvidence.ps1 -LinkerMapPath "$env:RUNNER_TEMP/meowCord-webrtc-linker-map/meowcord-livekit-windows-poc.map" -LinkerLogPath "$env:RUNNER_TEMP/meowCord-webrtc-linker-map/cargo-rustc-link-capture.log" -ArchiveMembersPath "$env:RUNNER_TEMP/meowCord-webrtc-audit/webrtc-static-library-members.txt" -StaticLibraryInfoPath "$env:RUNNER_TEMP/meowCord-webrtc-audit/webrtc-static-library-info.csv" -ExecutablePath $executablePath -OutputDirectory "$env:RUNNER_TEMP/meowCord-webrtc-audit"
+
+      - name: Crosswalk linker-map objects to Ninja source-path candidates
+        shell: pwsh
+        run: |
+          ./scripts/windows/Export-WebRtcLinkerSourceCrosswalk.ps1 -StaticMemberCrosswalkPath "$env:RUNNER_TEMP/meowCord-webrtc-audit/webrtc-static-member-buildgraph-crosswalk.csv" -LinkerArchiveMembersPath "$env:RUNNER_TEMP/meowCord-webrtc-audit/webrtc-linker-map-archive-members.csv" -LinkerSymbolReferencesPath "$env:RUNNER_TEMP/meowCord-webrtc-audit/webrtc-linker-map-symbol-references.csv" -OutputDirectory "$env:RUNNER_TEMP/meowCord-webrtc-audit"
 
       - name: Upload compact WebRTC provenance audit
         uses: actions/upload-artifact@v4
