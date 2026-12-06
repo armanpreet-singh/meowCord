@@ -1,7 +1,7 @@
 # meowCord Roadmap
 
 **Last reviewed:** 2026-12-06  
-**Current active task:** P0.17, review 92 standard-SPDX packages with no captured candidate license/notice files
+**Current active task:** P0.18, audit native build/link dependencies and bundled native payloads
 **Status:** Working roadmap. Items marked planned are targets, not claims of implementation.
 
 ## Product direction
