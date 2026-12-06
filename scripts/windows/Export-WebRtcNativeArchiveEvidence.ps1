@@ -142,7 +142,11 @@ if ([int64]$libraryInfo.Length -ne [int64]$libraryManifestRow[0].MemberSizeBytes
     throw "lib/webrtc.lib size or SHA-256 differs from the verified archive member manifest."
 }
 
-$dumpbinPath = (Get-Command "dumpbin.exe" -ErrorAction SilentlyContinue).Source
+$dumpbinCommand = Get-Command "dumpbin.exe" -ErrorAction SilentlyContinue
+$dumpbinPath = $null
+if ($null -ne $dumpbinCommand) {
+    $dumpbinPath = $dumpbinCommand.Source
+}
 if ([string]::IsNullOrWhiteSpace($dumpbinPath)) {
     $programFilesX86 = [Environment]::GetFolderPath("ProgramFilesX86")
     $vswherePath = Join-Path $programFilesX86 "Microsoft Visual Studio/Installer/vswhere.exe"
