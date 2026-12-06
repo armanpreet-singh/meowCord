@@ -325,5 +325,6 @@ jobs:
             ${{ runner.temp }}/meowCord-native-imports-livekit
             ${{ runner.temp }}/meowCord-webrtc-native
             ${{ runner.temp }}/meowCord-webrtc-audit
+            ${{ runner.temp }}/meowCord-webrtc-linker-map
           if-no-files-found: warn
           retention-days: 14

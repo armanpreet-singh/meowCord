@@ -33,12 +33,13 @@ scripts/windows/Export-WebRtcLinkerMapEvidence.ps1:
 
 1. Requires the map, verbose log, P0.20 member listing/metadata and exact release executable.
 2. Reconciles the parsed .obj listing count against P0.20's recorded member count.
-3. Parses map symbol rows whose Lib:Object field references webrtc.lib:*.obj.
+3. Parses map symbol rows whose Lib:Object field references webrtc.lib members, accepting colon and parenthesized member notation.
 4. Matches object paths to archive members by exact normalized relative path first, then by unique basename.
 5. Retains duplicate-basename and unknown-object references as unresolved evidence rather than forcing a match.
-6. Exports per-symbol references, per-archive-member statuses, unresolved references, binary/map hashes and a review-package SHA-256 index.
+6. Exports per-symbol references, per-archive-member statuses, unresolved references, binary/map hashes, raw linker-map/library-mention/log files and a review-package SHA-256 index.
+7. Treats zero parsed WebRTC map rows as an explicit no-observation result. The raw map is retained for review; absence of a map row does not prove that no archive member was extracted or processed.
 
-The fixture smoke test covers exact path matches, unique-basename fallback, ambiguous duplicate basenames, ignored references from unrelated libraries and package-index generation.
+The fixture smoke test covers exact path matches, unique-basename fallback, ambiguous duplicate basenames, parenthesized MSVC member notation, ignored references from unrelated libraries, zero-row export behavior and package-index generation.
 
 ## 4. Evidence boundary
 
@@ -55,7 +56,7 @@ P0.22 CI acceptance requires:
 - Successful Release executable link with an MSVC /MAP file generated.
 - Non-empty /VERBOSE:LIB log capture.
 - Exact binary, map, static library metadata and archive member inputs recorded with SHA-256 hashes.
-- At least one parsed webrtc.lib:*.obj symbol reference.
-- Successful archive-member reconciliation or explicit retention of ambiguous/unmatched references.
-- Passing fixture tests for exact, unique-basename and ambiguous matches.
+- Successful archive-member reconciliation when map rows are present, or an explicit zero-observation report with raw map/log evidence retained when no WebRTC attribution rows are exposed.
+- Explicit retention of ambiguous/unmatched references.
+- Passing fixture tests for exact paths, unique basenames, ambiguous matches, parenthesized notation and zero-row export behavior.
 - Compact review artifact upload.

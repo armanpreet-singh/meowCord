@@ -44,7 +44,7 @@ try {
         " 0001:00000000 00000020H .text                   CODE",
         " Address         Publics by Value              Rva+Base             Lib:Object",
         " 0001:00000000   ?foo@@YAXXZ                   0000000140001000     webrtc.lib:obj/modules/example/foo.obj",
-        " 0001:00000010   ?bar@@YAXXZ                   0000000140001010     webrtc.lib:bar.obj",
+        " 0001:00000010   ?bar@@YAXXZ                   0000000140001010     webrtc.lib(bar.obj)",
         " Static symbols",
         " 0001:00000018   ?baz@@YAXXZ                   0000000140001018     webrtc.lib:baz.obj",
         " 0001:0000001C   ?other@@YAXXZ                  000000014000101C     other.lib:other.obj"
@@ -93,6 +93,29 @@ try {
 
     if (-not (Test-Path -LiteralPath (Join-Path $outputDirectory "review-package/review-package-sha256.csv") -PathType Leaf)) {
         throw "Review package SHA-256 index was not generated."
+    }
+
+    # An empty WebRTC map attribution is a valid evidence outcome, not a parser
+    # crash. Verify that zero rows and the raw map diagnostics are still exported.
+    $noMatchMapPath = Join-Path $tempRoot "no-webrtc-attribution.map"
+    @(
+        "Fixture.exe Timestamp is 00000000 Preferred load address is 0000000140000000",
+        " Address         Publics by Value              Rva+Base             Lib:Object",
+        " 0001:00000000   ?other@@YAXXZ                  0000000140001000     other.lib:other.obj"
+    ) | Set-Content -LiteralPath $noMatchMapPath -Encoding UTF8
+    $noMatchOutput = Join-Path $tempRoot "no-match-out"
+    & $exporter -LinkerMapPath $noMatchMapPath -LinkerLogPath $linkLogPath -ArchiveMembersPath $membersPath -StaticLibraryInfoPath $staticInfoPath -ExecutablePath $executablePath -OutputDirectory $noMatchOutput
+
+    $noMatchRows = @(Import-Csv -LiteralPath (Join-Path $noMatchOutput "webrtc-linker-map-symbol-references.csv"))
+    Assert-Equal $noMatchRows.Count 0 "Zero-observation map reference row count"
+    $noMatchInfo = Import-Csv -LiteralPath (Join-Path $noMatchOutput "webrtc-linker-map-info.csv")
+    Assert-Equal $noMatchInfo.MapSymbolReferenceRows 0 "Zero-observation map info count"
+    $noMatchSummary = Get-Content -LiteralPath (Join-Path $noMatchOutput "webrtc-linker-map-summary.md") -Raw
+    if ($noMatchSummary -notmatch "NO MAP ATTRIBUTION OBSERVED") {
+        throw "Zero-observation map summary did not state the evidence limitation."
+    }
+    if (-not (Test-Path -LiteralPath (Join-Path $noMatchOutput "review-package/linker-map/meowcord-livekit-windows-poc.map") -PathType Leaf)) {
+        throw "Raw zero-observation map was not retained in the review package."
     }
 
     Write-Host "[PASS] WebRTC linker-map parser fixture tests passed."

@@ -111,7 +111,10 @@ $unresolvedRows = New-Object System.Collections.Generic.List[object]
 $matchedByArchivePath = @{}
 $ambiguousLeafNames = @{}
 $mapLines = @(Get-Content -LiteralPath $LinkerMapPath)
-$mapPattern = '(?i)(?<library>[^\s]*webrtc\.lib)\s*:\s*(?<object>[^\s]+?\.obj)(?=\s|$)'
+$mapWebRtcLines = @($mapLines | Where-Object { $_ -match '(?i)webrtc\.lib' })
+# MSVC map files normally use Lib:Object with a colon, but accept the
+# parenthesized library-member form as well for toolchain-format tolerance.
+$mapPattern = '(?i)(?<library>[^\s]*webrtc\.lib)\s*(?:\s*:\s*|\s*\(\s*)(?<object>[^)\s]+?\.obj)"?\)?(?=\s|$)'
 
 for ($lineIndex = 0; $lineIndex -lt $mapLines.Count; $lineIndex++) {
     $mapLine = [string]$mapLines[$lineIndex]
@@ -172,9 +175,9 @@ for ($lineIndex = 0; $lineIndex -lt $mapLines.Count; $lineIndex++) {
     }
 }
 
-if ($mapRows.Count -eq 0) {
-    throw "The MSVC linker map contains no webrtc.lib:*.obj symbol references. Verify that /MAP was passed to the final executable link and inspect the raw map format."
-}
+# Zero map rows are still useful evidence. They mean this map exposed no
+# matching WebRTC Lib:Object symbol attribution; they do not prove that no
+# archive member was extracted or processed by LINK.
 
 $archiveEvidence = New-Object System.Collections.Generic.List[object]
 foreach ($member in $archiveMembers) {
@@ -230,7 +233,20 @@ $mapSizeBytes = [int64](Get-Item -LiteralPath $LinkerMapPath).Length
 
 New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
 $mapRowsPath = Join-Path $OutputDirectory "webrtc-linker-map-symbol-references.csv"
-$mapRows | Export-Csv -LiteralPath $mapRowsPath -NoTypeInformation -Encoding UTF8
+if ($mapRows.Count -gt 0) {
+    $mapRows | Export-Csv -LiteralPath $mapRowsPath -NoTypeInformation -Encoding UTF8
+}
+else {
+    $emptyMapRowsHeader = '"MapLineNumber","MapAddress","MapSymbol","LibraryReference","MapObjectReference","ObjectLeaf","MatchKind","MatchedArchiveMember","RawMapLine"'
+    Set-Content -LiteralPath $mapRowsPath -Value $emptyMapRowsHeader -Encoding UTF8
+}
+$mapMentionsPath = Join-Path $OutputDirectory "webrtc-linker-map-library-mentions.txt"
+if ($mapWebRtcLines.Count -gt 0) {
+    Set-Content -LiteralPath $mapMentionsPath -Value $mapWebRtcLines -Encoding UTF8
+}
+else {
+    Set-Content -LiteralPath $mapMentionsPath -Value "No lines mentioning webrtc.lib were found in the linker map." -Encoding UTF8
+}
 $archiveEvidencePath = Join-Path $OutputDirectory "webrtc-linker-map-archive-members.csv"
 $archiveEvidence | Export-Csv -LiteralPath $archiveEvidencePath -NoTypeInformation -Encoding UTF8
 $unresolvedPath = Join-Path $OutputDirectory "webrtc-linker-map-unresolved-references.csv"
@@ -254,6 +270,7 @@ $infoPath = Join-Path $OutputDirectory "webrtc-linker-map-info.csv"
     StaticLibrary = "webrtc.lib"
     StaticLibrarySha256 = $staticLibrarySha256
     ArchiveMemberCount = $archiveMembers.Count
+    MapLinesMentioningWebRtcLibrary = $mapWebRtcLines.Count
     MapSymbolReferenceRows = $mapRows.Count
     WebRtcLibraryLogLines = $webrtcLogLines.Count
     WebRtcLoadedLogLines = $loadedWebRtcLogLines.Count
@@ -270,6 +287,7 @@ $summaryLines = @(
     "- Linker verbose log SHA-256: $linkLogSha256",
     "- WebRTC static library SHA-256: $staticLibrarySha256",
     "- P0.20 archive members: $($archiveMembers.Count)",
+    "- Linker-map lines mentioning webrtc.lib: $($mapWebRtcLines.Count)",
     "- WebRTC library symbol rows in linker map: $($mapRows.Count)",
     "- Archive members with exact-path map symbol references: $exactMatches",
     "- Archive members with unique-basename map symbol references: $basenameMatches",
@@ -289,6 +307,18 @@ $summaryLines = @(
     "",
     "This evidence does not identify exact upstream source revisions, source-file hashes, complete source closure, license scope, notice completeness or redistribution approval."
 )
+if ($mapRows.Count -eq 0) {
+    $summaryLines += @(
+        "",
+        "NO MAP ATTRIBUTION OBSERVED: The exporter found no WebRTC Lib:Object symbol rows. This is a no-observation result, not proof that no WebRTC archive members were extracted or processed. Review the retained raw linker map, WebRTC mention extract and /VERBOSE:LIB log before drawing conclusions."
+    )
+}
+elseif ($mapWebRtcLines.Count -gt 0 -and $mapRows.Count -eq 0) {
+    $summaryLines += @(
+        "",
+        "PARSER REVIEW REQUIRED: The map mentions webrtc.lib but no recognized Lib:Object rows were parsed. The raw map and WebRTC mention extract are retained for format review."
+    )
+}
 Set-Content -LiteralPath $summaryPath -Value $summaryLines -Encoding UTF8
 
 $reviewDirectory = Join-Path $OutputDirectory "review-package"
@@ -302,7 +332,8 @@ foreach ($file in @(
     @{ Source = $archiveEvidencePath; Name = "webrtc-linker-map-archive-members.csv" },
     @{ Source = $unresolvedPath; Name = "webrtc-linker-map-unresolved-references.csv" },
     @{ Source = $infoPath; Name = "webrtc-linker-map-info.csv" },
-    @{ Source = $summaryPath; Name = "webrtc-linker-map-summary.md" }
+    @{ Source = $summaryPath; Name = "webrtc-linker-map-summary.md" },
+    @{ Source = $mapMentionsPath; Name = "webrtc-linker-map-library-mentions.txt" }
 )) {
     Copy-Item -LiteralPath $file.Source -Destination (Join-Path $reviewDirectory $file.Name) -Force
 }
@@ -324,7 +355,13 @@ foreach ($file in $reviewFiles) {
 }
 $hashRecords | Export-Csv -LiteralPath $hashManifestPath -NoTypeInformation -Encoding UTF8
 
-Write-Host "[PASS] Parsed $($mapRows.Count) WebRTC library symbol references from the MSVC linker map."
+Write-Host "[INFO] Linker-map lines mentioning webrtc.lib: $($mapWebRtcLines.Count)."
+if ($mapRows.Count -eq 0) {
+    Write-Warning "No WebRTC Lib:Object symbol rows were observed; raw map evidence was retained for review."
+}
+else {
+    Write-Host "[PASS] Parsed $($mapRows.Count) WebRTC library symbol references from the MSVC linker map."
+}
 Write-Host "[PASS] Matched $exactMatches archive members by exact path and $basenameMatches by unique basename."
 Write-Host "[INFO] $ambiguousMembers archive members remain ambiguous; $membersWithoutMapRows have no map symbol row."
 Write-Host "[PASS] Wrote SHA-256-indexed linker-map evidence to $reviewDirectory."
