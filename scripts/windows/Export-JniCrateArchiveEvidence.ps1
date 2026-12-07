@@ -54,7 +54,7 @@ function Get-Sha256 {
 function Get-LockfilePackages {
     param([Parameter(Mandatory = $true)][string]$Path)
     $lockText = Get-Content -LiteralPath $Path -Raw
-    $blocks = [regex]::Matches($lockText, '(?ms)^\[\[package\]\]\s*(?<body>.*?)(?^\[\[package\]\]\s*|\z)')
+    $blocks = [regex]::Matches($lockText, '(?ms)^\[\[package\]\]\s*(?<body>.*?)(?=^\[\[package\]\]\s*|\z)')
     $records = New-Object System.Collections.Generic.List[object]
     foreach ($block in $blocks) {
         $body = [string]$block.Groups["body"].Value
