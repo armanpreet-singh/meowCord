@@ -14,6 +14,9 @@ on:
       - "scripts/windows/Validate-DependencyLicenseExpressions.ps1"
       - "scripts/windows/New-PackageLicenseReviewQueue.ps1"
       - "scripts/windows/Test-PackageLicenseReviewQueue.ps1"
+      - "scripts/windows/Export-LiveKitCrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-LiveKitCrateArchiveEvidence.ps1"
+      - "docs/P0-27_LIVEKIT_CRATE_ARCHIVE_EVIDENCE.md"
       - "scripts/windows/data/spdx-license-list-3.29.0.json"
       - "docs/DEPENDENCY_LICENSE_AUDIT.md"
       - ".github/workflows/dependency-license-inventory.yml"
@@ -22,6 +25,9 @@ on:
       - "scripts/windows/Validate-DependencyLicenseExpressions.ps1"
       - "scripts/windows/New-PackageLicenseReviewQueue.ps1"
       - "scripts/windows/Test-PackageLicenseReviewQueue.ps1"
+      - "scripts/windows/Export-LiveKitCrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-LiveKitCrateArchiveEvidence.ps1"
+      - "docs/P0-27_LIVEKIT_CRATE_ARCHIVE_EVIDENCE.md"
       - "scripts/windows/data/spdx-license-list-3.29.0.json"
       - "poc/slint-tokio-windows/Cargo.toml"
       - "poc/livekit-windows/Cargo.toml"
@@ -59,15 +65,32 @@ jobs:
           [void][scriptblock]::Create($queueScriptText)
           $queueTestText = Get-Content -LiteralPath scripts/windows/Test-PackageLicenseReviewQueue.ps1 -Raw
           [void][scriptblock]::Create($queueTestText)
+          $crateEvidenceText = Get-Content -LiteralPath scripts/windows/Export-LiveKitCrateArchiveEvidence.ps1 -Raw
+          [void][scriptblock]::Create($crateEvidenceText)
+          $crateEvidenceTestText = Get-Content -LiteralPath scripts/windows/Test-LiveKitCrateArchiveEvidence.ps1 -Raw
+          [void][scriptblock]::Create($crateEvidenceTestText)
           $spdxData = Get-Content -LiteralPath scripts/windows/data/spdx-license-list-3.29.0.json -Raw | ConvertFrom-Json
           if ($spdxData.licenseListVersion -ne "3.29.0" -or $spdxData.licenses.Count -lt 700 -or $spdxData.exceptions.Count -lt 80) {
             throw "Pinned SPDX identifier data failed version or completeness checks."
           }
 
+      - name: Fetch locked Cargo registry archives
+        shell: pwsh
+        run: cargo fetch --locked --manifest-path poc/livekit-windows/Cargo.toml
+
       - name: Generate dependency license inventory
         shell: pwsh
         run: |
           ./scripts/windows/Export-DependencyLicenseInventory.ps1 -OutputDirectory "$env:RUNNER_TEMP/meowCord-license-inventory"
+
+      - name: Capture exact LiveKit crates.io archive evidence
+        shell: pwsh
+        run: |
+          ./scripts/windows/Export-LiveKitCrateArchiveEvidence.ps1 -CargoLockPath "poc/livekit-windows/Cargo.lock" -RegistryCacheRoot "$env:USERPROFILE/.cargo/registry/cache" -OutputDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/livekit-crate-archive-evidence"
+
+      - name: Test LiveKit crate archive evidence exporter
+        shell: pwsh
+        run: ./scripts/windows/Test-LiveKitCrateArchiveEvidence.ps1
 
       - name: Validate SPDX license expressions
         shell: pwsh
