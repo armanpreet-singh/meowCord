@@ -119,7 +119,7 @@ function Copy-EvidenceFile {
         [Parameter(Mandatory = $true)][string]$PackageVersion,
         [Parameter(Mandatory = $true)][string]$PackageId,
         [Parameter(Mandatory = $true)][string]$EvidenceType,
-        [Parameter(Mandatory = $true)][System.Collections.Generic.List[object]]$Records
+        [Parameter(Mandatory = $true)][AllowEmptyCollection()][System.Collections.Generic.List[object]]$Records
     )
 
     $safeRelative = $RelativePath.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
