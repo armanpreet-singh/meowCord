@@ -1,6 +1,6 @@
 # P0.27 LiveKit Registry Crate Archive Evidence
 
-**Status:** In progress. Exporter and synthetic fixture are committed on `audit/p0-27-livekit-crate-archive-evidence`; exact-head Windows validation and inspection of the production artifact are pending.
+**Status:** Complete for automated archive evidence capture. Exact-head dependency-inventory Windows CI passed on commit `e27e670782d51c4c5fcbe13e9de524f475394be1`; the PR-triggered dependency run also passed, and the uploaded production artifact was independently inspected. All twelve package review dispositions remain OPEN.
 
 **Scope:** The 12 `livekit-windows` crates identified by the P0.17 standard-SPDX review as `Apache-2.0` packages with no package-level license/notice file captured by the P0.14 inventory.
 
@@ -68,6 +68,35 @@ The `libwebrtc` and `webrtc-sys-build` packages also do not resolve the separate
 - The compact manifest independently verifies every captured output file.
 - No P0.17 queue row is closed by this automated task.
 
-## 7. Current verification state
+## 7. Verified results
 
-The PowerShell exporter and synthetic checksum-tampering fixture are committed. The dependency-inventory workflow has been wired to fetch locked crates, invoke the exporter and fixture, and validate the production evidence outputs. The exact-head Windows CI run is the next verification gate. No production archive counts or package license conclusions are claimed until that run and its artifact are inspected.
+**Exact-head commit:** `e27e670782d51c4c5fcbe13e9de524f475394be1`
+
+**Windows dependency-inventory runs:**
+- Push validation [47788387883](https://github.com/armanpreet-singh/meowCord/actions/runs/47788387883): completed successfully.
+- PR validation [47788400516](https://github.com/armanpreet-singh/meowCord/actions/runs/47788400516): completed successfully.
+- The full job passed syntax validation, `cargo fetch --locked`, both existing project inventories, production crate archive capture, the synthetic positive/negative fixture, independent production evidence verification, SPDX expression validation, source-license evidence verification, native footprint validation, package review queue generation/test, and artifact upload.
+
+**Production artifact:** [16044788721](https://github.com/armanpreet-singh/meowCord/actions/runs/47788387883/artifacts/16044788721)  
+**Artifact digest:** `sha256:3d475134a4f3e6009ec32e50b685461f83d6fa66d155fad0075850596f393345`  
+**Artifact size:** 5,328,449 bytes
+
+Independent inspection verified:
+- 12 of 12 exact registry archive SHA-256 values match the LiveKit Cargo.lock checksums.
+- 12 of 12 normalized published Cargo.toml files match package name, version and `Apache-2.0`.
+- 12 original `.crate` archives are retained in the artifact.
+- 38 evidence records are present: 12 original archives, 12 normalized manifests, 12 original manifests, and 2 license/notice candidates.
+- All 41 compact-manifest file size/SHA-256 entries match; zero missing files and zero integrity mismatches.
+
+**Package-contained license/notice findings:**
+- Eleven packages have no license/notice candidate file in the published archive. Each is recorded as `OPEN_NO_LICENSE_FILE_IN_PUBLISHED_ARCHIVE`.
+- `livekit-protocol 0.10.0` contains `protocol/LICENSE` (11,358 bytes; SHA-256 `cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30`) and `protocol/NOTICE` (553 bytes; SHA-256 `6d0f7c5e0deb284362296c5da110dd353831da2e67ca77cb5abc051b951b0fac`). It remains `OPEN_REQUIRES_SCOPE_REVIEW`.
+
+All twelve packages remain OPEN. The published archive's absence of a license/notice file is a missing-evidence finding, not proof that no upstream workspace license applies. No P0.17 review row is closed, no Cargo metadata is changed, and no licensing compatibility or redistribution conclusion is made. The separate prebuilt WebRTC archive/native-component notice review remains open.
+
+## 8. Remaining work
+
+1. Review the exact package license/notice scope for the 12 captured LiveKit crates against version-matched upstream workspace source and distribution contents.
+2. Keep all 12 queue rows OPEN until the package-level license grant, notice applicability and native dependency scope have been explicitly reviewed.
+3. Continue P0.17 evidence capture/review for the remaining Slint/Tokio package rows.
+4. Complete the separate WebRTC archive and native-component notice audit.
