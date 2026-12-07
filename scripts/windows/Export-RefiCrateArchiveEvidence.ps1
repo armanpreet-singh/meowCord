@@ -152,7 +152,8 @@ try {
         })
         $expectedProjects = @($expected.Projects)
         $actualProjects = @($matching | Select-Object -ExpandProperty Project -Unique | Sort-Object)
-        if ($matching.Count -ne $expectedProjects.Count -or (Compare-Object $expectedProjects $actualProjects).Count -ne 0) {
+        $projectDifferences = @(Compare-Object -ReferenceObject $expectedProjects -DifferenceObject $actualProjects)
+        if ($matching.Count -ne $expectedProjects.Count -or $projectDifferences.Count -ne 0) {
             throw "Lockfile project crosswalk mismatch for $($expected.Name) $($expected.Version). Expected [$($expectedProjects -join ', ')], found [$($actualProjects -join ', ')]."
         }
         if (@($matching | Where-Object { [string]::IsNullOrWhiteSpace($_.Checksum) }).Count -gt 0) {
