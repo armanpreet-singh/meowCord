@@ -15,7 +15,6 @@ $packages = @(
     [pscustomobject]@{ Name="lyon_geom"; Version="1.0.20"; Repository="https://github.com/nical/lyon"; Commit=("c" * 40); Path="crates/geom" },
     [pscustomobject]@{ Name="lyon_path"; Version="1.0.19"; Repository="https://github.com/nical/lyon"; Commit=("d" * 40); Path="crates/path" }
 )
-)
 function Write-Utf8NoBom {
     param([string]$Path, [string]$Text)
     [System.IO.File]::WriteAllText($Path, $Text, (New-Object System.Text.UTF8Encoding($false)))
