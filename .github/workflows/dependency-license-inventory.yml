@@ -1096,8 +1096,9 @@ jobs:
           $rows = @(Import-Csv -LiteralPath $recordsCsv)
           $packages = @($rows | Where-Object EvidenceType -eq "PACKAGE_MANIFEST")
           $workspaces = @($rows | Where-Object EvidenceType -eq "WORKSPACE_MANIFEST")
+          $sourceRoots = @($rows | Where-Object EvidenceType -eq "SOURCE_ROOT_MANIFEST")
           $licenseSources = @($rows | Where-Object EvidenceType -eq "LICENSE_SCOPE_SOURCE")
-          if ($packages.Count -ne 2 -or $workspaces.Count -ne 2 -or $licenseSources.Count -ne 2) { throw "Expected two block2 package manifests, two workspace manifests and two LICENSE.md scope sources." }
+          if ($packages.Count -ne 2 -or $workspaces.Count -ne 1 -or $sourceRoots.Count -ne 1 -or $licenseSources.Count -ne 2) { throw "Expected two package manifests, one workspace manifest, one explicit source-root manifest and two version-specific license sources." }
           if (@($rows | Where-Object { $_.SourceRepository -ne "madsmtm/objc2" -or $_.SourceCommit -notmatch "^[0-9a-f]{40}$" -or $_.ExpectedGitBlobSha1 -ne $_.ActualGitBlobSha1 }).Count -gt 0) {
             throw "block2 upstream repository, immutable commit or Git blob identity mismatch."
           }
@@ -1107,14 +1108,18 @@ jobs:
           if (@($packages | Where-Object { $_.RepositoryDeclaration -eq "workspace-inherited" }).Count -ne 1 -or @($packages | Where-Object { $_.RepositoryDeclaration -eq "https://github.com/madsmtm/objc2" }).Count -ne 1) {
             throw "Expected one block2 package with an explicit repository URL and one with workspace-inherited repository metadata."
           }
-          if (@($workspaces | Where-Object { $_.SourcePath -ne "Cargo.toml" -or $_.ExpectedLicenseExpression -ne "WORKSPACE_METADATA" -or $_.ExpectedGitBlobSha1 -ne $_.ActualGitBlobSha1 -or $_.RepositoryResolutionStatus -notin @("REPOSITORY_INHERITED_FROM_WORKSPACE", "REPOSITORY_DECLARED_IN_PACKAGE") }).Count -gt 0) {
-            throw "block2 upstream workspace manifest evidence is missing its path, metadata marker, repository resolution status or Git blob identity."
+          if (@($workspaces | Where-Object { $_.SourcePath -ne "Cargo.toml" -or $_.ExpectedLicenseExpression -ne "WORKSPACE_METADATA" -or $_.ExpectedGitBlobSha1 -ne $_.ActualGitBlobSha1 -or $_.RepositoryResolutionStatus -ne "REPOSITORY_INHERITED_FROM_WORKSPACE" -or $_.WorkspaceRepository -ne "https://github.com/madsmtm/objc2" }).Count -gt 0) {
+            throw "block2 0.6.2 workspace manifest did not resolve the inherited repository URL or match its Git blob."
           }
-          if (@($workspaces | Where-Object { $_.RepositoryResolutionStatus -eq "REPOSITORY_INHERITED_FROM_WORKSPACE" -and $_.WorkspaceRepository -ne "https://github.com/madsmtm/objc2" }).Count -gt 0) {
-            throw "The block2 0.6.2 workspace-inherited repository URL did not resolve to madsmtm/objc2."
+          if (@($sourceRoots | Where-Object { $_.SourcePath -ne "Cargo.toml" -or $_.ExpectedLicenseExpression -ne "ROOT_METADATA" -or $_.ExpectedGitBlobSha1 -ne $_.ActualGitBlobSha1 -or $_.RepositoryResolutionStatus -ne "REPOSITORY_DECLARED_IN_PACKAGE" }).Count -gt 0) {
+            throw "block2 0.5.1 source-root manifest evidence is missing its explicit repository resolution status or Git blob identity."
           }
-          if (@($licenseSources | Where-Object { $_.SourcePath -ne "LICENSE.md" -or $_.ExpectedLicenseExpression -ne "MIT" }).Count -gt 0) {
-            throw "block2 LICENSE.md scope evidence path or expected MIT declaration mismatch."
+          if (@($licenseSources | Where-Object { $_.ExpectedLicenseExpression -ne "MIT" -or $_.SourcePath -notin @("LICENSE.txt", "LICENSE.md") }).Count -gt 0) {
+            throw "block2 version-specific license evidence path or expected MIT declaration mismatch."
+          }
+          if (@($licenseSources | Where-Object { $_.Version -eq "0.5.1" -and ($_.SourcePath -ne "LICENSE.txt" -or $_.LicenseEvidenceKind -ne "PACKAGE_MIT_LICENSE_TEXT") }).Count -gt 0 -or
+              @($licenseSources | Where-Object { $_.Version -eq "0.6.2" -and ($_.SourcePath -ne "LICENSE.md" -or $_.LicenseEvidenceKind -ne "BLOCK2_MIT_APPLE_SDK_SCOPE") }).Count -gt 0) {
+            throw "block2 source license filename/classification does not match its archive version."
           }
           $manifest = @(Import-Csv -LiteralPath $manifestCsv)
           if ($manifest.Count -lt $rows.Count) { throw "block2 source compact manifest has fewer entries than captured source files." }
@@ -1124,7 +1129,7 @@ jobs:
               throw "block2 source compact manifest hash/size mismatch: $path"
             }
           }
-          Write-Host "[PASS] Verified two block2 package manifests, two workspace manifests and two pinned LICENSE.md scope records."
+          Write-Host "[PASS] Verified two block2 package manifests, one workspace manifest, one source-root manifest and version-specific license evidence."
           Write-Host "[PASS] Independently verified $($manifest.Count) block2 source evidence hash/size entries."
 
       - name: Validate SPDX license expressions
