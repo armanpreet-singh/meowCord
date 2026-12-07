@@ -67,7 +67,7 @@ $authors = @(
     "GNU Lesser General Public License terms"
 ) -join [Environment]::NewLine
 Assert-R-efiAuthorsLicenseText -Text $authors
-$missingL gpl = $authors -replace '(?m)^AUTHORS-LGPL:.*(\r?\n)?', ''
+$missingLgpl = $authors -replace '(?m)^AUTHORS-LGPL:.*(\r?\n)?', ''
 $rejected = $false
 try { Assert-R-efiAuthorsLicenseText -Text $missingL gpl } catch { $rejected = $true }
 if (-not $rejected) { throw "Negative license fixture did not reject AUTHORS without the LGPL alternative." }
