@@ -90,7 +90,11 @@ $explicitPackageManifest = @(
     'license = "MIT"'
 ) -join [Environment]::NewLine
 $explicitRepository = Get-TomlString -Text $explicitPackageManifest -Section "package" -Key "repository"
-$explicitInherited = [regex]::IsMatch($explicitPackageManifest, '(?m)^\s*repository\.workspace\s*=\s*true\s*$missingWorkspaceRepository = $workspaceManifest -replace '(?m)^repository\s*=.*$', ''
+$explicitInherited = [regex]::IsMatch($explicitPackageManifest, '(?m)^\s*repository\.workspace\s*=\s*true\s*$')
+if ($explicitRepository -cne "https://github.com/madsmtm/objc2" -or $explicitInherited) {
+    throw "Positive explicit package repository fixture failed."
+}
+$missingWorkspaceRepository = $workspaceManifest -replace '(?m)^repository\s*=.*$', ''
 if ((Get-TomlString -Text $missingWorkspaceRepository -Section "workspace.package" -Key "repository") -cne "") {
     throw "Negative workspace repository fixture did not remove the inherited repository URL."
 }
@@ -209,7 +213,6 @@ Write-Host "[PASS] Path traversal and missing block2 license classification are 
 if ($missingRepository -or $missingInherited) {
     throw "Negative package repository fixture did not remove both explicit and inherited repository declarations."
 }
-$missingWorkspaceRepository = $workspaceManifest -replace '(?m)^repository\s*=.*$', ''
 if ((Get-TomlString -Text $missingWorkspaceRepository -Section "workspace.package" -Key "repository") -cne "") {
     throw "Negative workspace repository fixture did not remove the inherited repository URL."
 }
