@@ -4,7 +4,7 @@
 **Current phase:** Phase 0, Windows technical validation  
 **Current task:** P0.34, capture Lyon geometry crate archives and archive-derived pinned upstream license evidence
 **Last completed task:** P0.33 Android NDK archive and archive-derived pinned source evidence; all three Android NDK P0.17 review records remain OPEN
-**Active PR:** P0.34 is being implemented; a non-draft PR to `main` will be opened after the archive/source scripts and workflow tests are committed. MergeGuard automatically merges eligible PRs after all exact-head checks pass; no authorization marker is required.
+**Active PR:** P0.34 PR [#50](https://github.com/armanpreet-singh/meowCord/pull/50), open and ready for exact-head validation. MergeGuard automatically merges eligible non-draft PRs targeting `main` after all exact-head checks pass; no authorization marker is required.
 **Active branch:** `audit/p0-34-lyon-crate-license-evidence`, based on `main` `b5683743204b255b8e20aba1af8ee391a141e12a`
 **P0.26 integration commit:** `b25d7e8c8855fa2849e62d4b73986fac98e9b57e`; PR #41 merged as `5b6db826d0edce82723e06613050d7b7869aafc7` by MergeGuard after exact-head CI succeeded.  
 **P0.26 exact-head CI:** Passed. Run [47775363601](https://github.com/armanpreet-singh/meowCord/actions/runs/47775363601) and post-merge main run [47778834412](https://github.com/armanpreet-singh/meowCord/actions/runs/47778834412) both passed all 29 steps. Artifact [16040432925](https://github.com/armanpreet-singh/meowCord/actions/runs/47775363601/artifacts/16040432925) has 93 textual include records across five pinned sources; all 38 manifest file sizes and SHA-256 hashes were independently verified.  
