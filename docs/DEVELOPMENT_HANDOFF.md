@@ -2,13 +2,13 @@
 
 **Last reviewed:** 2026-12-07  
 **Current phase:** Phase 0, Windows technical validation  
-**Current task:** None assigned. P0.25 is complete; select the next bounded task after reviewing the remaining physical-acceptance and licensing blockers  
+**Current task:** P0.26, inventory textual include directives in the five pinned WebRTC translation units  
 **Last completed task:** P0.25, verified selected WebRTC object build context, target settings, shared dependencies and archive-edge membership  
-**Active PR:** None. P0.25 PR [#37](https://github.com/armanpreet-singh/meowCord/pull/37) and documentation closure PR [#39](https://github.com/armanpreet-singh/meowCord/pull/39) are merged; current main is `add1114c04700794f25f17cf0c8321582033b46f`  
-**Active branch:** None  
+**Active PR:** [#41](https://github.com/armanpreet-singh/meowCord/pull/41), P0.26 selected source include inventory, open as draft pending explicit review/merge authorization. P0.25 PR [#37](https://github.com/armanpreet-singh/meowCord/pull/37) and documentation closure PR [#39](https://github.com/armanpreet-singh/meowCord/pull/39) are merged; current main is `f5797bb6b42b2ad4d19bb58f61ef890bbcd9d0cc`  
+**Active branch:** `audit/p0-26-selected-source-includes`  
 **P0.25 base:** `aaa6d3c4fdd36b49ebe0f80b6e18be6ba2eb26e7`  
 **P0.25 merge:** PR #37 merged as `d0b0cc0cb3739c8579d89ad1d81bd8d5e3e6b23d`  
-**Current verified main head:** `add1114c04700794f25f17cf0c8321582033b46f`  
+**Current verified main head:** `f5797bb6b42b2ad4d19bb58f61ef890bbcd9d0cc`  
 **P0.14 validation:** PR #22 merged as `618ec71f30e6f1bb67ad76284ec42bc70fb05c5e`; dependency inventory push run [47631035552](https://github.com/armanpreet-singh/meowCord/actions/runs/47631035552) and final-head LiveKit Windows run [47626962359](https://github.com/armanpreet-singh/meowCord/actions/runs/47626962359) passed. Artifact [15977987405](https://github.com/armanpreet-singh/meowCord/actions/runs/47626554409/artifacts/15977987405) contains 839 unique queue rows, all OPEN; priorities P0=2, P1=45, P2=92, P3=700; 111 rows without candidate evidence and 167 native build/link rows.  
 **MergeGuard updates:** PR #24 merged as `c54eec4a7bd3c380f956f297b82b10dabede5d3b`; PR #25 merged as `4cbcf04b971da96f68a2cf3ae4e49052e79e37c3`. MergeGuard run [47630937264](https://github.com/armanpreet-singh/meowCord/actions/runs/47630937264) verified the `FunctionFox-star` identity. Historical runs show the event-driven behavior and earlier marker-related inconsistency: PR #33 was merged by the bot in workflow_run [47677844314](https://github.com/armanpreet-singh/meowCord/actions/runs/47677844314) without a body marker; PRs #34 and #35 were manually merged; PR #36 was merged after a marker was present. The current owner-directed policy is automatic merge after all exact-head project CI workflows and published checks succeed. No PR-body authorization marker is required. The direct pull_request event returns while CI is pending; the later workflow_run completion rechecks the same head and merges only if the PR remains eligible. PR #39 demonstrates this: MergeGuard run [47761507873](https://github.com/armanpreet-singh/meowCord/actions/runs/47761507873) returned while Windows CI was running, workflow_run [47763036820](https://github.com/armanpreet-singh/meowCord/actions/runs/47763036820) merged PR #39 as `FunctionFox-star` after exact-head LiveKit run [47761507889](https://github.com/armanpreet-singh/meowCord/actions/runs/47761507889) passed. Post-merge Windows run [47763057250](https://github.com/armanpreet-singh/meowCord/actions/runs/47763057250) also passed all 29 steps. The secret value remains private.  
 **P0.15 result:** PR #26 merged as `f7f31fe114d35d897f3b6adb7527a1056de36bac`. The 13 Slint 1.19.1 custom-reference rows were mapped to the exact upstream tag and both custom license texts. No project license option has been selected.  
@@ -30,7 +30,7 @@
 
 - Repository: https://github.com/armanpreet-singh/meowCord
 - Default branch: `main`
-- Current verified `main` head: `0580ef43c0686673dc3e74939e5c14b37ff7a502`.
+- Current verified `main` head: `f5797bb6b42b2ad4d19bb58f61ef890bbcd9d0cc`.
 - PR #1 merged as `00a9f7db4f61fef09884c81eb2ede4d0fba119b4`.
 - PR #2 merged as `73e030cd0541f0622d1c03307a81a37f85afd167`.
 - PR #3 merged as `e51d328882af5a0ad1e42d4f35aa0c37ddcd662c`.
@@ -429,8 +429,8 @@ Windows CI proves source formatting, compilation, tests, lint and release linkin
 
 ## 12. Exact next actions
 
-1. Select the next bounded task from the remaining project blockers. P0.25 is complete and no follow-up implementation branch is active.
-2. Preserve the P0.25 evidence boundary: the archived Ninja fragments do not include the root cxx rule command or per-file header depfiles, so exact compiler invocations and complete include closure are not established.
+1. Complete P0.26 on the exact PR head: inventory every textual include directive in the five selected source translation units and independently inspect the regenerated artifact manifest.
+2. Keep this result lexical only. Do not claim macro-expanded, preprocessor-active, search-path-resolved or transitive include closure; per-file compiler depfiles remain unavailable.
 3. Continue package-level dependency license evidence review. Keep unresolved rows OPEN and do not infer SPDX AND/OR choices from slash-separated metadata.
 4. Obtain and record the project owner's Slint license-route decision. P0.15 identified available terms but did not select GPLv3, royalty-free or a paid commercial plan.
 5. Complete physical Windows acceptance: Slint rendering/responsiveness/lifecycle; actual microphone and speaker enumeration; audible two-client bidirectional audio; mute behavior; disconnect/reconnect and resource cleanup.
