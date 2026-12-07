@@ -197,18 +197,18 @@ $manifestRows | Export-Csv -LiteralPath $manifestPath -NoTypeInformation -Encodi
 $verifiedBlobCount = @($records | Where-Object { $_.ExpectedGitBlobSha1 -eq $_.ActualGitBlobSha1 }).Count
 if ($verifiedBlobCount -ne $records.Count) { throw "One or more block2 source files failed Git blob identity verification." }
 $summary = @(
-    "# P0.35 block2 Pinned Source Evidence",
+    "# P0.36 block2 Pinned Source Evidence",
     "",
     "- Unique package/version manifests: $(@($records | Where-Object EvidenceType -eq "PACKAGE_MANIFEST").Count)",
-    "- Version-pinned LICENSE.md package-license-scope sources: $(@($records | Where-Object EvidenceType -eq "LICENSE_SCOPE_SOURCE").Count)",
+    "- Version-pinned LICENSE.md package license-scope sources: $(@($records | Where-Object EvidenceType -eq "LICENSE_SCOPE_SOURCE").Count)",
     "- Verified Git blob SHA-1 identities: $verifiedBlobCount",
     "- SHA-256/size manifest entries: $($manifestRows.Count)",
     "",
-    "The exact SPDX expression remains MIT. The LICENSE.md source preserves all three alternative terms. No option is selected and all three P0.17 project/package rows remain OPEN."
+    "The exact SPDX expression remains MIT. The pinned package manifests declare MIT, and LICENSE.md explicitly classifies block2 as MIT while retaining the Apple SDK and Xcode licensing caveat. No distribution approval is inferred; all three P0.17 project/package rows remain OPEN."
 )
 Set-Content -LiteralPath $summaryPath -Value $summary -Encoding UTF8
 
 Write-Host "[PASS] Captured two exact block2 package manifests from archive-derived immutable commits."
-Write-Host "[PASS] Captured two version-pinned LICENSE.md license sources containing MIT, Apache-2.0 and LGPL-2.1+ sections."
+Write-Host "[PASS] Captured two version-pinned LICENSE.md scope sources classifying block2 as MIT and preserving the Apple SDK caveat."
 Write-Host "[PASS] Verified all four source files against Git blob SHA-1, byte size and SHA-256."
 Write-Host "[PASS] All three P0.17 block2 queue records remain OPEN."
