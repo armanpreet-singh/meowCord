@@ -108,6 +108,7 @@ try {
         $row.ArchiveChecksumMatchesCargoLock -cne "True" -or
         $row.NormalizedManifestLicense -cne "MIT" -or
         $row.ExpectedLicenseExpression -cne "MIT" -or
+        $row.NativeBuildSignal -cne "YES_P0_17_SIGNAL_RECORDED" -or
         $row.ManifestIdentityStatus -cne "MATCH" -or
         $row.SourceRepository -cne "madsmtm/objc2" -or
         $row.VcsCommit -cne $commit -or $row.VcsPathInRepository -cne "crates/objc2") {
@@ -118,7 +119,7 @@ try {
     if ($crosswalk.Count -ne 2) {
         throw "Expected two objc2 project/package lockfile crosswalk rows."
     }
-    if (@($crosswalk | Where-Object { $_.Package -ne "objc2" -or $_.Version -ne "0.6.5" -or $_.CargoLockChecksumSha256 -ne $checksum }).Count -gt 0) {
+    if (@($crosswalk | Where-Object { $_.Package -ne "objc2" -or $_.Version -ne "0.6.5" -or $_.CargoLockChecksumSha256 -ne $checksum -or $_.NativeBuildSignal -ne "YES_P0_17_SIGNAL_RECORDED" }).Count -gt 0) {
         throw "objc2 crosswalk contains an unexpected package, version or checksum."
     }
     $projects = @($crosswalk | ForEach-Object Project | Sort-Object)
