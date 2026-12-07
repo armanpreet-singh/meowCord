@@ -75,7 +75,7 @@ function Get-SourceFile {
     $Path = Assert-SafeSourcePath -Path $Path
     if ([string]::IsNullOrWhiteSpace($Path)) { throw "Cannot fetch an empty source path." }
     $encodedPath = (($Path -split "/") | ForEach-Object { [uri]::EscapeDataString($_) }) -join "/"
-    $apiUrl = "https://api.github.com/repos/$Repository/contents/$encodedPath?ref=$Commit"
+    $apiUrl = "https://api.github.com/repos/$Repository/contents/$encodedPath?ref=$($Commit)"
     $headers = @{ "User-Agent"="meowCord-dependency-license-audit"; "Accept"="application/vnd.github+json" }
     $api = Invoke-RestMethod -Uri $apiUrl -Headers $headers -Method Get
     $expectedBlob = [string]$api.sha
