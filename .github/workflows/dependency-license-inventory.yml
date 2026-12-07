@@ -10,6 +10,7 @@ on:
       - audit/p0-30-slint-helper-crate-license-evidence
       - audit/p0-31-jni-package-license-evidence
       - audit/p0-32-pbjson-package-license-evidence
+      - audit/p0-33-android-ndk-crate-license-evidence
     paths:
       - "poc/slint-tokio-windows/Cargo.toml"
       - "poc/livekit-windows/Cargo.toml"
@@ -39,6 +40,11 @@ on:
       - "scripts/windows/Export-PbjsonWorkspaceSourceEvidence.ps1"
       - "scripts/windows/Test-PbjsonWorkspaceSourceEvidence.ps1"
       - "docs/P0-32_PBJSON_PACKAGE_LICENSE_EVIDENCE.md"
+      - "scripts/windows/Export-AndroidNdkCrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-AndroidNdkCrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-AndroidNdkWorkspaceSourceEvidence.ps1"
+      - "scripts/windows/Test-AndroidNdkWorkspaceSourceEvidence.ps1"
+      - "docs/P0-33_ANDROID_NDK_CRATE_LICENSE_EVIDENCE.md"
       - "docs/P0-27_LIVEKIT_CRATE_ARCHIVE_EVIDENCE.md"
       - "docs/P0-28_LIVEKIT_WORKSPACE_LICENSE_PROVENANCE.md"
       - "docs/P0-29_LIVEKIT_PACKAGE_LICENSE_SCOPE_CROSSWALK.md"
@@ -80,6 +86,11 @@ on:
       - "scripts/windows/Export-PbjsonWorkspaceSourceEvidence.ps1"
       - "scripts/windows/Test-PbjsonWorkspaceSourceEvidence.ps1"
       - "docs/P0-32_PBJSON_PACKAGE_LICENSE_EVIDENCE.md"
+      - "scripts/windows/Export-AndroidNdkCrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-AndroidNdkCrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-AndroidNdkWorkspaceSourceEvidence.ps1"
+      - "scripts/windows/Test-AndroidNdkWorkspaceSourceEvidence.ps1"
+      - "docs/P0-33_ANDROID_NDK_CRATE_LICENSE_EVIDENCE.md"
       - "docs/DEPENDENCY_LICENSE_AUDIT.md"
       - ".github/workflows/dependency-license-inventory.yml"
   workflow_dispatch:
@@ -144,6 +155,14 @@ jobs:
           [void][scriptblock]::Create($pbjsonSourceText)
           $pbjsonSourceTestText = Get-Content -LiteralPath scripts/windows/Test-PbjsonWorkspaceSourceEvidence.ps1 -Raw
           [void][scriptblock]::Create($pbjsonSourceTestText)
+          $androidNdkArchiveText = Get-Content -LiteralPath scripts/windows/Export-AndroidNdkCrateArchiveEvidence.ps1 -Raw
+          [void][scriptblock]::Create($androidNdkArchiveText)
+          $androidNdkArchiveTestText = Get-Content -LiteralPath scripts/windows/Test-AndroidNdkCrateArchiveEvidence.ps1 -Raw
+          [void][scriptblock]::Create($androidNdkArchiveTestText)
+          $androidNdkSourceText = Get-Content -LiteralPath scripts/windows/Export-AndroidNdkWorkspaceSourceEvidence.ps1 -Raw
+          [void][scriptblock]::Create($androidNdkSourceText)
+          $androidNdkSourceTestText = Get-Content -LiteralPath scripts/windows/Test-AndroidNdkWorkspaceSourceEvidence.ps1 -Raw
+          [void][scriptblock]::Create($androidNdkSourceTestText)
           $spdxData = Get-Content -LiteralPath scripts/windows/data/spdx-license-list-3.29.0.json -Raw | ConvertFrom-Json
           if ($spdxData.licenseListVersion -ne "3.29.0" -or $spdxData.licenses.Count -lt 700 -or $spdxData.exceptions.Count -lt 80) {
             throw "Pinned SPDX identifier data failed version or completeness checks."
@@ -672,6 +691,385 @@ jobs:
           }
           Write-Host "[PASS] Verified seven pinned pbjson workspace, manifest, license and build-input files."
           Write-Host "[PASS] Independently verified $($manifest.Count) pbjson source manifest hashes and sizes."
+
+      - name: Capture exact Android NDK crates.io archive evidence
+        shell: pwsh
+        run: |
+          ./scripts/windows/Export-AndroidNdkCrateArchiveEvidence.ps1 -CargoLockPath "poc/slint-tokio-windows/Cargo.lock" -OutputDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/android-ndk-crate-archive-evidence"
+
+      - name: Test Android NDK crate archive evidence exporter
+        shell: pwsh
+        run: ./scripts/windows/Test-AndroidNdkCrateArchiveEvidence.ps1
+
+      - name: Verify captured Android NDK crate archive evidence
+        shell: pwsh
+        run: |
+          $evidenceDirectory = Join-Path "$env:RUNNER_TEMP/meowCord-license-inventory" "android-ndk-crate-archive-evidence"
+          $archiveCsv = Join-Path $evidenceDirectory "android-ndk-crate-archives.csv"
+          $evidenceCsv = Join-Path $evidenceDirectory "android-ndk-crate-evidence-files.csv"
+          $manifestCsv = Join-Path $evidenceDirectory "android-ndk-crate-evidence-sha256.csv"
+          foreach ($required in @($archiveCsv, $evidenceCsv, $manifestCsv)) {
+            if (-not (Test-Path -LiteralPath $required -PathType Leaf)) {
+              throw "Required Android NDK archive evidence output is missing: $required"
+            }
+          }
+          $archives = @(Import-Csv -LiteralPath $archiveCsv)
+          if ($archives.Count -ne 3) { throw "Expected exactly three Android NDK archive records; found $($archives.Count)." }
+          $expected = @(
+            @{ Name="ndk"; Version="0.9.0"; Checksum="c3f42e7bbe13d351b6bead8286a43aac9534b82bd3cc43e47037f012ebfd62d4"; Repository="rust-mobile/ndk" },
+            @{ Name="ndk-context"; Version="0.1.1"; Checksum="27b02d87554356db9e9a873add8782d4ea6e3e58ea071a9adb9a2e8ddb884a8b"; Repository="rust-windowing/android-ndk-rs" },
+            @{ Name="ndk-sys"; Version="0.6.0+11769913"; Checksum="ee6cda3051665f1fb8d9e08fc35c96d5a244fb1be711a03b71118828afc9a873"; Repository="rust-mobile/ndk" }
+          )
+          foreach ($item in $expected) {
+            $row = @($archives | Where-Object { $_.Package -eq $item.Name -and $_.Version -eq $item.Version })
+            if ($row.Count -ne 1 -or $row[0].CargoLockChecksumSha256 -ne $item.Checksum -or
+                $row[0].ArchiveSha256 -ne $item.Checksum -or $row[0].SourceRepository -ne $item.Repository -or
+                $row[0].NormalizedManifestLicense -ne "MIT OR Apache-2.0" -or
+                $row[0].ManifestIdentityStatus -ne "MATCH" -or
+                $row[0].NativeBuildSignal -ne "NO_P0_17_SIGNAL_RECORDED" -or
+                $row[0].VcsCommit -notmatch '^[0-9a-f]{40}        shell: pwsh
+        run: |
+          $inventoryCsv = Join-Path "$env:RUNNER_TEMP/meowCord-license-inventory" "dependency-license-inventory.csv"
+          ./scripts/windows/Validate-DependencyLicenseExpressions.ps1 -InventoryCsvPath $inventoryCsv -OutputDirectory "$env:RUNNER_TEMP/meowCord-license-inventory"
+
+      - name: Verify captured source-license evidence
+        shell: pwsh
+        run: |
+          $outputDirectory = "$env:RUNNER_TEMP/meowCord-license-inventory"
+          $evidenceCsv = Join-Path $outputDirectory "dependency-license-evidence-files.csv"
+          $evidenceRoot = [System.IO.Path]::GetFullPath((Join-Path $outputDirectory "license-files")) + [System.IO.Path]::DirectorySeparatorChar
+
+          if (-not (Test-Path -LiteralPath $evidenceCsv -PathType Leaf)) {
+            throw "The source-license evidence CSV was not generated."
+          }
+
+          $records = @(Import-Csv -LiteralPath $evidenceCsv)
+          if ($records.Count -eq 0) {
+            throw "No package license or notice source files were captured."
+          }
+
+          $copiedFiles = @(Get-ChildItem -LiteralPath (Join-Path $outputDirectory "license-files") -File -Recurse)
+          if ($copiedFiles.Count -ne $records.Count) {
+            throw "Evidence record count ($($records.Count)) does not match copied file count ($($copiedFiles.Count))."
+          }
+
+          foreach ($record in $records) {
+            $path = [System.IO.Path]::GetFullPath($record.ArtifactPath)
+            if (-not $path.StartsWith($evidenceRoot, [System.StringComparison]::OrdinalIgnoreCase)) {
+              throw "Evidence file path escaped the artifact directory: $($record.ArtifactPath)"
+            }
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+              throw "Captured evidence file is missing: $path"
+            }
+            $actualHash = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash
+            if ($actualHash -ne $record.Sha256) {
+              throw "Captured evidence hash mismatch: $path"
+            }
+          }
+
+          Write-Host "[PASS] Verified $($records.Count) package license/notice evidence files."
+
+      - name: Verify native build footprint inventory
+        shell: pwsh
+        run: |
+          $outputDirectory = "$env:RUNNER_TEMP/meowCord-license-inventory"
+          $nativeCsv = Join-Path $outputDirectory "native-build-footprint.csv"
+
+          if (-not (Test-Path -LiteralPath $nativeCsv -PathType Leaf)) {
+            throw "The native build footprint CSV was not generated."
+          }
+
+          $nativeRecords = @(Import-Csv -LiteralPath $nativeCsv)
+          if ($nativeRecords.Count -eq 0) {
+            throw "No Cargo native build/link metadata signals were captured."
+          }
+
+          $invalidRecords = @($nativeRecords | Where-Object {
+            [string]::IsNullOrWhiteSpace($_.Project) -or
+            [string]::IsNullOrWhiteSpace($_.PackageId) -or
+            [string]::IsNullOrWhiteSpace($_.Signals) -or
+            (
+              [string]::IsNullOrWhiteSpace($_.CargoLinks) -and
+              $_.HasBuildScript -ne "True" -and
+              [string]::IsNullOrWhiteSpace($_.NativeCrateTypes)
+            )
+          })
+          if ($invalidRecords.Count -gt 0) {
+            throw "Native build footprint contains $($invalidRecords.Count) rows without a valid Cargo metadata signal."
+          }
+
+          $duplicateIds = @($nativeRecords | Group-Object Project, PackageId | Where-Object { $_.Count -gt 1 })
+          if ($duplicateIds.Count -gt 0) {
+            throw "Native build footprint contains duplicate package identities."
+          }
+
+          Write-Host "[PASS] Verified $($nativeRecords.Count) broad all-features/all-target Cargo native build/link metadata records."
+
+          $windowsNativeCsv = Join-Path $outputDirectory "windows-x64-msvc-native-build-footprint.csv"
+          if (-not (Test-Path -LiteralPath $windowsNativeCsv -PathType Leaf)) {
+            throw "The target-filtered Windows native footprint CSV was not generated."
+          }
+          $windowsNativeRecords = @(Import-Csv -LiteralPath $windowsNativeCsv)
+          if ($windowsNativeRecords.Count -eq 0) {
+            throw "The target-filtered Windows native footprint contains no records."
+          }
+          $wrongTargetRows = @($windowsNativeRecords | Where-Object { $_.TargetTriple -ne "x86_64-pc-windows-msvc" })
+          if ($wrongTargetRows.Count -gt 0) {
+            throw "The target-filtered native footprint contains $($wrongTargetRows.Count) rows for an unexpected target triple."
+          }
+          $invalidWindowsRows = @($windowsNativeRecords | Where-Object {
+            [string]::IsNullOrWhiteSpace($_.Project) -or
+            [string]::IsNullOrWhiteSpace($_.PackageId) -or
+            [string]::IsNullOrWhiteSpace($_.Signals) -or
+            (
+              [string]::IsNullOrWhiteSpace($_.CargoLinks) -and
+              $_.HasBuildScript -ne "True" -and
+              [string]::IsNullOrWhiteSpace($_.NativeCrateTypes)
+            )
+          })
+          if ($invalidWindowsRows.Count -gt 0) {
+            throw "Target-filtered Windows native footprint contains $($invalidWindowsRows.Count) rows without a valid Cargo metadata signal."
+          }
+          $duplicateWindowsIds = @($windowsNativeRecords | Group-Object Project, PackageId | Where-Object { $_.Count -gt 1 })
+          if ($duplicateWindowsIds.Count -gt 0) {
+            throw "Target-filtered Windows native footprint contains duplicate package identities."
+          }
+          Write-Host "[PASS] Verified $($windowsNativeRecords.Count) target-filtered Windows x64 MSVC native build/link records."
+
+      - name: Build package license review queue
+        shell: pwsh
+        run: |
+          $outputDirectory = "$env:RUNNER_TEMP/meowCord-license-inventory"
+          ./scripts/windows/New-PackageLicenseReviewQueue.ps1 -InventoryCsvPath (Join-Path $outputDirectory "dependency-license-inventory.csv") -SpdxValidationCsvPath (Join-Path $outputDirectory "spdx-license-expression-validation.csv") -EvidenceCsvPath (Join-Path $outputDirectory "dependency-license-evidence-files.csv") -NativeBuildFootprintCsvPath (Join-Path $outputDirectory "native-build-footprint.csv") -OutputDirectory $outputDirectory
+
+      - name: Test package license review queue
+        shell: pwsh
+        run: ./scripts/windows/Test-PackageLicenseReviewQueue.ps1
+
+      - name: Upload inventory and exact lockfile snapshots
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: meowcord-dependency-license-inventory
+          path: ${{ runner.temp }}/meowCord-license-inventory
+          if-no-files-found: warn
+          retention-days: 14
+) {
+              throw "Android NDK archive identity, checksum, repository, license or VCS provenance mismatch for $($item.Name) $($item.Version)."
+            }
+          }
+          $evidenceFiles = @(Import-Csv -LiteralPath $evidenceCsv)
+          if (@($evidenceFiles | Where-Object EvidenceType -eq "PUBLISHED_CRATE_ARCHIVE").Count -ne 3 -or
+              @($evidenceFiles | Where-Object EvidenceType -eq "PACKAGE_VCS_PROVENANCE").Count -ne 3) {
+            throw "Android NDK archive evidence is missing a published archive or Cargo VCS provenance file."
+          }
+          $evidenceRoot = [System.IO.Path]::GetFullPath($evidenceDirectory) + [System.IO.Path]::DirectorySeparatorChar
+          foreach ($record in $evidenceFiles) {
+            $path = [System.IO.Path]::GetFullPath($record.ArtifactPath)
+            if (-not $path.StartsWith($evidenceRoot, [System.StringComparison]::OrdinalIgnoreCase) -or
+                -not (Test-Path -LiteralPath $path -PathType Leaf)) {
+              throw "Android NDK evidence path is missing or escaped its evidence root: $path"
+            }
+            if ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -ne $record.Sha256.ToLowerInvariant() -or
+                (Get-Item -LiteralPath $path).Length -ne [int64]$record.SizeBytes) {
+              throw "Android NDK archive evidence file hash/size mismatch: $path"
+            }
+          }
+          $manifest = @(Import-Csv -LiteralPath $manifestCsv)
+          if ($manifest.Count -lt $evidenceFiles.Count) { throw "Android NDK archive compact manifest is incomplete." }
+          foreach ($record in $manifest) {
+            $path = Join-Path $evidenceDirectory $record.RelativePath.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf) -or
+                (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -ne $record.Sha256.ToLowerInvariant() -or
+                (Get-Item -LiteralPath $path).Length -ne [int64]$record.SizeBytes) {
+              throw "Android NDK archive compact manifest hash/size mismatch: $path"
+            }
+          }
+          Write-Host "[PASS] Verified three lockfile-matched Android NDK package archives, normalized manifests and VCS metadata."
+          Write-Host "[PASS] Independently verified $($manifest.Count) Android NDK archive manifest entries."
+
+      - name: Capture Android NDK package and workspace source evidence
+        shell: pwsh
+        run: |
+          ./scripts/windows/Export-AndroidNdkWorkspaceSourceEvidence.ps1 -ArchiveEvidenceDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/android-ndk-crate-archive-evidence" -OutputDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/android-ndk-workspace-source"
+
+      - name: Test Android NDK workspace source evidence exporter
+        shell: pwsh
+        run: ./scripts/windows/Test-AndroidNdkWorkspaceSourceEvidence.ps1
+
+      - name: Verify pinned Android NDK source and license evidence
+        shell: pwsh
+        run: |
+          $archiveDirectory = Join-Path "$env:RUNNER_TEMP/meowCord-license-inventory" "android-ndk-crate-archive-evidence"
+          $sourceDirectory = Join-Path "$env:RUNNER_TEMP/meowCord-license-inventory" "android-ndk-workspace-source"
+          $archives = @(Import-Csv -LiteralPath (Join-Path $archiveDirectory "android-ndk-crate-archives.csv"))
+          $recordsCsv = Join-Path $sourceDirectory "android-ndk-workspace-source-evidence.csv"
+          $manifestCsv = Join-Path $sourceDirectory "android-ndk-workspace-source-sha256.csv"
+          foreach ($required in @($recordsCsv, $manifestCsv)) {
+            if (-not (Test-Path -LiteralPath $required -PathType Leaf)) {
+              throw "Required Android NDK pinned source evidence is missing: $required"
+            }
+          }
+          $records = @(Import-Csv -LiteralPath $recordsCsv)
+          $sourceRevisions = @($archives | ForEach-Object { "$($_.SourceRepository)|$($_.VcsCommit)" } | Sort-Object -Unique).Count
+          if (@($records | Where-Object EvidenceType -eq "PACKAGE_MANIFEST").Count -ne 3 -or
+              @($records | Where-Object EvidenceType -eq "REPOSITORY_ROOT_MANIFEST").Count -ne $sourceRevisions -or
+              @($records | Where-Object EvidenceType -eq "ALTERNATIVE_LICENSE_TEXT").Count -ne (2 * $sourceRevisions)) {
+            throw "Android NDK pinned source evidence has an unexpected package/root/license file composition."
+          }
+          if (@($records | Where-Object { $_.ExpectedGitBlobSha1 -ne $_.ActualGitBlobSha1 -or $_.SourceCommit -notmatch '^[0-9a-f]{40}        shell: pwsh
+        run: |
+          $inventoryCsv = Join-Path "$env:RUNNER_TEMP/meowCord-license-inventory" "dependency-license-inventory.csv"
+          ./scripts/windows/Validate-DependencyLicenseExpressions.ps1 -InventoryCsvPath $inventoryCsv -OutputDirectory "$env:RUNNER_TEMP/meowCord-license-inventory"
+
+      - name: Verify captured source-license evidence
+        shell: pwsh
+        run: |
+          $outputDirectory = "$env:RUNNER_TEMP/meowCord-license-inventory"
+          $evidenceCsv = Join-Path $outputDirectory "dependency-license-evidence-files.csv"
+          $evidenceRoot = [System.IO.Path]::GetFullPath((Join-Path $outputDirectory "license-files")) + [System.IO.Path]::DirectorySeparatorChar
+
+          if (-not (Test-Path -LiteralPath $evidenceCsv -PathType Leaf)) {
+            throw "The source-license evidence CSV was not generated."
+          }
+
+          $records = @(Import-Csv -LiteralPath $evidenceCsv)
+          if ($records.Count -eq 0) {
+            throw "No package license or notice source files were captured."
+          }
+
+          $copiedFiles = @(Get-ChildItem -LiteralPath (Join-Path $outputDirectory "license-files") -File -Recurse)
+          if ($copiedFiles.Count -ne $records.Count) {
+            throw "Evidence record count ($($records.Count)) does not match copied file count ($($copiedFiles.Count))."
+          }
+
+          foreach ($record in $records) {
+            $path = [System.IO.Path]::GetFullPath($record.ArtifactPath)
+            if (-not $path.StartsWith($evidenceRoot, [System.StringComparison]::OrdinalIgnoreCase)) {
+              throw "Evidence file path escaped the artifact directory: $($record.ArtifactPath)"
+            }
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+              throw "Captured evidence file is missing: $path"
+            }
+            $actualHash = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash
+            if ($actualHash -ne $record.Sha256) {
+              throw "Captured evidence hash mismatch: $path"
+            }
+          }
+
+          Write-Host "[PASS] Verified $($records.Count) package license/notice evidence files."
+
+      - name: Verify native build footprint inventory
+        shell: pwsh
+        run: |
+          $outputDirectory = "$env:RUNNER_TEMP/meowCord-license-inventory"
+          $nativeCsv = Join-Path $outputDirectory "native-build-footprint.csv"
+
+          if (-not (Test-Path -LiteralPath $nativeCsv -PathType Leaf)) {
+            throw "The native build footprint CSV was not generated."
+          }
+
+          $nativeRecords = @(Import-Csv -LiteralPath $nativeCsv)
+          if ($nativeRecords.Count -eq 0) {
+            throw "No Cargo native build/link metadata signals were captured."
+          }
+
+          $invalidRecords = @($nativeRecords | Where-Object {
+            [string]::IsNullOrWhiteSpace($_.Project) -or
+            [string]::IsNullOrWhiteSpace($_.PackageId) -or
+            [string]::IsNullOrWhiteSpace($_.Signals) -or
+            (
+              [string]::IsNullOrWhiteSpace($_.CargoLinks) -and
+              $_.HasBuildScript -ne "True" -and
+              [string]::IsNullOrWhiteSpace($_.NativeCrateTypes)
+            )
+          })
+          if ($invalidRecords.Count -gt 0) {
+            throw "Native build footprint contains $($invalidRecords.Count) rows without a valid Cargo metadata signal."
+          }
+
+          $duplicateIds = @($nativeRecords | Group-Object Project, PackageId | Where-Object { $_.Count -gt 1 })
+          if ($duplicateIds.Count -gt 0) {
+            throw "Native build footprint contains duplicate package identities."
+          }
+
+          Write-Host "[PASS] Verified $($nativeRecords.Count) broad all-features/all-target Cargo native build/link metadata records."
+
+          $windowsNativeCsv = Join-Path $outputDirectory "windows-x64-msvc-native-build-footprint.csv"
+          if (-not (Test-Path -LiteralPath $windowsNativeCsv -PathType Leaf)) {
+            throw "The target-filtered Windows native footprint CSV was not generated."
+          }
+          $windowsNativeRecords = @(Import-Csv -LiteralPath $windowsNativeCsv)
+          if ($windowsNativeRecords.Count -eq 0) {
+            throw "The target-filtered Windows native footprint contains no records."
+          }
+          $wrongTargetRows = @($windowsNativeRecords | Where-Object { $_.TargetTriple -ne "x86_64-pc-windows-msvc" })
+          if ($wrongTargetRows.Count -gt 0) {
+            throw "The target-filtered native footprint contains $($wrongTargetRows.Count) rows for an unexpected target triple."
+          }
+          $invalidWindowsRows = @($windowsNativeRecords | Where-Object {
+            [string]::IsNullOrWhiteSpace($_.Project) -or
+            [string]::IsNullOrWhiteSpace($_.PackageId) -or
+            [string]::IsNullOrWhiteSpace($_.Signals) -or
+            (
+              [string]::IsNullOrWhiteSpace($_.CargoLinks) -and
+              $_.HasBuildScript -ne "True" -and
+              [string]::IsNullOrWhiteSpace($_.NativeCrateTypes)
+            )
+          })
+          if ($invalidWindowsRows.Count -gt 0) {
+            throw "Target-filtered Windows native footprint contains $($invalidWindowsRows.Count) rows without a valid Cargo metadata signal."
+          }
+          $duplicateWindowsIds = @($windowsNativeRecords | Group-Object Project, PackageId | Where-Object { $_.Count -gt 1 })
+          if ($duplicateWindowsIds.Count -gt 0) {
+            throw "Target-filtered Windows native footprint contains duplicate package identities."
+          }
+          Write-Host "[PASS] Verified $($windowsNativeRecords.Count) target-filtered Windows x64 MSVC native build/link records."
+
+      - name: Build package license review queue
+        shell: pwsh
+        run: |
+          $outputDirectory = "$env:RUNNER_TEMP/meowCord-license-inventory"
+          ./scripts/windows/New-PackageLicenseReviewQueue.ps1 -InventoryCsvPath (Join-Path $outputDirectory "dependency-license-inventory.csv") -SpdxValidationCsvPath (Join-Path $outputDirectory "spdx-license-expression-validation.csv") -EvidenceCsvPath (Join-Path $outputDirectory "dependency-license-evidence-files.csv") -NativeBuildFootprintCsvPath (Join-Path $outputDirectory "native-build-footprint.csv") -OutputDirectory $outputDirectory
+
+      - name: Test package license review queue
+        shell: pwsh
+        run: ./scripts/windows/Test-PackageLicenseReviewQueue.ps1
+
+      - name: Upload inventory and exact lockfile snapshots
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: meowcord-dependency-license-inventory
+          path: ${{ runner.temp }}/meowCord-license-inventory
+          if-no-files-found: warn
+          retention-days: 14
+ }).Count -gt 0) {
+            throw "Android NDK source commit or Git blob identity mismatch."
+          }
+          if (@($records | Where-Object { $_.EvidenceType -eq "PACKAGE_MANIFEST" -and ($_.DeclaredLicenseExpression -ne "MIT OR Apache-2.0" -or $_.ExpectedLicenseExpression -ne "MIT OR Apache-2.0") }).Count -ne 0) {
+            throw "Android NDK package source manifests do not match the locked MIT OR Apache-2.0 expression."
+          }
+          foreach ($archive in $archives) {
+            $matched = @($records | Where-Object {
+              $_.EvidenceType -eq "PACKAGE_MANIFEST" -and $_.Package -eq $archive.Package -and
+              $_.Version -eq $archive.Version -and $_.SourceRepository -eq $archive.SourceRepository -and
+              $_.SourceCommit -eq $archive.VcsCommit
+            })
+            if ($matched.Count -ne 1) { throw "No unique source manifest matched archive provenance for $($archive.Package) $($archive.Version)." }
+          }
+          $manifest = @(Import-Csv -LiteralPath $manifestCsv)
+          if ($manifest.Count -lt $records.Count) { throw "Android NDK pinned source compact manifest is incomplete." }
+          foreach ($record in $manifest) {
+            $path = Join-Path $sourceDirectory $record.RelativePath.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf) -or
+                (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -ne $record.Sha256.ToLowerInvariant() -or
+                (Get-Item -LiteralPath $path).Length -ne [int64]$record.SizeBytes) {
+              throw "Android NDK source compact manifest hash/size mismatch: $path"
+            }
+          }
+          Write-Host "[PASS] Verified three immutable archive-derived source commits and package manifests."
+          Write-Host "[PASS] Independently verified $($manifest.Count) Android NDK source manifest entries."
 
       - name: Validate SPDX license expressions
         shell: pwsh
