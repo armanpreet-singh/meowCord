@@ -4,7 +4,7 @@ param()
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
-$exporter = Join-Path $PSScriptRoot "Export-RefiCrateArchiveEvidence.ps1"
+$exporter = Join-Path $PSScriptRoot "Export-Block2CrateArchiveEvidence.ps1"
 if (-not (Test-Path -LiteralPath $exporter -PathType Leaf)) { throw "block2 archive exporter not found: $exporter" }
 $tarCommand = Get-Command tar.exe -ErrorAction SilentlyContinue
 if ($null -eq $tarCommand) { throw "tar.exe is required for the block2 archive fixture." }
@@ -110,7 +110,7 @@ try {
     $evidence = @(Import-Csv -LiteralPath (Join-Path $output "block2-crate-evidence-files.csv"))
     if (@($evidence | Where-Object EvidenceType -eq "PUBLISHED_CRATE_ARCHIVE").Count -ne 2) { throw "Expected two original block2 crate archives." }
     if (@($evidence | Where-Object EvidenceType -eq "PACKAGE_VCS_PROVENANCE").Count -ne 2) { throw "Expected two retained Cargo VCS records." }
-    if (@($evidence | Where-Object EvidenceType -eq "LICENSE_OR_NOTICE_FILE").Count -ne 2) { throw "Expected the two published AUTHORS license evidence files." }
+    if (@($evidence | Where-Object EvidenceType -eq "LICENSE_OR_NOTICE_FILE").Count -ne 2) { throw "Expected the two published LICENSE-MIT package evidence files." }
 
     $manifest = @(Import-Csv -LiteralPath (Join-Path $output "block2-crate-evidence-sha256.csv"))
     foreach ($item in $manifest) {
