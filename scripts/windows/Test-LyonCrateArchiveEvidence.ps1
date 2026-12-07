@@ -72,7 +72,7 @@ try {
             path_in_vcs = $package.Path
         } | ConvertTo-Json -Depth 4
         Write-Utf8NoBom -Path (Join-Path $packageDir ".cargo_vcs_info.json") -Text ($vcs + [Environment]::NewLine)
-        if ($package.Name -eq "ndk") {
+        if ($package.Name -eq "lyon_algorithms") {
             Write-Utf8NoBom -Path (Join-Path $packageDir "LICENSE-MIT") -Text ("fixture MIT candidate" + [Environment]::NewLine)
         }
         $archivePath = Join-Path $cache "$root.crate"
@@ -132,8 +132,8 @@ try {
         & $exporter -CargoLockPath $badLock -RegistryCacheRoot $cache -OutputDirectory $negativeOutput
     }
 
-    Write-Host "[PASS] Captured three synthetic Lyon archives and verified archive/manifest/license/VCS evidence."
-    Write-Host "[PASS] Preserved three immutable 40-character Cargo VCS commit identifiers and repository paths."
+    Write-Host "[PASS] Captured four synthetic Lyon archives and verified archive/manifest/license/VCS evidence."
+    Write-Host "[PASS] Preserved four immutable 40-character Cargo VCS commit identifiers and repository paths."
     Write-Host "[PASS] Rejected a corrupted archive checksum in Cargo.lock."
 }
 finally {
