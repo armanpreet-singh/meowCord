@@ -43,7 +43,7 @@ The archive fixture verifies exact package/version/SPDX/repository/VCS identity,
 
 The source fixture verifies Git blob identity stability, the direct package MIT declaration, repository inheritance, distinction from the workspace default license, the MIT package-scope statement, preservation of the Apple SDK/Xcode caveat and rejection of unsafe VCS paths.
 
-The dependency-inventory workflow syntax-checks all four scripts, runs both positive/negative fixture suites, captures the exact archive and pinned source evidence, independently validates the output CSVs and manifests, and uploads the combined inventory artifact.
+PR [#54](https://github.com/armanpreet-singh/meowCord/pull/54) contains the integrated implementation. The dependency-inventory workflow syntax-checks all four scripts, runs both positive/negative fixture suites, captures the exact archive and pinned source evidence, independently validates the output CSVs and manifests, and uploads the combined inventory artifact.
 
 ## 5. Evidence boundaries and disposition
 
