@@ -215,3 +215,10 @@ This table is the complete P0.14 source queue selection, preserving project, pac
 | `slint-tokio` | `vtable-macro` | `0.5.1` | `MIT OR Apache-2.0` | No |
 
 **Queue-state invariant:** this appendix reproduces the 92 rows as inventoried. All rows remain `OPEN`; the inventory source file was not modified.
+
+
+## 5. Evidence capture execution status
+
+### P0.35, r-efi crate archive and triple-license source evidence
+
+P0.35 targets three rows from Appendix A: `r-efi 5.3.0` in `livekit-windows`, plus `r-efi 6.0.0` in both `livekit-windows` and `slint-tokio`. It captures two unique crate archives and retains the three-row project/lockfile crosswalk. The full expression `MIT OR Apache-2.0 OR LGPL-2.1-or-later` remains intact. Version-pinned upstream source evidence comes from the Cargo VCS commit embedded in each published archive and includes the package manifest and AUTHORS file with MIT, Apache and LGPL sections. Exact-head dependency inventory runs [47825431857](https://github.com/armanpreet-singh/meowCord/actions/runs/47825431857) and [47825418695](https://github.com/armanpreet-singh/meowCord/actions/runs/47825418695) passed. Artifact [16062277288](https://github.com/armanpreet-singh/meowCord/actions/runs/47825431857/artifacts/16062277288) was independently verified: two archive rows, three lockfile rows, 14 archive manifest hashes/sizes, four source rows, five source manifest hashes/sizes and all Git blob identities matched. All three queue records remain OPEN; no license option is selected. The separate LiveKit Windows PR check [47825431731](https://github.com/armanpreet-singh/meowCord/actions/runs/47825431731) remains in progress at Release link. See `docs/P0-35_REFI_CRATE_LICENSE_EVIDENCE.md`.
