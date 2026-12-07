@@ -73,13 +73,29 @@ Upstream source outputs:
 - `jni-workspace-source-summary.md`
 - `jni-source-evidence/`
 
-## 5. Evidence boundaries and disposition
+## 5. Validation and independent artifact inspection
+
+Exact PR-head dependency inventory run [47801456701](https://github.com/armanpreet-singh/meowCord/actions/runs/47801456701) passed all 33 workflow steps, including the JNI archive exporter, archive fixture, archive verifier, pinned source exporter, source fixture, source verifier and final inventory checks.
+
+The uploaded production artifact is [16050458552](https://github.com/armanpreet-singh/meowCord/actions/runs/47801456701/artifacts/16050458552), size 5,712,388 bytes, digest `sha256:2e9d5deaaeb4385be38b9bbb6743956f146ffa9faf9c59fe673a4794fa46e74a`. Independent inspection verified:
+
+- All three original `.crate` SHA-256 values match both their expected Cargo.lock checksum and the generated archive row. All three normalized manifests match exact package name, version and `MIT OR Apache-2.0` expression. All archive entries are regular files or directories, with no link/special members.
+- All four project/package lock records are present. The two `jni-sys-macros 0.4.1` rows have the same checksum.
+- All nine archive-evidence file records and all 13 compact archive manifest entries match their recorded sizes and SHA-256 values. None of the three published archives contains a package-level license/notice candidate.
+- All nine pinned upstream files match their expected Git blob SHA-1, byte sizes and SHA-256 values. All 10 compact source manifest entries match.
+- The archive fixture passed its positive capture and checksum-conflict negative cases. The source fixture passed its positive Git blob and mutated-source negative cases.
+
+The separate exact-head LiveKit Windows validation run [47801456720](https://github.com/armanpreet-singh/meowCord/actions/runs/47801456720) was still running at the latest status check. Do not treat the overall PR as ready for automatic merge until that required Windows check also passes.
+
+All four JNI P0.17 review records remain OPEN.
+
+## 6. Evidence boundaries and disposition
 
 This task is automated package/archive and pinned-source evidence capture. It is not legal advice, a license compatibility analysis, a selection of MIT versus Apache-2.0, approval to distribute, or proof of complete copyright/notice obligations. It does not review Java/JDK or Android SDK materials, platform-provided JNI headers, generated native outputs, or transitive native components beyond the source/manifest records described above.
 
 All **four P0.17 JNI queue records remain OPEN** until the applicable archive contents, upstream notice scope, choice-of-license and compatibility requirements have been reviewed. No Cargo manifest or lockfile is modified, and no redistribution approval is inferred.
 
-## 6. Acceptance criteria
+## 7. Acceptance criteria
 
 - Three unique exact registry archives match the pinned lockfile checksums.
 - The four package/project lockfile rows are recorded; both `jni-sys-macros` entries have an identical checksum.
