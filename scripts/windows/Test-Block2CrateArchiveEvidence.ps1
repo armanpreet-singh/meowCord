@@ -61,7 +61,7 @@ try {
             'name = "block2"',
             ('version = "{0}"' -f $version.Version),
             'license = "MIT"',
-            'repository = "https://github.com/block2/block2"'
+            'repository = "https://github.com/madsmtm/objc2"'
         ) -join [Environment]::NewLine
         Write-Utf8NoBom -Path (Join-Path $packageDir "Cargo.toml") -Text ($manifest + [Environment]::NewLine)
         $vcs = [ordered]@{ git=[ordered]@{sha1=$version.Commit}; path_in_vcs="" } | ConvertTo-Json -Depth 4
@@ -80,9 +80,9 @@ try {
         $checksums[$version.Version] = Get-Sha256 -Path $archivePath
     }
 
-    $liveKitText = (New-LockRecord -Name "block2" -Version "5.3.0" -Checksum $checksums["5.3.0"]) +
-        (New-LockRecord -Name "block2" -Version "6.0.0" -Checksum $checksums["6.0.0"])
-    $slintText = New-LockRecord -Name "block2" -Version "6.0.0" -Checksum $checksums["6.0.0"]
+    $liveKitText = New-LockRecord -Name "block2" -Version "0.6.2" -Checksum $checksums["0.6.2"]
+    $slintText = (New-LockRecord -Name "block2" -Version "0.5.1" -Checksum $checksums["0.5.1"]) +
+        (New-LockRecord -Name "block2" -Version "0.6.2" -Checksum $checksums["0.6.2"])
     Write-Utf8NoBom -Path $liveKitLock -Text $liveKitText
     Write-Utf8NoBom -Path $slintLock -Text $slintText
 
@@ -91,17 +91,17 @@ try {
 
     $archiveRows = @(Import-Csv -LiteralPath (Join-Path $output "block2-crate-archives.csv"))
     if ($archiveRows.Count -ne 2) { throw "Expected two unique block2 archive rows; found $($archiveRows.Count)." }
-    $five = @($archiveRows | Where-Object Version -eq "5.3.0")
-    $six = @($archiveRows | Where-Object Version -eq "6.0.0")
-    if ($five.Count -ne 1 -or $five[0].Projects -ne "livekit-windows") { throw "block2 5.3.0 project mapping is incorrect." }
+    $five = @($archiveRows | Where-Object Version -eq "0.5.1")
+    $six = @($archiveRows | Where-Object Version -eq "0.6.2")
+    if ($five.Count -ne 1 -or $five[0].Projects -ne "slint-tokio") { throw "block2 0.5.1 project mapping is incorrect." }
     if ($six.Count -ne 1 -or $six[0].Projects -ne "livekit-windows;slint-tokio" -or $six[0].ProjectLockfileCount -ne "2") {
-        throw "Shared block2 6.0.0 project mapping is incorrect."
+        throw "Shared block2 0.6.2 project mapping is incorrect."
     }
     foreach ($row in $archiveRows) {
         if ($row.ArchiveChecksumMatchesCargoLock -ne "True" -or $row.ManifestIdentityStatus -ne "MATCH" -or $row.NormalizedManifestLicense -ne "MIT") {
             throw "block2 archive identity/checksum/full-license mismatch for version $($row.Version)."
         }
-        if ($row.SourceRepository -ne "block2/block2" -or $row.VcsCommit -notmatch '^[0-9a-f]{40}$') {
+        if ($row.SourceRepository -ne "madsmtm/objc2" -or $row.VcsCommit -notmatch '^[0-9a-f]{40}$') {
             throw "block2 repository or VCS provenance mismatch for version $($row.Version)."
         }
     }
@@ -120,9 +120,9 @@ try {
         }
     }
 
-    $badSlintText = New-LockRecord -Name "block2" -Version "6.0.0" -Checksum ("0" * 64)
+    $badSlintText = New-LockRecord -Name "block2" -Version "0.6.2" -Checksum ("0" * 64)
     Write-Utf8NoBom -Path $badSlintLock -Text $badSlintText
-    Invoke-ExpectedFailure -Description "different checksums for the same block2 6.0.0 crate across Cargo.lock files" -Action {
+    Invoke-ExpectedFailure -Description "different checksums for the same block2 0.6.2 crate across Cargo.lock files" -Action {
         & $exporter -LiveKitCargoLockPath $liveKitLock -SlintCargoLockPath $badSlintLock -RegistryCacheRoot $cache -OutputDirectory $negativeOutput
     }
 
