@@ -24,7 +24,7 @@ if (-not (Test-Path -LiteralPath $archiveCsv -PathType Leaf)) {
 $expectedRepository = "madsmtm/objc2"
 $expectedLicense = "Zlib OR Apache-2.0 OR MIT"
 $expectedVersion = "0.3.1"
-$expectedCommit = "67808515c236ee7e0a82b225857fdc6de1ac92bb"
+$expectedCommit = "8852b424193ca41602281b3d7540d7c8ed51e49a"
 $expectedPath = "crates/dispatch2"
 
 function Get-Sha256 {
