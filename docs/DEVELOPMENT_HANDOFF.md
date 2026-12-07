@@ -2,12 +2,13 @@
 
 **Last reviewed:** 2026-12-07  
 **Current phase:** Phase 0, Windows technical validation  
-**Current task:** P0.25, capture target compile settings and declared dependency context for the five selected WebRTC object edges  
-**Last completed task:** P0.24, pin upstream source revision and hash the five uniquely map-attributed WebRTC source candidates and root license/attribution references  
-**Active PR:** #37, P0.25 selected WebRTC object build-context capture, ready for review against `main`  
-**Active branch:** `audit/p0-25-selected-object-build-context`  
+**Current task:** None assigned. P0.25 is complete; select the next bounded task after reviewing the remaining physical-acceptance and licensing blockers  
+**Last completed task:** P0.25, verified selected WebRTC object build context, target settings, shared dependencies and archive-edge membership  
+**Active PR:** None. P0.25 PR [#37](https://github.com/armanpreet-singh/meowCord/pull/37) merged as `d0b0cc0cb3739c8579d89ad1d81bd8d5e3e6b23d` on 2026-12-07 05:58:51Z  
+**Active branch:** None  
 **P0.25 base:** `aaa6d3c4fdd36b49ebe0f80b6e18be6ba2eb26e7`  
-**Current verified main head:** `aaa6d3c4fdd36b49ebe0f80b6e18be6ba2eb26e7`  
+**P0.25 merge:** PR #37 merged as `d0b0cc0cb3739c8579d89ad1d81bd8d5e3e6b23d`  
+**Current verified main head:** `d0b0cc0cb3739c8579d89ad1d81bd8d5e3e6b23d`  
 **P0.14 validation:** PR #22 merged as `618ec71f30e6f1bb67ad76284ec42bc70fb05c5e`; dependency inventory push run [47631035552](https://github.com/armanpreet-singh/meowCord/actions/runs/47631035552) and final-head LiveKit Windows run [47626962359](https://github.com/armanpreet-singh/meowCord/actions/runs/47626962359) passed. Artifact [15977987405](https://github.com/armanpreet-singh/meowCord/actions/runs/47626554409/artifacts/15977987405) contains 839 unique queue rows, all OPEN; priorities P0=2, P1=45, P2=92, P3=700; 111 rows without candidate evidence and 167 native build/link rows.  
 **MergeGuard updates:** PR #24 merged as `c54eec4a7bd3c380f956f297b82b10dabede5d3b`; PR #25 merged as `4cbcf04b971da96f68a2cf3ae4e49052e79e37c3`. MergeGuard run [47630937264](https://github.com/armanpreet-singh/meowCord/actions/runs/47630937264) verified the `FunctionFox-star` identity. PR #33 was merged by that bot in workflow_run [47677844314](https://github.com/armanpreet-singh/meowCord/actions/runs/47677844314) even though its body did not contain the authorization marker. That workflow_run executed the pre-PR main-branch workflow, which did not yet have the new marker check. The updated MergeGuard body-marker gate is now on main. PRs #34 and #35 were merged by the repository owner account (GitHub merge metadata: `armanpreet-singh`) at 2026-12-06 17:46:31Z and 18:57:36Z respectively. MergeGuard workflow_run [47680399232](https://github.com/armanpreet-singh/meowCord/actions/runs/47680399232) skipped PR #34 for a missing marker, and post-merge run [47682437708](https://github.com/armanpreet-singh/meowCord/actions/runs/47682437708) skipped PR #35 for the same reason. Neither PR body contained the authorization marker. PR #36 was merged by `FunctionFox-star` at 2026-12-06 19:42:06Z after its body contained the explicit owner authorization marker. Exact-head LiveKit run [47690936619](https://github.com/armanpreet-singh/meowCord/actions/runs/47690936619) passed all 26 steps. Compact artifact [16005611505](https://github.com/armanpreet-singh/meowCord/actions/runs/47690936619/artifacts/16005611505) was independently inspected: eight evidence records and 30/30 manifest file size/hash matches. The secret value remains private.  
 **P0.15 result:** PR #26 merged as `f7f31fe114d35d897f3b6adb7527a1056de36bac`. The 13 Slint 1.19.1 custom-reference rows were mapped to the exact upstream tag and both custom license texts. No project license option has been selected.  
@@ -21,7 +22,9 @@
 
 **P0.24 result:** PR [#36](https://github.com/armanpreet-singh/meowCord/pull/36) merged as `aaa6d3c4fdd36b49ebe0f80b6e18be6ba2eb26e7`. Exact-head LiveKit run [47690936619](https://github.com/armanpreet-singh/meowCord/actions/runs/47690936619) passed all 26 steps. Artifact [16005611505](https://github.com/armanpreet-singh/meowCord/actions/runs/47690936619/artifacts/16005611505) contains eight source/legal-reference records: five source files and root LICENSE, PATENTS and AUTHORS. All five Git blob IDs matched immutable upstream commit `a545de45259b47dfac5f3635863e47cb601f1bb2`; seven map-symbol rows reconcile. All 30/30 compact package manifest hashes and sizes were independently verified. Raw source files were not copied into the artifact.
 
-**Overall status:** P0.20 archive member enumeration, P0.21 Ninja graph reconciliation, P0.22 final-link symbol attribution, P0.23 corrected map/source crosswalk and P0.24 selected source identity/hash capture are completed on main. P0.25 captures the target-level compiler settings, explicit object edges, declared target-wide dependencies and static-archive graph membership for the five selected objects. Physical Windows GUI/audio acceptance, full source/third-party closure, native notice completeness, project-wide license choice and distribution compatibility remain open.
+**P0.25 result:** PR [#37](https://github.com/armanpreet-singh/meowCord/pull/37) merged as `d0b0cc0cb3739c8579d89ad1d81bd8d5e3e6b23d`. Exact-head LiveKit Windows run [47694454723](https://github.com/armanpreet-singh/meowCord/actions/runs/47694454723) passed all 29 workflow steps, including the selected-object fixture, archive verification, format/check/test/build/clippy/release-link, production export and artifact upload. Artifact [16007042796](https://github.com/armanpreet-singh/meowCord/actions/runs/47694454723/artifacts/16007042796) contains 35 manifest-indexed files; all 35 file sizes and SHA-256 values were independently verified. The artifact records 5 selected object edges, 23 settings (15 GN args and 8 target settings), 76 dependency records (10 object-edge group references and 66 target-wide phony dependencies), 5 archive-membership rows and 7 reconciled map-symbol rows. Each selected object appears once in both archive graph edges. Artifact digest: `sha256:cfd87f84ebb18453adc3182a47ac994e37249434b2f9445dd8146aa7e711d882`.
+
+**Overall status:** P0.20 archive member enumeration, P0.21 Ninja graph reconciliation, P0.22 final-link symbol attribution, P0.23 corrected map/source crosswalk, P0.24 selected source identity/hash capture and P0.25 selected-object build-context capture are complete on main. Physical Windows GUI/audio acceptance, full source/third-party closure, native notice completeness, project-wide license choice and distribution compatibility remain open.
 
 ## 1. Repository checkpoint
 
@@ -426,13 +429,12 @@ Windows CI proves source formatting, compilation, tests, lint and release linkin
 
 ## 12. Exact next actions
 
-1. Complete P0.25: capture the five selected cxx source edges, target GN/compiler settings, shared implicit dependency groups and unique membership in desktop_capture.lib and webrtc.lib. Verify the refreshed compact artifact manifest.
-2. Keep target-wide generated dependencies separate from per-object edge dependencies. The archived Ninja fragments do not include the root cxx rule command or per-file header depfiles, so do not claim reconstructed compiler invocations or complete include closure.
-3. Treat P0.24 and P0.25 as bounded provenance evidence only. Full source closure, third-party notice completeness, license compatibility and redistribution approval remain separate follow-on work.
-4. Continue package-level dependency license queue review. Keep unresolved rows OPEN and do not infer SPDX AND/OR choices from slash-separated metadata.
-5. Obtain and record the project owner's Slint license-route decision. P0.15 identified available terms but did not select GPLv3, royalty-free or a paid commercial plan.
-6. Complete physical Windows acceptance: Slint rendering/responsiveness/lifecycle; actual microphone and speaker enumeration; audible two-client bidirectional audio; mute behavior; disconnect/reconnect and resource cleanup.
-7. Start P0.4 only after the P0.2 and P0.3 manual acceptance gates pass. Keep production Phase 1 and binary distribution blocked until all Phase 0 and licensing exit criteria are met.
+1. Select the next bounded task from the remaining project blockers. P0.25 is complete and no follow-up implementation branch is active.
+2. Preserve the P0.25 evidence boundary: the archived Ninja fragments do not include the root cxx rule command or per-file header depfiles, so exact compiler invocations and complete include closure are not established.
+3. Continue package-level dependency license evidence review. Keep unresolved rows OPEN and do not infer SPDX AND/OR choices from slash-separated metadata.
+4. Obtain and record the project owner's Slint license-route decision. P0.15 identified available terms but did not select GPLv3, royalty-free or a paid commercial plan.
+5. Complete physical Windows acceptance: Slint rendering/responsiveness/lifecycle; actual microphone and speaker enumeration; audible two-client bidirectional audio; mute behavior; disconnect/reconnect and resource cleanup.
+6. Start P0.4 only after the P0.2 and P0.3 manual acceptance gates pass. Keep production Phase 1 and binary distribution blocked until all Phase 0 and licensing exit criteria are met.
 
 ## 13. GitHub workflow
 

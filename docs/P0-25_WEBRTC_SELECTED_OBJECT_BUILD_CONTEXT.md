@@ -56,3 +56,14 @@ The target-wide `desktop_capture.inputdeps` group includes generated dependency 
 ## 6. Acceptance
 
 P0.25 CI acceptance requires five unique selected object rows, exact direct-source path matches to P0.24, one `cxx` edge per object, both shared target dependency groups, reconciliation of seven map-symbol rows, unique membership in both archive edges, captured GN/target settings, a negative missing-edge fixture and a refreshed compact artifact manifest with file sizes and SHA-256 values verified.
+
+
+## 7. Verified result
+
+- PR [#37](https://github.com/armanpreet-singh/meowCord/pull/37) merged to `main` as commit [`d0b0cc0cb3739c8579d89ad1d81bd8d5e3e6b23d`](https://github.com/armanpreet-singh/meowCord/commit/d0b0cc0cb3739c8579d89ad1d81bd8d5e3e6b23d) on 2026-12-07 05:58:51Z.
+- Exact PR-head Windows workflow [47694454723](https://github.com/armanpreet-singh/meowCord/actions/runs/47694454723) completed successfully with all 29 steps passing. This includes the P0.25 synthetic fixture, pinned archive verification, format, check, test, executable smoke build, Clippy, release link, production build-context export and compact artifact upload.
+- Compact review artifact [16007042796](https://github.com/armanpreet-singh/meowCord/actions/runs/47694454723/artifacts/16007042796) contains 35 manifest-indexed files. Independent verification matched all 35 recorded byte sizes and SHA-256 hashes. GitHub's artifact digest is `sha256:cfd87f84ebb18453adc3182a47ac994e37249434b2f9445dd8146aa7e711d882`.
+- Production CSV row counts: 5 selected object build-context rows; 23 build-settings rows (15 GN args and 8 target settings); 76 target-dependency records (10 object-edge dependency-group references plus 66 shared target-wide phony dependency records); and 5 selected object archive-membership rows. The existing map-symbol crosswalk reconciles 7 rows.
+- All five selected objects have one `cxx` edge, the same two implicit dependency groups, and exactly one explicit membership in each of `desktop_capture.lib` and `webrtc.lib` Ninja archive edges.
+
+P0.25 is complete for its stated automated acceptance scope. The captured graph does not reveal the root `cxx` toolchain command or per-file depfiles, and does not prove source-byte compilation, prerequisite execution, complete source closure, license compatibility or redistribution approval. Physical Windows GUI/audio acceptance and the separate licensing work remain open.
