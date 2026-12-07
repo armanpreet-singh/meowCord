@@ -2,10 +2,10 @@
 
 **Last reviewed:** 2026-12-07  
 **Current phase:** Phase 0, Windows technical validation  
-**Current task:** P0.17 continuation, reconcile the current 92-row standard-SPDX evidence queue and select the next uncovered package family
+**Current task:** P0.35, capture exact r-efi crate archives and archive-derived triple-license source evidence
 **Last completed task:** P0.34 Lyon geometry archive and archive-derived source evidence; four corresponding P0.17 records remain OPEN
-**Active PR:** None. PR #50 is merged. New work must be opened as a non-draft PR; MergeGuard automatically merges eligible same-repository PRs after all exact-head checks pass. No authorization marker is required.
-**Active branch:** `main` at `c43cd99c9b31ce2408d9b110277ee6e759716da2`
+**Active PR:** Not opened yet. P0.35 implementation is on `audit/p0-35-r-efi-crate-license-evidence`; open a non-draft PR after local inspection of the committed diff. MergeGuard is expected to merge eligible same-repository PRs only after all exact-head checks pass; no authorization marker is required.
+**Active branch:** `audit/p0-35-r-efi-crate-license-evidence`, created from `main` at `21f6310ed0596dff44bdc48e4a82d532c38f4648`
 **P0.26 integration commit:** `b25d7e8c8855fa2849e62d4b73986fac98e9b57e`; PR #41 merged as `5b6db826d0edce82723e06613050d7b7869aafc7` by MergeGuard after exact-head CI succeeded.  
 **P0.26 exact-head CI:** Passed. Run [47775363601](https://github.com/armanpreet-singh/meowCord/actions/runs/47775363601) and post-merge main run [47778834412](https://github.com/armanpreet-singh/meowCord/actions/runs/47778834412) both passed all 29 steps. Artifact [16040432925](https://github.com/armanpreet-singh/meowCord/actions/runs/47775363601/artifacts/16040432925) has 93 textual include records across five pinned sources; all 38 manifest file sizes and SHA-256 hashes were independently verified.  
 **P0.25 base:** `aaa6d3c4fdd36b49ebe0f80b6e18be6ba2eb26e7`  
@@ -438,14 +438,14 @@ Windows CI proves source formatting, compilation, tests, lint and release linkin
 8. Keep P0.4 and production Phase 1 blocked until the Phase 0 exit criteria in `ROADMAP.md` are met.
 
 ## 12. Exact next actions
-1. Reconcile the latest merged-main P0.14 package review queue from post-merge dependency inventory run [47821615136](https://github.com/armanpreet-singh/meowCord/actions/runs/47821615136), compare all 92 P0.17 project/package/version records against the P0.27-P0.34 evidence tasks, and list the exact remaining uncovered records.
-2. Select the next uncovered package family by exact registry package/version identity; retain Cargo.lock checksum, raw SPDX expression, project and native/build signal.
-3. Capture exact published crate archives and scoped upstream evidence for that family. Keep archive evidence separate from source-repository license evidence, pin immutable source commits, and verify package identity, paths, Git blob IDs, sizes and SHA-256.
-4. Add positive/negative fixtures and workflow validation; regenerate the P0.14 queue but leave every P0.17 row OPEN until human package-scope review.
-5. Update the family evidence report, ROADMAP.md, CHANGELOG.md and this handoff. Open a non-draft PR and allow MergeGuard to merge only after exact-head checks succeed.
-6. Obtain and record the project owner's Slint licensing-route decision before binary distribution.
-7. Complete physical Windows acceptance: Slint rendering/responsiveness/lifecycle; actual microphone and speaker enumeration; audible two-client bidirectional audio; mute behavior; disconnect/reconnect and resource cleanup.
-8. Keep P0.4 and production Phase 1 blocked until Phase 0 manual acceptance and licensing exit criteria in ROADMAP.md are met.
+1. Inspect P0.35's feature-branch diff and verify the two archive exporters, two fixture tests, P0.35 report and workflow integration.
+2. Run the P0.35 Windows dependency workflow on the exact branch head. Fix PowerShell syntax, fixture, archive checksum, VCS provenance, Git blob, byte-size or SHA-256 failures before opening a PR.
+3. Independently inspect the generated artifact: two unique r-efi archives, three lockfile crosswalk rows, two archive-derived commits, two package manifests, two AUTHORS license sources and all compact manifest entries.
+4. Confirm the original SPDX expression remains `MIT OR Apache-2.0 OR LGPL-2.1-or-later` throughout; leave all three P0.17 r-efi rows OPEN.
+5. Regenerate and reconcile the P0.14 review queue against the evidence records without automatically closing any row.
+6. Update the family report, ROADMAP.md, CHANGELOG.md and this handoff after CI and artifact inspection. Open a non-draft PR and allow MergeGuard to merge only after exact-head checks succeed.
+7. Continue the next uncovered P0.17 family only after P0.35 is merged and post-merge CI is verified.
+8. Obtain and record the project owner's Slint licensing-route decision before binary distribution; complete physical Windows UI/audio acceptance before P0.4 or production Phase 1.
 
 ## 13. GitHub workflow
 
@@ -472,3 +472,14 @@ Never report a build, test or merge as successful without verifying GitHub. Neve
 - Current development branch: `main`; no open PRs were returned by GitHub at checkpoint recovery. Branches from earlier merged tasks remain in the repository.
 - No local uncommitted working tree is exposed through this GitHub connector session; conclusions are limited to committed repository state.
 - Next task: reconcile the regenerated P0.14 artifact from run [47821615136](https://github.com/armanpreet-singh/meowCord/actions/runs/47821615136) against all 92 P0.17 records and select the next uncovered package family. Keep every queue record OPEN.
+
+
+## 15. P0.35 implementation checkpoint
+
+- Branch: `audit/p0-35-r-efi-crate-license-evidence`, based on `main` `21f6310ed0596dff44bdc48e4a82d532c38f4648`.
+- Selected scope: `r-efi 5.3.0` in `livekit-windows`, and `r-efi 6.0.0` in both `livekit-windows` and `slint-tokio`. The latter is one unique archive with two project lock rows.
+- Cargo.lock SHA-256 values: 5.3.0 `69cdb34c158ceb288df11e18b4bd39de994f6657d83847bdffdbd7f346754b0f`; 6.0.0 `f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf` in both lockfiles.
+- Full SPDX expression preserved: `MIT OR Apache-2.0 OR LGPL-2.1-or-later`. No license option is selected and all three P0.17 records remain OPEN.
+- Added archive exporter, archive fixtures, upstream-source exporter, source fixtures, P0.35 evidence report and dependency-inventory workflow integration.
+- Latest implementation commit at handoff edit: `c2d454ccffdac6e5fa4187739edef200ca5c84c6` (workflow integration). The current branch head may advance as documentation and fixes are committed.
+- Validation status: not yet verified on GitHub Actions. No P0.35 test or workflow success is claimed at this checkpoint.
