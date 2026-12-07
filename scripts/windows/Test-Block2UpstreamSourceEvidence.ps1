@@ -40,16 +40,25 @@ function Get-TomlString {
     return ""
 }
 
-function Assert-Block2LicenseScope {
-    param([string]$Text)
-    if ($Text -notmatch '(?is)crates.{0,180}block2.{0,180}MIT license') {
-        throw "Pinned objc2 LICENSE.md does not explicitly identify block2 as MIT-licensed."
+function Assert-Block2LicenseEvidence {
+    param([string]$Text, [string]$Version)
+    if ($Version -eq "0.5.1") {
+        if ($Text -notmatch '(?i)MIT License') {
+            throw "Pinned block2 0.5.1 LICENSE.txt does not contain the MIT license text."
+        }
+        return "PACKAGE_MIT_LICENSE_TEXT"
     }
-    if ($Text -notmatch '(?i)Apple SDKs' -or $Text -notmatch '(?i)Xcode license') {
-        throw "Pinned objc2 LICENSE.md is missing the Apple SDK-derived licensing caveat."
+    if ($Version -eq "0.6.2") {
+        if ($Text -notmatch '(?is)crates.{0,180}block2.{0,180}MIT license') {
+            throw "Pinned objc2 LICENSE.md does not explicitly identify block2 as MIT-licensed."
+        }
+        if ($Text -notmatch '(?i)Apple SDKs' -or $Text -notmatch '(?i)Xcode license') {
+            throw "Pinned objc2 LICENSE.md is missing the Apple SDK-derived licensing caveat."
+        }
+        return "BLOCK2_MIT_APPLE_SDK_SCOPE"
     }
+    throw "Unsupported block2 license evidence version: '$Version'."
 }
-
 function Assert-SafeVcsPath {
     param([string]$Path)
     $normalized = ([string]$Path).Replace("\", "/")
@@ -134,7 +143,17 @@ if (-not [string]::IsNullOrWhiteSpace($missingExplicitRepository) -or $missingIn
 }
 
 # License-scope text must identify block2 as MIT and retain the Apple SDK/Xcode caveat.
-$licenseText = @(
+$licenseTxt05 = @(
+    "MIT License",
+    "",
+    "Copyright (c) block2 0.5.1 fixture"
+) -join [Environment]::NewLine
+$kind05 = Assert-Block2LicenseEvidence -Text $licenseTxt05 -Version "0.5.1"
+if ($kind05 -cne "PACKAGE_MIT_LICENSE_TEXT") {
+    throw "block2 0.5.1 LICENSE.txt classification mismatch."
+}
+
+$licenseMd06 = @(
     "# License",
     "The licensing of these crates is a bit complicated:",
     "- The crates objc2, block2, objc2-foundation and objc2-encode are",
@@ -145,17 +164,31 @@ $licenseText = @(
     "These crates are derived from Apple SDKs shipped with Xcode.",
     "From reading the Xcode license, it is unclear whether distributing derived works is allowed."
 ) -join [Environment]::NewLine
-Assert-Block2LicenseScope -Text $licenseText
-$licenseWithoutBlock2 = $licenseText.Replace("block2", "other-framework-crate")
+$kind06 = Assert-Block2LicenseEvidence -Text $licenseMd06 -Version "0.6.2"
+if ($kind06 -cne "BLOCK2_MIT_APPLE_SDK_SCOPE") {
+    throw "block2 0.6.2 LICENSE.md classification mismatch."
+}
+$licenseWithoutBlock2 = $licenseMd06.Replace("block2", "other-framework-crate")
 $rejected = $false
 try {
-    Assert-Block2LicenseScope -Text $licenseWithoutBlock2
+    [void](Assert-Block2LicenseEvidence -Text $licenseWithoutBlock2 -Version "0.6.2")
 }
 catch {
     $rejected = $true
 }
 if (-not $rejected) {
-    throw "Negative license fixture did not reject LICENSE.md without the block2 MIT classification."
+    throw "Negative 0.6.2 license fixture did not reject LICENSE.md without block2's MIT classification."
+}
+$licenseWithoutEula = $licenseMd06.Replace("Xcode license", "external terms")
+$rejected = $false
+try {
+    [void](Assert-Block2LicenseEvidence -Text $licenseWithoutEula -Version "0.6.2")
+}
+catch {
+    $rejected = $true
+}
+if (-not $rejected) {
+    throw "Negative 0.6.2 license fixture did not require the Apple SDK/Xcode caveat."
 }
 
 # Cargo VCS paths may be the repository root or a nested path, but never traversal.
@@ -182,7 +215,8 @@ Write-Host "[PASS] Git blob SHA-1 is stable for identical bytes and changes afte
 Write-Host "[PASS] block2 0.6.2 workspace-inherited repository metadata resolves correctly."
 Write-Host "[PASS] block2 0.5.1 explicit package repository metadata is accepted."
 Write-Host "[PASS] Packages without either repository declaration are rejected."
-Write-Host "[PASS] objc2 LICENSE.md explicitly maps block2 to MIT."
+Write-Host "[PASS] block2 0.5.1 LICENSE.txt contains the MIT license text."
+Write-Host "[PASS] block2 0.6.2 LICENSE.md explicitly maps block2 to MIT."
 Write-Host "[PASS] Apple SDK and Xcode licensing caveat remains visible in source evidence."
 Write-Host "[PASS] Repository-root and nested Cargo VCS paths are normalized safely."
 Write-Host "[PASS] Path traversal is rejected."
