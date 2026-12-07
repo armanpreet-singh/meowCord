@@ -2,9 +2,9 @@
 
 **Last reviewed:** 2026-12-07  
 **Current phase:** Phase 0, Windows technical validation  
-**Current task:** P0.35, capture exact r-efi crate archives and archive-derived triple-license source evidence
+**Current task:** P0.35, validate exact r-efi archive and triple-license source evidence
 **Last completed task:** P0.34 Lyon geometry archive and archive-derived source evidence; four corresponding P0.17 records remain OPEN
-**Active PR:** Not opened yet. P0.35 implementation is on `audit/p0-35-r-efi-crate-license-evidence`; open a non-draft PR after local inspection of the committed diff. MergeGuard is expected to merge eligible same-repository PRs only after all exact-head checks pass; no authorization marker is required.
+**Active PR:** Draft PR [#51](https://github.com/armanpreet-singh/meowCord/pull/51), open and intentionally unmerged. Owner authorization is required before any merge. The draft state keeps MergeGuard from auto-merging while exact-head CI is validated.
 **Active branch:** `audit/p0-35-r-efi-crate-license-evidence`, created from `main` at `21f6310ed0596dff44bdc48e4a82d532c38f4648`
 **P0.26 integration commit:** `b25d7e8c8855fa2849e62d4b73986fac98e9b57e`; PR #41 merged as `5b6db826d0edce82723e06613050d7b7869aafc7` by MergeGuard after exact-head CI succeeded.  
 **P0.26 exact-head CI:** Passed. Run [47775363601](https://github.com/armanpreet-singh/meowCord/actions/runs/47775363601) and post-merge main run [47778834412](https://github.com/armanpreet-singh/meowCord/actions/runs/47778834412) both passed all 29 steps. Artifact [16040432925](https://github.com/armanpreet-singh/meowCord/actions/runs/47775363601/artifacts/16040432925) has 93 textual include records across five pinned sources; all 38 manifest file sizes and SHA-256 hashes were independently verified.  
@@ -481,5 +481,8 @@ Never report a build, test or merge as successful without verifying GitHub. Neve
 - Cargo.lock SHA-256 values: 5.3.0 `69cdb34c158ceb288df11e18b4bd39de994f6657d83847bdffdbd7f346754b0f`; 6.0.0 `f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf` in both lockfiles.
 - Full SPDX expression preserved: `MIT OR Apache-2.0 OR LGPL-2.1-or-later`. No license option is selected and all three P0.17 records remain OPEN.
 - Added archive exporter, archive fixtures, upstream-source exporter, source fixtures, P0.35 evidence report and dependency-inventory workflow integration.
-- Latest implementation commit at handoff edit: `c2d454ccffdac6e5fa4187739edef200ca5c84c6` (workflow integration). The current branch head may advance as documentation and fixes are committed.
-- Validation status: not yet verified on GitHub Actions. No P0.35 test or workflow success is claimed at this checkpoint.
+- Latest verified code fix: `9182cc3124eb98fd4fa13308fa6fee0e84895064` fixes PowerShell parsing in the source exporter after the initial syntax-validation run failed. Subsequent documentation commits may advance the branch head.
+- Draft PR: #51, base `main`, head `audit/p0-35-r-efi-crate-license-evidence`.
+- Initial push workflow [47824760656](https://github.com/armanpreet-singh/meowCord/actions/runs/47824760656) failed in PowerShell syntax validation because `$Commit:` was not delimited in an interpolated error string. The source exporter now uses `${Commit}:`.
+- Corrected push workflow [47825078937](https://github.com/armanpreet-singh/meowCord/actions/runs/47825078937) passed the syntax-validation step and was still running at this checkpoint; archive/source fixtures and artifact results are not yet verified.
+- No merge authorization has been given. PR #51 remains draft and must not be merged automatically or manually.
