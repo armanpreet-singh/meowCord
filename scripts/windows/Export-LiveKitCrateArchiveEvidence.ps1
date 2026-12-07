@@ -85,7 +85,7 @@ function Get-LockfilePackages {
         })
     }
 
-    return @($records)
+    return $records.ToArray()
 }
 
 function Assert-SafeCrateEntry {
