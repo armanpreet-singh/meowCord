@@ -149,6 +149,7 @@ foreach ($archive in $archives) {
     if ($manifestName -cne [string]$archive.Package -or $manifestVersion -cne [string]$archive.Version -or $manifestLicense -cne $expectedLicense -or (-not $repositoryExplicit -and -not $repositoryInherited)) {
         throw "Pinned block2 source manifest identity/license/repository-inheritance mismatch for $packageKey."
     }
+    $repositoryResolutionStatus = if ($repositoryInherited) { "REPOSITORY_INHERITED_FROM_WORKSPACE" } else { "REPOSITORY_DECLARED_IN_PACKAGE" }
     $records.Add([pscustomobject]@{
         Projects = [string]$archive.Projects
         Package = [string]$archive.Package
@@ -161,6 +162,9 @@ foreach ($archive in $archives) {
         ExpectedLicenseExpression = $expectedLicense
         DeclaredLicenseExpression = $manifestLicense
         RepositoryDeclaration = if ($repositoryInherited) { "workspace-inherited" } else { $manifestRepository }
+        RepositoryResolutionStatus = $repositoryResolutionStatus
+        WorkspaceRepository = ""
+        LicenseEvidenceKind = ""
         ExpectedGitBlobSha1 = $manifestResult.ExpectedGitBlobSha1
         ActualGitBlobSha1 = $manifestResult.ActualGitBlobSha1
         SizeBytes = $manifestResult.SizeBytes
@@ -191,8 +195,10 @@ foreach ($archive in $archives) {
         EvidenceType = $rootEvidenceType
         ExpectedLicenseExpression = $rootExpectedMarker
         DeclaredLicenseExpression = $workspaceLicense
+        RepositoryDeclaration = ""
         WorkspaceRepository = $workspaceRepository
         RepositoryResolutionStatus = $repositoryResolutionStatus
+        LicenseEvidenceKind = ""
         ExpectedGitBlobSha1 = $workspaceManifestResult.ExpectedGitBlobSha1
         ActualGitBlobSha1 = $workspaceManifestResult.ActualGitBlobSha1
         SizeBytes = $workspaceManifestResult.SizeBytes
@@ -219,6 +225,9 @@ foreach ($archive in $archives) {
         LicenseEvidenceKind = $licenseEvidenceKind
         ExpectedLicenseExpression = $expectedLicense
         DeclaredLicenseExpression = $expectedLicense
+        RepositoryDeclaration = ""
+        WorkspaceRepository = ""
+        RepositoryResolutionStatus = ""
         ExpectedGitBlobSha1 = $licenseResult.ExpectedGitBlobSha1
         ActualGitBlobSha1 = $licenseResult.ActualGitBlobSha1
         SizeBytes = $licenseResult.SizeBytes
