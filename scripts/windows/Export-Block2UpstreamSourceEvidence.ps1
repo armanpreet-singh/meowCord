@@ -135,8 +135,127 @@ foreach ($archive in $archives) {
     $manifestVersion = Get-TomlString -Text $manifestText -Section "package" -Key "version"
     $manifestLicense = Get-TomlString -Text $manifestText -Section "package" -Key "license"
     $manifestRepository = Get-TomlString -Text $manifestText -Section "package" -Key "repository"
-    if ($manifestName -cne [string]$archive.Package -or $manifestVersion -cne [string]$archive.Version -or $manifestLicense -cne $expectedLicense -or $manifestRepository -notmatch '^https://github\.com/madsmtm/objc2/?$') {
-        throw "Pinned block2 source manifest identity/license mismatch for $packageKey."
+    $repositoryInherited = [regex]::IsMatch($manifestText, '(?m)^\s*repository\.workspace\s*=\s*true\s*(?:#.*)?
+
+    $licenseDestination = Join-Path (Join-Path $sourceRoot $safeGroup) ("license-source/" + $packageKey + "/LICENSE.md")
+    $licenseResult = Get-SourceFile -Repository "madsmtm/objc2" -Commit $vcsCommit -Path $licenseScopeSourcePath -Destination $licenseDestination
+    $licenseText = Get-Content -LiteralPath $licenseDestination -Raw
+    Assert-Block2LicenseScope -Text $licenseText
+    $records.Add([pscustomobject]@{
+        Projects = [string]$archive.Projects
+        Package = [string]$archive.Package
+        Version = [string]$archive.Version
+        SourceRepository = "madsmtm/objc2"
+        SourceCommit = $vcsCommit.ToLowerInvariant()
+        SourcePath = $licenseScopeSourcePath
+        SourceUrl = $licenseResult.RawUrl
+        EvidenceType = "LICENSE_SCOPE_SOURCE"
+        ExpectedLicenseExpression = $expectedLicense
+        DeclaredLicenseExpression = $expectedLicense
+        ExpectedGitBlobSha1 = $licenseResult.ExpectedGitBlobSha1
+        ActualGitBlobSha1 = $licenseResult.ActualGitBlobSha1
+        SizeBytes = $licenseResult.SizeBytes
+        Sha256 = $licenseResult.Sha256
+        RelativePath = "block2-source-evidence/$safeGroup/license-source/$packageKey/LICENSE.md"
+    })
+}
+
+if (@($records | Where-Object EvidenceType -eq "PACKAGE_MANIFEST").Count -ne 2 -or @($records | Where-Object EvidenceType -eq "WORKSPACE_MANIFEST").Count -ne 2 -or @($records | Where-Object EvidenceType -eq "LICENSE_SCOPE_SOURCE").Count -ne 2) {
+    throw "Expected two pinned block2 package manifests, two workspace manifests and two LICENSE.md scope-source records."
+}
+$recordsPath = Join-Path $OutputDirectory "block2-upstream-source-evidence.csv"
+$manifestPath = Join-Path $OutputDirectory "block2-upstream-source-sha256.csv"
+$summaryPath = Join-Path $OutputDirectory "block2-upstream-source-summary.md"
+$records | Export-Csv -LiteralPath $recordsPath -NoTypeInformation -Encoding UTF8
+
+$manifestRows = New-Object System.Collections.Generic.List[object]
+foreach ($file in @(Get-ChildItem -LiteralPath $OutputDirectory -File -Recurse | Where-Object { $_.FullName -ne $manifestPath } | Sort-Object FullName)) {
+    $relative = $file.FullName.Substring($OutputDirectory.Length).TrimStart([char[]]@([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)).Replace("\", "/")
+    $manifestRows.Add([pscustomobject]@{ RelativePath=$relative; SizeBytes=[int64]$file.Length; Sha256=Get-Sha256 -Path $file.FullName })
+}
+$manifestRows | Export-Csv -LiteralPath $manifestPath -NoTypeInformation -Encoding UTF8
+
+$verifiedBlobCount = @($records | Where-Object { $_.ExpectedGitBlobSha1 -eq $_.ActualGitBlobSha1 }).Count
+if ($verifiedBlobCount -ne $records.Count) { throw "One or more block2 source files failed Git blob identity verification." }
+$summary = @(
+    "# P0.36 block2 Pinned Source Evidence",
+    "",
+    "- Unique package/version manifests: $(@($records | Where-Object EvidenceType -eq "PACKAGE_MANIFEST").Count)",
+    "- Archive-derived objc2 workspace manifests: $(@($records | Where-Object EvidenceType -eq "WORKSPACE_MANIFEST").Count)",
+    "- Version-pinned LICENSE.md package license-scope sources: $(@($records | Where-Object EvidenceType -eq "LICENSE_SCOPE_SOURCE").Count)",
+    "- Verified Git blob SHA-1 identities: $verifiedBlobCount",
+    "- SHA-256/size manifest entries: $($manifestRows.Count)",
+    "",
+    "The exact SPDX expression remains MIT. The pinned package manifests declare MIT, and LICENSE.md explicitly classifies block2 as MIT while retaining the Apple SDK and Xcode licensing caveat. No distribution approval is inferred; all three P0.17 project/package rows remain OPEN."
+)
+Set-Content -LiteralPath $summaryPath -Value $summary -Encoding UTF8
+
+Write-Host "[PASS] Captured two exact block2 package manifests from archive-derived immutable commits."
+Write-Host "[PASS] Captured two version-pinned LICENSE.md scope sources classifying block2 as MIT and preserving the Apple SDK caveat."
+Write-Host "[PASS] Verified all six source files against Git blob SHA-1, byte size and SHA-256."
+Write-Host "[PASS] All three P0.17 block2 queue records remain OPEN."
+)
+    $repositoryExplicit = $manifestRepository -match '^https://github\.com/madsmtm/objc2/?
+
+    $licenseDestination = Join-Path (Join-Path $sourceRoot $safeGroup) ("license-source/" + $packageKey + "/LICENSE.md")
+    $licenseResult = Get-SourceFile -Repository "madsmtm/objc2" -Commit $vcsCommit -Path $licenseScopeSourcePath -Destination $licenseDestination
+    $licenseText = Get-Content -LiteralPath $licenseDestination -Raw
+    Assert-Block2LicenseScope -Text $licenseText
+    $records.Add([pscustomobject]@{
+        Projects = [string]$archive.Projects
+        Package = [string]$archive.Package
+        Version = [string]$archive.Version
+        SourceRepository = "madsmtm/objc2"
+        SourceCommit = $vcsCommit.ToLowerInvariant()
+        SourcePath = $licenseScopeSourcePath
+        SourceUrl = $licenseResult.RawUrl
+        EvidenceType = "LICENSE_SCOPE_SOURCE"
+        ExpectedLicenseExpression = $expectedLicense
+        DeclaredLicenseExpression = $expectedLicense
+        ExpectedGitBlobSha1 = $licenseResult.ExpectedGitBlobSha1
+        ActualGitBlobSha1 = $licenseResult.ActualGitBlobSha1
+        SizeBytes = $licenseResult.SizeBytes
+        Sha256 = $licenseResult.Sha256
+        RelativePath = "block2-source-evidence/$safeGroup/license-source/$packageKey/LICENSE.md"
+    })
+}
+
+if (@($records | Where-Object EvidenceType -eq "PACKAGE_MANIFEST").Count -ne 2 -or @($records | Where-Object EvidenceType -eq "LICENSE_SCOPE_SOURCE").Count -ne 2) {
+    throw "Expected two pinned block2 package manifests and two LICENSE.md scope-source records."
+}
+$recordsPath = Join-Path $OutputDirectory "block2-upstream-source-evidence.csv"
+$manifestPath = Join-Path $OutputDirectory "block2-upstream-source-sha256.csv"
+$summaryPath = Join-Path $OutputDirectory "block2-upstream-source-summary.md"
+$records | Export-Csv -LiteralPath $recordsPath -NoTypeInformation -Encoding UTF8
+
+$manifestRows = New-Object System.Collections.Generic.List[object]
+foreach ($file in @(Get-ChildItem -LiteralPath $OutputDirectory -File -Recurse | Where-Object { $_.FullName -ne $manifestPath } | Sort-Object FullName)) {
+    $relative = $file.FullName.Substring($OutputDirectory.Length).TrimStart([char[]]@([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)).Replace("\", "/")
+    $manifestRows.Add([pscustomobject]@{ RelativePath=$relative; SizeBytes=[int64]$file.Length; Sha256=Get-Sha256 -Path $file.FullName })
+}
+$manifestRows | Export-Csv -LiteralPath $manifestPath -NoTypeInformation -Encoding UTF8
+
+$verifiedBlobCount = @($records | Where-Object { $_.ExpectedGitBlobSha1 -eq $_.ActualGitBlobSha1 }).Count
+if ($verifiedBlobCount -ne $records.Count) { throw "One or more block2 source files failed Git blob identity verification." }
+$summary = @(
+    "# P0.36 block2 Pinned Source Evidence",
+    "",
+    "- Unique package/version manifests: $(@($records | Where-Object EvidenceType -eq "PACKAGE_MANIFEST").Count)",
+    "- Version-pinned LICENSE.md package license-scope sources: $(@($records | Where-Object EvidenceType -eq "LICENSE_SCOPE_SOURCE").Count)",
+    "- Verified Git blob SHA-1 identities: $verifiedBlobCount",
+    "- SHA-256/size manifest entries: $($manifestRows.Count)",
+    "",
+    "The exact SPDX expression remains MIT. The pinned package manifests declare MIT, and LICENSE.md explicitly classifies block2 as MIT while retaining the Apple SDK and Xcode licensing caveat. No distribution approval is inferred; all three P0.17 project/package rows remain OPEN."
+)
+Set-Content -LiteralPath $summaryPath -Value $summary -Encoding UTF8
+
+Write-Host "[PASS] Captured two exact block2 package manifests from archive-derived immutable commits."
+Write-Host "[PASS] Captured two version-pinned LICENSE.md scope sources classifying block2 as MIT and preserving the Apple SDK caveat."
+Write-Host "[PASS] Verified all four source files against Git blob SHA-1, byte size and SHA-256."
+Write-Host "[PASS] All three P0.17 block2 queue records remain OPEN."
+
+    if ($manifestName -cne [string]$archive.Package -or $manifestVersion -cne [string]$archive.Version -or $manifestLicense -cne $expectedLicense -or (-not $repositoryExplicit -and -not $repositoryInherited)) {
+        throw "Pinned block2 source manifest identity/license/repository-inheritance mismatch for $packageKey."
     }
     $records.Add([pscustomobject]@{
         Projects = [string]$archive.Projects
@@ -149,11 +268,38 @@ foreach ($archive in $archives) {
         EvidenceType = "PACKAGE_MANIFEST"
         ExpectedLicenseExpression = $expectedLicense
         DeclaredLicenseExpression = $manifestLicense
+        RepositoryDeclaration = if ($repositoryInherited) { "workspace-inherited" } else { $manifestRepository }
         ExpectedGitBlobSha1 = $manifestResult.ExpectedGitBlobSha1
         ActualGitBlobSha1 = $manifestResult.ActualGitBlobSha1
         SizeBytes = $manifestResult.SizeBytes
         Sha256 = $manifestResult.Sha256
         RelativePath = "block2-source-evidence/$safeGroup/package-source/$packageKey/Cargo.toml"
+    })
+
+    $workspaceManifestDestination = Join-Path (Join-Path $sourceRoot $safeGroup) ("workspace-source/" + $packageKey + "/Cargo.toml")
+    $workspaceManifestResult = Get-SourceFile -Repository "madsmtm/objc2" -Commit $vcsCommit -Path "Cargo.toml" -Destination $workspaceManifestDestination
+    $workspaceManifestText = Get-Content -LiteralPath $workspaceManifestDestination -Raw
+    $workspaceRepository = Get-TomlString -Text $workspaceManifestText -Section "workspace.package" -Key "repository"
+    $workspaceLicense = Get-TomlString -Text $workspaceManifestText -Section "workspace.package" -Key "license"
+    if ($workspaceRepository -cne "https://github.com/madsmtm/objc2" -or [string]::IsNullOrWhiteSpace($workspaceLicense)) {
+        throw "Pinned objc2 workspace manifest repository/license metadata mismatch for $packageKey."
+    }
+    $records.Add([pscustomobject]@{
+        Projects = [string]$archive.Projects
+        Package = [string]$archive.Package
+        Version = [string]$archive.Version
+        SourceRepository = "madsmtm/objc2"
+        SourceCommit = $vcsCommit.ToLowerInvariant()
+        SourcePath = "Cargo.toml"
+        SourceUrl = $workspaceManifestResult.RawUrl
+        EvidenceType = "WORKSPACE_MANIFEST"
+        ExpectedLicenseExpression = $workspaceLicense
+        DeclaredLicenseExpression = $workspaceLicense
+        ExpectedGitBlobSha1 = $workspaceManifestResult.ExpectedGitBlobSha1
+        ActualGitBlobSha1 = $workspaceManifestResult.ActualGitBlobSha1
+        SizeBytes = $workspaceManifestResult.SizeBytes
+        Sha256 = $workspaceManifestResult.Sha256
+        RelativePath = "block2-source-evidence/$safeGroup/workspace-source/$packageKey/Cargo.toml"
     })
 
     $licenseDestination = Join-Path (Join-Path $sourceRoot $safeGroup) ("license-source/" + $packageKey + "/LICENSE.md")
