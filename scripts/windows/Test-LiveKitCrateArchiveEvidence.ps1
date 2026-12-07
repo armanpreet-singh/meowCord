@@ -136,12 +136,16 @@ try {
     }
 
     $negativeLock = Get-Content -LiteralPath $lockPath -Raw
-    $firstChecksum = [regex]::Match($negativeLock, '(?m)^[ \t]*checksum[ \t]*=[ \t]*"[0-9a-fA-F]{64}"[ \t]*\r?
-    if (-not $firstChecksum.Success) {
+    $checksumLine = @($negativeLock -split "`r?`n" | Where-Object { $_ -match "^\s*checksum\s*=" } | Select-Object -First 1)[0]
+    if ([string]::IsNullOrWhiteSpace($checksumLine)) {
         throw "Could not locate checksum for negative Cargo.lock fixture."
     }
-    $badChecksumLine = 'checksum = "' + ("0" * 64) + '"'
-    $negativeLock = $negativeLock.Substring(0, $firstChecksum.Index) + $badChecksumLine + $negativeLock.Substring($firstChecksum.Index + $firstChecksum.Length)
+    $checksumIndex = $negativeLock.IndexOf($checksumLine, [System.StringComparison]::Ordinal)
+    if ($checksumIndex -lt 0) {
+        throw "Could not locate the exact checksum line in the negative Cargo.lock fixture."
+    }
+    $badChecksumLine = "checksum = " + [char]34 + ("0" * 64) + [char]34
+    $negativeLock = $negativeLock.Substring(0, $checksumIndex) + $badChecksumLine + $negativeLock.Substring($checksumIndex + $checksumLine.Length)
     Set-Content -LiteralPath $negativeLockPath -Value $negativeLock -Encoding UTF8
 
     $badChecksumRejected = $false
