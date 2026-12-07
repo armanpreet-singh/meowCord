@@ -1178,7 +1178,7 @@ jobs:
           if ($row.Package -ne "dispatch2" -or $row.Version -ne "0.3.1" -or $row.ArchiveSha256 -ne $expectedChecksum -or $row.CargoLockChecksumSha256 -ne $expectedChecksum -or $row.ArchiveChecksumMatchesCargoLock -ne "True") {
             throw "dispatch2 0.3.1 archive SHA-256 does not match the shared Cargo.lock checksum."
           }
-          if ($row.NormalizedManifestLicense -ne "Zlib OR Apache-2.0 OR MIT" -or $row.ExpectedLicenseExpression -ne "Zlib OR Apache-2.0 OR MIT" -or $row.ManifestIdentityStatus -ne "MATCH" -or $row.SourceRepository -ne "madsmtm/objc2" -or $row.VcsCommit -ne "67808515c236ee7e0a82b225857fdc6de1ac92bb" -or $row.VcsPathInRepository -ne "crates/dispatch2" -or $row.NativeBuildSignal -ne "NO_P0_17_SIGNAL_RECORDED") {
+          if ($row.NormalizedManifestLicense -ne "Zlib OR Apache-2.0 OR MIT" -or $row.ExpectedLicenseExpression -ne "Zlib OR Apache-2.0 OR MIT" -or $row.ManifestIdentityStatus -ne "MATCH" -or $row.SourceRepository -ne "madsmtm/objc2" -or $row.VcsCommit -ne "8852b424193ca41602281b3d7540d7c8ed51e49a" -or $row.VcsPathInRepository -ne "crates/dispatch2" -or $row.NativeBuildSignal -ne "NO_P0_17_SIGNAL_RECORDED") {
             throw "dispatch2 package SPDX, repository, VCS commit/path or native-signal evidence mismatch."
           }
           if ($row.Projects -ne "livekit-windows;slint-tokio" -or $row.ProjectLockfileCount -ne "2") {
@@ -1240,7 +1240,7 @@ jobs:
           if ($rows.Count -ne 3 -or $packages.Count -ne 1 -or $workspaces.Count -ne 1 -or $licenses.Count -ne 1) {
             throw "Expected one dispatch2 package manifest, one workspace manifest and one LICENSE.md scope record."
           }
-          if (@($rows | Where-Object { $_.Package -ne "dispatch2" -or $_.Version -ne "0.3.1" -or $_.SourceRepository -ne "madsmtm/objc2" -or $_.SourceCommit -ne "67808515c236ee7e0a82b225857fdc6de1ac92bb" -or $_.ExpectedGitBlobSha1 -ne $_.ActualGitBlobSha1 }).Count -gt 0) {
+          if (@($rows | Where-Object { $_.Package -ne "dispatch2" -or $_.Version -ne "0.3.1" -or $_.SourceRepository -ne "madsmtm/objc2" -or $_.SourceCommit -ne "8852b424193ca41602281b3d7540d7c8ed51e49a" -or $_.ExpectedGitBlobSha1 -ne $_.ActualGitBlobSha1 }).Count -gt 0) {
             throw "dispatch2 immutable source repository/commit or Git blob identity mismatch."
           }
           if (@($packages | Where-Object { $_.SourcePath -ne "crates/dispatch2/Cargo.toml" -or $_.DeclaredLicenseExpression -ne "license.workspace = true" -or $_.RepositoryDeclaration -ne "repository.workspace = true" }).Count -ne 0) {
