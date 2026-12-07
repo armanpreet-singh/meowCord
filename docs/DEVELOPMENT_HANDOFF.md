@@ -4,7 +4,7 @@
 **Current phase:** Phase 0, Windows technical validation  
 **Current task:** P0.26, inventory textual include directives in the five pinned WebRTC translation units  
 **Last completed task:** P0.25, verified selected WebRTC object build context, target settings, shared dependencies and archive-edge membership  
-**Active PR:** Pending creation for P0.26 selected source include inventory  
+**Active PR:** [#41](https://github.com/armanpreet-singh/meowCord/pull/41), P0.26 selected source include inventory, open for review  
 **Active branch:** `audit/p0-26-selected-source-includes`  
 **P0.25 base:** `aaa6d3c4fdd36b49ebe0f80b6e18be6ba2eb26e7`  
 **P0.25 merge:** PR #37 merged as `d0b0cc0cb3739c8579d89ad1d81bd8d5e3e6b23d`  
