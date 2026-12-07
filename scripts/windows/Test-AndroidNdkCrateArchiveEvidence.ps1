@@ -102,7 +102,10 @@ try {
         throw "Expected three retained original Android NDK .crate archives."
     }
     if (@($evidenceRows | Where-Object EvidenceType -eq "PACKAGE_VCS_PROVENANCE").Count -ne 3) {
-        throw "Expected all three .cargo_vcs_info.json files to be retained."
+        throw "Expected all three Cargo VCS provenance files to be retained."
+    }
+    if (@($evidenceRows | Where-Object { $_.EvidenceType -eq "PACKAGE_VCS_PROVENANCE" -and $_.RelativePath -eq "cargo-vcs-info.json" }).Count -ne 3) {
+        throw "Expected artifact-safe non-hidden Cargo VCS provenance copies."
     }
     if (@($evidenceRows | Where-Object { $_.Package -eq "ndk" -and $_.EvidenceType -eq "LICENSE_OR_NOTICE_FILE" }).Count -ne 1) {
         throw "Positive package license candidate was not retained."
