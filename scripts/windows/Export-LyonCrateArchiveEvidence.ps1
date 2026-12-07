@@ -34,7 +34,6 @@ $expectedPackages = @(
     [pscustomobject]@{ Name="lyon_geom"; Version="1.0.20"; License="MIT OR Apache-2.0"; Repository="nical/lyon"; NativeBuildSignal="NO_P0_17_SIGNAL_RECORDED" },
     [pscustomobject]@{ Name="lyon_path"; Version="1.0.19"; License="MIT OR Apache-2.0"; Repository="nical/lyon"; NativeBuildSignal="NO_P0_17_SIGNAL_RECORDED" }
 )
-)
 
 function Get-Sha256 {
     param([Parameter(Mandatory = $true)][string]$Path)
