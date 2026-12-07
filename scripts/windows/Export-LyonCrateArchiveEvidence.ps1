@@ -267,9 +267,9 @@ $summary = @(
     "- Normalized manifests matched package identity and MIT OR Apache-2.0: $(@($archiveRows | Where-Object ManifestIdentityStatus -eq "MATCH").Count)",
     "- Cargo VCS provenance records captured: $(@($evidenceRows | Where-Object EvidenceType -eq "PACKAGE_VCS_PROVENANCE").Count)",
     "- Package-contained license/notice candidates: $(($archiveRows | Measure-Object CandidateLicenseNoticeFileCount -Sum).Sum)",
-    "- Native/build signal: no P0.17 signal recorded for these three rows",
+    "- Native/build signal: no P0.17 signal recorded for these four rows",
     "",
-    "All three P0.17 records remain OPEN. Cargo VCS metadata is treated as source-revision provenance, not a license grant or redistribution approval."
+    "All four P0.17 records remain OPEN. Cargo VCS metadata is treated as source-revision provenance, not a license grant or redistribution approval."
 )
 Set-Content -LiteralPath (Join-Path $OutputDirectory "lyon-crate-archive-summary.md") -Value $summary -Encoding UTF8
 
