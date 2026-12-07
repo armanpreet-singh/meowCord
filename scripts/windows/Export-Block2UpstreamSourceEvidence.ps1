@@ -235,3 +235,11 @@ $summary = @(
     "- SHA-256/size manifest entries: $($manifestRows.Count)",
     "",
     "The exact SPDX expression remains MIT. The pinned package manifests declare MIT, and LICENSE.md explicitly classifies block2 as MIT while retaining the Apple SDK and Xcode licensing caveat. No distribution approval is inferred; all three P0.17 project/package rows remain OPEN."
+)
+Set-Content -LiteralPath $summaryPath -Value $summary -Encoding UTF8
+
+Write-Host "[PASS] Captured two exact block2 package manifests from archive-derived immutable commits."
+Write-Host "[PASS] Captured two archive-derived workspace manifests resolving repository inheritance."
+Write-Host "[PASS] Captured two version-pinned LICENSE.md scope sources preserving the Apple SDK/Xcode caveat."
+Write-Host "[PASS] Verified all six source files against Git blob SHA-1, byte size and SHA-256."
+Write-Host "[PASS] All three P0.17 block2 records remain OPEN."
