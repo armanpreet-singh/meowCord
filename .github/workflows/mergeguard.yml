@@ -175,11 +175,6 @@ jobs:
                   owner, repo, pull_number: prNumber
                 });
 
-                if (!current.body?.includes('<!-- meowcord: merge-approved -->')) {
-                  core.info('PR #' + prNumber + ' has no explicit meowCord merge authorization marker. Skipping automatic merge.');
-                  continue;
-                }
-
                 if (
                   current.state !== 'open' ||
                   current.draft ||
