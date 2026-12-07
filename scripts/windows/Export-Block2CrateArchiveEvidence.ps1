@@ -36,7 +36,7 @@ $tarCommand = Get-Command tar.exe -ErrorAction SilentlyContinue
 if ($null -eq $tarCommand) { throw "tar.exe is required to inspect Cargo .crate archives on this Windows runner." }
 
 $expectedLicense = "MIT"
-$expectedRepository = "block2/block2"
+$expectedRepository = "madsmtm/objc2"
 $expectedPackages = @(
     [pscustomobject]@{ Name="block2"; Version="0.5.1"; Projects=@("slint-tokio"); License=$expectedLicense; Repository=$expectedRepository; NativeBuildSignal="NO_P0_17_SIGNAL_RECORDED" },
     [pscustomobject]@{ Name="block2"; Version="0.6.2"; Projects=@("livekit-windows", "slint-tokio"); License=$expectedLicense; Repository=$expectedRepository; NativeBuildSignal="NO_P0_17_SIGNAL_RECORDED" }
@@ -287,12 +287,12 @@ $crosswalkRows | Export-Csv -LiteralPath (Join-Path $OutputDirectory "block2-pro
 $evidenceRows | Export-Csv -LiteralPath (Join-Path $OutputDirectory "block2-crate-evidence-files.csv") -NoTypeInformation -Encoding UTF8
 
 $summary = @(
-    "# P0.35 block2 Crate Archive Evidence",
+    "# P0.36 block2 Crate Archive Evidence",
     "",
     "- Unique published crate archives: $($archiveRows.Count)",
     "- Project/lockfile records reconciled: $($crosswalkRows.Count)",
     "- Exact Cargo.lock SHA-256 matches: $(@($archiveRows | Where-Object ArchiveChecksumMatchesCargoLock -eq "True").Count)",
-    "- Normalized manifests with exact identity and triple-license expression: $(@($archiveRows | Where-Object ManifestIdentityStatus -eq "MATCH").Count)",
+    "- Normalized manifests with exact identity and MIT expression: $(@($archiveRows | Where-Object ManifestIdentityStatus -eq "MATCH").Count)",
     "- Archive-derived Cargo VCS records retained: $(@($evidenceRows | Where-Object EvidenceType -eq "PACKAGE_VCS_PROVENANCE").Count)",
     "- Package-contained license/notice candidates: $(($archiveRows | Measure-Object CandidateLicenseNoticeFileCount -Sum).Sum)",
     "",
@@ -310,5 +310,5 @@ $manifestRows | Export-Csv -LiteralPath $manifestPath -NoTypeInformation -Encodi
 
 Write-Host "[PASS] Captured two unique block2 archives matching both Cargo.lock files."
 Write-Host "[PASS] Reconciled three project/package/version rows and equal checksums for the shared 6.0.0 archive."
-Write-Host "[PASS] Preserved the exact triple-license SPDX expression and archive-derived VCS provenance."
+Write-Host "[PASS] Preserved the exact MIT SPDX expression and archive-derived VCS provenance."
 Write-Host "[PASS] All three P0.17 block2 records remain OPEN."
