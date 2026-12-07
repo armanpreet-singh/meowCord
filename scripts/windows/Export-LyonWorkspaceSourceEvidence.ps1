@@ -97,7 +97,7 @@ function Get-SourceFile {
 }
 
 $archives = @(Import-Csv -LiteralPath $archiveCsv)
-if ($archives.Count -ne 4) { throw "Expected exactly three P0.34 archive rows; found $($archives.Count)." }
+if ($archives.Count -ne 4) { throw "Expected exactly four P0.34 archive rows; found $($archives.Count)." }
 
 $sourceRoot = Join-Path $OutputDirectory "lyon-source-evidence"
 New-Item -ItemType Directory -Path $sourceRoot -Force | Out-Null
@@ -247,11 +247,11 @@ $summary = @(
     "- SHA-256/size manifest entries: $($manifestRows.Count)",
     "",
     "Each immutable commit is read from the published crate VCS metadata. Source files are fetched by commit and checked against GitHub Contents API blob IDs. No mutable branch or guessed tag is used.",
-    "The two alternative license texts are captured as upstream provenance for scope review. This does not determine the applicable option or approve redistribution. All three P0.17 queue rows remain OPEN."
+    "The two alternative license texts are captured as upstream provenance for scope review. This does not determine the applicable option or approve redistribution. All four P0.17 queue rows remain OPEN."
 )
 Set-Content -LiteralPath $summaryPath -Value $summary -Encoding UTF8
 
 Write-Host "[PASS] Captured four package manifests and pinned source files from archive-derived immutable commits."
 Write-Host "[PASS] Verified $verifiedBlobCount source files against GitHub Git blob SHA-1, byte size and SHA-256."
-Write-Host "[PASS] Verified all three package name/version/license declarations and archive VCS metadata crosswalk."
-Write-Host "[PASS] All three Lyon P0.17 records remain OPEN."
+Write-Host "[PASS] Verified all four package name/version/license declarations and archive VCS metadata crosswalk."
+Write-Host "[PASS] All four Lyon P0.17 records remain OPEN."
