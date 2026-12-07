@@ -86,7 +86,7 @@ jobs:
       - name: Capture exact LiveKit crates.io archive evidence
         shell: pwsh
         run: |
-          ./scripts/windows/Export-LiveKitCrateArchiveEvidence.ps1 -CargoLockPath "poc/livekit-windows/Cargo.lock" -RegistryCacheRoot "$env:USERPROFILE/.cargo/registry/cache" -OutputDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/livekit-crate-archive-evidence"
+          ./scripts/windows/Export-LiveKitCrateArchiveEvidence.ps1 -CargoLockPath "poc/livekit-windows/Cargo.lock" -OutputDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/livekit-crate-archive-evidence"
 
       - name: Test LiveKit crate archive evidence exporter
         shell: pwsh
