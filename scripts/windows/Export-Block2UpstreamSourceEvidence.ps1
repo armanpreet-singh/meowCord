@@ -136,7 +136,6 @@ foreach ($archive in $archives) {
     }
 
     $manifestSourcePath = Join-SourcePath -BasePath $vcsPath -Leaf "Cargo.toml"
-    $licenseScopeSourcePath = "LICENSE.md"
     $safeGroup = "block2-block2-$vcsCommit"
     $manifestDestination = Join-Path (Join-Path $sourceRoot $safeGroup) ("package-source/" + $packageKey + "/Cargo.toml")
     $manifestResult = Get-SourceFile -Repository "madsmtm/objc2" -Commit $vcsCommit -Path $manifestSourcePath -Destination $manifestDestination
