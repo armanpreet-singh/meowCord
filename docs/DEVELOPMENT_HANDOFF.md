@@ -2,7 +2,7 @@
 
 **Last reviewed:** 2026-12-07  
 **Current phase:** Phase 0, Windows technical validation  
-**Current task:** P0.35, validate exact r-efi archive and triple-license source evidence
+**Current task:** P0.35, finish exact-head validation and preserve the r-efi archive/source evidence checkpoint
 **Last completed task:** P0.34 Lyon geometry archive and archive-derived source evidence; four corresponding P0.17 records remain OPEN
 **Active PR:** Draft PR [#51](https://github.com/armanpreet-singh/meowCord/pull/51), open and intentionally unmerged. Owner authorization is required before any merge. The draft state keeps MergeGuard from auto-merging while exact-head CI is validated.
 **Active branch:** `audit/p0-35-r-efi-crate-license-evidence`, created from `main` at `21f6310ed0596dff44bdc48e4a82d532c38f4648`
@@ -438,14 +438,13 @@ Windows CI proves source formatting, compilation, tests, lint and release linkin
 8. Keep P0.4 and production Phase 1 blocked until the Phase 0 exit criteria in `ROADMAP.md` are met.
 
 ## 12. Exact next actions
-1. Inspect P0.35's feature-branch diff and verify the two archive exporters, two fixture tests, P0.35 report and workflow integration.
-2. Run the P0.35 Windows dependency workflow on the exact branch head. Fix PowerShell syntax, fixture, archive checksum, VCS provenance, Git blob, byte-size or SHA-256 failures before opening a PR.
-3. Independently inspect the generated artifact: two unique r-efi archives, three lockfile crosswalk rows, two archive-derived commits, two package manifests, two AUTHORS license sources and all compact manifest entries.
-4. Confirm the original SPDX expression remains `MIT OR Apache-2.0 OR LGPL-2.1-or-later` throughout; leave all three P0.17 r-efi rows OPEN.
-5. Regenerate and reconcile the P0.14 review queue against the evidence records without automatically closing any row.
-6. Update the family report, ROADMAP.md, CHANGELOG.md and this handoff after CI and artifact inspection. Open a non-draft PR and allow MergeGuard to merge only after exact-head checks succeed.
-7. Continue the next uncovered P0.17 family only after P0.35 is merged and post-merge CI is verified.
-8. Obtain and record the project owner's Slint licensing-route decision before binary distribution; complete physical Windows UI/audio acceptance before P0.4 or production Phase 1.
+1. Verify the remaining LiveKit Windows PR workflow [47825431731](https://github.com/armanpreet-singh/meowCord/actions/runs/47825431731), which is currently at Release link; fix any final failure and rerun on the exact updated head.
+2. Keep PR #51 draft and unmerged until the project owner explicitly authorizes a merge. Do not remove the draft state or manually merge.
+3. After the LiveKit Windows check completes, refresh this handoff, ROADMAP.md, CHANGELOG.md and the P0.35 evidence report with the final exact-head result.
+4. Keep all three P0.17 r-efi rows OPEN; the queue is not closed by evidence capture. The P0.14 queue shows `CandidateEvidenceCount=0` because its original filename collector is separate from the new P0.35 evidence exporters.
+5. Only after owner authorization, convert the draft PR to ready and allow the configured MergeGuard policy to evaluate it; do not bypass checks or directly merge.
+6. After a future authorized merge, verify the merge commit and post-merge dependency/LiveKit runs, then reconcile the remaining P0.17 family queue for the next chunk.
+7. Obtain and record the project owner's Slint licensing-route decision before binary distribution; complete physical Windows UI/audio acceptance before P0.4 or production Phase 1.
 
 ## 13. GitHub workflow
 
@@ -481,8 +480,11 @@ Never report a build, test or merge as successful without verifying GitHub. Neve
 - Cargo.lock SHA-256 values: 5.3.0 `69cdb34c158ceb288df11e18b4bd39de994f6657d83847bdffdbd7f346754b0f`; 6.0.0 `f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf` in both lockfiles.
 - Full SPDX expression preserved: `MIT OR Apache-2.0 OR LGPL-2.1-or-later`. No license option is selected and all three P0.17 records remain OPEN.
 - Added archive exporter, archive fixtures, upstream-source exporter, source fixtures, P0.35 evidence report and dependency-inventory workflow integration.
-- Latest verified code fix: `9182cc3124eb98fd4fa13308fa6fee0e84895064` fixes PowerShell parsing in the source exporter after the initial syntax-validation run failed. Subsequent documentation commits may advance the branch head.
-- Draft PR: #51, base `main`, head `audit/p0-35-r-efi-crate-license-evidence`.
-- Initial push workflow [47824760656](https://github.com/armanpreet-singh/meowCord/actions/runs/47824760656) failed in PowerShell syntax validation because `$Commit:` was not delimited in an interpolated error string. The source exporter now uses `${Commit}:`.
-- Corrected push workflow [47825078937](https://github.com/armanpreet-singh/meowCord/actions/runs/47825078937) passed the syntax-validation step and was still running at this checkpoint; archive/source fixtures and artifact results are not yet verified.
-- No merge authorization has been given. PR #51 remains draft and must not be merged automatically or manually.
+- Latest implementation/fix commit: `bd0fff4be38f5b8e7e7fc7bb8bdfd6a967154e69` fixes the strict-mode empty `Compare-Object` result in the project lockfile crosswalk. The source-exporter parse fix is `9182cc3124eb98fd4fa13308fa6fee0e84895064`.
+- Draft PR #51 is based on `main` `21f6310ed0596dff44bdc48e4a82d532c38f4648`, branch `audit/p0-35-r-efi-crate-license-evidence`, and remains open/draft/unmerged.
+- Initial push run [47824760656](https://github.com/armanpreet-singh/meowCord/actions/runs/47824760656) exposed a PowerShell parse error at `$Commit:`. The fix used `${Commit}:`.
+- Corrected inventory push run [47825078937](https://github.com/armanpreet-singh/meowCord/actions/runs/47825078937) then exposed the null `.Count` crosswalk bug. The exporter now wraps `Compare-Object` in an array.
+- Final corrected exact-head dependency inventory PR run [47825431857](https://github.com/armanpreet-singh/meowCord/actions/runs/47825431857) and push run [47825418695](https://github.com/armanpreet-singh/meowCord/actions/runs/47825418695) both passed all steps, including P0.35 archive/source exports, positive/negative fixtures, exact checksum and crosswalk verification, SPDX validation, review-queue tests and artifact upload.
+- Artifact [16062277288](https://github.com/armanpreet-singh/meowCord/actions/runs/47825431857/artifacts/16062277288), digest `sha256:0bdbcc86ef9ef03e0d1306abd1504dc41617b488654b76629e2f31f016cf2c43`, was independently inspected from its ZIP: 2 archives, 3 project lock rows, 14 archive manifest entries, 4 pinned source rows, 5 source manifest entries, all Git blob IDs matched, and all file sizes/SHA-256 values verified. The regenerated queue still shows all three r-efi rows OPEN and does not import P0.35 candidate counts into the older package inventory collector.
+- LiveKit Windows PR run [47825431731](https://github.com/armanpreet-singh/meowCord/actions/runs/47825431731) remains in progress at Release link. Format, Check, Test, executable build, environment smoke test and Clippy have passed. No completed result is claimed for Release link.
+- MergeGuard PR run [47825431684](https://github.com/armanpreet-singh/meowCord/actions/runs/47825431684) completed success while PR #51 remained draft; no merge occurred. No merge authorization has been given; do not merge.
