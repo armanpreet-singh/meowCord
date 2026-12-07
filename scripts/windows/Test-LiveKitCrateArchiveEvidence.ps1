@@ -136,7 +136,7 @@ try {
     }
 
     $negativeLock = Get-Content -LiteralPath $lockPath -Raw
-    $checksumLine = @($negativeLock -split "`r?`n" | Where-Object { $_ -match "^\s*checksum\s*=" } | Select-Object -First 1)[0]
+    $checksumLine = Get-Content -LiteralPath $lockPath | Where-Object { $_ -match '^\s*checksum\s*=' } | Select-Object -First 1
     if ([string]::IsNullOrWhiteSpace($checksumLine)) {
         throw "Could not locate checksum for negative Cargo.lock fixture."
     }
