@@ -68,10 +68,25 @@ All **three P0.17 Android NDK rows remain OPEN**. No Cargo manifest, lockfile, l
 
 - Three exact package archives match their P0.17 Cargo.lock SHA-256 values.
 - Normalized manifests match exact package name, version and MIT OR Apache-2.0 expression.
-- Repository identities match the expected rust-mobile repositories.
+- Repository identities match each published package's versioned repository metadata, including the historical `rust-windowing/android-ndk-rs` identity for `ndk-context`.
 - All three Cargo VCS metadata files are captured, with valid immutable commit IDs and safe repository-relative paths.
 - Exact package manifests and repository-root manifests/license texts are fetched at archive-derived commits.
 - Every upstream source file matches the GitHub API's Git blob SHA-1 and its recorded size/SHA-256.
 - Positive and negative Windows PowerShell fixtures pass.
 - Workflow independently verifies every evidence file and compact manifest row.
 - All three P0.17 rows remain OPEN.
+
+
+## 7. Completed integration, CI and artifact inspection
+
+P0.33 is complete and merged to `main`. PR [#49](https://github.com/armanpreet-singh/meowCord/pull/49) merged as `b5683743204b255b8e20aba1af8ee391a141e12a`.
+
+- Exact-head dependency inventory: [47813898606](https://github.com/armanpreet-singh/meowCord/actions/runs/47813898606), passed.
+- Exact-head LiveKit Windows MSVC validation: [47813898464](https://github.com/armanpreet-singh/meowCord/actions/runs/47813898464), passed all 31 job steps, including release link, DLL import checks, WebRTC archive hash checks, linker-map member/source crosswalk and evidence upload.
+- Exact-head dependency artifact: [16057287860](https://github.com/armanpreet-singh/meowCord/actions/runs/47813898606/artifacts/16057287860), 6,295,855 bytes, digest `sha256:c155128a81958203c326b4bf52791bd60da8250542f5d99dd1d5dec46f7f8027`.
+- Post-merge main dependency inventory: [47816080297](https://github.com/armanpreet-singh/meowCord/actions/runs/47816080297), passed all 46 steps.
+- Post-merge artifact: [16058765338](https://github.com/armanpreet-singh/meowCord/actions/runs/47816080297/artifacts/16058765338), 6,295,855 bytes, digest `sha256:3e16737bf13885a630b61032d77376cc6be322ebab410244713849b0dd3284a1`.
+
+Independent inspection of both dependency artifacts verified three original `.crate` archives whose SHA-256 values equal Cargo.lock; 12 archive evidence records; all 15 archive manifest rows; three visible `cargo-vcs-info.json` files whose embedded commits and package paths match the archive rows; nine upstream source records whose expected/actual Git blob SHA-1 values match; and all ten source manifest rows. The archive metadata pins `ndk` and `ndk-sys` to `rust-mobile/ndk` commit `49bbbba16c58ff63cb8a0ad0eca5a9fb7ecaec25`, and `ndk-context` to `rust-windowing/android-ndk-rs` commit `10f2ba388fca20f7349996ebae26ccda7a6fda5c`.
+
+Each published archive contains zero package-level LICENSE/NOTICE candidates. The repository-level MIT/Apache files are retained as separate upstream provenance; they are not represented as files physically present in the published archives. All three P0.17 Android NDK rows remain OPEN.
