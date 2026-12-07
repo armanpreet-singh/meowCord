@@ -252,12 +252,13 @@ $summary = @(
     "# P0.36 block2 Pinned Source Evidence",
     "",
     "- Unique package/version manifests: $(@($records | Where-Object EvidenceType -eq "PACKAGE_MANIFEST").Count)",
-    "- Archive-derived objc2 workspace manifests: $(@($records | Where-Object EvidenceType -eq "WORKSPACE_MANIFEST").Count)",
-    "- Version-pinned LICENSE.md package license-scope sources: $(@($records | Where-Object EvidenceType -eq "LICENSE_SCOPE_SOURCE").Count)",
+    "- Archive-derived workspace manifests resolving inherited repository metadata: $(@($records | Where-Object EvidenceType -eq "WORKSPACE_MANIFEST").Count)",
+    "- Archive-derived source-root manifests for explicit package repository declarations: $(@($records | Where-Object EvidenceType -eq "SOURCE_ROOT_MANIFEST").Count)",
+    "- Version-pinned, version-specific MIT license evidence files: $(@($records | Where-Object EvidenceType -eq "LICENSE_SCOPE_SOURCE").Count)",
     "- Verified Git blob SHA-1 identities: $verifiedBlobCount",
     "- SHA-256/size manifest entries: $($manifestRows.Count)",
     "",
-    "The exact SPDX expression remains MIT. The pinned package manifests declare MIT, and LICENSE.md explicitly classifies block2 as MIT while retaining the Apple SDK and Xcode licensing caveat. No distribution approval is inferred; all three P0.17 project/package rows remain OPEN."
+    "The exact SPDX expression remains MIT. block2 0.5.1 has version-pinned LICENSE.txt MIT text; block2 0.6.2 has LICENSE.md, which explicitly classifies block2 as MIT and retains the Apple SDK/Xcode licensing caveat. No distribution approval is inferred; all three P0.17 project/package rows remain OPEN."
 )
 Set-Content -LiteralPath $summaryPath -Value $summary -Encoding UTF8
 
