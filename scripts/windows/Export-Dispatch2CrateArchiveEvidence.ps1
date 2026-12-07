@@ -291,7 +291,7 @@ $summary = @(
     "- Unique published crate archives: $($archiveRows.Count)",
     "- Project/lockfile records reconciled: $($crosswalkRows.Count)",
     "- Exact Cargo.lock SHA-256 matches: $(@($archiveRows | Where-Object ArchiveChecksumMatchesCargoLock -eq "True").Count)",
-    "- Normalized manifests with exact identity and MIT expression: $(@($archiveRows | Where-Object ManifestIdentityStatus -eq "MATCH").Count)",
+    "- Normalized manifests with exact identity and full SPDX expression: $(@($archiveRows | Where-Object ManifestIdentityStatus -eq "MATCH").Count)",
     "- Archive-derived Cargo VCS records retained: $(@($evidenceRows | Where-Object EvidenceType -eq "PACKAGE_VCS_PROVENANCE").Count)",
     "- Package-contained license/notice candidates: $(($archiveRows | Measure-Object CandidateLicenseNoticeFileCount -Sum).Sum)",
     "",
