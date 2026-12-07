@@ -2,15 +2,15 @@
 
 **Last reviewed:** 2026-12-07  
 **Current phase:** Phase 0, Windows technical validation  
-**Current task:** P0.35, finish exact-head validation and preserve the r-efi archive/source evidence checkpoint
-**Last completed task:** P0.34 Lyon geometry archive and archive-derived source evidence; four corresponding P0.17 records remain OPEN
-**Active PR:** Draft PR [#51](https://github.com/armanpreet-singh/meowCord/pull/51), open and intentionally unmerged. Owner authorization is required before any merge. The draft state keeps MergeGuard from auto-merging while exact-head CI is validated.
-**Active branch:** `audit/p0-35-r-efi-crate-license-evidence`, created from `main` at `21f6310ed0596dff44bdc48e4a82d532c38f4648`
+**Current task:** P0.36, capture and validate block2 crate archive and MIT license-scope evidence
+**Last completed task:** P0.35 r-efi crate archive and triple-license source evidence; PR #51 merged to `main`, with all three corresponding P0.17 rows remaining OPEN
+**Active PR:** Not opened yet. P0.36 changes are on `audit/p0-36-block2-crate-license-evidence`, based on `main` at `0d34022385d182dee8fffc4647f47fd9e691068d`. Open a normal PR after inspecting the complete diff. MergeGuard is configured to auto-merge eligible same-repository PRs after all exact-head checks pass.
+**Active branch:** `audit/p0-36-block2-crate-license-evidence`
 **P0.26 integration commit:** `b25d7e8c8855fa2849e62d4b73986fac98e9b57e`; PR #41 merged as `5b6db826d0edce82723e06613050d7b7869aafc7` by MergeGuard after exact-head CI succeeded.  
 **P0.26 exact-head CI:** Passed. Run [47775363601](https://github.com/armanpreet-singh/meowCord/actions/runs/47775363601) and post-merge main run [47778834412](https://github.com/armanpreet-singh/meowCord/actions/runs/47778834412) both passed all 29 steps. Artifact [16040432925](https://github.com/armanpreet-singh/meowCord/actions/runs/47775363601/artifacts/16040432925) has 93 textual include records across five pinned sources; all 38 manifest file sizes and SHA-256 hashes were independently verified.  
 **P0.25 base:** `aaa6d3c4fdd36b49ebe0f80b6e18be6ba2eb26e7`  
 **P0.25 merge:** PR #37 merged as `d0b0cc0cb3739c8579d89ad1d81bd8d5e3e6b23d`  
-**Current verified main head:** `c43cd99c9b31ce2408d9b110277ee6e759716da2`
+**Current verified main head:** `0d34022385d182dee8fffc4647f47fd9e691068d`
 **P0.14 validation:** PR #22 merged as `618ec71f30e6f1bb67ad76284ec42bc70fb05c5e`; dependency inventory push run [47631035552](https://github.com/armanpreet-singh/meowCord/actions/runs/47631035552) and final-head LiveKit Windows run [47626962359](https://github.com/armanpreet-singh/meowCord/actions/runs/47626962359) passed. Artifact [15977987405](https://github.com/armanpreet-singh/meowCord/actions/runs/47626554409/artifacts/15977987405) contains 839 unique queue rows, all OPEN; priorities P0=2, P1=45, P2=92, P3=700; 111 rows without candidate evidence and 167 native build/link rows.  
 **MergeGuard updates:** PR #24 merged as `c54eec4a7bd3c380f956f297b82b10dabede5d3b`; PR #25 merged as `4cbcf04b971da96f68a2cf3ae4e49052e79e37c3`. MergeGuard run [47630937264](https://github.com/armanpreet-singh/meowCord/actions/runs/47630937264) verified the `FunctionFox-star` identity. Historical runs show the event-driven behavior and earlier marker-related inconsistency: PR #33 was merged by the bot in workflow_run [47677844314](https://github.com/armanpreet-singh/meowCord/actions/runs/47677844314) without a body marker; PRs #34 and #35 were manually merged; PR #36 was merged after a marker was present. The current owner-directed policy is automatic merge after all exact-head project CI workflows and published checks succeed. No PR-body authorization marker is required. The direct pull_request event returns while CI is pending; the later workflow_run completion rechecks the same head and merges only if the PR remains eligible. PR #39 demonstrates this: MergeGuard run [47761507873](https://github.com/armanpreet-singh/meowCord/actions/runs/47761507873) returned while Windows CI was running, workflow_run [47763036820](https://github.com/armanpreet-singh/meowCord/actions/runs/47763036820) merged PR #39 as `FunctionFox-star` after exact-head LiveKit run [47761507889](https://github.com/armanpreet-singh/meowCord/actions/runs/47761507889) passed. Post-merge Windows run [47763057250](https://github.com/armanpreet-singh/meowCord/actions/runs/47763057250) also passed all 29 steps. The secret value remains private.  
 **P0.15 result:** PR #26 merged as `f7f31fe114d35d897f3b6adb7527a1056de36bac`. The 13 Slint 1.19.1 custom-reference rows were mapped to the exact upstream tag and both custom license texts. No project license option has been selected.  
@@ -438,12 +438,12 @@ Windows CI proves source formatting, compilation, tests, lint and release linkin
 8. Keep P0.4 and production Phase 1 blocked until the Phase 0 exit criteria in `ROADMAP.md` are met.
 
 ## 12. Exact next actions
-1. Verify the remaining LiveKit Windows PR workflow [47825431731](https://github.com/armanpreet-singh/meowCord/actions/runs/47825431731), which is currently at Release link; fix any final failure and rerun on the exact updated head.
-2. Keep PR #51 draft and unmerged until the project owner explicitly authorizes a merge. Do not remove the draft state or manually merge.
-3. After the LiveKit Windows check completes, refresh this handoff, ROADMAP.md, CHANGELOG.md and the P0.35 evidence report with the final exact-head result.
-4. Keep all three P0.17 r-efi rows OPEN; the queue is not closed by evidence capture. The P0.14 queue shows `CandidateEvidenceCount=0` because its original filename collector is separate from the new P0.35 evidence exporters.
-5. Only after owner authorization, convert the draft PR to ready and allow the configured MergeGuard policy to evaluate it; do not bypass checks or directly merge.
-6. After a future authorized merge, verify the merge commit and post-merge dependency/LiveKit runs, then reconcile the remaining P0.17 family queue for the next chunk.
+1. Inspect the P0.36 branch diff, especially the block2 archive allowlist, version crosswalk, archive-derived source fetches and MIT/Apple-SDK license-scope checks.
+2. Run exact-head dependency inventory and LiveKit Windows checks on the P0.36 PR. Fix any syntax, fixture, checksum, VCS, Git blob, file-size or SHA-256 failure before continuing.
+3. Independently inspect the P0.36 artifact: two unique block2 archives, three project lock rows, two archive-derived commits, two package manifests, two workspace manifests and two pinned LICENSE.md files.
+4. Keep all three P0.17 block2 rows OPEN. Do not treat the MIT Cargo expression as resolving the Apple SDK/Xcode licensing caveat.
+5. Open a normal PR targeting main and let the configured MergeGuard auto-merge policy operate only after all exact-head checks succeed. Confirm the actual merge commit and post-merge CI.
+6. After P0.36 merges, reconcile the next uncovered P0.17 family and continue without closing queue rows automatically.
 7. Obtain and record the project owner's Slint licensing-route decision before binary distribution; complete physical Windows UI/audio acceptance before P0.4 or production Phase 1.
 
 ## 13. GitHub workflow
@@ -476,15 +476,20 @@ Never report a build, test or merge as successful without verifying GitHub. Neve
 ## 15. P0.35 implementation checkpoint
 
 - Branch: `audit/p0-35-r-efi-crate-license-evidence`, based on `main` `21f6310ed0596dff44bdc48e4a82d532c38f4648`.
-- Selected scope: `r-efi 5.3.0` in `livekit-windows`, and `r-efi 6.0.0` in both `livekit-windows` and `slint-tokio`. The latter is one unique archive with two project lock rows.
-- Cargo.lock SHA-256 values: 5.3.0 `69cdb34c158ceb288df11e18b4bd39de994f6657d83847bdffdbd7f346754b0f`; 6.0.0 `f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf` in both lockfiles.
-- Full SPDX expression preserved: `MIT OR Apache-2.0 OR LGPL-2.1-or-later`. No license option is selected and all three P0.17 records remain OPEN.
-- Added archive exporter, archive fixtures, upstream-source exporter, source fixtures, P0.35 evidence report and dependency-inventory workflow integration.
-- Latest implementation/fix commit: `bd0fff4be38f5b8e7e7fc7bb8bdfd6a967154e69` fixes the strict-mode empty `Compare-Object` result in the project lockfile crosswalk. The source-exporter parse fix is `9182cc3124eb98fd4fa13308fa6fee0e84895064`.
-- Draft PR #51 is based on `main` `21f6310ed0596dff44bdc48e4a82d532c38f4648`, branch `audit/p0-35-r-efi-crate-license-evidence`, and remains open/draft/unmerged.
-- Initial push run [47824760656](https://github.com/armanpreet-singh/meowCord/actions/runs/47824760656) exposed a PowerShell parse error at `$Commit:`. The fix used `${Commit}:`.
-- Corrected inventory push run [47825078937](https://github.com/armanpreet-singh/meowCord/actions/runs/47825078937) then exposed the null `.Count` crosswalk bug. The exporter now wraps `Compare-Object` in an array.
-- Final corrected exact-head dependency inventory PR run [47825431857](https://github.com/armanpreet-singh/meowCord/actions/runs/47825431857) and push run [47825418695](https://github.com/armanpreet-singh/meowCord/actions/runs/47825418695) both passed all steps, including P0.35 archive/source exports, positive/negative fixtures, exact checksum and crosswalk verification, SPDX validation, review-queue tests and artifact upload.
-- Artifact [16062277288](https://github.com/armanpreet-singh/meowCord/actions/runs/47825431857/artifacts/16062277288), digest `sha256:0bdbcc86ef9ef03e0d1306abd1504dc41617b488654b76629e2f31f016cf2c43`, was independently inspected from its ZIP: 2 archives, 3 project lock rows, 14 archive manifest entries, 4 pinned source rows, 5 source manifest entries, all Git blob IDs matched, and all file sizes/SHA-256 values verified. The regenerated queue still shows all three r-efi rows OPEN and does not import P0.35 candidate counts into the older package inventory collector.
-- LiveKit Windows PR run [47825431731](https://github.com/armanpreet-singh/meowCord/actions/runs/47825431731) remains in progress at Release link. Format, Check, Test, executable build, environment smoke test and Clippy have passed. No completed result is claimed for Release link.
-- MergeGuard PR run [47825431684](https://github.com/armanpreet-singh/meowCord/actions/runs/47825431684) completed success while PR #51 remained draft; no merge occurred. No merge authorization has been given; do not merge.
+- Selected scope: `r-efi 5.3.0` in `livekit-windows`, and `r-efi 6.0.0` in both `livekit-windows` and `slint-tokio`.
+- Full SPDX expression preserved: `MIT OR Apache-2.0 OR LGPL-2.1-or-later`; all three P0.17 rows remain OPEN.
+- PR [#51](https://github.com/armanpreet-singh/meowCord/pull/51) merged to `main` as `0d34022385d182dee8fffc4647f47fd9e691068d`.
+- Exact-head dependency inventory [47827082351](https://github.com/armanpreet-singh/meowCord/actions/runs/47827082351) passed all 58 steps; LiveKit Windows [47827082511](https://github.com/armanpreet-singh/meowCord/actions/runs/47827082511) passed all 31 steps.
+- Post-merge dependency inventory [47830276815](https://github.com/armanpreet-singh/meowCord/actions/runs/47830276815) passed all 58 steps. Artifact [16063947257](https://github.com/armanpreet-singh/meowCord/actions/runs/47830276815/artifacts/16063947257) has digest `sha256:93bb9ef6d70321eb56e7537446ef0516b179fd1b9200bf875664a322906e75cf`.
+- The exact-head PR artifact [16062277288](https://github.com/armanpreet-singh/meowCord/actions/runs/47825431857/artifacts/16062277288) was independently inspected: 2 archives, 3 project rows, 14 archive manifest entries, 4 source rows, 5 source manifest entries and all Git blob IDs/hashes/sizes matched.
+- All three P0.17 r-efi rows remain OPEN. No SPDX option was selected.
+
+## 16. P0.36 implementation checkpoint
+
+- Branch: `audit/p0-36-block2-crate-license-evidence`, based on merged `main` head `0d34022385d182dee8fffc4647f47fd9e691068d`.
+- Scope: `block2 0.5.1` in `slint-tokio` and `block2 0.6.2` in both `livekit-windows` and `slint-tokio`.
+- Cargo.lock SHA-256 values: 0.5.1 `2c132eebf10f5cad5289222520a4a058514204aed6d791f1cf4fe8088b82d15f`; 0.6.2 `cdeb9d870516001442e364c5220d3574d2da8dc765554b4a617230d33fa58ef5` in both lockfiles.
+- Expected package SPDX expression: `MIT`. Upstream repository: `madsmtm/objc2`. Archive-derived source evidence captures the package manifest, inherited workspace repository declaration, workspace root manifest and LICENSE.md at the immutable commit. LICENSE.md explicitly maps block2 to MIT and preserves the Apple SDK/Xcode licensing caveat.
+- Added two archive/source exporters, two positive/negative PowerShell fixture scripts, P0.36 evidence report and dependency-inventory workflow integration.
+- Validation status at this handoff edit: scripts and workflow are committed to the P0.36 branch; Windows CI and artifact verification are pending.
+- All three P0.17 block2 rows remain OPEN. No Cargo metadata or lockfile was modified.

@@ -92,3 +92,12 @@ All three P0.17 r-efi project/package records remain OPEN pending package-scope 
 - The generated P0.14 queue still has three r-efi rows, all `ReviewState=OPEN`. Its `CandidateEvidenceCount=0` remains unchanged because the original inventory collector is separate from the new P0.35 evidence exporters. No queue row was closed.
 - LiveKit Windows PR check [47825431731](https://github.com/armanpreet-singh/meowCord/actions/runs/47825431731) was still in progress at Release link at the time of this record. The earlier steps, including Format, Check, Test, executable build, environment smoke test and Clippy, passed. The final Release link conclusion is not yet verified.
 - PR #51 is intentionally draft and unmerged pending explicit owner authorization.
+
+
+## 8. Merged integration and post-merge validation (2026-12-07)
+
+- PR [#51](https://github.com/armanpreet-singh/meowCord/pull/51) merged to `main` as `0d34022385d182dee8fffc4647f47fd9e691068d`.
+- Exact-head dependency inventory [47827082351](https://github.com/armanpreet-singh/meowCord/actions/runs/47827082351) passed all 58 steps; LiveKit Windows [47827082511](https://github.com/armanpreet-singh/meowCord/actions/runs/47827082511) passed all 31 steps.
+- Post-merge dependency inventory [47830276815](https://github.com/armanpreet-singh/meowCord/actions/runs/47830276815) passed all 58 steps. Artifact [16063947257](https://github.com/armanpreet-singh/meowCord/actions/runs/47830276815/artifacts/16063947257) was uploaded with digest `sha256:93bb9ef6d70321eb56e7537446ef0516b179fd1b9200bf875664a322906e75cf`.
+- The earlier exact-head artifact [16062277288](https://github.com/armanpreet-singh/meowCord/actions/runs/47825431857/artifacts/16062277288) was independently inspected and verified the two archive checksums, three lockfile rows, 14 archive manifest entries, five source manifest entries and all Git blob IDs.
+- All three P0.17 r-efi project/package rows remain OPEN. The SPDX expression remains `MIT OR Apache-2.0 OR LGPL-2.1-or-later`.
