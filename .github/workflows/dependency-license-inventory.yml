@@ -92,6 +92,75 @@ jobs:
         shell: pwsh
         run: ./scripts/windows/Test-LiveKitCrateArchiveEvidence.ps1
 
+      - name: Verify captured LiveKit crate archive evidence
+        shell: pwsh
+        run: |
+          $evidenceDirectory = Join-Path "$env:RUNNER_TEMP/meowCord-license-inventory" "livekit-crate-archive-evidence"
+          $archiveCsv = Join-Path $evidenceDirectory "livekit-standard-spdx-crate-archives.csv"
+          $evidenceCsv = Join-Path $evidenceDirectory "livekit-standard-spdx-crate-evidence-files.csv"
+          $manifestCsv = Join-Path $evidenceDirectory "livekit-crate-evidence-sha256.csv"
+
+          foreach ($required in @($archiveCsv, $evidenceCsv, $manifestCsv)) {
+            if (-not (Test-Path -LiteralPath $required -PathType Leaf)) {
+              throw "Required LiveKit crate evidence output is missing: $required"
+            }
+          }
+
+          $archives = @(Import-Csv -LiteralPath $archiveCsv)
+          if ($archives.Count -ne 12) {
+            throw "Expected exactly 12 LiveKit crate archive records; found $($archives.Count)."
+          }
+          $invalidArchives = @($archives | Where-Object {
+            $_.ArchiveChecksumMatchesCargoLock -ne "True" -or
+            $_.ManifestIdentityStatus -ne "MATCH" -or
+            $_.NormalizedManifestLicense -ne "Apache-2.0"
+          })
+          if ($invalidArchives.Count -gt 0) {
+            throw "$($invalidArchives.Count) LiveKit crate archive record(s) failed lockfile checksum or manifest validation."
+          }
+
+          $evidenceFiles = @(Import-Csv -LiteralPath $evidenceCsv)
+          if ($evidenceFiles.Count -lt 12) {
+            throw "Expected at least one normalized package manifest per crate; found $($evidenceFiles.Count) evidence records."
+          }
+          foreach ($record in $evidenceFiles) {
+            $path = [System.IO.Path]::GetFullPath($record.ArtifactPath)
+            $root = [System.IO.Path]::GetFullPath($evidenceDirectory) + [System.IO.Path]::DirectorySeparatorChar
+            if (-not $path.StartsWith($root, [System.StringComparison]::OrdinalIgnoreCase)) {
+              throw "LiveKit crate evidence path escaped its output directory: $path"
+            }
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+              throw "LiveKit crate evidence file is missing: $path"
+            }
+            $actualHash = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($actualHash -ne $record.Sha256.ToLowerInvariant()) {
+              throw "LiveKit crate evidence SHA-256 mismatch: $path"
+            }
+            if ((Get-Item -LiteralPath $path).Length -ne [int64]$record.SizeBytes) {
+              throw "LiveKit crate evidence size mismatch: $path"
+            }
+          }
+
+          $manifest = @(Import-Csv -LiteralPath $manifestCsv)
+          if ($manifest.Count -lt $evidenceFiles.Count) {
+            throw "The compact evidence manifest has fewer records than the captured evidence CSV."
+          }
+          foreach ($record in $manifest) {
+            $path = Join-Path $evidenceDirectory $record.RelativePath.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+              throw "LiveKit compact manifest file is missing: $path"
+            }
+            $actualHash = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($actualHash -ne $record.Sha256.ToLowerInvariant()) {
+              throw "LiveKit compact manifest SHA-256 mismatch: $path"
+            }
+            if ((Get-Item -LiteralPath $path).Length -ne [int64]$record.SizeBytes) {
+              throw "LiveKit compact manifest size mismatch: $path"
+            }
+          }
+          Write-Host "[PASS] Verified 12 exact lockfile-matched LiveKit crate archives and $($evidenceFiles.Count) evidence files."
+          Write-Host "[PASS] Independently verified $($manifest.Count) compact evidence manifest hashes and sizes."
+
       - name: Validate SPDX license expressions
         shell: pwsh
         run: |
