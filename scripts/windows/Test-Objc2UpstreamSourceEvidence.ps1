@@ -60,12 +60,11 @@ function Assert-WorkspaceScope {
 
 function Assert-Objc2LicenseScope {
     param([string]$Text)
-    $tick = [char]96
-    $scope = "crates\s+" + [regex]::Escape([string]$tick + "objc2" + $tick) + ",\s*" +
-        [regex]::Escape([string]$tick + "block2" + $tick) + ",\s*" +
-        [regex]::Escape([string]$tick + "objc2-foundation" + $tick) + "\s+and\s+" +
-        [regex]::Escape([string]$tick + "objc2-encode" + $tick) + " are.{0,250}MIT"
-    if ($Text -notmatch "(?is)$scope" -or
+    $packageScope = [regex]::IsMatch(
+        $Text,
+        '(?is)crates.{0,150}objc2.{0,80}block2.{0,80}objc2-foundation.{0,80}objc2-encode.{0,250}MIT'
+    )
+    if (-not $packageScope -or
         $Text -notmatch '(?i)Apple SDKs' -or $Text -notmatch '(?i)Xcode license') {
         throw "Pinned LICENSE.md must identify objc2's MIT scope and retain Apple SDK/Xcode caveat."
     }
