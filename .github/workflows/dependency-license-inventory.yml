@@ -6,6 +6,7 @@ on:
       - main
       - audit/p0-27-livekit-crate-archive-evidence
       - audit/p0-28-livekit-workspace-license-provenance
+      - audit/p0-29-livekit-license-scope-crosswalk
     paths:
       - "poc/slint-tokio-windows/Cargo.toml"
       - "poc/livekit-windows/Cargo.toml"
@@ -22,6 +23,9 @@ on:
       - "scripts/windows/Test-LiveKitWorkspaceLicenseProvenance.ps1"
       - "docs/P0-27_LIVEKIT_CRATE_ARCHIVE_EVIDENCE.md"
       - "docs/P0-28_LIVEKIT_WORKSPACE_LICENSE_PROVENANCE.md"
+      - "docs/P0-29_LIVEKIT_PACKAGE_LICENSE_SCOPE_CROSSWALK.md"
+      - "docs/P0-29_LIVEKIT_PACKAGE_LICENSE_SCOPE_CROSSWALK.csv"
+      - "scripts/windows/Test-LiveKitPackageLicenseScopeCrosswalk.ps1"
       - "scripts/windows/data/spdx-license-list-3.29.0.json"
       - "docs/DEPENDENCY_LICENSE_AUDIT.md"
       - ".github/workflows/dependency-license-inventory.yml"
@@ -81,6 +85,8 @@ jobs:
           [void][scriptblock]::Create($workspaceEvidenceText)
           $workspaceEvidenceTestText = Get-Content -LiteralPath scripts/windows/Test-LiveKitWorkspaceLicenseProvenance.ps1 -Raw
           [void][scriptblock]::Create($workspaceEvidenceTestText)
+          $packageScopeCrosswalkText = Get-Content -LiteralPath scripts/windows/Test-LiveKitPackageLicenseScopeCrosswalk.ps1 -Raw
+          [void][scriptblock]::Create($packageScopeCrosswalkText)
           $spdxData = Get-Content -LiteralPath scripts/windows/data/spdx-license-list-3.29.0.json -Raw | ConvertFrom-Json
           if ($spdxData.licenseListVersion -ne "3.29.0" -or $spdxData.licenses.Count -lt 700 -or $spdxData.exceptions.Count -lt 80) {
             throw "Pinned SPDX identifier data failed version or completeness checks."
@@ -237,6 +243,11 @@ jobs:
           }
           Write-Host "[PASS] Verified the pinned root workspace manifest, LICENSE, NOTICE and 12 member manifests."
           Write-Host "[PASS] All 15 Git blob identities and $($manifest.Count) source artifact hash/size records match."
+
+      - name: Validate P0.29 LiveKit package license scope crosswalk
+        shell: pwsh
+        run: |
+          ./scripts/windows/Test-LiveKitPackageLicenseScopeCrosswalk.ps1 -ArchiveEvidenceDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/livekit-crate-archive-evidence" -WorkspaceEvidenceDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/livekit-workspace-provenance" -CrosswalkCsvPath "docs/P0-29_LIVEKIT_PACKAGE_LICENSE_SCOPE_CROSSWALK.csv"
 
       - name: Validate SPDX license expressions
         shell: pwsh
