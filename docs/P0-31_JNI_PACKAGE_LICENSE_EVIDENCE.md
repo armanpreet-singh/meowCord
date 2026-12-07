@@ -75,9 +75,9 @@ Upstream source outputs:
 
 ## 5. Validation and independent artifact inspection
 
-Exact PR-head dependency inventory run [47801456701](https://github.com/armanpreet-singh/meowCord/actions/runs/47801456701) passed all 33 workflow steps, including the JNI archive exporter, archive fixture, archive verifier, pinned source exporter, source fixture, source verifier and final inventory checks.
+Exact PR-head dependency inventory run [47802174710](https://github.com/armanpreet-singh/meowCord/actions/runs/47802174710) passed all 34 reported workflow steps, including the JNI archive exporter, archive fixture, archive verifier, pinned source exporter, source fixture, source verifier and final inventory checks. Exact-head LiveKit Windows run [47802174416](https://github.com/armanpreet-singh/meowCord/actions/runs/47802174416) also passed. Both runs used final PR head `d08fe2ea1a1b5fe256e21b060ae13d87d3c7284c`.
 
-The uploaded production artifact is [16050458552](https://github.com/armanpreet-singh/meowCord/actions/runs/47801456701/artifacts/16050458552), size 5,712,388 bytes, digest `sha256:2e9d5deaaeb4385be38b9bbb6743956f146ffa9faf9c59fe673a4794fa46e74a`. Independent inspection verified:
+The final-head production artifact is [16050968020](https://github.com/armanpreet-singh/meowCord/actions/runs/47802174710/artifacts/16050968020), size 5,712,388 bytes, digest `sha256:e93bff108f903f9b353ec8ccdb9c81611936da7634e8453bffb95bec00aff368`. Its ZIP digest was independently recomputed, then all evidence files were checked directly from the ZIP:
 
 - All three original `.crate` SHA-256 values match both their expected Cargo.lock checksum and the generated archive row. All three normalized manifests match exact package name, version and `MIT OR Apache-2.0` expression. All archive entries are regular files or directories, with no link/special members.
 - All four project/package lock records are present. The two `jni-sys-macros 0.4.1` rows have the same checksum.
@@ -85,7 +85,7 @@ The uploaded production artifact is [16050458552](https://github.com/armanpreet-
 - All nine pinned upstream files match their expected Git blob SHA-1, byte sizes and SHA-256 values. All 10 compact source manifest entries match.
 - The archive fixture passed its positive capture and checksum-conflict negative cases. The source fixture passed its positive Git blob and mutated-source negative cases.
 
-The separate exact-head LiveKit Windows validation run [47801456720](https://github.com/armanpreet-singh/meowCord/actions/runs/47801456720) was still running at the latest status check. Do not treat the overall PR as ready for automatic merge until that required Windows check also passes.
+The post-merge main dependency inventory run [47803641599](https://github.com/armanpreet-singh/meowCord/actions/runs/47803641599) also passed all 34 steps on merge commit `ba8125be7a50243e4a9120b0f3e69a89306d1535`; its artifact [16051124395](https://github.com/armanpreet-singh/meowCord/actions/runs/47803641599/artifacts/16051124395) was uploaded successfully. PR [#47](https://github.com/armanpreet-singh/meowCord/pull/47) was automatically merged by MergeGuard as `ba8125be7a50243e4a9120b0f3e69a89306d1535` on 2026-12-07.
 
 All four JNI P0.17 review records remain OPEN.
 
