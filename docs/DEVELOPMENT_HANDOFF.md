@@ -31,7 +31,7 @@
 **P0.29 status:** In progress on `audit/p0-29-livekit-license-scope-crosswalk`, PR [#45](https://github.com/armanpreet-singh/meowCord/pull/45) open as draft and stacked on PR #44. Added a package-by-package Markdown/CSV evidence crosswalk joining P0.27 published archive hashes/candidate paths with P0.28 workspace manifest identities and root LICENSE/NOTICE hashes. Eleven packages have no in-archive candidate files; livekit-protocol has protocol/LICENSE and protocol/NOTICE. Both native integration crates remain separately flagged. All 12 queue rows remain OPEN. Exact-head PR checks and final independent document diff review are pending.  
 **P0.27 target set:** 12 crates from `poc/livekit-windows/Cargo.lock`: `device-info 0.1.1`, `libwebrtc 0.4.2`, `livekit 0.12.2`, `livekit-common 0.2.1`, `livekit-data-stream 0.3.1`, `livekit-datatrack 0.3.1`, `livekit-net 0.2.0`, `livekit-protocol 0.10.0`, `livekit-region 0.1.2`, `livekit-rpc 0.4.1`, `livekit-signaling 0.4.0`, and `webrtc-sys-build 0.3.21`. All twelve remain OPEN until exact published archive evidence and full notice-scope review are complete.
 
-**Overall status:** P0.20 through P0.27 automated evidence tasks are complete on development branches; P0.26 is merged on main and P0.27 remains an unmerged draft PR. P0.27 captured and verified the exact published archive contents for 12 LiveKit SDK crates. P0.28 is now capturing separate upstream workspace license/notice provenance for those same crates. All P0.17 review rows remain OPEN; physical Windows GUI/audio acceptance, license scope, Slint licensing decision, native-component review and distribution compatibility remain outstanding.
+**Overall status:** P0.20–P0.28 automated evidence-generation tasks are complete on their development branches; P0.26 is merged to main. P0.27 verified the exact published archive contents for 12 LiveKit crates, and P0.28 verified the pinned upstream workspace provenance for the same 12 crates. P0.29 is building an evidence-only package scope crosswalk; all twelve P0.17 review rows remain OPEN. Physical Windows GUI/audio acceptance, Slint licensing route, native component scope, and distribution compatibility remain outstanding.
 
 ## 1. Repository checkpoint
 
@@ -435,12 +435,13 @@ Windows CI proves source formatting, compilation, tests, lint and release linkin
 8. Keep P0.4 and production Phase 1 blocked until the Phase 0 exit criteria in `ROADMAP.md` are met.
 
 ## 12. Exact next actions
-1. Complete P0.28 on the exact branch head: run the dependency-license Windows workflow, verify the 15 pinned upstream source files against Git blob SHA-1 and size, and independently inspect the workspace evidence SHA-256/size manifest.
-2. Compare the upstream root LICENSE/NOTICE provenance with the P0.27 published archive findings. Keep workspace files separate from package archive contents and preserve all 12 P0.17 queue rows as OPEN.
-3. After P0.28 evidence review, continue the remaining P0.17 standard-SPDX package evidence work across the LiveKit and Slint/Tokio dependency sets. Do not infer SPDX AND/OR choices or distribution approval.
-4. Obtain and record the project owner's Slint licensing-route decision before any binary distribution.
-5. Complete physical Windows acceptance: Slint rendering/responsiveness/lifecycle; actual microphone and speaker enumeration; audible two-client bidirectional audio; mute behavior; disconnect/reconnect and resource cleanup.
-6. Keep P0.4 and production Phase 1 blocked until the Phase 0 manual acceptance and licensing exit criteria in `ROADMAP.md` are met.
+1. Finish the P0.29 package crosswalk: independently validate the 12 CSV records against the P0.27 archive artifact and P0.28 workspace source artifact, including the license/notice byte comparison for livekit-protocol.
+2. Keep every P0.17 row OPEN. Record unresolved workspace root LICENSE/NOTICE applicability questions and the separate native WebRTC payload scope without making a legal or redistribution determination.
+3. Wait for exact-head checks on P0.29 PR #45 and the separate LiveKit Windows build run for P0.28 PR #44. Keep PRs #43, #44 and #45 as drafts; do not merge without explicit owner authorization.
+4. After the LiveKit evidence crosswalk, continue the remaining P0.17 standard-SPDX evidence review across the Slint/Tokio dependency set.
+5. Obtain and record the project owner's Slint licensing-route decision before binary distribution.
+6. Complete physical Windows acceptance: Slint rendering/responsiveness/lifecycle; actual microphone and speaker enumeration; audible two-client bidirectional audio; mute behavior; disconnect/reconnect and resource cleanup.
+7. Keep P0.4 and production Phase 1 blocked until the Phase 0 manual acceptance and licensing exit criteria in ROADMAP.md are met.
 ## 13. GitHub workflow
 
 For every chunk:
