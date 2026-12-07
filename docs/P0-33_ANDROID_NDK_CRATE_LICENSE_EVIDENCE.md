@@ -19,7 +19,7 @@ The archive exporter reads `poc/slint-tokio-windows/Cargo.lock`, locates the exa
 For every package, the artifact retains:
 - Original `.crate` archive bytes.
 - Normalized and original package manifests when present.
-- Embedded `.cargo_vcs_info.json` as a distinct provenance record.
+- Embedded `.cargo_vcs_info.json` as a distinct provenance record, copied byte-for-byte into the artifact as the non-hidden `cargo-vcs-info.json` so the standard uploader retains it.
 - Candidate package-contained LICENSE, LICENCE, COPYING, COPYRIGHT, NOTICE, PATENTS or UNLICENSE files.
 - SHA-256 and byte size for every copied evidence file.
 
