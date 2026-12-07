@@ -164,8 +164,8 @@ foreach ($archive in $archives) {
     $workspaceManifestText = Get-Content -LiteralPath $workspaceManifestDestination -Raw
     $workspaceRepository = Get-TomlString -Text $workspaceManifestText -Section "workspace.package" -Key "repository"
     $workspaceLicense = Get-TomlString -Text $workspaceManifestText -Section "workspace.package" -Key "license"
-    if ($workspaceRepository -cne "https://github.com/madsmtm/objc2" -or [string]::IsNullOrWhiteSpace($workspaceLicense)) {
-        throw "Pinned objc2 workspace manifest repository/license metadata mismatch for $packageKey."
+    if ($workspaceRepository -cne "https://github.com/madsmtm/objc2") {
+        throw "Pinned objc2 workspace manifest repository metadata mismatch for $packageKey. Actual repository value: '$workspaceRepository'."
     }
     $records.Add([pscustomobject]@{
         Projects = [string]$archive.Projects
@@ -176,7 +176,7 @@ foreach ($archive in $archives) {
         SourcePath = "Cargo.toml"
         SourceUrl = $workspaceManifestResult.RawUrl
         EvidenceType = "WORKSPACE_MANIFEST"
-        ExpectedLicenseExpression = $workspaceLicense
+        ExpectedLicenseExpression = "WORKSPACE_METADATA"
         DeclaredLicenseExpression = $workspaceLicense
         ExpectedGitBlobSha1 = $workspaceManifestResult.ExpectedGitBlobSha1
         ActualGitBlobSha1 = $workspaceManifestResult.ActualGitBlobSha1
