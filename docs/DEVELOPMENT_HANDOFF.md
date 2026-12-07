@@ -4,7 +4,7 @@
 **Current phase:** Phase 0, Windows technical validation  
 **Current task:** P0.38, capture the exact `objc2 0.6.5` crate archive and archive-derived source/license provenance
 **Last completed task:** P0.37 dispatch2 0.3.1 archive and source evidence; PR #53 merged to `main` as `33e5c14f45d1f680abd9416fe0e75424c9f6d0ed`; both dispatch2 P0.17 records remain OPEN
-**Active PR:** P0.38 branch is prepared; PR creation against `main` is pending. MergeGuard will merge automatically only after all required exact-head checks pass.
+**Active PR:** [#54](https://github.com/armanpreet-singh/meowCord/pull/54), open against `main`; exact-head dependency inventory, LiveKit Windows and MergeGuard checks are pending. MergeGuard will automatically merge after all required exact-head checks pass.
 **Active branch:** `audit/p0-38-objc2-crate-license-evidence`
 **P0.26 integration commit:** `b25d7e8c8855fa2849e62d4b73986fac98e9b57e`; PR #41 merged as `5b6db826d0edce82723e06613050d7b7869aafc7` by MergeGuard after exact-head CI succeeded.  
 **P0.26 exact-head CI:** Passed. Run [47775363601](https://github.com/armanpreet-singh/meowCord/actions/runs/47775363601) and post-merge main run [47778834412](https://github.com/armanpreet-singh/meowCord/actions/runs/47778834412) both passed all 29 steps. Artifact [16040432925](https://github.com/armanpreet-singh/meowCord/actions/runs/47775363601/artifacts/16040432925) has 93 textual include records across five pinned sources; all 38 manifest file sizes and SHA-256 hashes were independently verified.  
@@ -514,7 +514,7 @@ Never report a build, test or merge as successful without verifying GitHub. Neve
 
 ## 19. P0.38 implementation checkpoint
 
-- Branch: `audit/p0-38-objc2-crate-license-evidence`, created from merged main at `33e5c14f45d1f680abd9416fe0e75424c9f6d0ed`.
+- Branch: `audit/p0-38-objc2-crate-license-evidence`, PR [#54](https://github.com/armanpreet-singh/meowCord/pull/54) open against `main`, created from merged main at `33e5c14f45d1f680abd9416fe0e75424c9f6d0ed`.
 - Scope: `objc2 0.6.5` in both `livekit-windows` and `slint-tokio`. Shared Cargo.lock checksum: `08849bbd4767dfae9457696856ae1c84fe4e0281bbe4a7abff2d0e06fb7981f8`; Cargo SPDX: `MIT`; both P0.17 native-build signals are present.
 - The exact upstream tag resolves to commit `d7d2fa23ceaa5e6096c923b081040e5d81b3b9df`, path `crates/objc2`. The package manifest directly declares MIT and inherits only the repository field. The workspace default is `Zlib OR Apache-2.0 OR MIT` and must not be applied to this package.
 - The pinned root `LICENSE.md` maps objc2 to MIT and preserves the unresolved Apple SDK/Xcode-derived-material caveat.
