@@ -751,10 +751,6 @@ jobs:
         run: |
           $inventoryCsv = Join-Path "$env:RUNNER_TEMP/meowCord-license-inventory" "dependency-license-inventory.csv"
           ./scripts/windows/Validate-DependencyLicenseExpressions.ps1 -InventoryCsvPath $inventoryCsv -OutputDirectory "$env:RUNNER_TEMP/meowCord-license-inventory"
-        shell: pwsh
-        run: |
-          $inventoryCsv = Join-Path "$env:RUNNER_TEMP/meowCord-license-inventory" "dependency-license-inventory.csv"
-          ./scripts/windows/Validate-DependencyLicenseExpressions.ps1 -InventoryCsvPath $inventoryCsv -OutputDirectory "$env:RUNNER_TEMP/meowCord-license-inventory"
 
       - name: Verify captured source-license evidence
         shell: pwsh
