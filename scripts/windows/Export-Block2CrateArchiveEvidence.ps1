@@ -309,6 +309,6 @@ foreach ($file in @(Get-ChildItem -LiteralPath $OutputDirectory -File -Recurse |
 $manifestRows | Export-Csv -LiteralPath $manifestPath -NoTypeInformation -Encoding UTF8
 
 Write-Host "[PASS] Captured two unique block2 archives matching both Cargo.lock files."
-Write-Host "[PASS] Reconciled three project/package/version rows and equal checksums for the shared 6.0.0 archive."
+Write-Host "[PASS] Reconciled three project/package/version rows and equal checksums for the shared 0.6.2 archive."
 Write-Host "[PASS] Preserved the exact MIT SPDX expression and archive-derived VCS provenance."
 Write-Host "[PASS] All three P0.17 block2 records remain OPEN."
