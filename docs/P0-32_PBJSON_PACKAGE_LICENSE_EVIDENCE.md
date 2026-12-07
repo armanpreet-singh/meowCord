@@ -88,3 +88,16 @@ All **three P0.17 pbjson queue records remain OPEN** pending human review of app
 - The pbjson-types build script and descriptor-set input are captured and hash-verified.
 - Positive and negative archive/source fixtures pass.
 - All three P0.17 queue records remain OPEN.
+
+ 
+## 7. Completed integration and CI result
+
+P0.32 is complete and merged. PR [#48](https://github.com/armanpreet-singh/meowCord/pull/48) merged to `main` as `e250903abb33458333e46b4f6480d605a7019019`.
+
+- Exact-head Windows dependency inventory: [47804851128](https://github.com/armanpreet-singh/meowCord/actions/runs/47804851128), passed.
+- Exact-head LiveKit Windows MSVC validation: [47804851162](https://github.com/armanpreet-singh/meowCord/actions/runs/47804851162), passed.
+- Exact-head dependency artifact: [16051863416](https://github.com/armanpreet-singh/meowCord/actions/runs/47804851128/artifacts/16051863416), 5,851,021 bytes, digest `sha256:1adecf811abeb5fc1fedc554da2bf110f0d8c675aae03bcb5c8ba1da435ac6f6`.
+- Post-merge main dependency inventory: [47806675663](https://github.com/armanpreet-singh/meowCord/actions/runs/47806675663), passed.
+- Post-merge artifact: [16053731965](https://github.com/armanpreet-singh/meowCord/actions/runs/47806675663/artifacts/16053731965), 5,851,021 bytes, digest `sha256:c499159590c848e209d2c56f4f9cc00c8fa32aff2dc18bc2fe7070b7af1e681c`.
+
+The three archive checksums match Cargo.lock. Three normalized manifests match package name, version and MIT. All seven upstream files match the immutable InfluxData Git blob identities and byte sizes. The compact archive/source manifests were independently verified. All three P0.17 pbjson rows remain OPEN; evidence capture is not a legal disposition or redistribution approval.
