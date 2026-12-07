@@ -135,7 +135,55 @@ foreach ($archive in $archives) {
     $manifestVersion = Get-TomlString -Text $manifestText -Section "package" -Key "version"
     $manifestLicense = Get-TomlString -Text $manifestText -Section "package" -Key "license"
     $manifestRepository = Get-TomlString -Text $manifestText -Section "package" -Key "repository"
-    $repositoryInherited = [regex]::IsMatch($manifestText, '(?m)^\s*repository\.workspace\s*=\s*true\s*(?:#.*)?
+    $repositoryInherited = [regex]::IsMatch($manifestText, '(?m)^\s*repository\.workspace\s*=\s*true\s*(?:#.*)?$')
+    $repositoryExplicit = $manifestRepository -match '^https://github\.com/madsmtm/objc2/?$'
+    if ($manifestName -cne [string]$archive.Package -or $manifestVersion -cne [string]$archive.Version -or $manifestLicense -cne $expectedLicense -or (-not $repositoryExplicit -and -not $repositoryInherited)) {
+        throw "Pinned block2 source manifest identity/license/repository-inheritance mismatch for $packageKey."
+    }
+    $records.Add([pscustomobject]@{
+        Projects = [string]$archive.Projects
+        Package = [string]$archive.Package
+        Version = [string]$archive.Version
+        SourceRepository = "madsmtm/objc2"
+        SourceCommit = $vcsCommit.ToLowerInvariant()
+        SourcePath = $manifestSourcePath
+        SourceUrl = $manifestResult.RawUrl
+        EvidenceType = "PACKAGE_MANIFEST"
+        ExpectedLicenseExpression = $expectedLicense
+        DeclaredLicenseExpression = $manifestLicense
+        RepositoryDeclaration = if ($repositoryInherited) { "workspace-inherited" } else { $manifestRepository }
+        ExpectedGitBlobSha1 = $manifestResult.ExpectedGitBlobSha1
+        ActualGitBlobSha1 = $manifestResult.ActualGitBlobSha1
+        SizeBytes = $manifestResult.SizeBytes
+        Sha256 = $manifestResult.Sha256
+        RelativePath = "block2-source-evidence/$safeGroup/package-source/$packageKey/Cargo.toml"
+    })
+
+    $workspaceManifestDestination = Join-Path (Join-Path $sourceRoot $safeGroup) ("workspace-source/" + $packageKey + "/Cargo.toml")
+    $workspaceManifestResult = Get-SourceFile -Repository "madsmtm/objc2" -Commit $vcsCommit -Path "Cargo.toml" -Destination $workspaceManifestDestination
+    $workspaceManifestText = Get-Content -LiteralPath $workspaceManifestDestination -Raw
+    $workspaceRepository = Get-TomlString -Text $workspaceManifestText -Section "workspace.package" -Key "repository"
+    $workspaceLicense = Get-TomlString -Text $workspaceManifestText -Section "workspace.package" -Key "license"
+    if ($workspaceRepository -cne "https://github.com/madsmtm/objc2" -or [string]::IsNullOrWhiteSpace($workspaceLicense)) {
+        throw "Pinned objc2 workspace manifest repository/license metadata mismatch for $packageKey."
+    }
+    $records.Add([pscustomobject]@{
+        Projects = [string]$archive.Projects
+        Package = [string]$archive.Package
+        Version = [string]$archive.Version
+        SourceRepository = "madsmtm/objc2"
+        SourceCommit = $vcsCommit.ToLowerInvariant()
+        SourcePath = "Cargo.toml"
+        SourceUrl = $workspaceManifestResult.RawUrl
+        EvidenceType = "WORKSPACE_MANIFEST"
+        ExpectedLicenseExpression = $workspaceLicense
+        DeclaredLicenseExpression = $workspaceLicense
+        ExpectedGitBlobSha1 = $workspaceManifestResult.ExpectedGitBlobSha1
+        ActualGitBlobSha1 = $workspaceManifestResult.ActualGitBlobSha1
+        SizeBytes = $workspaceManifestResult.SizeBytes
+        Sha256 = $workspaceManifestResult.Sha256
+        RelativePath = "block2-source-evidence/$safeGroup/workspace-source/$packageKey/Cargo.toml"
+    })
 
     $licenseDestination = Join-Path (Join-Path $sourceRoot $safeGroup) ("license-source/" + $packageKey + "/LICENSE.md")
     $licenseResult = Get-SourceFile -Repository "madsmtm/objc2" -Commit $vcsCommit -Path $licenseScopeSourcePath -Destination $licenseDestination
