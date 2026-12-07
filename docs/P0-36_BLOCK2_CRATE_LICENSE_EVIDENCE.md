@@ -40,7 +40,7 @@ scripts/windows/Export-Block2UpstreamSourceEvidence.ps1 reads each archive's ret
 
 For each downloaded source file, the exporter queries the GitHub Contents API at the archive-derived commit, calculates the Git blob SHA-1 from the downloaded bytes, and requires it to match the API blob identifier. It also records byte size and SHA-256.
 
-The pinned package manifest must match the exact package name/version and MIT expression. The source package manifests inherit the repository URL from workspace metadata, so P0.36 also captures the root workspace manifest at the same immutable commit and verifies the workspace.package repository URL resolves to madsmtm/objc2. The pinned LICENSE.md must expressly identify block2 as MIT-licensed.
+The pinned package manifest must match the exact package name/version and MIT expression. The 0.5.1 package manifest declares its repository URL explicitly; the 0.6.2 package manifest uses repository.workspace = true. P0.36 captures the root workspace manifest at both archive-derived immutable commits and verifies that the 0.6.2 inherited URL resolves to madsmtm/objc2, while preserving the 0.5.1 explicit declaration as package-level provenance. The pinned LICENSE.md must expressly identify block2 as MIT-licensed.
 
 The upstream LICENSE.md also states that the framework crates are generally derived from Apple SDKs shipped with Xcode and flags uncertainty about whether distribution of such derived works is permitted under the Xcode license. This warning is preserved as part of the evidence. The MIT Cargo expression and package-specific MIT classification do not resolve the Apple SDK-derived rights question.
 
@@ -55,7 +55,7 @@ The source evidence set contains two package manifests, two workspace manifests 
 ## 4. Tests and workflow validation
 
 - scripts/windows/Test-Block2CrateArchiveEvidence.ps1 creates synthetic 0.5.1 and 0.6.2 archives, verifies two unique archives and three lock rows, tests the shared-version checksum, and rejects inconsistent duplicate lockfile checksums.
-- scripts/windows/Test-Block2UpstreamSourceEvidence.ps1 checks Git blob identity stability and mutation, package-to-workspace repository inheritance, block2 MIT classification, preservation of the Apple SDK/Xcode caveat, and safe Cargo VCS path handling.
+- scripts/windows/Test-Block2UpstreamSourceEvidence.ps1 checks Git blob identity stability and mutation, both explicit and workspace-inherited repository declaration paths, block2 MIT classification, preservation of the Apple SDK/Xcode caveat, and safe Cargo VCS path handling.
 - .github/workflows/dependency-license-inventory.yml validates script syntax, runs positive/negative fixtures, captures exact archive/source evidence, and independently checks evidence row counts, expected Cargo.lock hashes, Git blob IDs, file sizes and SHA-256 manifests.
 
 ## 5. Evidence boundaries and disposition
