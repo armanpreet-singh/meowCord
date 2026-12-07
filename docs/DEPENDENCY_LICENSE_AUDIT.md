@@ -259,6 +259,8 @@ The source review found versioned or version-matched upstream license provenance
 
 **All 92 P0.17 queue records remain OPEN.** The report is source-provenance research, not the package evidence artifact. Do not mark a row complete until its exact package/archive or correctly scoped upstream source file is captured with path, size and SHA-256, then the queue is regenerated and reviewed. No Cargo expression, lockfile or queue-state change was made.
 
+P0.35 is in progress for the three `r-efi` rows: version 5.3.0 in LiveKit and version 6.0.0 in both LiveKit and Slint/Tokio. The package declares `MIT OR Apache-2.0 OR LGPL-2.1-or-later`; the LGPL alternative remains part of the review. The new evidence tooling captures two unique published archives, the repeated 6.0.0 lockfile crosswalk and version-pinned AUTHORS source text. This work does not select a license option or change any queue state. See `docs/P0-35_REFI_CRATE_LICENSE_EVIDENCE.md`.
+
 
 ## Native build/link and bundled payload audit (P0.18)
 
