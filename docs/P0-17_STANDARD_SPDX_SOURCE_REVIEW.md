@@ -215,3 +215,10 @@ This table is the complete P0.14 source queue selection, preserving project, pac
 | `slint-tokio` | `vtable-macro` | `0.5.1` | `MIT OR Apache-2.0` | No |
 
 **Queue-state invariant:** this appendix reproduces the 92 rows as inventoried. All rows remain `OPEN`; the inventory source file was not modified.
+
+
+## 5. Evidence capture execution status
+
+### P0.35, r-efi crate archive and triple-license source evidence
+
+P0.35 targets three rows from Appendix A: `r-efi 5.3.0` in `livekit-windows`, plus `r-efi 6.0.0` in both `livekit-windows` and `slint-tokio`. It captures two unique crate archives and retains the three-row project/lockfile crosswalk. The full expression `MIT OR Apache-2.0 OR LGPL-2.1-or-later` must remain intact. Version-pinned upstream source evidence is taken from the Cargo VCS commit embedded in each published archive and includes the package manifest and AUTHORS file with MIT, Apache and LGPL sections. All three queue records remain OPEN; no license option is selected. The implementation and Windows CI validation are in progress on `audit/p0-35-r-efi-crate-license-evidence`. See `docs/P0-35_REFI_CRATE_LICENSE_EVIDENCE.md`.
