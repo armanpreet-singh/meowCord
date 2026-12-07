@@ -44,10 +44,11 @@ The exporter never downloads a guessed URL or falls back to a floating upstream 
 ## 4. Output files
 
 - `livekit-standard-spdx-crate-archives.csv`: one row per exact package/version, the lockfile checksum, observed archive hash/size, normalized manifest identity/license, candidate-file count and review disposition.
-- `livekit-standard-spdx-crate-evidence-files.csv`: captured manifest and license/notice file identities, paths, sizes and SHA-256 values.
+- `livekit-standard-spdx-crate-evidence-files.csv`: captured original `.crate` archives, normalized/original manifest files and license/notice file identities, paths, sizes and SHA-256 values.
 - `livekit-standard-spdx-crate-archive-summary.md`: bounded results and evidence limitations.
 - `livekit-crate-evidence-sha256.csv`: SHA-256/size manifest for all output files except the manifest itself.
-- `livekit-crate-source-evidence/`: copied manifests and any license/notice candidates, grouped by package.
+- `crate-archives/`: the original `.crate` bytes, retained after matching their SHA-256 values to Cargo.lock.
+- `livekit-crate-source-evidence/`: copied normalized/original manifests and any license/notice candidates, grouped by package.
 
 ## 5. Review disposition
 
