@@ -233,3 +233,12 @@ P0.36 targets three rows from Appendix A: `block2 0.5.1` in `slint-tokio`, plus 
 ### P0.37, dispatch2 0.3.1 archive and source evidence (in progress)
 
 P0.37 is selected for two Appendix A rows: `dispatch2 0.3.1` in `livekit-windows` and `slint-tokio`, both with Cargo SPDX `Zlib OR Apache-2.0 OR MIT` and the same Cargo.lock checksum `1e0e367e4e7da84520dedcac1901e4da967309406d1e51017ae1abfb97adbd38`. The previously reviewed `frameworks-0.3.2` branch manifest states `dispatch2 0.3.0`, so P0.37 must capture the exact published 0.3.1 archive and derive the package source commit/path from its embedded Cargo VCS metadata. The source review must preserve the objc2 workspace's Apple SDK/Xcode-derived material caveat. Both P0.17 queue rows remain OPEN. See `docs/P0-37_DISPATCH2_CRATE_LICENSE_EVIDENCE.md`.
+
+
+### P0.37, dispatch2 0.3.1 archive and source evidence
+
+P0.37 captures the two `dispatch2 0.3.1` records shared by the two PoCs. PR [#53](https://github.com/armanpreet-singh/meowCord/pull/53) merged as `33e5c14f45d1f680abd9416fe0e75424c9f6d0ed`. Exact-head dependency inventory [47846868796](https://github.com/armanpreet-singh/meowCord/actions/runs/47846868796) (70 steps), LiveKit Windows [47846868958](https://github.com/armanpreet-singh/meowCord/actions/runs/47846868958) (31 steps), and post-merge dependency inventory [47849910224](https://github.com/armanpreet-singh/meowCord/actions/runs/47849910224) (70 steps) passed. Artifact [16073891814](https://github.com/armanpreet-singh/meowCord/actions/runs/47849910224/artifacts/16073891814) was independently verified across 18 compact archive/source manifests. Both dispatch2 rows remain OPEN.
+
+### P0.38, objc2 0.6.5 archive and source evidence (in progress)
+
+P0.38 captures the two `objc2 0.6.5` rows in `livekit-windows` and `slint-tokio`; PR [#54](https://github.com/armanpreet-singh/meowCord/pull/54) is open for exact-head validation. Both Appendix A rows retain Cargo SPDX `MIT`, checksum `08849bbd4767dfae9457696856ae1c84fe4e0281bbe4a7abff2d0e06fb7981f8`, and native-build signal `Yes`. The exact upstream tag `objc2-0.6.5` resolves to commit `d7d2fa23ceaa5e6096c923b081040e5d81b3b9df`, package path `crates/objc2`. The package manifest explicitly declares MIT while the workspace default is `Zlib OR Apache-2.0 OR MIT`; these must remain distinct. The pinned root `LICENSE.md` maps objc2 to MIT and preserves the Apple SDK/Xcode caveat. Both rows remain OPEN pending archive/source artifact validation and separate native-material review. See `docs/P0-38_OBJC2_CRATE_LICENSE_EVIDENCE.md`.
