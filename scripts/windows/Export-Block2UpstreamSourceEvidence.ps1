@@ -164,9 +164,11 @@ foreach ($archive in $archives) {
     $workspaceManifestText = Get-Content -LiteralPath $workspaceManifestDestination -Raw
     $workspaceRepository = Get-TomlString -Text $workspaceManifestText -Section "workspace.package" -Key "repository"
     $workspaceLicense = Get-TomlString -Text $workspaceManifestText -Section "workspace.package" -Key "license"
-    if ($workspaceRepository -cne "https://github.com/madsmtm/objc2") {
-        throw "Pinned objc2 workspace manifest repository metadata mismatch for $packageKey. Actual repository value: '$workspaceRepository'."
+    if ($repositoryInherited -and $workspaceRepository -cne "https://github.com/madsmtm/objc2") {
+        throw "Pinned objc2 workspace manifest repository metadata mismatch for inherited package $packageKey. Actual repository value: '$workspaceRepository'."
     }
+
+    $repositoryResolutionStatus = if ($repositoryInherited) { "REPOSITORY_INHERITED_FROM_WORKSPACE" } else { "REPOSITORY_DECLARED_IN_PACKAGE" }
     $records.Add([pscustomobject]@{
         Projects = [string]$archive.Projects
         Package = [string]$archive.Package
@@ -178,6 +180,8 @@ foreach ($archive in $archives) {
         EvidenceType = "WORKSPACE_MANIFEST"
         ExpectedLicenseExpression = "WORKSPACE_METADATA"
         DeclaredLicenseExpression = $workspaceLicense
+        WorkspaceRepository = $workspaceRepository
+        RepositoryResolutionStatus = $repositoryResolutionStatus
         ExpectedGitBlobSha1 = $workspaceManifestResult.ExpectedGitBlobSha1
         ActualGitBlobSha1 = $workspaceManifestResult.ActualGitBlobSha1
         SizeBytes = $workspaceManifestResult.SizeBytes
