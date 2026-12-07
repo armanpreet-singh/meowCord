@@ -39,7 +39,7 @@ function Get-GitBlobSha1 {
     $bytes = [System.IO.File]::ReadAllBytes($Path)
     $prefix = [System.Text.Encoding]::UTF8.GetBytes(("blob {0}" -f $bytes.Length) + [char]0)
     $payload = New-Object byte[] ($prefix.Length + $bytes.Length)
-    [System.Buffer]::BlockCopy($bytes, 0, $payload, 0, $prefix.Length)
+    [System.Buffer]::BlockCopy($prefix, 0, $payload, 0, $prefix.Length)
     [System.Buffer]::BlockCopy($bytes, 0, $payload, $prefix.Length, $bytes.Length)
     $sha = [System.Security.Cryptography.SHA1]::Create()
     try {
