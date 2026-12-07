@@ -82,3 +82,13 @@ All three P0.17 r-efi project/package records remain OPEN pending package-scope 
 - Positive/negative PowerShell fixtures pass.
 - The dependency artifact independently verifies each file and compact manifest entry.
 - All three P0.17 records remain OPEN.
+
+
+## 7. Verified execution record (2026-12-07)
+
+- Exact PR-head dependency inventory [47825431857](https://github.com/armanpreet-singh/meowCord/actions/runs/47825431857) passed. Push validation [47825418695](https://github.com/armanpreet-singh/meowCord/actions/runs/47825418695) also passed. Both runs completed the r-efi archive export, positive/negative archive fixtures, exact checksum/crosswalk validation, archive-derived source export, source fixtures, Git blob checks, SPDX validation, inventory queue generation and queue fixture tests.
+- Artifact [16062277288](https://github.com/armanpreet-singh/meowCord/actions/runs/47825431857/artifacts/16062277288), digest `sha256:0bdbcc86ef9ef03e0d1306abd1504dc41617b488654b76629e2f31f016cf2c43`, was independently inspected from the downloaded ZIP. It contains two `.crate` archives (5.3.0 and 6.0.0), three project/lockfile crosswalk rows, ten archive evidence records, four pinned upstream source records, 14 archive manifest entries and five source manifest entries. Every compact manifest SHA-256 and byte size passed independent verification. The actual archive SHA-256 values match their Cargo.lock checksums, normalized manifests preserve the full SPDX expression, archive VCS metadata matches the captured commit/path rows, and all four upstream Git blob IDs match.
+- Both published AUTHORS files retain the triple-license declaration and `AUTHORS-MIT`, `AUTHORS-ASL` and `AUTHORS-LGPL` sections. This is provenance evidence only; the project has not selected a licensing alternative or approved redistribution.
+- The generated P0.14 queue still has three r-efi rows, all `ReviewState=OPEN`. Its `CandidateEvidenceCount=0` remains unchanged because the original inventory collector is separate from the new P0.35 evidence exporters. No queue row was closed.
+- LiveKit Windows PR check [47825431731](https://github.com/armanpreet-singh/meowCord/actions/runs/47825431731) was still in progress at Release link at the time of this record. The earlier steps, including Format, Check, Test, executable build, environment smoke test and Clippy, passed. The final Release link conclusion is not yet verified.
+- PR #51 is intentionally draft and unmerged pending explicit owner authorization.
