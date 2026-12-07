@@ -149,72 +149,7 @@ foreach ($group in $sourceGroups) {
         $archiveCommit = [string]$vcs.git.sha1
         $vcsPath = Assert-SafeSourcePath -Path ([string]$vcs.path_in_vcs)
         $csvPath = Assert-SafeSourcePath -Path ([string]$archive.VcsPathInRepository)
-        if ($archiveCommit -notmatch '^[0-9a-fA-F]{40}
-        $result = Get-SourceFile -Repository $repository -Commit $commit -Path $packageManifestPath -Destination $destination
-        $manifest = Get-Content -LiteralPath $destination -Raw
-        $manifestName = Get-TomlString -Text $manifest -Section "package" -Key "name"
-        $manifestVersion = Get-TomlString -Text $manifest -Section "package" -Key "version"
-        $manifestLicense = Get-TomlString -Text $manifest -Section "package" -Key "license"
-        if ([string]::IsNullOrWhiteSpace($manifestLicense)) {
-            $licenseWorkspace = [regex]::IsMatch((Get-TomlSection -Text $manifest -Section "package"), '(?m)^\s*license\.workspace\s*=\s*true\s*$')
-            if ($licenseWorkspace) { $manifestLicense = $rootWorkspaceLicense }
-        }
-        if ($manifestName -cne $archive.Package -or $manifestVersion -cne $archive.Version -or $manifestLicense -cne $archive.ExpectedLicenseExpression) {
-            throw "Pinned source manifest identity/license mismatch for $($archive.Package) $($archive.Version): found $manifestName $manifestVersion '$manifestLicense'."
-        }
-        $records.Add([pscustomobject]@{
-            Project = $archive.Project
-            Package = $archive.Package
-            Version = $archive.Version
-            SourceRepository = $repository
-            SourceCommit = $commit
-            SourcePath = $packageManifestPath
-            SourceUrl = $result.RawUrl
-            EvidenceType = "PACKAGE_MANIFEST"
-            ExpectedLicenseExpression = $archive.ExpectedLicenseExpression
-            DeclaredLicenseExpression = $manifestLicense
-            ExpectedGitBlobSha1 = $result.ExpectedGitBlobSha1
-            ActualGitBlobSha1 = $result.ActualGitBlobSha1
-            SizeBytes = $result.SizeBytes
-            Sha256 = $result.Sha256
-            RelativePath = "android-ndk-source-evidence/$safeGroup/package-manifests/$packageKey/Cargo.toml"
-        })
-    }
-}
-
-if (@($records | Where-Object EvidenceType -eq "PACKAGE_MANIFEST").Count -ne 3) { throw "Expected three exact pinned Android NDK package manifests." }
-$recordsPath = Join-Path $OutputDirectory "android-ndk-workspace-source-evidence.csv"
-$manifestPath = Join-Path $OutputDirectory "android-ndk-workspace-source-sha256.csv"
-$summaryPath = Join-Path $OutputDirectory "android-ndk-workspace-source-summary.md"
-$records | Export-Csv -LiteralPath $recordsPath -NoTypeInformation -Encoding UTF8
-
-$manifestRows = New-Object System.Collections.Generic.List[object]
-foreach ($file in @(Get-ChildItem -LiteralPath $OutputDirectory -File -Recurse | Where-Object { $_.FullName -ne $manifestPath } | Sort-Object FullName)) {
-    $relative = $file.FullName.Substring($OutputDirectory.Length).TrimStart([char[]]@([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)).Replace("\", "/")
-    $manifestRows.Add([pscustomobject]@{ RelativePath=$relative; SizeBytes=[int64]$file.Length; Sha256=(Get-Sha256 -Path $file.FullName) })
-}
-$manifestRows | Export-Csv -LiteralPath $manifestPath -NoTypeInformation -Encoding UTF8
-
-$summary = @(
-    "# P0.33 Android NDK Pinned Source Evidence",
-    "",
-    "- Exact crate-derived repository/commit pairs: $($sourceGroups.Count)",
-    "- Pinned package manifests: $(@($records | Where-Object EvidenceType -eq "PACKAGE_MANIFEST").Count)",
-    "- Repository root manifests: $(@($records | Where-Object EvidenceType -eq "REPOSITORY_ROOT_MANIFEST").Count)",
-    "- Alternative license texts: $(@($records | Where-Object EvidenceType -eq "ALTERNATIVE_LICENSE_TEXT").Count)",
-    "- Verified Git blob SHA-1 identities: $(@($records | Where-Object { $_.ExpectedGitBlobSha1 -eq $_.ActualGitBlobSha1 }).Count)",
-    "- SHA-256/size manifest entries: $($manifestRows.Count)",
-    "",
-    "Each immutable commit is read from the published crate's .cargo_vcs_info.json. Source files are fetched by commit and checked against GitHub Contents API blob IDs. No mutable branch or guessed tag is used.",
-    "The two alternative license texts are captured as upstream provenance for scope review. This does not determine the applicable option or approve redistribution. All three P0.17 queue rows remain OPEN."
-)
-Set-Content -LiteralPath $summaryPath -Value $summary -Encoding UTF8
-
-Write-Host "[PASS] Captured three package manifests and pinned source files from archive-derived immutable commits."
-Write-Host "[PASS] Verified each source file against its GitHub Git blob SHA-1, byte size and SHA-256."
-Write-Host "[PASS] Verified all three package name/version/license declarations."
-Write-Host "[PASS] All three Android NDK P0.17 records remain OPEN."
- -or $archiveCommit.ToLowerInvariant() -cne [string]$archive.VcsCommit -or $vcsPath -cne $csvPath) {
+        if ($archiveCommit -notmatch '^[0-9a-fA-F]{40}$' -or $archiveCommit.ToLowerInvariant() -cne [string]$archive.VcsCommit -or $vcsPath -cne $csvPath) {
             throw "Published archive VCS metadata does not match the captured package row for $packageKey."
         }
         $packageManifestPath = if ([string]::IsNullOrWhiteSpace($vcsPath)) { "Cargo.toml" } else { "$vcsPath/Cargo.toml" }
@@ -229,7 +164,7 @@ Write-Host "[PASS] All three Android NDK P0.17 records remain OPEN."
             if ($licenseWorkspace) { $manifestLicense = $rootWorkspaceLicense }
         }
         if ($manifestName -cne $archive.Package -or $manifestVersion -cne $archive.Version -or $manifestLicense -cne $archive.ExpectedLicenseExpression) {
-            throw "Pinned source manifest identity/license mismatch for $($archive.Package) $($archive.Version): found $manifestName $manifestVersion '$manifestLicense'."
+            throw "Pinned source manifest identity/license mismatch for $($archive.Package) $($archive.Version): found $manifestName $manifestVersion."
         }
         $records.Add([pscustomobject]@{
             Project = $archive.Project
@@ -251,7 +186,9 @@ Write-Host "[PASS] All three Android NDK P0.17 records remain OPEN."
     }
 }
 
-if (@($records | Where-Object EvidenceType -eq "PACKAGE_MANIFEST").Count -ne 3) { throw "Expected three exact pinned Android NDK package manifests." }
+if (@($records | Where-Object EvidenceType -eq "PACKAGE_MANIFEST").Count -ne 3) {
+    throw "Expected three exact pinned Android NDK package manifests."
+}
 $recordsPath = Join-Path $OutputDirectory "android-ndk-workspace-source-evidence.csv"
 $manifestPath = Join-Path $OutputDirectory "android-ndk-workspace-source-sha256.csv"
 $summaryPath = Join-Path $OutputDirectory "android-ndk-workspace-source-summary.md"
@@ -260,26 +197,30 @@ $records | Export-Csv -LiteralPath $recordsPath -NoTypeInformation -Encoding UTF
 $manifestRows = New-Object System.Collections.Generic.List[object]
 foreach ($file in @(Get-ChildItem -LiteralPath $OutputDirectory -File -Recurse | Where-Object { $_.FullName -ne $manifestPath } | Sort-Object FullName)) {
     $relative = $file.FullName.Substring($OutputDirectory.Length).TrimStart([char[]]@([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)).Replace("\", "/")
-    $manifestRows.Add([pscustomobject]@{ RelativePath=$relative; SizeBytes=[int64]$file.Length; Sha256=(Get-Sha256 -Path $file.FullName) })
+    $manifestRows.Add([pscustomobject]@{
+        RelativePath = $relative
+        SizeBytes = [int64]$file.Length
+        Sha256 = Get-Sha256 -Path $file.FullName
+    })
 }
 $manifestRows | Export-Csv -LiteralPath $manifestPath -NoTypeInformation -Encoding UTF8
 
 $summary = @(
     "# P0.33 Android NDK Pinned Source Evidence",
     "",
-    "- Exact crate-derived repository/commit pairs: $($sourceGroups.Count)",
+    "- Archive-derived repository/commit pairs: $($sourceGroups.Count)",
     "- Pinned package manifests: $(@($records | Where-Object EvidenceType -eq "PACKAGE_MANIFEST").Count)",
     "- Repository root manifests: $(@($records | Where-Object EvidenceType -eq "REPOSITORY_ROOT_MANIFEST").Count)",
     "- Alternative license texts: $(@($records | Where-Object EvidenceType -eq "ALTERNATIVE_LICENSE_TEXT").Count)",
     "- Verified Git blob SHA-1 identities: $(@($records | Where-Object { $_.ExpectedGitBlobSha1 -eq $_.ActualGitBlobSha1 }).Count)",
     "- SHA-256/size manifest entries: $($manifestRows.Count)",
     "",
-    "Each immutable commit is read from the published crate's .cargo_vcs_info.json. Source files are fetched by commit and checked against GitHub Contents API blob IDs. No mutable branch or guessed tag is used.",
+    "Each immutable commit and repository-relative package path is read from the published archive VCS metadata file retained as cargo-vcs-info.json. Source files are fetched by commit and checked against GitHub Contents API blob IDs.",
     "The two alternative license texts are captured as upstream provenance for scope review. This does not determine the applicable option or approve redistribution. All three P0.17 queue rows remain OPEN."
 )
 Set-Content -LiteralPath $summaryPath -Value $summary -Encoding UTF8
 
 Write-Host "[PASS] Captured three package manifests and pinned source files from archive-derived immutable commits."
+Write-Host "[PASS] Revalidated commit/path metadata from retained Cargo VCS files."
 Write-Host "[PASS] Verified each source file against its GitHub Git blob SHA-1, byte size and SHA-256."
-Write-Host "[PASS] Verified all three package name/version/license declarations."
 Write-Host "[PASS] All three Android NDK P0.17 records remain OPEN."
