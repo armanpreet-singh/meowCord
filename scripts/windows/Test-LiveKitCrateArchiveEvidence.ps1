@@ -115,7 +115,8 @@ try {
     Assert-Equal @($archiveRows | Where-Object { $_.ManifestIdentityStatus -ne "MATCH" }).Count 0 "Published package manifest identity mismatches"
     Assert-Equal @($archiveRows | Where-Object { [int]$_.CandidateLicenseNoticeFileCount -gt 0 }).Count 6 "Packages with fixture license file"
     Assert-Equal @($archiveRows | Where-Object { [int]$_.CandidateLicenseNoticeFileCount -eq 0 }).Count 6 "Packages without fixture license file"
-    Assert-Equal $evidenceRows.Count 30 "Manifest plus license/notice evidence count"
+    Assert-Equal @($evidenceRows | Where-Object { $_.EvidenceType -eq "PUBLISHED_CRATE_ARCHIVE" }).Count 12 "Published crate archive copy count"
+    Assert-Equal $evidenceRows.Count 42 "Archive, manifest and license/notice evidence count"
 
     foreach ($record in $evidenceRows) {
         if (-not (Test-Path -LiteralPath $record.ArtifactPath -PathType Leaf)) {
@@ -157,7 +158,7 @@ try {
     Write-Host "[PASS] Captured all 12 expected package archives from the exact lockfile fixture."
     Write-Host "[PASS] Matched every crate archive SHA-256 to Cargo.lock."
     Write-Host "[PASS] Verified normalized package manifests and license expressions."
-    Write-Host "[PASS] Captured and hashed present license candidates while retaining no-file packages as OPEN."
+    Write-Host "[PASS] Retained all 12 original .crate archives and hashed present license candidates while retaining no-file packages as OPEN."
     Write-Host "[PASS] Independently verified all evidence and compact manifest file hashes/sizes."
     Write-Host "[PASS] Rejected a deliberately incorrect Cargo.lock checksum."
 }
