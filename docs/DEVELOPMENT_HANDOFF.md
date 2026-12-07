@@ -6,6 +6,8 @@
 **Last completed task:** P0.25, verified selected WebRTC object build context, target settings, shared dependencies and archive-edge membership  
 **Active PR:** [#41](https://github.com/armanpreet-singh/meowCord/pull/41), P0.26 selected source include inventory, open as draft pending explicit review/merge authorization. P0.25 PR [#37](https://github.com/armanpreet-singh/meowCord/pull/37) and documentation closure PR [#39](https://github.com/armanpreet-singh/meowCord/pull/39) are merged; current main is `f5797bb6b42b2ad4d19bb58f61ef890bbcd9d0cc`  
 **Active branch:** `audit/p0-26-selected-source-includes`  
+**P0.26 integration commit:** `b25d7e8c8855fa2849e62d4b73986fac98e9b57e`, a two-parent merge of current `main` (`f5797bb6b42b2ad4d19bb58f61ef890bbcd9d0cc`) and the reconciled P0.26 branch checkpoint (`9274cb8c4500b090640c78256e03610874768c60`). GitHub now reports the PR as mergeable.  
+**P0.26 exact-head CI:** Not yet verified on the integrated branch. The PR remains draft to prevent MergeGuard from merging before explicit owner authorization. No build or fixture pass is claimed for the integrated head.  
 **P0.25 base:** `aaa6d3c4fdd36b49ebe0f80b6e18be6ba2eb26e7`  
 **P0.25 merge:** PR #37 merged as `d0b0cc0cb3739c8579d89ad1d81bd8d5e3e6b23d`  
 **Current verified main head:** `f5797bb6b42b2ad4d19bb58f61ef890bbcd9d0cc`  
