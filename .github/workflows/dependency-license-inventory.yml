@@ -14,6 +14,7 @@ on:
       - audit/p0-34-lyon-crate-license-evidence
       - audit/p0-35-r-efi-crate-license-evidence
       - audit/p0-36-block2-crate-license-evidence
+      - audit/p0-37-dispatch2-crate-license-evidence
     paths:
       - "poc/slint-tokio-windows/Cargo.toml"
       - "poc/livekit-windows/Cargo.toml"
@@ -62,7 +63,17 @@ on:
       - "scripts/windows/Test-Block2CrateArchiveEvidence.ps1"
       - "scripts/windows/Export-Block2UpstreamSourceEvidence.ps1"
       - "scripts/windows/Test-Block2UpstreamSourceEvidence.ps1"
+      - "scripts/windows/Export-Dispatch2CrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-Dispatch2CrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-Dispatch2UpstreamSourceEvidence.ps1"
+      - "scripts/windows/Test-Dispatch2UpstreamSourceEvidence.ps1"
+      - "docs/P0-37_DISPATCH2_CRATE_LICENSE_EVIDENCE.md"
       - "docs/P0-36_BLOCK2_CRATE_LICENSE_EVIDENCE.md"
+      - "scripts/windows/Export-Dispatch2CrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-Dispatch2CrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-Dispatch2UpstreamSourceEvidence.ps1"
+      - "scripts/windows/Test-Dispatch2UpstreamSourceEvidence.ps1"
+      - "docs/P0-37_DISPATCH2_CRATE_LICENSE_EVIDENCE.md"
       - "docs/P0-27_LIVEKIT_CRATE_ARCHIVE_EVIDENCE.md"
       - "docs/P0-28_LIVEKIT_WORKSPACE_LICENSE_PROVENANCE.md"
       - "docs/P0-29_LIVEKIT_PACKAGE_LICENSE_SCOPE_CROSSWALK.md"
@@ -220,6 +231,14 @@ jobs:
           [void][scriptblock]::Create($block2SourceText)
           $block2SourceTestText = Get-Content -LiteralPath scripts/windows/Test-Block2UpstreamSourceEvidence.ps1 -Raw
           [void][scriptblock]::Create($block2SourceTestText)
+          $dispatch2ArchiveText = Get-Content -LiteralPath scripts/windows/Export-Dispatch2CrateArchiveEvidence.ps1 -Raw
+          [void][scriptblock]::Create($dispatch2ArchiveText)
+          $dispatch2ArchiveTestText = Get-Content -LiteralPath scripts/windows/Test-Dispatch2CrateArchiveEvidence.ps1 -Raw
+          [void][scriptblock]::Create($dispatch2ArchiveTestText)
+          $dispatch2SourceText = Get-Content -LiteralPath scripts/windows/Export-Dispatch2UpstreamSourceEvidence.ps1 -Raw
+          [void][scriptblock]::Create($dispatch2SourceText)
+          $dispatch2SourceTestText = Get-Content -LiteralPath scripts/windows/Test-Dispatch2UpstreamSourceEvidence.ps1 -Raw
+          [void][scriptblock]::Create($dispatch2SourceTestText)
           $spdxData = Get-Content -LiteralPath scripts/windows/data/spdx-license-list-3.29.0.json -Raw | ConvertFrom-Json
           if ($spdxData.licenseListVersion -ne "3.29.0" -or $spdxData.licenses.Count -lt 700 -or $spdxData.exceptions.Count -lt 80) {
             throw "Pinned SPDX identifier data failed version or completeness checks."
@@ -1131,6 +1150,119 @@ jobs:
           }
           Write-Host "[PASS] Verified two block2 package manifests, one workspace manifest, one source-root manifest and version-specific license evidence."
           Write-Host "[PASS] Independently verified $($manifest.Count) block2 source evidence hash/size entries."
+
+      - name: Capture exact dispatch2 0.3.1 crates.io archive evidence
+        shell: pwsh
+        run: |
+          ./scripts/windows/Export-Dispatch2CrateArchiveEvidence.ps1 -LiveKitCargoLockPath "poc/livekit-windows/Cargo.lock" -SlintCargoLockPath "poc/slint-tokio-windows/Cargo.lock" -OutputDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/dispatch2-crate-archive-evidence"
+
+      - name: Test dispatch2 crate archive evidence exporter
+        shell: pwsh
+        run: ./scripts/windows/Test-Dispatch2CrateArchiveEvidence.ps1
+
+      - name: Verify exact dispatch2 0.3.1 crate archive evidence
+        shell: pwsh
+        run: |
+          $root = Join-Path "$env:RUNNER_TEMP/meowCord-license-inventory" "dispatch2-crate-archive-evidence"
+          $archiveCsv = Join-Path $root "dispatch2-crate-archives.csv"
+          $crosswalkCsv = Join-Path $root "dispatch2-project-lock-crosswalk.csv"
+          $evidenceCsv = Join-Path $root "dispatch2-crate-evidence-files.csv"
+          $manifestCsv = Join-Path $root "dispatch2-crate-evidence-sha256.csv"
+          foreach ($required in @($archiveCsv, $crosswalkCsv, $evidenceCsv, $manifestCsv)) {
+            if (-not (Test-Path -LiteralPath $required -PathType Leaf)) { throw "Required dispatch2 archive evidence output is missing: $required" }
+          }
+          $rows = @(Import-Csv -LiteralPath $archiveCsv)
+          if ($rows.Count -ne 1) { throw "Expected one unique dispatch2 archive; found $($rows.Count)." }
+          $row = $rows[0]
+          $expectedChecksum = "1e0e367e4e7da84520dedcac1901e4da967309406d1e51017ae1abfb97adbd38"
+          if ($row.Package -ne "dispatch2" -or $row.Version -ne "0.3.1" -or $row.ArchiveSha256 -ne $expectedChecksum -or $row.CargoLockChecksumSha256 -ne $expectedChecksum -or $row.ArchiveChecksumMatchesCargoLock -ne "True") {
+            throw "dispatch2 0.3.1 archive SHA-256 does not match the shared Cargo.lock checksum."
+          }
+          if ($row.NormalizedManifestLicense -ne "Zlib OR Apache-2.0 OR MIT" -or $row.ExpectedLicenseExpression -ne "Zlib OR Apache-2.0 OR MIT" -or $row.ManifestIdentityStatus -ne "MATCH" -or $row.SourceRepository -ne "madsmtm/objc2" -or $row.VcsCommit -ne "67808515c236ee7e0a82b225857fdc6de1ac92bb" -or $row.VcsPathInRepository -ne "crates/dispatch2" -or $row.NativeBuildSignal -ne "NO_P0_17_SIGNAL_RECORDED") {
+            throw "dispatch2 package SPDX, repository, VCS commit/path or native-signal evidence mismatch."
+          }
+          if ($row.Projects -ne "livekit-windows;slint-tokio" -or $row.ProjectLockfileCount -ne "2") {
+            throw "dispatch2 0.3.1 must reconcile both project lockfile rows."
+          }
+          $crosswalk = @(Import-Csv -LiteralPath $crosswalkCsv)
+          if ($crosswalk.Count -ne 2) { throw "Expected exactly two dispatch2 project/lockfile crosswalk rows." }
+          $expectedProjects = @("livekit-windows", "slint-tokio")
+          $actualProjects = @($crosswalk | ForEach-Object Project | Sort-Object)
+          if (Compare-Object ($expectedProjects | Sort-Object) $actualProjects) { throw "dispatch2 crosswalk does not match both expected project rows." }
+          if (@($crosswalk | Where-Object { $_.Package -ne "dispatch2" -or $_.Version -ne "0.3.1" -or $_.CargoLockChecksumSha256 -ne $expectedChecksum -or $_.LicenseExpression -ne "Zlib OR Apache-2.0 OR MIT" }).Count -gt 0) {
+            throw "dispatch2 project crosswalk package/version/checksum/SPDX mismatch."
+          }
+          $evidence = @(Import-Csv -LiteralPath $evidenceCsv)
+          if (@($evidence | Where-Object EvidenceType -eq "PUBLISHED_CRATE_ARCHIVE").Count -ne 1 -or @($evidence | Where-Object EvidenceType -eq "PACKAGE_VCS_PROVENANCE").Count -ne 1) {
+            throw "Expected one dispatch2 published archive and one Cargo VCS provenance record."
+          }
+          $base = [System.IO.Path]::GetFullPath($root) + [System.IO.Path]::DirectorySeparatorChar
+          foreach ($record in $evidence) {
+            $path = [System.IO.Path]::GetFullPath($record.ArtifactPath)
+            if (-not $path.StartsWith($base, [System.StringComparison]::OrdinalIgnoreCase) -or -not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "dispatch2 evidence path is missing or escaped its evidence root: $path" }
+            if ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -ne $record.Sha256.ToLowerInvariant() -or (Get-Item -LiteralPath $path).Length -ne [int64]$record.SizeBytes) {
+              throw "dispatch2 archive evidence file hash/size mismatch: $path"
+            }
+          }
+          $manifest = @(Import-Csv -LiteralPath $manifestCsv)
+          if ($manifest.Count -lt $evidence.Count) { throw "dispatch2 archive compact manifest has fewer entries than evidence records." }
+          foreach ($item in $manifest) {
+            $path = Join-Path $root $item.RelativePath.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf) -or (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -ne $item.Sha256.ToLowerInvariant() -or (Get-Item -LiteralPath $path).Length -ne [int64]$item.SizeBytes) {
+              throw "dispatch2 archive compact manifest hash/size mismatch: $path"
+            }
+          }
+          Write-Host "[PASS] Verified one exact dispatch2 0.3.1 archive against both Cargo.lock files."
+          Write-Host "[PASS] Reconciled both project rows, archive-derived commit and crates/dispatch2 path."
+
+      - name: Capture dispatch2 archive-derived pinned workspace and license evidence
+        shell: pwsh
+        run: |
+          ./scripts/windows/Export-Dispatch2UpstreamSourceEvidence.ps1 -ArchiveEvidenceDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/dispatch2-crate-archive-evidence" -OutputDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/dispatch2-upstream-source"
+
+      - name: Test dispatch2 pinned source/license evidence exporter
+        shell: pwsh
+        run: ./scripts/windows/Test-Dispatch2UpstreamSourceEvidence.ps1
+
+      - name: Verify dispatch2 archive-pinned source/license evidence
+        shell: pwsh
+        run: |
+          $root = Join-Path "$env:RUNNER_TEMP/meowCord-license-inventory" "dispatch2-upstream-source"
+          $recordsCsv = Join-Path $root "dispatch2-upstream-source-evidence.csv"
+          $manifestCsv = Join-Path $root "dispatch2-upstream-source-sha256.csv"
+          foreach ($required in @($recordsCsv, $manifestCsv)) {
+            if (-not (Test-Path -LiteralPath $required -PathType Leaf)) { throw "Required dispatch2 upstream source evidence is missing: $required" }
+          }
+          $rows = @(Import-Csv -LiteralPath $recordsCsv)
+          $packages = @($rows | Where-Object EvidenceType -eq "PACKAGE_MANIFEST")
+          $workspaces = @($rows | Where-Object EvidenceType -eq "WORKSPACE_MANIFEST")
+          $licenses = @($rows | Where-Object EvidenceType -eq "LICENSE_SCOPE_SOURCE")
+          if ($rows.Count -ne 3 -or $packages.Count -ne 1 -or $workspaces.Count -ne 1 -or $licenses.Count -ne 1) {
+            throw "Expected one dispatch2 package manifest, one workspace manifest and one LICENSE.md scope record."
+          }
+          if (@($rows | Where-Object { $_.Package -ne "dispatch2" -or $_.Version -ne "0.3.1" -or $_.SourceRepository -ne "madsmtm/objc2" -or $_.SourceCommit -ne "67808515c236ee7e0a82b225857fdc6de1ac92bb" -or $_.ExpectedGitBlobSha1 -ne $_.ActualGitBlobSha1 }).Count -gt 0) {
+            throw "dispatch2 immutable source repository/commit or Git blob identity mismatch."
+          }
+          if (@($packages | Where-Object { $_.SourcePath -ne "crates/dispatch2/Cargo.toml" -or $_.DeclaredLicenseExpression -ne "license.workspace = true" -or $_.RepositoryDeclaration -ne "repository.workspace = true" }).Count -ne 0) {
+            throw "dispatch2 package manifest must preserve both workspace inheritance declarations."
+          }
+          if (@($workspaces | Where-Object { $_.SourcePath -ne "Cargo.toml" -or $_.DeclaredLicenseExpression -ne "Zlib OR Apache-2.0 OR MIT" -or $_.RepositoryDeclaration -ne "https://github.com/madsmtm/objc2" }).Count -ne 0) {
+            throw "dispatch2 pinned workspace root must resolve the exact repository and license metadata."
+          }
+          if (@($licenses | Where-Object { $_.SourcePath -ne "LICENSE.md" -or $_.DeclaredLicenseExpression -ne "Zlib OR Apache-2.0 OR MIT" -or $_.LicenseEvidenceKind -ne "WORKSPACE_TRIPLE_OPTION_APPLE_SDK_SCOPE" }).Count -ne 0) {
+            throw "dispatch2 pinned LICENSE.md must preserve the alternative SPDX set and Apple SDK scope caveat."
+          }
+          $manifest = @(Import-Csv -LiteralPath $manifestCsv)
+          if ($manifest.Count -lt $rows.Count) { throw "dispatch2 source manifest has fewer entries than captured source records." }
+          foreach ($item in $manifest) {
+            $path = Join-Path $root $item.RelativePath.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf) -or (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -ne $item.Sha256.ToLowerInvariant() -or (Get-Item -LiteralPath $path).Length -ne [int64]$item.SizeBytes) {
+              throw "dispatch2 source compact manifest hash/size mismatch: $path"
+            }
+          }
+          Write-Host "[PASS] Verified package manifest and inherited workspace repository/license metadata at the archive-derived commit."
+          Write-Host "[PASS] Verified pinned LICENSE.md alternative terms and Apple SDK/Xcode caveat."
+          Write-Host "[PASS] Independently verified $($manifest.Count) dispatch2 source evidence hash/size entries."
 
       - name: Validate SPDX license expressions
 
