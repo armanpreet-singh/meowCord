@@ -250,6 +250,9 @@ try {
 
         $packageId = "registry+https://github.com/rust-lang/crates.io-index#$($expected.Name)@$($expected.Version)"
         $safePackageDirectory = Join-Path $evidenceRoot $packageRoot
+        $archiveOutputDirectory = Join-Path $OutputDirectory "crate-archives"
+        New-Item -ItemType Directory -Path $archiveOutputDirectory -Force | Out-Null
+        Copy-EvidenceFile -SourcePath $archive.FullName -PackageOutput $archiveOutputDirectory -RelativePath $archiveName -PackageName $expected.Name -PackageVersion $expected.Version -PackageId $packageId -EvidenceType "PUBLISHED_CRATE_ARCHIVE" -Records $evidenceRows
         New-Item -ItemType Directory -Path $safePackageDirectory -Force | Out-Null
 
         Copy-EvidenceFile -SourcePath $cargoToml -PackageOutput (Join-Path $safePackageDirectory "manifest") -RelativePath "Cargo.toml" -PackageName $expected.Name -PackageVersion $expected.Version -PackageId $packageId -EvidenceType "NORMALIZED_PACKAGE_MANIFEST" -Records $evidenceRows
