@@ -7,6 +7,7 @@ on:
       - audit/p0-27-livekit-crate-archive-evidence
       - audit/p0-28-livekit-workspace-license-provenance
       - audit/p0-29-livekit-license-scope-crosswalk
+      - audit/p0-30-slint-helper-crate-license-evidence
     paths:
       - "poc/slint-tokio-windows/Cargo.toml"
       - "poc/livekit-windows/Cargo.toml"
@@ -21,11 +22,21 @@ on:
       - "scripts/windows/Test-LiveKitCrateArchiveEvidence.ps1"
       - "scripts/windows/Export-LiveKitWorkspaceLicenseProvenance.ps1"
       - "scripts/windows/Test-LiveKitWorkspaceLicenseProvenance.ps1"
+      - "scripts/windows/Export-SlintHelperCrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-SlintHelperCrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-SlintHelperWorkspaceSourceEvidence.ps1"
+      - "scripts/windows/Test-SlintHelperWorkspaceSourceEvidence.ps1"
+      - "docs/P0-30_SLINT_HELPER_CRATE_LICENSE_EVIDENCE.md"
       - "docs/P0-27_LIVEKIT_CRATE_ARCHIVE_EVIDENCE.md"
       - "docs/P0-28_LIVEKIT_WORKSPACE_LICENSE_PROVENANCE.md"
       - "docs/P0-29_LIVEKIT_PACKAGE_LICENSE_SCOPE_CROSSWALK.md"
       - "docs/P0-29_LIVEKIT_PACKAGE_LICENSE_SCOPE_CROSSWALK.csv"
       - "scripts/windows/Test-LiveKitPackageLicenseScopeCrosswalk.ps1"
+      - "scripts/windows/Export-SlintHelperCrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-SlintHelperCrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-SlintHelperWorkspaceSourceEvidence.ps1"
+      - "scripts/windows/Test-SlintHelperWorkspaceSourceEvidence.ps1"
+      - "docs/P0-30_SLINT_HELPER_CRATE_LICENSE_EVIDENCE.md"
       - "scripts/windows/data/spdx-license-list-3.29.0.json"
       - "docs/DEPENDENCY_LICENSE_AUDIT.md"
       - ".github/workflows/dependency-license-inventory.yml"
@@ -87,6 +98,14 @@ jobs:
           [void][scriptblock]::Create($workspaceEvidenceTestText)
           $packageScopeCrosswalkText = Get-Content -LiteralPath scripts/windows/Test-LiveKitPackageLicenseScopeCrosswalk.ps1 -Raw
           [void][scriptblock]::Create($packageScopeCrosswalkText)
+          $slintArchiveText = Get-Content -LiteralPath scripts/windows/Export-SlintHelperCrateArchiveEvidence.ps1 -Raw
+          [void][scriptblock]::Create($slintArchiveText)
+          $slintArchiveTestText = Get-Content -LiteralPath scripts/windows/Test-SlintHelperCrateArchiveEvidence.ps1 -Raw
+          [void][scriptblock]::Create($slintArchiveTestText)
+          $slintSourceText = Get-Content -LiteralPath scripts/windows/Export-SlintHelperWorkspaceSourceEvidence.ps1 -Raw
+          [void][scriptblock]::Create($slintSourceText)
+          $slintSourceTestText = Get-Content -LiteralPath scripts/windows/Test-SlintHelperWorkspaceSourceEvidence.ps1 -Raw
+          [void][scriptblock]::Create($slintSourceTestText)
           $spdxData = Get-Content -LiteralPath scripts/windows/data/spdx-license-list-3.29.0.json -Raw | ConvertFrom-Json
           if ($spdxData.licenseListVersion -ne "3.29.0" -or $spdxData.licenses.Count -lt 700 -or $spdxData.exceptions.Count -lt 80) {
             throw "Pinned SPDX identifier data failed version or completeness checks."
@@ -95,6 +114,10 @@ jobs:
       - name: Fetch locked Cargo registry archives
         shell: pwsh
         run: cargo fetch --locked --manifest-path poc/livekit-windows/Cargo.toml
+
+      - name: Fetch locked Slint helper registry archives
+        shell: pwsh
+        run: cargo fetch --locked --manifest-path poc/slint-tokio-windows/Cargo.toml
 
       - name: Generate dependency license inventory
         shell: pwsh
@@ -248,6 +271,120 @@ jobs:
         shell: pwsh
         run: |
           ./scripts/windows/Test-LiveKitPackageLicenseScopeCrosswalk.ps1 -ArchiveEvidenceDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/livekit-crate-archive-evidence" -WorkspaceEvidenceDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/livekit-workspace-provenance" -CrosswalkCsvPath "docs/P0-29_LIVEKIT_PACKAGE_LICENSE_SCOPE_CROSSWALK.csv"
+
+      - name: Capture exact Slint helper crates.io archive evidence
+        shell: pwsh
+        run: |
+          ./scripts/windows/Export-SlintHelperCrateArchiveEvidence.ps1 -CargoLockPath "poc/slint-tokio-windows/Cargo.lock" -OutputDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/slint-helper-crate-archive-evidence"
+
+      - name: Test Slint helper crate archive evidence exporter
+        shell: pwsh
+        run: ./scripts/windows/Test-SlintHelperCrateArchiveEvidence.ps1
+
+      - name: Verify captured Slint helper crate archive evidence
+        shell: pwsh
+        run: |
+          $evidenceDirectory = Join-Path "$env:RUNNER_TEMP/meowCord-license-inventory" "slint-helper-crate-archive-evidence"
+          $archiveCsv = Join-Path $evidenceDirectory "slint-helper-crate-archives.csv"
+          $evidenceCsv = Join-Path $evidenceDirectory "slint-helper-crate-evidence-files.csv"
+          $manifestCsv = Join-Path $evidenceDirectory "slint-helper-crate-evidence-sha256.csv"
+
+          foreach ($required in @($archiveCsv, $evidenceCsv, $manifestCsv)) {
+            if (-not (Test-Path -LiteralPath $required -PathType Leaf)) {
+              throw "Required Slint helper crate evidence output is missing: $required"
+            }
+          }
+          $archives = @(Import-Csv -LiteralPath $archiveCsv)
+          if ($archives.Count -ne 4) {
+            throw "Expected exactly four Slint helper archive records; found $($archives.Count)."
+          }
+          $invalid = @($archives | Where-Object {
+            $_.ArchiveChecksumMatchesCargoLock -ne "True" -or
+            $_.ManifestIdentityStatus -ne "MATCH" -or
+            $_.NormalizedManifestLicense -ne "MIT OR Apache-2.0"
+          })
+          if ($invalid.Count -gt 0) {
+            throw "$($invalid.Count) Slint helper archive row(s) failed checksum/manifest/license verification."
+          }
+          $evidenceFiles = @(Import-Csv -LiteralPath $evidenceCsv)
+          if (@($evidenceFiles | Where-Object { $_.EvidenceType -eq "PUBLISHED_CRATE_ARCHIVE" }).Count -ne 4) {
+            throw "Expected four retained original Slint helper .crate archives."
+          }
+          foreach ($record in $evidenceFiles) {
+            $path = [System.IO.Path]::GetFullPath($record.ArtifactPath)
+            $root = [System.IO.Path]::GetFullPath($evidenceDirectory) + [System.IO.Path]::DirectorySeparatorChar
+            if (-not $path.StartsWith($root, [System.StringComparison]::OrdinalIgnoreCase) -or -not (Test-Path -LiteralPath $path -PathType Leaf)) {
+              throw "Slint helper evidence file is missing or escaped the evidence root: $path"
+            }
+            $hash = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($hash -ne $record.Sha256.ToLowerInvariant() -or (Get-Item -LiteralPath $path).Length -ne [int64]$record.SizeBytes) {
+              throw "Slint helper evidence file hash/size mismatch: $path"
+            }
+          }
+          $manifest = @(Import-Csv -LiteralPath $manifestCsv)
+          if ($manifest.Count -lt $evidenceFiles.Count) {
+            throw "Slint helper evidence manifest has fewer rows than the evidence file list."
+          }
+          foreach ($record in $manifest) {
+            $path = Join-Path $evidenceDirectory $record.RelativePath.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+              throw "Slint helper evidence manifest references a missing file: $path"
+            }
+            $hash = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($hash -ne $record.Sha256.ToLowerInvariant() -or (Get-Item -LiteralPath $path).Length -ne [int64]$record.SizeBytes) {
+              throw "Slint helper compact manifest hash/size mismatch: $path"
+            }
+          }
+          Write-Host "[PASS] Verified four exact lockfile-matched Slint helper .crate archives and $($evidenceFiles.Count) evidence files."
+          Write-Host "[PASS] Independently verified $($manifest.Count) Slint helper archive manifest hashes and sizes."
+
+      - name: Capture pinned Slint helper license source evidence
+        shell: pwsh
+        run: |
+          ./scripts/windows/Export-SlintHelperWorkspaceSourceEvidence.ps1 -OutputDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/slint-helper-workspace-source"
+
+      - name: Test Slint helper workspace source evidence exporter
+        shell: pwsh
+        run: ./scripts/windows/Test-SlintHelperWorkspaceSourceEvidence.ps1
+
+      - name: Verify pinned Slint helper source evidence
+        shell: pwsh
+        run: |
+          $evidenceDirectory = Join-Path "$env:RUNNER_TEMP/meowCord-license-inventory" "slint-helper-workspace-source"
+          $recordsCsv = Join-Path $evidenceDirectory "slint-helper-workspace-source-evidence.csv"
+          $manifestCsv = Join-Path $evidenceDirectory "slint-helper-workspace-source-sha256.csv"
+          foreach ($required in @($recordsCsv, $manifestCsv)) {
+            if (-not (Test-Path -LiteralPath $required -PathType Leaf)) {
+              throw "Required pinned Slint helper source evidence is missing: $required"
+            }
+          }
+          $records = @(Import-Csv -LiteralPath $recordsCsv)
+          if ($records.Count -ne 6) {
+            throw "Expected six pinned Slint helper source files; found $($records.Count)."
+          }
+          if (@($records | Where-Object { $_.SourceCommit -ne "5d235f5fbf237c74d18c1c6af4dd1821fe46acd0" -or $_.ExpectedGitBlobSha1 -ne $_.ActualGitBlobSha1 }).Count -gt 0) {
+            throw "Pinned Slint helper source commit or Git blob identities do not match."
+          }
+          if (@($records | Where-Object { $_.EvidenceType -eq "PACKAGE_MANIFEST" }).Count -ne 4 -or
+              @($records | Where-Object { $_.EvidenceType -eq "ALTERNATIVE_LICENSE_TEXT" }).Count -ne 2) {
+            throw "Slint helper source evidence must contain four member manifests and two license texts."
+          }
+          $manifest = @(Import-Csv -LiteralPath $manifestCsv)
+          if ($manifest.Count -lt $records.Count) {
+            throw "Slint helper source manifest has fewer entries than captured files."
+          }
+          foreach ($record in $manifest) {
+            $path = Join-Path $evidenceDirectory $record.RelativePath.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+              throw "Slint helper source manifest references missing file: $path"
+            }
+            $hash = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($hash -ne $record.Sha256.ToLowerInvariant() -or (Get-Item -LiteralPath $path).Length -ne [int64]$record.SizeBytes) {
+              throw "Slint helper source manifest hash/size mismatch: $path"
+            }
+          }
+          Write-Host "[PASS] Verified all four pinned Slint helper member manifests and both alternative license texts."
+          Write-Host "[PASS] Independently verified $($manifest.Count) Slint helper source manifest hashes and sizes."
 
       - name: Validate SPDX license expressions
         shell: pwsh

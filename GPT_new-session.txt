@@ -219,7 +219,7 @@ Use conventional commit messages.
 
 Never commit directly to main by default.
 
-Never merge a pull request without my authorization.
+Do not require separate owner authorization for same-repository PRs in meowCord. MergeGuard automatically merges non-draft PRs targeting the default branch when all published exact-head checks succeed and GitHub confirms clean mergeability. Keep dependent stacked PRs as drafts until their parent is merged and they target the default branch. Never bypass failed or pending checks, unresolved conflicts, fork restrictions, or dedicated bot identity verification.
 
 Never claim that a commit, test or GitHub Actions workflow succeeded without verifying its result.
 
