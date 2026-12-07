@@ -85,7 +85,7 @@ function Get-SourceFile {
     Invoke-WebRequest -Uri $rawUrl -OutFile $Destination -UseBasicParsing
     $actualBlob = Get-GitBlobSha1 -Path $Destination
     if ($actualBlob -cne $expectedBlob.ToLowerInvariant()) {
-        throw "Pinned Git blob mismatch for $Repository/$Path at $Commit: expected $expectedBlob, found $actualBlob."
+        throw "Pinned Git blob mismatch for $Repository/$Path at ${Commit}: expected $expectedBlob, found $actualBlob."
     }
     return [pscustomobject]@{
         ExpectedGitBlobSha1 = $expectedBlob.ToLowerInvariant()
