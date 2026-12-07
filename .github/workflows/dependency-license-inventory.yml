@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - audit/p0-27-livekit-crate-archive-evidence
     paths:
       - "poc/slint-tokio-windows/Cargo.toml"
       - "poc/livekit-windows/Cargo.toml"
