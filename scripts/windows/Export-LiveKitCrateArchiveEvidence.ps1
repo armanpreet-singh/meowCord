@@ -370,6 +370,6 @@ $hashRows | Export-Csv -LiteralPath $manifestPath -NoTypeInformation -Encoding U
 
 Write-Host "[PASS] Matched $($archiveRows.Count) exact LiveKit SDK .crate archives to Cargo.lock checksums."
 Write-Host "[PASS] Verified published Cargo.toml package identity and Apache-2.0 expression for all records."
-Write-Host "[PASS] Captured $($evidenceRows.Count) published manifest/license/notice file(s)."
+Write-Host "[PASS] Retained the 12 original .crate archives and captured $($evidenceRows.Count) archive/manifest/license/notice evidence file(s)."
 Write-Host "[PASS] Refreshed SHA-256/size manifest for $($hashRows.Count) evidence-package files."
 Write-Host "[INFO] All P0.17 queue rows remain OPEN; archive evidence is not legal approval."
