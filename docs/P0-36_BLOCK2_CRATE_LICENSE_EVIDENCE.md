@@ -78,3 +78,13 @@ All three P0.17 block2 project/package records remain OPEN. No queue state is au
 - Positive/negative PowerShell fixtures pass.
 - The workflow independently verifies all compact manifest entries.
 - All three P0.17 block2 rows remain OPEN.
+
+## 7. Merged integration, independent artifact audit and queue reconciliation (2026-12-07)
+
+- PR [#52](https://github.com/armanpreet-singh/meowCord/pull/52) merged to `main` as `2928280bc87a53741ef133db0031fd4643470b18`.
+- Exact-head dependency inventory [47837964990](https://github.com/armanpreet-singh/meowCord/actions/runs/47837964990) passed all 64 steps; exact-head LiveKit Windows [47837964971](https://github.com/armanpreet-singh/meowCord/actions/runs/47837964971) passed all 31 steps; post-merge dependency inventory [47840727749](https://github.com/armanpreet-singh/meowCord/actions/runs/47840727749) passed all 64 steps.
+- Post-merge artifact [16067818773](https://github.com/armanpreet-singh/meowCord/actions/runs/47840727749/artifacts/16067818773), size 6,692,474 bytes, digest `sha256:4e89f75d48ece9f2bc205d976d857b9f0375198f69f4ee8a6699313c59003237`, was downloaded and independently inspected. The exact-head PR artifact [16066759819](https://github.com/armanpreet-singh/meowCord/actions/runs/47837964990/artifacts/16066759819) contains the same P0.36 records.
+- Independent verification: 2 archive rows; 3 project/lockfile crosswalk rows; 6 archive-pinned source records (package manifest, root manifest and license scope source for each version); 12 archive manifest entries and 7 source manifest entries. Every listed file existed, its byte size and SHA-256 matched the manifest, both crate archive SHA-256 values matched their Cargo.lock checksum, and all six source Git blob SHA-1 values matched the pinned Contents API identifiers.
+- Version-specific source scope: `block2 0.5.1` has package-level repository metadata and a pinned `LICENSE.txt` containing MIT text. `block2 0.6.2` uses inherited workspace repository metadata and a pinned `LICENSE.md` which explicitly classifies block2 as MIT while retaining the Apple SDK/Xcode-derived work caveat.
+- P0.14 artifact [16060057136](https://github.com/armanpreet-singh/meowCord/actions/runs/47821615136/artifacts/16060057136) was reconciled against the 92 P0.17 appendix rows. Exact project/package/version/SPDX/native-signal key set matched: 34 LiveKit rows, 58 Slint/Tokio rows, 79 distinct package/version identities. All 92 P2 `STANDARD_ID_MISSING_EVIDENCE` records remain OPEN and still have `CandidateEvidenceCount=0` in the original P0.14 collector. The independent P0.36 evidence does not mutate that collector or close queue states.
+- All three P0.17 block2 rows remain OPEN. No Cargo manifest, lockfile or dependency was changed.
