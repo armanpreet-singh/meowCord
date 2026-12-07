@@ -1,6 +1,6 @@
 # P0.28 LiveKit Rust SDK Workspace License Provenance
 
-**Status:** In progress. The exporter and synthetic fixture are being added on \`audit/p0-28-livekit-workspace-license-provenance\`. Exact-head Windows validation and independent artifact inspection are pending.
+**Status:** Complete for automated workspace source provenance capture. Exact-head dependency-license Windows CI and the combined production artifact were independently verified. The separate LiveKit Windows build workflow for PR #44 is still running; PR #44 remains draft and unmerged.
 
 ## 1. Objective
 
@@ -103,4 +103,4 @@ Independent inspection verified:
 
 P0.29: perform a package-by-package scope review of the twelve LiveKit crates using the P0.27 published archive evidence and P0.28 pinned workspace source evidence. Determine which workspace-level LICENSE/NOTICE materials are applicable to each published archive and separately track the native WebRTC payload scope. Record evidence and reasoning, but leave every queue row OPEN until the project owner approves the applicable licensing/distribution route.
 
-The separate LiveKit Windows Rust build workflow for this PR is still running at the time of this report update. Do not treat the P0.28 dependency-license workflow result as a substitute for full PR CI or owner merge authorization.
+The separate LiveKit Windows Rust build workflow for PR #44, run [47790441249](https://github.com/armanpreet-singh/meowCord/actions/runs/47790441249), has passed syntax validation, all existing evidence fixtures, pinned WebRTC archive verification, Format, Check, Test, environment preflight smoke test and Clippy; release link and subsequent evidence export steps are still in progress. Do not treat the dependency-license workflow result as a substitute for the unfinished LiveKit workflow or owner merge authorization.
