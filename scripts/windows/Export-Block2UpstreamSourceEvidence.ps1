@@ -66,14 +66,24 @@ function Join-SourcePath {
     if ([string]::IsNullOrWhiteSpace($base)) { return $Leaf }
     return "$base/$Leaf"
 }
-function Assert-Block2LicenseScope {
-    param([string]$Text)
-    if ($Text -notmatch '(?is)crates.{0,180}block2.{0,180}MIT license') {
-        throw "Pinned objc2 LICENSE.md does not explicitly identify block2 as MIT-licensed."
+function Assert-Block2LicenseEvidence {
+    param([string]$Text, [string]$Version)
+    if ($Version -eq "0.5.1") {
+        if ($Text -notmatch '(?i)MIT License') {
+            throw "Pinned block2 0.5.1 LICENSE.txt does not contain the MIT license text."
+        }
+        return "PACKAGE_MIT_LICENSE_TEXT"
     }
-    if ($Text -notmatch '(?i)Apple SDKs' -or $Text -notmatch '(?i)Xcode license') {
-        throw "Pinned objc2 LICENSE.md is missing the Apple SDK-derived licensing caveat."
+    if ($Version -eq "0.6.2") {
+        if ($Text -notmatch '(?is)crates.{0,180}block2.{0,180}MIT license') {
+            throw "Pinned objc2 LICENSE.md does not explicitly identify block2 as MIT-licensed."
+        }
+        if ($Text -notmatch '(?i)Apple SDKs' -or $Text -notmatch '(?i)Xcode license') {
+            throw "Pinned objc2 LICENSE.md is missing the Apple SDK-derived licensing caveat."
+        }
+        return "BLOCK2_MIT_APPLE_SDK_SCOPE"
     }
+    throw "Unsupported block2 license evidence version: '$Version'."
 }
 function Get-SourceFile {
     param(
@@ -169,6 +179,8 @@ foreach ($archive in $archives) {
     }
 
     $repositoryResolutionStatus = if ($repositoryInherited) { "REPOSITORY_INHERITED_FROM_WORKSPACE" } else { "REPOSITORY_DECLARED_IN_PACKAGE" }
+    $rootEvidenceType = if ($repositoryInherited) { "WORKSPACE_MANIFEST" } else { "SOURCE_ROOT_MANIFEST" }
+    $rootExpectedMarker = if ($repositoryInherited) { "WORKSPACE_METADATA" } else { "ROOT_METADATA" }
     $records.Add([pscustomobject]@{
         Projects = [string]$archive.Projects
         Package = [string]$archive.Package
@@ -177,8 +189,8 @@ foreach ($archive in $archives) {
         SourceCommit = $vcsCommit.ToLowerInvariant()
         SourcePath = "Cargo.toml"
         SourceUrl = $workspaceManifestResult.RawUrl
-        EvidenceType = "WORKSPACE_MANIFEST"
-        ExpectedLicenseExpression = "WORKSPACE_METADATA"
+        EvidenceType = $rootEvidenceType
+        ExpectedLicenseExpression = $rootExpectedMarker
         DeclaredLicenseExpression = $workspaceLicense
         WorkspaceRepository = $workspaceRepository
         RepositoryResolutionStatus = $repositoryResolutionStatus
@@ -189,31 +201,39 @@ foreach ($archive in $archives) {
         RelativePath = "block2-source-evidence/$safeGroup/workspace-source/$packageKey/Cargo.toml"
     })
 
-    $licenseDestination = Join-Path (Join-Path $sourceRoot $safeGroup) ("license-source/" + $packageKey + "/LICENSE.md")
-    $licenseResult = Get-SourceFile -Repository "madsmtm/objc2" -Commit $vcsCommit -Path $licenseScopeSourcePath -Destination $licenseDestination
+    $licenseSourcePath = if ([string]$archive.Version -eq "0.5.1") { "LICENSE.txt" } else { "LICENSE.md" }
+    $licenseFileName = [System.IO.Path]::GetFileName($licenseSourcePath)
+    $licenseDestination = Join-Path (Join-Path $sourceRoot $safeGroup) ("license-source/" + $packageKey + "/" + $licenseFileName)
+    $licenseResult = Get-SourceFile -Repository "madsmtm/objc2" -Commit $vcsCommit -Path $licenseSourcePath -Destination $licenseDestination
     $licenseText = Get-Content -LiteralPath $licenseDestination -Raw
-    Assert-Block2LicenseScope -Text $licenseText
+    $licenseEvidenceKind = Assert-Block2LicenseEvidence -Text $licenseText -Version ([string]$archive.Version)
+
     $records.Add([pscustomobject]@{
         Projects = [string]$archive.Projects
         Package = [string]$archive.Package
         Version = [string]$archive.Version
         SourceRepository = "madsmtm/objc2"
         SourceCommit = $vcsCommit.ToLowerInvariant()
-        SourcePath = $licenseScopeSourcePath
+        SourcePath = $licenseSourcePath
         SourceUrl = $licenseResult.RawUrl
         EvidenceType = "LICENSE_SCOPE_SOURCE"
+        LicenseEvidenceKind = $licenseEvidenceKind
         ExpectedLicenseExpression = $expectedLicense
         DeclaredLicenseExpression = $expectedLicense
         ExpectedGitBlobSha1 = $licenseResult.ExpectedGitBlobSha1
         ActualGitBlobSha1 = $licenseResult.ActualGitBlobSha1
         SizeBytes = $licenseResult.SizeBytes
         Sha256 = $licenseResult.Sha256
-        RelativePath = "block2-source-evidence/$safeGroup/license-source/$packageKey/LICENSE.md"
+        RelativePath = "block2-source-evidence/$safeGroup/license-source/$packageKey/$licenseFileName"
     })
 }
 
-if (@($records | Where-Object EvidenceType -eq "PACKAGE_MANIFEST").Count -ne 2 -or @($records | Where-Object EvidenceType -eq "WORKSPACE_MANIFEST").Count -ne 2 -or @($records | Where-Object EvidenceType -eq "LICENSE_SCOPE_SOURCE").Count -ne 2) {
-    throw "Expected two pinned block2 package manifests, two workspace manifests and two LICENSE.md scope-source records."
+if (@($records | Where-Object EvidenceType -eq "PACKAGE_MANIFEST").Count -ne 2 -or
+    @($records | Where-Object EvidenceType -in @("WORKSPACE_MANIFEST", "SOURCE_ROOT_MANIFEST")).Count -ne 2 -or
+    @($records | Where-Object EvidenceType -eq "WORKSPACE_MANIFEST").Count -ne 1 -or
+    @($records | Where-Object EvidenceType -eq "SOURCE_ROOT_MANIFEST").Count -ne 1 -or
+    @($records | Where-Object EvidenceType -eq "LICENSE_SCOPE_SOURCE").Count -ne 2) {
+    throw "Expected two package manifests, one inherited workspace manifest, one explicit-repository source-root manifest and two version-specific license sources."
 }
 $recordsPath = Join-Path $OutputDirectory "block2-upstream-source-evidence.csv"
 $manifestPath = Join-Path $OutputDirectory "block2-upstream-source-sha256.csv"
@@ -243,7 +263,7 @@ $summary = @(
 Set-Content -LiteralPath $summaryPath -Value $summary -Encoding UTF8
 
 Write-Host "[PASS] Captured two exact block2 package manifests from archive-derived immutable commits."
-Write-Host "[PASS] Captured two archive-derived workspace manifests resolving repository inheritance."
-Write-Host "[PASS] Captured two version-pinned LICENSE.md scope sources preserving the Apple SDK/Xcode caveat."
+Write-Host "[PASS] Captured both archive-derived root manifests and verified the 0.6.2 workspace-inherited repository URL."
+Write-Host "[PASS] Captured 0.5.1 LICENSE.txt MIT text and 0.6.2 LICENSE.md MIT/Apple SDK scope evidence."
 Write-Host "[PASS] Verified all six source files against Git blob SHA-1, byte size and SHA-256."
 Write-Host "[PASS] All three P0.17 block2 records remain OPEN."
