@@ -62,7 +62,7 @@ New-Item -ItemType Directory -Path $sourceRoot -Force | Out-Null
 
 try {
     $version = "0.3.1"
-    $commit = "67808515c236ee7e0a82b225857fdc6de1ac92bb"
+    $commit = "8852b424193ca41602281b3d7540d7c8ed51e49a"
     $packageRoot = "dispatch2-$version"
     $packageDir = Join-Path $sourceRoot $packageRoot
     New-Item -ItemType Directory -Path $packageDir -Force | Out-Null
