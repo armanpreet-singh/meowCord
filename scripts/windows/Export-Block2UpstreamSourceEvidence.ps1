@@ -68,7 +68,7 @@ function Join-SourcePath {
 }
 function Assert-Block2LicenseScope {
     param([string]$Text)
-    if ($Text -notmatch '(?is)crates.{0,180}`block2`.{0,180}MIT license') {
+    if ($Text -notmatch '(?is)crates.{0,180}block2.{0,180}MIT license') {
         throw "Pinned objc2 LICENSE.md does not explicitly identify block2 as MIT-licensed."
     }
     if ($Text -notmatch '(?i)Apple SDKs' -or $Text -notmatch '(?i)Xcode license') {
@@ -82,7 +82,7 @@ function Get-SourceFile {
         [string]$Path,
         [string]$Destination
     )
-    if ($Repository -cne "block2/block2") { throw "Unexpected block2 repository: '$Repository'." }
+    if ($Repository -cne "madsmtm/objc2") { throw "Unexpected block2 repository: '$Repository'." }
     if ($Commit -notmatch '^[0-9a-f]{40}$') { throw "Source commit is not an immutable 40-character SHA: '$Commit'." }
     $Path = Assert-SafeSourcePath -Path $Path
     if ([string]::IsNullOrWhiteSpace($Path)) { throw "Cannot fetch an empty source path." }
@@ -129,20 +129,20 @@ foreach ($archive in $archives) {
     $licenseScopeSourcePath = "LICENSE.md"
     $safeGroup = "block2-block2-$vcsCommit"
     $manifestDestination = Join-Path (Join-Path $sourceRoot $safeGroup) ("package-source/" + $packageKey + "/Cargo.toml")
-    $manifestResult = Get-SourceFile -Repository "block2/block2" -Commit $vcsCommit -Path $manifestSourcePath -Destination $manifestDestination
+    $manifestResult = Get-SourceFile -Repository "madsmtm/objc2" -Commit $vcsCommit -Path $manifestSourcePath -Destination $manifestDestination
     $manifestText = Get-Content -LiteralPath $manifestDestination -Raw
     $manifestName = Get-TomlString -Text $manifestText -Section "package" -Key "name"
     $manifestVersion = Get-TomlString -Text $manifestText -Section "package" -Key "version"
     $manifestLicense = Get-TomlString -Text $manifestText -Section "package" -Key "license"
     $manifestRepository = Get-TomlString -Text $manifestText -Section "package" -Key "repository"
-    if ($manifestName -cne [string]$archive.Package -or $manifestVersion -cne [string]$archive.Version -or $manifestLicense -cne $expectedLicense -or $manifestRepository -notmatch '^https://github\.com/block2/block2/?$') {
+    if ($manifestName -cne [string]$archive.Package -or $manifestVersion -cne [string]$archive.Version -or $manifestLicense -cne $expectedLicense -or $manifestRepository -notmatch '^https://github\.com/madsmtm/objc2/?$') {
         throw "Pinned block2 source manifest identity/license mismatch for $packageKey."
     }
     $records.Add([pscustomobject]@{
         Projects = [string]$archive.Projects
         Package = [string]$archive.Package
         Version = [string]$archive.Version
-        SourceRepository = "block2/block2"
+        SourceRepository = "madsmtm/objc2"
         SourceCommit = $vcsCommit.ToLowerInvariant()
         SourcePath = $manifestSourcePath
         SourceUrl = $manifestResult.RawUrl
