@@ -210,6 +210,7 @@ $records.Add([pscustomobject]@{
     ExpectedLicenseExpression = $expectedLicense
     DeclaredLicenseExpression = "license.workspace = true"
     RepositoryDeclaration = "repository.workspace = true"
+    LicenseEvidenceKind = ""
     ExpectedGitBlobSha1 = $manifestResult.ExpectedGitBlobSha1
     ActualGitBlobSha1 = $manifestResult.ActualGitBlobSha1
     SizeBytes = $manifestResult.SizeBytes
@@ -237,6 +238,7 @@ $records.Add([pscustomobject]@{
     ExpectedLicenseExpression = $expectedLicense
     DeclaredLicenseExpression = $workspaceLicense
     RepositoryDeclaration = $workspaceRepository
+    LicenseEvidenceKind = ""
     ExpectedGitBlobSha1 = $workspaceResult.ExpectedGitBlobSha1
     ActualGitBlobSha1 = $workspaceResult.ActualGitBlobSha1
     SizeBytes = $workspaceResult.SizeBytes
