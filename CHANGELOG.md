@@ -6,6 +6,7 @@ The format is based on Keep a Changelog. No versioned release has been published
 
 ## [Unreleased]
 
+- Started P0.35 r-efi archive and upstream triple-license evidence capture on branch `audit/p0-35-r-efi-crate-license-evidence`. Scope is two unique published archives (`r-efi 5.3.0` and `6.0.0`) across three project/lockfile rows. The full `MIT OR Apache-2.0 OR LGPL-2.1-or-later` expression is preserved, and all three P0.17 records remain OPEN. Added archive/source exporters, positive/negative PowerShell fixtures, P0.35 scope report and dependency-inventory workflow checks. Exact-head CI has not yet run; validation remains pending.
 - Completed P0.34 Lyon geometry archive and archive-derived source evidence. PR [#50](https://github.com/armanpreet-singh/meowCord/pull/50) merged to `main` as `c43cd99c9b31ce2408d9b110277ee6e759716da2`. Exact-head dependency inventory [47819238355](https://github.com/armanpreet-singh/meowCord/actions/runs/47819238355), LiveKit Windows [47819238426](https://github.com/armanpreet-singh/meowCord/actions/runs/47819238426), and post-merge dependency inventory [47821615136](https://github.com/armanpreet-singh/meowCord/actions/runs/47821615136) passed. Post-merge inventory completed all 51 steps. Four Lyon P0.17 rows remain OPEN. Next action: reconcile all 92 current P0.17 rows and select the next uncovered package family.
 
 ### Added
