@@ -81,6 +81,134 @@ $packageLicense = Get-TomlString -Text $sourcePackageManifest -Section "package"
 if (-not $repositoryInherited -or $workspaceRepository -cne "https://github.com/madsmtm/objc2" -or $packageLicense -cne "MIT" -or [string]::IsNullOrWhiteSpace($workspaceLicense)) {
     throw "Positive package-to-workspace repository/license inheritance fixture failed."
 }
+
+$explicitPackageManifest = @(
+    "[package]",
+    'name = "block2"',
+    'version = "0.5.1"',
+    'repository = "https://github.com/madsmtm/objc2"',
+    'license = "MIT"'
+) -join [Environment]::NewLine
+$explicitRepository = Get-TomlString -Text $explicitPackageManifest -Section "package" -Key "repository"
+$explicitInherited = [regex]::IsMatch($explicitPackageManifest, '(?m)^\s*repository\.workspace\s*=\s*true\s*$missingWorkspaceRepository = $workspaceManifest -replace '(?m)^repository\s*=.*$', ''
+if ((Get-TomlString -Text $missingWorkspaceRepository -Section "workspace.package" -Key "repository") -cne "") {
+    throw "Negative workspace repository fixture did not remove the inherited repository URL."
+}
+
+$licenseText = @(
+    "# License",
+    "The licensing of these crates is a bit complicated:",
+    "- The crates objc2, block2, objc2-foundation and objc2-encode are",
+    "  currently licensed under the MIT license.",
+    "- All other crates are trio-licensed under the Zlib, Apache-2.0 or MIT license, at your option.",
+    "",
+    "## Apple SDKs",
+    "These crates are derived from Apple SDKs shipped with Xcode.",
+    "From reading the Xcode license, it is unclear whether distributing derived works is allowed."
+) -join [Environment]::NewLine
+Assert-Block2LicenseScope -Text $licenseText
+$missingBlock2 = $licenseText -replace '(?im)^- The crates.*(?:\r?\n\s*currently licensed under.*)?$', ''
+$rejected = $false
+try { Assert-Block2LicenseScope -Text $missingBlock2 } catch { $rejected = $true }
+if (-not $rejected) { throw "Negative license fixture did not reject LICENSE.md without the block2 MIT classification." }
+
+$path = Assert-SafeVcsPath -Path "."
+if ($path -ne "") { throw "Repository-root Cargo VCS path should normalize to empty." }
+$path = Assert-SafeVcsPath -Path "crates/block2"
+if ($path -cne "crates/block2") { throw "Valid repository-relative Cargo VCS path fixture failed." }
+$rejected = $false
+try { [void](Assert-SafeVcsPath -Path "../outside") } catch { $rejected = $true }
+if (-not $rejected) { throw "Negative VCS path fixture did not reject path traversal." }
+
+Write-Host "[PASS] Git blob SHA-1 is stable for identical bytes and changes after source mutation."
+Write-Host "[PASS] block2 0.6.x repository inheritance resolves through pinned workspace metadata."
+Write-Host "[PASS] block2 0.5.x explicit repository declaration is accepted without requiring workspace metadata."
+Write-Host "[PASS] objc2 LICENSE.md explicitly maps block2 to MIT."
+Write-Host "[PASS] Apple SDK and Xcode licensing caveat remains visible in source evidence."
+Write-Host "[PASS] Repository-root and nested Cargo VCS paths are normalized safely."
+Write-Host "[PASS] Path traversal and missing block2 license classification are rejected."
+)
+if ($explicitRepository -cne "https://github.com/madsmtm/objc2" -or $explicitInherited) {
+    throw "Positive explicit package repository fixture failed."
+}
+$missingRepositoryManifest = $explicitPackageManifest -replace '(?m)^repository\s*=.*$missingWorkspaceRepository = $workspaceManifest -replace '(?m)^repository\s*=.*$', ''
+if ((Get-TomlString -Text $missingWorkspaceRepository -Section "workspace.package" -Key "repository") -cne "") {
+    throw "Negative workspace repository fixture did not remove the inherited repository URL."
+}
+
+$licenseText = @(
+    "# License",
+    "The licensing of these crates is a bit complicated:",
+    "- The crates objc2, block2, objc2-foundation and objc2-encode are",
+    "  currently licensed under the MIT license.",
+    "- All other crates are trio-licensed under the Zlib, Apache-2.0 or MIT license, at your option.",
+    "",
+    "## Apple SDKs",
+    "These crates are derived from Apple SDKs shipped with Xcode.",
+    "From reading the Xcode license, it is unclear whether distributing derived works is allowed."
+) -join [Environment]::NewLine
+Assert-Block2LicenseScope -Text $licenseText
+$missingBlock2 = $licenseText -replace '(?im)^- The crates.*(?:\r?\n\s*currently licensed under.*)?$', ''
+$rejected = $false
+try { Assert-Block2LicenseScope -Text $missingBlock2 } catch { $rejected = $true }
+if (-not $rejected) { throw "Negative license fixture did not reject LICENSE.md without the block2 MIT classification." }
+
+$path = Assert-SafeVcsPath -Path "."
+if ($path -ne "") { throw "Repository-root Cargo VCS path should normalize to empty." }
+$path = Assert-SafeVcsPath -Path "crates/block2"
+if ($path -cne "crates/block2") { throw "Valid repository-relative Cargo VCS path fixture failed." }
+$rejected = $false
+try { [void](Assert-SafeVcsPath -Path "../outside") } catch { $rejected = $true }
+if (-not $rejected) { throw "Negative VCS path fixture did not reject path traversal." }
+
+Write-Host "[PASS] Git blob SHA-1 is stable for identical bytes and changes after source mutation."
+Write-Host "[PASS] Upstream block2 package repository and MIT declaration resolve through the pinned workspace manifest."
+Write-Host "[PASS] objc2 LICENSE.md explicitly maps block2 to MIT."
+Write-Host "[PASS] Apple SDK and Xcode licensing caveat remains visible in source evidence."
+Write-Host "[PASS] Repository-root and nested Cargo VCS paths are normalized safely."
+Write-Host "[PASS] Path traversal and missing block2 license classification are rejected."
+, ''
+$missingRepository = Get-TomlString -Text $missingRepositoryManifest -Section "package" -Key "repository"
+$missingInherited = [regex]::IsMatch($missingRepositoryManifest, '(?m)^\s*repository\.workspace\s*=\s*true\s*$missingWorkspaceRepository = $workspaceManifest -replace '(?m)^repository\s*=.*$', ''
+if ((Get-TomlString -Text $missingWorkspaceRepository -Section "workspace.package" -Key "repository") -cne "") {
+    throw "Negative workspace repository fixture did not remove the inherited repository URL."
+}
+
+$licenseText = @(
+    "# License",
+    "The licensing of these crates is a bit complicated:",
+    "- The crates objc2, block2, objc2-foundation and objc2-encode are",
+    "  currently licensed under the MIT license.",
+    "- All other crates are trio-licensed under the Zlib, Apache-2.0 or MIT license, at your option.",
+    "",
+    "## Apple SDKs",
+    "These crates are derived from Apple SDKs shipped with Xcode.",
+    "From reading the Xcode license, it is unclear whether distributing derived works is allowed."
+) -join [Environment]::NewLine
+Assert-Block2LicenseScope -Text $licenseText
+$missingBlock2 = $licenseText -replace '(?im)^- The crates.*(?:\r?\n\s*currently licensed under.*)?$', ''
+$rejected = $false
+try { Assert-Block2LicenseScope -Text $missingBlock2 } catch { $rejected = $true }
+if (-not $rejected) { throw "Negative license fixture did not reject LICENSE.md without the block2 MIT classification." }
+
+$path = Assert-SafeVcsPath -Path "."
+if ($path -ne "") { throw "Repository-root Cargo VCS path should normalize to empty." }
+$path = Assert-SafeVcsPath -Path "crates/block2"
+if ($path -cne "crates/block2") { throw "Valid repository-relative Cargo VCS path fixture failed." }
+$rejected = $false
+try { [void](Assert-SafeVcsPath -Path "../outside") } catch { $rejected = $true }
+if (-not $rejected) { throw "Negative VCS path fixture did not reject path traversal." }
+
+Write-Host "[PASS] Git blob SHA-1 is stable for identical bytes and changes after source mutation."
+Write-Host "[PASS] Upstream block2 package repository and MIT declaration resolve through the pinned workspace manifest."
+Write-Host "[PASS] objc2 LICENSE.md explicitly maps block2 to MIT."
+Write-Host "[PASS] Apple SDK and Xcode licensing caveat remains visible in source evidence."
+Write-Host "[PASS] Repository-root and nested Cargo VCS paths are normalized safely."
+Write-Host "[PASS] Path traversal and missing block2 license classification are rejected."
+)
+if ($missingRepository -or $missingInherited) {
+    throw "Negative package repository fixture did not remove both explicit and inherited repository declarations."
+}
 $missingWorkspaceRepository = $workspaceManifest -replace '(?m)^repository\s*=.*$', ''
 if ((Get-TomlString -Text $missingWorkspaceRepository -Section "workspace.package" -Key "repository") -cne "") {
     throw "Negative workspace repository fixture did not remove the inherited repository URL."
