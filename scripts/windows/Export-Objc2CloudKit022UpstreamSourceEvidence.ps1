@@ -21,7 +21,7 @@ if (-not (Test-Path -LiteralPath $archiveCsv -PathType Leaf)) {
 $expectedRepository = "madsmtm/objc2"
 $expectedLicense = "MIT"
 $expectedVersion = "0.2.2"
-$expectedChecksum = "e4e89ad9e3d7d297152b17d39ed92cd50ca8063a89a9fa569046d41568891eff"
+$expectedChecksum = "74dd3b56391c7a0596a295029734d3c1c5e7e510a4cb30245f8221ccea96b009"
 $expectedCommit = "e282618be4c3a3b9542957e0c8540e9588472ce8"
 $expectedPath = "framework-crates/objc2-cloud-kit"
 
