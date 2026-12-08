@@ -313,7 +313,7 @@ foreach ($file in @(Get-ChildItem -LiteralPath $OutputDirectory -File -Recurse |
 }
 $manifestRows | Export-Csv -LiteralPath $manifestPath -NoTypeInformation -Encoding UTF8
 
-Write-Host "[PASS] Captured the exact objc2-foundation 0.3.2 archive matching the Slint Cargo.lock row."
-Write-Host "[PASS] Reconciled the single Slint project/package/version row and Cargo.lock checksum."
-Write-Host "[PASS] Preserved the full Zlib OR Apache-2.0 OR MIT expression, LICENSE.md and archive-derived VCS provenance."
-Write-Host "[PASS] The P0.17 slint-tokio objc2-foundation 0.3.2 record remains OPEN."
+Write-Host "[PASS] Captured the exact objc2-foundation 0.3.2 archive matching both PoC Cargo.lock rows."
+Write-Host "[PASS] Reconciled both project/package/version rows to one shared Cargo.lock checksum."
+Write-Host "[PASS] Preserved direct MIT package metadata and archive-derived VCS provenance."
+Write-Host "[PASS] Both P0.17 objc2-foundation 0.3.2 records remain OPEN."
