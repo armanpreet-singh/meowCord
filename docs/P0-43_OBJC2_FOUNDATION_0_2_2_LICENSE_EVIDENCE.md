@@ -54,3 +54,12 @@ LiveKit Windows validation [48092115521](https://github.com/armanpreet-singh/meo
 The P0.17 row remains **P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN**, with zero candidate evidence. The artifact package-review queue contains 839 records, all OPEN. The package's direct MIT SPDX metadata and root MIT license source are retained as evidence, but root license text does not establish a license or notice file inside the published crate. No redistribution approval or legal clearance is implied.
 
 PR [#59](https://github.com/armanpreet-singh/meowCord/pull/59) remains open as a draft and has not been merged.
+
+
+## 6. Post-merge status and downstream reliability repair
+
+PR [#59](https://github.com/armanpreet-singh/meowCord/pull/59) merged as `842d771aee21ea15492be366395876cbafe1e377`. Its exact-head inventory [48092115604](https://github.com/armanpreet-singh/meowCord/actions/runs/48092115604) passed 106/106 steps, and LiveKit Windows [48092115521](https://github.com/armanpreet-singh/meowCord/actions/runs/48092115521) completed successfully.
+
+The first post-merge inventory [48099727706](https://github.com/armanpreet-singh/meowCord/actions/runs/48099727706) failed before reaching the P0.43 stages because the earlier P0.40 collector exceeded the unauthenticated GitHub Contents API rate limit. PR [#60](https://github.com/armanpreet-singh/meowCord/pull/60) corrected that collector to use immutable Git transport/tree verification and merged as `1e0dc085aa66c73e11ddaacf64f1b2b5402767af`. The post-merge main inventory [48117895314](https://github.com/armanpreet-singh/meowCord/actions/runs/48117895314) passed all 106 steps. Its artifact [16194232632](https://github.com/armanpreet-singh/meowCord/actions/runs/48117895314/artifacts/16194232632) was independently checked against GitHub's digest and all 301 compact-manifest file entries; all P0.43 archive/source checks and Git blob identities are included in that successful full inventory run.
+
+P0.43's published crate still has zero license/notice candidates. Its package row remains **P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN**. The pinned root MIT source text remains separate from archive-contained notice evidence. All 839 package-review queue records remain OPEN. No redistribution approval or legal clearance is implied.
