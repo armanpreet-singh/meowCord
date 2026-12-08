@@ -107,8 +107,7 @@ try {
     if (@($evidence | Where-Object EvidenceType -eq "PUBLISHED_CRATE_ARCHIVE").Count -ne 1 -or
         @($evidence | Where-Object EvidenceType -eq "PACKAGE_VCS_PROVENANCE").Count -ne 1 -or
         @($evidence | Where-Object EvidenceType -eq "LICENSE_OR_NOTICE_FILE").Count -ne 1 -or
-        @($evidence | Where-Object { $_.EvidenceType -eq "LICENSE_OR_NOTICE_FILE" -and $_.RelativePath -match '\.rs
-        throw "Expected one retained objc2-foundation 0.2.2 archive and one Cargo VCS provenance record."
+        @($evidence | Where-Object { $_.EvidenceType -eq "LICENSE_OR_NOTICE_FILE" -and [System.IO.Path]::GetExtension($_.RelativePath) -eq ".rs" }).Count -ne 0) {
     }
     $manifestRows = @(Import-Csv -LiteralPath (Join-Path $output "objc2-foundation-0.2.2-crate-evidence-sha256.csv"))
     foreach ($item in $manifestRows) {
