@@ -219,7 +219,7 @@ $records.Add([pscustomobject]@{
 $licenseDestination = Join-Path (Join-Path $sourceRoot $safeGroup) "license-scope/LICENSE.md"
 $licenseResult = Get-SourceFile -Repository $expectedRepository -Commit $vcsCommit -Path "LICENSE.md" -Destination $licenseDestination
 $licenseText = Get-Content -LiteralPath $licenseDestination -Raw
-if ($licenseText -notmatch '(?is)objc2-foundation.*?currently.*?MIT license' -or
+if ($licenseText -notmatch '(?is)objc2-foundation\b.*?currently\b.*?MIT license' -or
     $licenseText -notmatch '(?is)unclear whether distributing derived works') {
     throw "Pinned objc2-foundation 0.3.2 LICENSE.md does not preserve the current MIT family assignment and Apple SDK/Xcode caveat."
 }

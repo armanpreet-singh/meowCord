@@ -64,7 +64,7 @@ function Assert-Workspace {
 }
 function Assert-LicenseScope {
     param([string]$Text)
-    if ($Text -notmatch '(?is)objc2-foundation.*?currently.*?MIT license' -or
+    if ($Text -notmatch '(?is)objc2-foundation\b.*?currently\b.*?MIT license' -or
         $Text -notmatch '(?is)unclear whether distributing derived works') {
         throw "Versioned LICENSE.md must identify objc2-foundation as currently MIT-licensed and preserve the Apple SDK/Xcode caveat."
     }
