@@ -140,6 +140,10 @@ on:
       - ".github/workflows/dependency-license-inventory.yml"
   pull_request:
     paths:
+      - "scripts/windows/Export-Objc2FrameworkCrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-Objc2FrameworkCrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-Objc2FrameworkUpstreamSourceEvidence.ps1"
+      - "scripts/windows/Test-Objc2FrameworkUpstreamSourceEvidence.ps1"
       - "scripts/windows/Validate-DependencyLicenseExpressions.ps1"
       - "scripts/windows/New-PackageLicenseReviewQueue.ps1"
       - "scripts/windows/Test-PackageLicenseReviewQueue.ps1"

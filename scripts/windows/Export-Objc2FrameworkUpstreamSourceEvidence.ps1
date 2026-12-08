@@ -68,6 +68,38 @@ function Assert-SafeSourcePath {
     }
     return $normalized.Trim("/")
 }
+$script:GitObjectDirectory = Join-Path ([System.IO.Path]::GetTempPath()) ("meowCord-objc2-app-kit-git-" + [guid]::NewGuid().ToString("N"))
+$script:GitObjectCommit = ""
+
+function Get-PinnedGitBlobSha1 {
+    param([string]$Repository, [string]$Commit, [string]$Path)
+    if ($Repository -cne $expectedRepository) { throw "Unexpected Git object repository: '$Repository'." }
+    if ($Commit -notmatch '^[0-9a-f]{40}$') { throw "Git object lookup requires an immutable 40-character commit SHA." }
+    $Path = Assert-SafeSourcePath -Path $Path
+    if ([string]::IsNullOrWhiteSpace($Path)) { throw "Git object lookup requires a non-empty repository path." }
+
+    if ([string]::IsNullOrWhiteSpace($script:GitObjectCommit)) {
+        New-Item -ItemType Directory -Path $script:GitObjectDirectory -Force | Out-Null
+        & git -C $script:GitObjectDirectory init --quiet
+        if ($LASTEXITCODE -ne 0) { throw "Could not initialize the temporary upstream Git object store." }
+        & git -C $script:GitObjectDirectory fetch --quiet --no-tags --depth=1 "https://github.com/$Repository.git" $Commit
+        if ($LASTEXITCODE -ne 0) { throw "Could not fetch immutable upstream commit $Commit from $Repository using Git transport." }
+        $script:GitObjectCommit = $Commit
+    }
+    elseif ($script:GitObjectCommit -cne $Commit) {
+        throw "One source-evidence export cannot mix upstream Git commits."
+    }
+
+    $objectSpec = "{0}:{1}" -f $Commit, $Path
+    $blobOutput = & git -C $script:GitObjectDirectory rev-parse --verify $objectSpec 2>$null
+    $gitExitCode = $LASTEXITCODE
+    $blob = ($blobOutput | Out-String).Trim().ToLowerInvariant()
+    if ($gitExitCode -ne 0 -or $blob -notmatch '^[0-9a-f]{40}$') {
+        throw "Pinned upstream Git tree has no regular blob for $Repository/$Path at commit $Commit."
+    }
+    return $blob
+}
+
 function Get-SourceFile {
     param([string]$Repository, [string]$Commit, [string]$Path, [string]$Destination)
     if ($Repository -cne $expectedRepository) { throw "Unexpected objc2 upstream repository: '$Repository'." }
@@ -75,30 +107,22 @@ function Get-SourceFile {
     $Path = Assert-SafeSourcePath -Path $Path
     if ([string]::IsNullOrWhiteSpace($Path)) { throw "Cannot fetch an empty upstream source path." }
     $encodedPath = (($Path -split "/") | ForEach-Object { [uri]::EscapeDataString($_) }) -join "/"
-    $apiUrl = "https://api.github.com/repos/$Repository/contents/$($encodedPath)?ref=$($Commit)"
-    $headers = @{
-        "User-Agent" = "meowCord-dependency-license-audit"
-        "Accept" = "application/vnd.github+json"
-    }
-    $api = Invoke-RestMethod -Uri $apiUrl -Headers $headers -Method Get
-    $expectedBlob = [string]$api.sha
-    if ($expectedBlob -notmatch '^[0-9a-fA-F]{40}$') { throw "GitHub Contents API returned no valid blob SHA for $Repository/$Path at commit $Commit." }
     $rawUrl = "https://raw.githubusercontent.com/$Repository/$Commit/$encodedPath"
+    $expectedBlob = Get-PinnedGitBlobSha1 -Repository $Repository -Commit $Commit -Path $Path
     New-Item -ItemType Directory -Path (Split-Path -Parent $Destination) -Force | Out-Null
     Invoke-WebRequest -Uri $rawUrl -OutFile $Destination -UseBasicParsing
     $actualBlob = Get-GitBlobSha1 -Path $Destination
-    if ($actualBlob -cne $expectedBlob.ToLowerInvariant()) {
+    if ($actualBlob -cne $expectedBlob) {
         throw "Pinned Git blob mismatch for $Repository/$Path at commit $Commit. Expected $expectedBlob, found $actualBlob."
     }
     return [pscustomobject]@{
-        ExpectedGitBlobSha1 = $expectedBlob.ToLowerInvariant()
+        ExpectedGitBlobSha1 = $expectedBlob
         ActualGitBlobSha1 = $actualBlob
         SizeBytes = [int64](Get-Item -LiteralPath $Destination).Length
         Sha256 = Get-Sha256 -Path $Destination
         RawUrl = $rawUrl
     }
 }
-
 $archives = @(Import-Csv -LiteralPath $archiveCsv)
 if ($archives.Count -ne 1) { throw "Expected exactly one unique objc2-app-kit 0.2.2 archive row; found $($archives.Count)." }
 $archive = $archives[0]
@@ -263,3 +287,7 @@ Write-Host "[PASS] Verified workspace membership and absence of inherited packag
 Write-Host "[PASS] Captured version-pinned LICENSE.txt with MIT grant and conditions."
 Write-Host "[PASS] Verified all three source files against Git blob SHA-1, byte size and SHA-256."
 Write-Host "[PASS] The P0.17 slint-tokio objc2-app-kit 0.2.2 record remains OPEN."
+
+if (Test-Path -LiteralPath $script:GitObjectDirectory) {
+    Remove-Item -LiteralPath $script:GitObjectDirectory -Recurse -Force
+}
