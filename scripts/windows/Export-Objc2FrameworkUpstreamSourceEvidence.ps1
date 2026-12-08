@@ -241,7 +241,7 @@ $manifestRows | Export-Csv -LiteralPath $manifestPath -NoTypeInformation -Encodi
 $verifiedBlobCount = @($records | Where-Object { $_.ExpectedGitBlobSha1 -eq $_.ActualGitBlobSha1 }).Count
 if ($verifiedBlobCount -ne 3) { throw "One or more objc2-app-kit 0.2.2 source files failed Git blob identity verification." }
 $summary = @(
-    "# P0.39 objc2-app-kit 0.2.2 Pinned Source Evidence",
+    "# P0.40 objc2-app-kit 0.2.2 Pinned Source Evidence",
     "",
     "- Package manifests: 1",
     "- Workspace membership manifests: 1",
