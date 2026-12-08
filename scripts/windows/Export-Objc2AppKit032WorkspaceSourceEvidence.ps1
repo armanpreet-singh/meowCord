@@ -164,6 +164,8 @@ $records.Add([pscustomobject]@{
     DeclaredLicenseExpression = "version.workspace = true; repository.workspace = true; license.workspace = true"
     RepositoryDeclaration = "workspace inherited"
     LicenseFileInheritedByPackage = "False"
+    WorkspaceLicenseFileDefault = ""
+    WorkspaceLicenseFileInheritedByPackage = "False"
     LicenseEvidenceKind = "PACKAGE_WORKSPACE_VERSION_REPOSITORY_LICENSE_INHERITANCE"
     ExpectedGitBlobSha1 = $packageResult.ExpectedGitBlobSha1
     ActualGitBlobSha1 = $packageResult.ActualGitBlobSha1
