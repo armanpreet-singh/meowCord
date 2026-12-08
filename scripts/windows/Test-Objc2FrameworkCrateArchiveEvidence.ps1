@@ -49,7 +49,7 @@ New-Item -ItemType Directory -Path $sourceRoot -Force | Out-Null
 try {
     $version = "0.2.2"
     $commit = "e282618be4c3a3b9542957e0c8540e9588472ce8"
-    $packageRoot = "objc2-$version"
+    $packageRoot = "objc2-app-kit-$version"
     $packageDir = Join-Path $sourceRoot $packageRoot
     New-Item -ItemType Directory -Path $packageDir -Force | Out-Null
 
