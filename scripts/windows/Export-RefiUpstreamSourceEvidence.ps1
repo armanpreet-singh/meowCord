@@ -6,6 +6,7 @@ param(
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
+Import-Module (Join-Path $PSScriptRoot "PinnedGitSourceEvidence.psm1") -Force
 
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 if ([string]::IsNullOrWhiteSpace($ArchiveEvidenceDirectory)) {
@@ -92,28 +93,8 @@ function Get-SourceFile {
     if ($Commit -notmatch '^[0-9a-f]{40}$') { throw "Source commit is not an immutable 40-character SHA: '$Commit'." }
     $Path = Assert-SafeSourcePath -Path $Path
     if ([string]::IsNullOrWhiteSpace($Path)) { throw "Cannot fetch an empty source path." }
-    $encodedPath = (($Path -split "/") | ForEach-Object { [uri]::EscapeDataString($_) }) -join "/"
-    $apiUrl = "https://api.github.com/repos/$Repository/contents/$($encodedPath)?ref=$($Commit)"
-    $headers = @{ "User-Agent"="meowCord-dependency-license-audit"; "Accept"="application/vnd.github+json" }
-    $api = Invoke-RestMethod -Uri $apiUrl -Headers $headers -Method Get
-    $expectedBlob = [string]$api.sha
-    if ($expectedBlob -notmatch '^[0-9a-fA-F]{40}$') { throw "GitHub Contents API returned no valid blob SHA for $Repository/$Path at $Commit." }
-    $rawUrl = "https://raw.githubusercontent.com/$Repository/$Commit/$encodedPath"
-    New-Item -ItemType Directory -Path (Split-Path -Parent $Destination) -Force | Out-Null
-    Invoke-WebRequest -Uri $rawUrl -OutFile $Destination -UseBasicParsing
-    $actualBlob = Get-GitBlobSha1 -Path $Destination
-    if ($actualBlob -cne $expectedBlob.ToLowerInvariant()) {
-        throw "Pinned Git blob mismatch for $Repository/$Path at ${Commit}: expected $expectedBlob, found $actualBlob."
-    }
-    return [pscustomobject]@{
-        ExpectedGitBlobSha1 = $expectedBlob.ToLowerInvariant()
-        ActualGitBlobSha1 = $actualBlob
-        SizeBytes = [int64](Get-Item -LiteralPath $Destination).Length
-        Sha256 = Get-Sha256 -Path $Destination
-        RawUrl = $rawUrl
-    }
+    return Get-PinnedGitSourceFile -Repository $Repository -Commit $Commit -Path $Path -Destination $Destination
 }
-
 $archives = @(Import-Csv -LiteralPath $archiveCsv)
 if ($archives.Count -ne 2) { throw "Expected exactly two unique r-efi archive rows; found $($archives.Count)." }
 $sourceRoot = Join-Path $OutputDirectory "r-efi-source-evidence"
@@ -218,3 +199,5 @@ Write-Host "[PASS] Captured two exact r-efi package manifests from archive-deriv
 Write-Host "[PASS] Captured two version-pinned AUTHORS license sources containing MIT, Apache-2.0 and LGPL-2.1+ sections."
 Write-Host "[PASS] Verified all four source files against Git blob SHA-1, byte size and SHA-256."
 Write-Host "[PASS] All three P0.17 r-efi queue records remain OPEN."
+
+Clear-PinnedGitSourceStores

@@ -21,6 +21,7 @@ on:
       - audit/p0-41-objc2-app-kit-0-3-2-evidence
       - audit/p0-42-objc2-foundation-0-3-2-evidence
       - audit/p0-43-objc2-foundation-0-2-2-evidence
+      - audit/p0-44-objc2-cloud-kit-0-2-2-evidence
     paths:
       - "poc/slint-tokio-windows/Cargo.toml"
       - "poc/livekit-windows/Cargo.toml"
@@ -94,6 +95,13 @@ on:
       - "scripts/windows/Test-Objc2FrameworkCrateArchiveEvidence.ps1"
       - "scripts/windows/Export-Objc2FrameworkUpstreamSourceEvidence.ps1"
       - "scripts/windows/Test-Objc2FrameworkUpstreamSourceEvidence.ps1"
+      - "scripts/windows/Export-Objc2CloudKit022CrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-Objc2CloudKit022CrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-Objc2CloudKit022UpstreamSourceEvidence.ps1"
+      - "scripts/windows/Test-Objc2CloudKit022UpstreamSourceEvidence.ps1"
+      - "scripts/windows/PinnedGitSourceEvidence.psm1"
+      - "scripts/windows/Test-PinnedGitSourceEvidence.ps1"
+      - "docs/P0-44_OBJC2_CLOUD_KIT_0_2_2_LICENSE_EVIDENCE.md"
       - "scripts/windows/Export-Objc2AppKit032CrateArchiveEvidence.ps1"
       - "scripts/windows/Test-Objc2AppKit032CrateArchiveEvidence.ps1"
       - "scripts/windows/Export-Objc2AppKit032WorkspaceSourceEvidence.ps1"
@@ -109,6 +117,13 @@ on:
       - "scripts/windows/Export-Objc2Foundation022UpstreamSourceEvidence.ps1"
       - "scripts/windows/Test-Objc2Foundation022UpstreamSourceEvidence.ps1"
       - "docs/P0-43_OBJC2_FOUNDATION_0_2_2_LICENSE_EVIDENCE.md"
+      - "scripts/windows/Export-Objc2CloudKit022CrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-Objc2CloudKit022CrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-Objc2CloudKit022UpstreamSourceEvidence.ps1"
+      - "scripts/windows/Test-Objc2CloudKit022UpstreamSourceEvidence.ps1"
+      - "scripts/windows/PinnedGitSourceEvidence.psm1"
+      - "scripts/windows/Test-PinnedGitSourceEvidence.ps1"
+      - "docs/P0-44_OBJC2_CLOUD_KIT_0_2_2_LICENSE_EVIDENCE.md"
       - "docs/P0-40_OBJC2_APP_KIT_0_2_2_CRATE_LICENSE_EVIDENCE.md"
       - "scripts/windows/Export-Objc2AppKit032CrateArchiveEvidence.ps1"
       - "scripts/windows/Test-Objc2AppKit032CrateArchiveEvidence.ps1"
@@ -252,6 +267,18 @@ jobs:
           [void][scriptblock]::Create($foundation022SourceText)
           $foundation022SourceTestText = Get-Content -LiteralPath scripts/windows/Test-Objc2Foundation022UpstreamSourceEvidence.ps1 -Raw
           [void][scriptblock]::Create($foundation022SourceTestText)
+          $cloudKit022ArchiveText = Get-Content -LiteralPath scripts/windows/Export-Objc2CloudKit022CrateArchiveEvidence.ps1 -Raw
+          [void][scriptblock]::Create($cloudKit022ArchiveText)
+          $cloudKit022ArchiveTestText = Get-Content -LiteralPath scripts/windows/Test-Objc2CloudKit022CrateArchiveEvidence.ps1 -Raw
+          [void][scriptblock]::Create($cloudKit022ArchiveTestText)
+          $cloudKit022SourceText = Get-Content -LiteralPath scripts/windows/Export-Objc2CloudKit022UpstreamSourceEvidence.ps1 -Raw
+          [void][scriptblock]::Create($cloudKit022SourceText)
+          $cloudKit022SourceTestText = Get-Content -LiteralPath scripts/windows/Test-Objc2CloudKit022UpstreamSourceEvidence.ps1 -Raw
+          [void][scriptblock]::Create($cloudKit022SourceTestText)
+          $pinnedGitSourceModuleText = Get-Content -LiteralPath scripts/windows/PinnedGitSourceEvidence.psm1 -Raw
+          [void][scriptblock]::Create($pinnedGitSourceModuleText)
+          $pinnedGitSourceTestText = Get-Content -LiteralPath scripts/windows/Test-PinnedGitSourceEvidence.ps1 -Raw
+          [void][scriptblock]::Create($pinnedGitSourceTestText)
           $packageScopeCrosswalkText = Get-Content -LiteralPath scripts/windows/Test-LiveKitPackageLicenseScopeCrosswalk.ps1 -Raw
           [void][scriptblock]::Create($packageScopeCrosswalkText)
           $slintArchiveText = Get-Content -LiteralPath scripts/windows/Export-SlintHelperCrateArchiveEvidence.ps1 -Raw
@@ -346,6 +373,10 @@ jobs:
           if ($spdxData.licenseListVersion -ne "3.29.0" -or $spdxData.licenses.Count -lt 700 -or $spdxData.exceptions.Count -lt 80) {
             throw "Pinned SPDX identifier data failed version or completeness checks."
           }
+
+      - name: Test pinned Git source evidence transport helpers
+        shell: pwsh
+        run: ./scripts/windows/Test-PinnedGitSourceEvidence.ps1
 
       - name: Fetch locked Cargo registry archives
         shell: pwsh
@@ -2166,6 +2197,143 @@ jobs:
                 (Get-FileHash -LiteralPath $evidencePath -Algorithm SHA256).Hash.ToLowerInvariant() -ne $item.Sha256.ToLowerInvariant() -or
                 (Get-Item -LiteralPath $evidencePath).Length -ne [int64]$item.SizeBytes) {
               throw "objc2-foundation source compact manifest size/hash mismatch: $evidencePath"
+            }
+          }
+          Write-Host "[PASS] Verified direct package MIT/repository declarations at the immutable frameworks-0.2.2 commit."
+          Write-Host "[PASS] Verified framework-crates membership without inherited package license metadata."
+          Write-Host "[PASS] Verified pinned LICENSE.txt grant and Git blob identities."
+          Write-Host "[PASS] Independently verified $($manifest.Count) source manifest entries."
+
+
+      - name: Capture exact objc2-cloud-kit 0.2.2 crates.io archive evidence
+        shell: pwsh
+        run: |
+          ./scripts/windows/Export-Objc2CloudKit022CrateArchiveEvidence.ps1 -SlintCargoLockPath "poc/slint-tokio-windows/Cargo.lock" -OutputDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/objc2-cloud-kit-0.2.2-crate-archive-evidence"
+
+      - name: Test objc2-cloud-kit 0.2.2 crate archive evidence exporter
+        shell: pwsh
+        run: ./scripts/windows/Test-Objc2CloudKit022CrateArchiveEvidence.ps1
+
+      - name: Verify exact objc2-cloud-kit 0.2.2 crate archive evidence
+        shell: pwsh
+        run: |
+          $root = Join-Path "$env:RUNNER_TEMP/meowCord-license-inventory" "objc2-cloud-kit-0.2.2-crate-archive-evidence"
+          $archiveCsv = Join-Path $root "objc2-cloud-kit-0.2.2-crate-archives.csv"
+          $crosswalkCsv = Join-Path $root "objc2-cloud-kit-0.2.2-project-lock-crosswalk.csv"
+          $evidenceCsv = Join-Path $root "objc2-cloud-kit-0.2.2-crate-evidence-files.csv"
+          $manifestCsv = Join-Path $root "objc2-cloud-kit-0.2.2-crate-evidence-sha256.csv"
+          foreach ($required in @($archiveCsv, $crosswalkCsv, $evidenceCsv, $manifestCsv)) {
+            if (-not (Test-Path -LiteralPath $required -PathType Leaf)) { throw "Required objc2-cloud-kit 0.2.2 archive output missing: $required" }
+          }
+          $rows = @(Import-Csv -LiteralPath $archiveCsv)
+          if ($rows.Count -ne 1) { throw "Expected one unique objc2-cloud-kit 0.2.2 archive; found $($rows.Count)." }
+          $row = $rows[0]
+          $expectedChecksum = "74dd3b56391c7a0596a295029734d3c1c5e7e510a4cb30245f8221ccea96b009"
+          if ($row.Package -ne "objc2-cloud-kit" -or $row.Version -ne "0.2.2" -or
+              $row.ArchiveSha256 -ne $expectedChecksum -or $row.CargoLockChecksumSha256 -ne $expectedChecksum -or
+              $row.ArchiveChecksumMatchesCargoLock -ne "True") {
+            throw "objc2-cloud-kit 0.2.2 archive SHA-256 does not match the Slint Cargo.lock checksum."
+          }
+          if ($row.Projects -ne "slint-tokio" -or $row.ProjectLockfileCount -ne "1" -or
+              $row.NormalizedManifestLicense -ne "MIT" -or $row.ExpectedLicenseExpression -ne "MIT" -or
+              $row.ManifestIdentityStatus -ne "MATCH" -or $row.SourceRepository -ne "madsmtm/objc2" -or
+              $row.VcsCommit -ne "e282618be4c3a3b9542957e0c8540e9588472ce8" -or
+              $row.VcsPathInRepository -ne "framework-crates/objc2-cloud-kit" -or
+              $row.NativeBuildSignal -ne "NO_P0_17_SIGNAL_RECORDED") {
+            throw "objc2-cloud-kit 0.2.2 package metadata, native signal or archive-derived VCS provenance mismatch."
+          }
+          $crosswalk = @(Import-Csv -LiteralPath $crosswalkCsv)
+          if ($crosswalk.Count -ne 1 -or $crosswalk[0].Project -ne "slint-tokio" -or
+              $crosswalk[0].Package -ne "objc2-cloud-kit" -or $crosswalk[0].Version -ne "0.2.2" -or
+              $crosswalk[0].CargoLockChecksumSha256 -ne $expectedChecksum -or
+              $crosswalk[0].LicenseExpression -ne "MIT" -or
+              $crosswalk[0].NativeBuildSignal -ne "NO_P0_17_SIGNAL_RECORDED") {
+            throw "objc2-cloud-kit 0.2.2 crosswalk does not match the one Slint lockfile row."
+          }
+          $evidence = @(Import-Csv -LiteralPath $evidenceCsv)
+          if (@($evidence | Where-Object EvidenceType -eq "PUBLISHED_CRATE_ARCHIVE").Count -ne 1 -or
+              @($evidence | Where-Object EvidenceType -eq "PACKAGE_VCS_PROVENANCE").Count -ne 1) {
+            throw "Expected one published objc2-cloud-kit 0.2.2 archive and one Cargo VCS provenance record."
+          }
+          $base = [System.IO.Path]::GetFullPath($root) + [System.IO.Path]::DirectorySeparatorChar
+          foreach ($record in $evidence) {
+            $evidencePath = [System.IO.Path]::GetFullPath($record.ArtifactPath)
+            if (-not $evidencePath.StartsWith($base, [System.StringComparison]::OrdinalIgnoreCase) -or
+                -not (Test-Path -LiteralPath $evidencePath -PathType Leaf)) {
+              throw "objc2-cloud-kit 0.2.2 evidence file is missing or escaped its evidence root: $evidencePath"
+            }
+            if ((Get-FileHash -LiteralPath $evidencePath -Algorithm SHA256).Hash.ToLowerInvariant() -ne $record.Sha256.ToLowerInvariant() -or
+                (Get-Item -LiteralPath $evidencePath).Length -ne [int64]$record.SizeBytes) {
+              throw "objc2-cloud-kit 0.2.2 evidence size/hash mismatch: $evidencePath"
+            }
+          }
+          $manifest = @(Import-Csv -LiteralPath $manifestCsv)
+          if ($manifest.Count -lt $evidence.Count) { throw "objc2-cloud-kit 0.2.2 archive manifest has fewer entries than evidence files." }
+          foreach ($item in $manifest) {
+            $evidencePath = Join-Path $root $item.RelativePath.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
+            if (-not (Test-Path -LiteralPath $evidencePath -PathType Leaf) -or
+                (Get-FileHash -LiteralPath $evidencePath -Algorithm SHA256).Hash.ToLowerInvariant() -ne $item.Sha256.ToLowerInvariant() -or
+                (Get-Item -LiteralPath $evidencePath).Length -ne [int64]$item.SizeBytes) {
+              throw "objc2-cloud-kit 0.2.2 archive compact manifest size/hash mismatch: $evidencePath"
+            }
+          }
+          Write-Host "[PASS] Verified exact objc2-cloud-kit 0.2.2 archive against the Slint Cargo.lock row."
+          Write-Host "[PASS] Reconciled MIT metadata, no recorded native signal, VCS commit and package path."
+
+      - name: Capture objc2-cloud-kit 0.2.2 archive-derived pinned source and license evidence
+        shell: pwsh
+        run: |
+          ./scripts/windows/Export-Objc2CloudKit022UpstreamSourceEvidence.ps1 -ArchiveEvidenceDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/objc2-cloud-kit-0.2.2-crate-archive-evidence" -OutputDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/objc2-cloud-kit-0.2.2-upstream-source"
+
+      - name: Test objc2-cloud-kit 0.2.2 pinned source/license evidence exporter
+        shell: pwsh
+        run: ./scripts/windows/Test-Objc2CloudKit022UpstreamSourceEvidence.ps1
+
+      - name: Verify objc2-cloud-kit 0.2.2 archive-pinned source/license evidence
+        shell: pwsh
+        run: |
+          $root = Join-Path "$env:RUNNER_TEMP/meowCord-license-inventory" "objc2-cloud-kit-0.2.2-upstream-source"
+          $recordsCsv = Join-Path $root "objc2-cloud-kit-0.2.2-upstream-source-evidence.csv"
+          $manifestCsv = Join-Path $root "objc2-cloud-kit-0.2.2-upstream-source-sha256.csv"
+          foreach ($required in @($recordsCsv, $manifestCsv)) {
+            if (-not (Test-Path -LiteralPath $required -PathType Leaf)) { throw "Required objc2-cloud-kit 0.2.2 source output missing: $required" }
+          }
+          $rows = @(Import-Csv -LiteralPath $recordsCsv)
+          $packages = @($rows | Where-Object EvidenceType -eq "PACKAGE_MANIFEST")
+          $workspaces = @($rows | Where-Object EvidenceType -eq "WORKSPACE_MEMBERSHIP")
+          $licenses = @($rows | Where-Object EvidenceType -eq "LICENSE_SCOPE_SOURCE")
+          if ($rows.Count -ne 3 -or $packages.Count -ne 1 -or $workspaces.Count -ne 1 -or $licenses.Count -ne 1) {
+            throw "Expected one objc2-cloud-kit package manifest, workspace membership record and LICENSE.txt source."
+          }
+          if (@($rows | Where-Object { $_.Package -ne "objc2-cloud-kit" -or $_.Version -ne "0.2.2" -or
+              $_.SourceRepository -ne "madsmtm/objc2" -or
+              $_.SourceCommit -ne "e282618be4c3a3b9542957e0c8540e9588472ce8" -or
+              $_.ExpectedGitBlobSha1 -ne $_.ActualGitBlobSha1 }).Count -gt 0) {
+            throw "objc2-cloud-kit 0.2.2 immutable source commit or Git blob identity mismatch."
+          }
+          if (@($packages | Where-Object { $_.SourcePath -ne "framework-crates/objc2-cloud-kit/Cargo.toml" -or
+              $_.DeclaredLicenseExpression -ne 'license = "MIT"' -or
+              $_.RepositoryDeclaration -ne "https://github.com/madsmtm/objc2" -or
+              $_.LicenseEvidenceKind -ne "PACKAGE_EXPLICIT_MIT_AND_REPOSITORY" }).Count -ne 0) {
+            throw "objc2-cloud-kit package manifest does not record direct MIT/repository declarations."
+          }
+          if (@($workspaces | Where-Object { $_.SourcePath -ne "Cargo.toml" -or
+              $_.EvidenceType -ne "WORKSPACE_MEMBERSHIP" -or
+              $_.LicenseEvidenceKind -ne "WORKSPACE_MEMBERSHIP_ONLY_NO_LICENSE_INHERITANCE" }).Count -ne 0) {
+            throw "objc2-cloud-kit workspace record does not preserve membership/no-inheritance scope."
+          }
+          if (@($licenses | Where-Object { $_.SourcePath -ne "LICENSE.txt" -or
+              $_.LicenseEvidenceKind -ne "VERSIONED_ROOT_MIT_LICENSE_TEXT" }).Count -ne 0) {
+            throw "objc2-cloud-kit version-pinned LICENSE.txt evidence is missing."
+          }
+          $manifest = @(Import-Csv -LiteralPath $manifestCsv)
+          if ($manifest.Count -lt $rows.Count) { throw "objc2-cloud-kit source manifest has fewer entries than source records." }
+          foreach ($item in $manifest) {
+            $evidencePath = Join-Path $root $item.RelativePath.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
+            if (-not (Test-Path -LiteralPath $evidencePath -PathType Leaf) -or
+                (Get-FileHash -LiteralPath $evidencePath -Algorithm SHA256).Hash.ToLowerInvariant() -ne $item.Sha256.ToLowerInvariant() -or
+                (Get-Item -LiteralPath $evidencePath).Length -ne [int64]$item.SizeBytes) {
+              throw "objc2-cloud-kit source compact manifest size/hash mismatch: $evidencePath"
             }
           }
           Write-Host "[PASS] Verified direct package MIT/repository declarations at the immutable frameworks-0.2.2 commit."
