@@ -549,7 +549,7 @@ Never report a build, test or merge as successful without verifying GitHub. Neve
 Inspect all P0.39 exact-head GitHub Actions on PR #55. Fix any PowerShell syntax, fixture, archive checksum, pinned source or workflow-validation failures. After the inventory job succeeds, download and independently verify every P0.39 archive/source manifest entry, lockfile crosswalk and Git blob identity. Keep the single P0.17 objc2 0.5.3 row OPEN. Keep PR #55 draft and do not merge without explicit authorization.
 
 
-## 21. P0.39 verified closure and P0.40 continuation checkpoint
+## 22. P0.40 verified closure and P0.41 continuation checkpoint
 
 ### P0.39 merged validation
 
