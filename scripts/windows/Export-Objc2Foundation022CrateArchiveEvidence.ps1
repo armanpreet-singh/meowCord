@@ -229,7 +229,82 @@ try {
         Copy-EvidenceFile -SourcePath $vcsPath -DestinationDirectory (Join-Path $packageOutput "vcs-provenance") -RelativePath "cargo-vcs-info.json" -PackageName $expected.Name -PackageVersion $expected.Version -PackageId $packageId -EvidenceType "PACKAGE_VCS_PROVENANCE" -Records $evidenceRows
 
         $candidateFiles = @(Get-ChildItem -LiteralPath $packageDirectory -File -Recurse | Where-Object {
-            $_.Name -match '^(?i:LICENSE|LICENCE|COPYING|COPYRIGHT|NOTICE|PATENTS|UNLICENSE|AUTHORS?)(?:[._-].*)?(?:\.txt)?$'
+            $_.Name -match '^(?i:LICENSE|LICENCE|COPYING|COPYRIGHT|NOTICE|PATENTS|UNLICENSE|AUTHORS?)(?:[._-].*)?(?:\.txt)?
+        $candidatePaths = New-Object System.Collections.Generic.List[string]
+        $packagePrefix = [System.IO.Path]::GetFullPath($packageDirectory).TrimEnd([char[]]@([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)) + [System.IO.Path]::DirectorySeparatorChar
+        foreach ($candidate in $candidateFiles) {
+            $full = [System.IO.Path]::GetFullPath($candidate.FullName)
+            if (-not $full.StartsWith($packagePrefix, [System.StringComparison]::OrdinalIgnoreCase)) { throw "License candidate escaped package root: $full" }
+            $relative = $full.Substring($packagePrefix.Length).Replace("\", "/")
+            Assert-SafeArchiveEntry -EntryName "$packageRoot/$relative" -ExpectedRoot $packageRoot
+            Copy-EvidenceFile -SourcePath $full -DestinationDirectory (Join-Path $packageOutput "license-notice-files") -RelativePath $relative -PackageName $expected.Name -PackageVersion $expected.Version -PackageId $packageId -EvidenceType "LICENSE_OR_NOTICE_FILE" -Records $evidenceRows
+            $candidatePaths.Add($relative)
+        }
+
+        $archiveRows.Add([pscustomobject]@{
+            Package = $expected.Name
+            Version = $expected.Version
+            PackageId = $packageId
+            Projects = ($expectedProjects -join ";")
+            ProjectLockfileCount = $matching.Count
+            CargoLockChecksumSha256 = $checksum
+            ArchiveSha256 = Get-Sha256 -Path $archive.FullName
+            ArchiveSizeBytes = [int64](Get-Item -LiteralPath $archive.FullName).Length
+            ArchiveChecksumMatchesCargoLock = "True"
+            NormalizedManifestLicense = $license
+            ExpectedLicenseExpression = $expected.License
+            ManifestIdentityStatus = "MATCH"
+            RepositoryUrl = $repositoryUrl
+            SourceRepository = $repository
+            VcsCommit = $vcsCommit.ToLowerInvariant()
+            VcsPathInRepository = $vcsRelativePath
+            CandidateLicenseNoticeFileCount = $candidateFiles.Count
+            CandidatePaths = ($candidatePaths -join "; ")
+            NativeBuildSignal = $expected.NativeBuildSignal
+            ReviewDisposition = if ($candidateFiles.Count -gt 0) { "OPEN_REQUIRES_SCOPE_REVIEW" } else { "OPEN_NO_LICENSE_FILE_IN_PUBLISHED_ARCHIVE" }
+        })
+    }
+}
+finally {
+    if (Test-Path -LiteralPath $tempRoot) { Remove-Item -LiteralPath $tempRoot -Recurse -Force }
+}
+
+if ($archiveRows.Count -ne 1) { throw "Expected one unique objc2 crate archive; got $($archiveRows.Count)." }
+if ($crosswalkRows.Count -ne 1) { throw "Expected one objc2-foundation 0.2.2 project/lockfile record; got $($crosswalkRows.Count)." }
+
+New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
+$archiveRows | Export-Csv -LiteralPath (Join-Path $OutputDirectory "objc2-foundation-0.2.2-crate-archives.csv") -NoTypeInformation -Encoding UTF8
+$crosswalkRows | Export-Csv -LiteralPath (Join-Path $OutputDirectory "objc2-foundation-0.2.2-project-lock-crosswalk.csv") -NoTypeInformation -Encoding UTF8
+$evidenceRows | Export-Csv -LiteralPath (Join-Path $OutputDirectory "objc2-foundation-0.2.2-crate-evidence-files.csv") -NoTypeInformation -Encoding UTF8
+
+$summary = @(
+    "# P0.43 objc2-foundation 0.2.2 Crate Archive Evidence",
+    "",
+    "- Unique published crate archives: $($archiveRows.Count)",
+    "- Project/lockfile records reconciled: $($crosswalkRows.Count)",
+    "- Exact Cargo.lock SHA-256 matches: $(@($archiveRows | Where-Object ArchiveChecksumMatchesCargoLock -eq "True").Count)",
+    "- Normalized manifests with exact identity and full SPDX expression: $(@($archiveRows | Where-Object ManifestIdentityStatus -eq "MATCH").Count)",
+    "- Archive-derived Cargo VCS records retained: $(@($evidenceRows | Where-Object EvidenceType -eq "PACKAGE_VCS_PROVENANCE").Count)",
+    "- Package-contained license/notice candidates: $(($archiveRows | Measure-Object CandidateLicenseNoticeFileCount -Sum).Sum)",
+    "",
+    "The SPDX expression is preserved verbatim as MIT. No license option is selected. The P0.17 slint-tokio objc2-foundation 0.2.2 record remains OPEN."
+)
+Set-Content -LiteralPath (Join-Path $OutputDirectory "objc2-foundation-0.2.2-crate-archive-summary.md") -Value $summary -Encoding UTF8
+
+$manifestPath = Join-Path $OutputDirectory "objc2-foundation-0.2.2-crate-evidence-sha256.csv"
+$manifestRows = New-Object System.Collections.Generic.List[object]
+foreach ($file in @(Get-ChildItem -LiteralPath $OutputDirectory -File -Recurse | Where-Object { $_.FullName -ne $manifestPath } | Sort-Object FullName)) {
+    $relative = $file.FullName.Substring($OutputDirectory.Length).TrimStart([char[]]@([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)).Replace("\", "/")
+    $manifestRows.Add([pscustomobject]@{ RelativePath=$relative; SizeBytes=[int64]$file.Length; Sha256=(Get-Sha256 -Path $file.FullName) })
+}
+$manifestRows | Export-Csv -LiteralPath $manifestPath -NoTypeInformation -Encoding UTF8
+
+Write-Host "[PASS] Captured the exact objc2-foundation 0.2.2 archive matching the Slint Cargo.lock row."
+Write-Host "[PASS] Reconciled the single Slint project/package/version row and Cargo.lock checksum."
+Write-Host "[PASS] Preserved the exact MIT SPDX expression and archive-derived VCS provenance."
+Write-Host "[PASS] The P0.17 slint-tokio objc2-foundation 0.2.2 record remains OPEN."
+ -and
+            $_.Extension -notin @(".rs", ".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".m", ".mm", ".swift", ".py", ".js", ".ts", ".go", ".java", ".kt")
         } | Sort-Object FullName)
         $candidatePaths = New-Object System.Collections.Generic.List[string]
         $packagePrefix = [System.IO.Path]::GetFullPath($packageDirectory).TrimEnd([char[]]@([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)) + [System.IO.Path]::DirectorySeparatorChar
