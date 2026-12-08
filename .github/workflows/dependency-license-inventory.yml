@@ -1745,7 +1745,6 @@ jobs:
           }
           if ($row.Projects -ne "slint-tokio" -or $row.ProjectLockfileCount -ne "1" -or
               $row.NormalizedManifestLicense -ne $expectedLicense -or $row.ExpectedLicenseExpression -ne $expectedLicense -or
-              [int]$row.CandidateLicenseNoticeFileCount -lt 0 -or
               $row.ManifestIdentityStatus -ne "MATCH" -or $row.SourceRepository -ne "madsmtm/objc2" -or
               $row.VcsCommit -ne "7b1abfd750a2cacaea71d6a56ecfb83cb7de560b" -or
               $row.VcsPathInRepository -ne "framework-crates/objc2-app-kit" -or
