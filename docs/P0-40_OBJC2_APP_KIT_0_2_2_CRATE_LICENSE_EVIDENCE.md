@@ -2,55 +2,31 @@
 
 ## 1. Scope
 
-P0.40 captures the single standard-SPDX P0.17 record for `objc2-app-kit 0.2.2` in the `slint-tokio` PoC.
+P0.40 captures the single slint-tokio package-review row for objc2-app-kit 0.2.2.
 
-| Project | Package | Version | Cargo.lock SHA-256 | Cargo SPDX | P0.17 native-build signal |
+| Project | Package | Version | Cargo.lock SHA-256 | Cargo SPDX | Native-build signal |
 |---|---|---:|---|---|---|
-| slint-tokio | objc2-app-kit | 0.2.2 | `e4e89ad9e3d7d297152b17d39ed92cd50ca8063a89a9fa569046d41568891eff` | MIT | No |
+| slint-tokio | objc2-app-kit | 0.2.2 | e4e89ad9e3d7d297152b17d39ed92cd50ca8063a89a9fa569046d41568891eff | MIT | No |
 
-The P0.17 native-build signal is preserved as an inventory classification and is not a legal conclusion. No Cargo manifest, lockfile, dependency declaration, SPDX expression or build configuration is changed.
+No Cargo manifest, lockfile, dependency declaration, SPDX expression, feature or build configuration changed.
 
-## 2. Exact published archive
+## 2. Exact published archive and source identity
 
-`scripts/windows/Export-Objc2FrameworkCrateArchiveEvidence.ps1` reads the Slint Cargo.lock and requires exactly one registry-sourced `objc2-app-kit 0.2.2` record. It verifies the cached `objc2-app-kit-0.2.2.crate` SHA-256 against the locked checksum, checks normalized manifest identity, MIT expression and repository, and derives immutable upstream provenance from the archive's `.cargo_vcs_info.json`.
+The exact objc2-app-kit-0.2.2.crate archive is 337,435 bytes and its SHA-256 matches the Cargo.lock checksum. Embedded .cargo_vcs_info.json resolves to repository madsmtm/objc2, tag frameworks-0.2.2, commit e282618be4c3a3b9542957e0c8540e9588472ce8, path framework-crates/objc2-app-kit.
 
-The exporter rejects unsafe archive paths, non-regular archive entries and extracted reparse points. It retains the published archive, normalized/original manifests where present, Cargo VCS provenance, package-contained license/notice candidates, CSV crosswalks and compact byte-size/SHA-256 manifests.
+The pinned package manifest directly declares license = "MIT" and the repository URL. The versioned root LICENSE.txt contains the MIT grant and conditions. The published archive itself contains zero license/notice candidates. Root source text does not establish that a license file is included in the package archive or in a downstream redistribution bundle.
 
-Expected outputs:
-- `objc2-app-kit-0.2.2-crate-archives.csv`
-- `objc2-app-kit-0.2.2-project-lock-crosswalk.csv`
-- `objc2-app-kit-0.2.2-crate-evidence-files.csv`
-- `objc2-app-kit-0.2.2-crate-evidence-sha256.csv`
-- `objc2-app-kit-0.2.2-crate-archive-summary.md`
-- `crate-archives/` and `package-evidence/`
+The artifact crosswalk contains one unique slint-tokio lockfile row. All 8 archive compact-manifest entries and all 4 pinned-source compact-manifest entries passed independent byte-size and SHA-256 verification. All three pinned source files matched their Git blob SHA-1 values.
 
-The published archive is the authority for whether a license/notice file is actually packaged. The repository root license text is not assumed to be included in the crate archive.
+## 3. Validation
 
-## 3. Archive-derived source and licensing scope
+- Exact-head dependency inventory [48062622098](https://github.com/armanpreet-singh/meowCord/actions/runs/48062622098): success, 88/88 steps.
+- Exact-head LiveKit Windows [48062621958](https://github.com/armanpreet-singh/meowCord/actions/runs/48062621958): success, 30/30 steps, including MSVC Release linking.
+- Post-merge dependency inventory [48065537198](https://github.com/armanpreet-singh/meowCord/actions/runs/48065537198): success, 88/88 steps on merge commit 5b5595ba5afcf11079c440476caf5e1de1c64a26.
+- Post-merge artifact [16168997826](https://github.com/armanpreet-singh/meowCord/actions/runs/48065537198/artifacts/16168997826), digest sha256:d1ed742cf30455ba04c489e5e4cc963d07f370a51c0327fc6d2994bcbe5d09b1: downloaded and independently checked against GitHub's digest, archive checksum, all 8 archive manifest entries, all 4 source manifest entries and all 3 Git blob identities.
 
-The upstream tag `frameworks-0.2.2` resolves to immutable commit `e282618be4c3a3b9542957e0c8540e9588472ce8`. The exact package source path is `framework-crates/objc2-app-kit`. The source exporter verifies that the archive's embedded `.cargo_vcs_info.json` agrees with this pinned commit and package path before fetching source files.
+PR [#56](https://github.com/armanpreet-singh/meowCord/pull/56) merged as 5b5595ba5afcf11079c440476caf5e1de1c64a26.
 
-The version-pinned package manifest at `framework-crates/objc2-app-kit/Cargo.toml` directly declares:
-- package name `objc2-app-kit`, version `0.2.2`;
-- `license = "MIT"`;
-- `repository = "https://github.com/madsmtm/objc2"`.
+## 4. Evidence boundaries and disposition
 
-The pinned workspace root includes `framework-crates/*` but has no `[workspace.package]` license metadata to inherit. The release's root `LICENSE.txt` contains the MIT grant and conditions. The source exporter captures the package manifest, workspace root manifest and root license text, verifies each downloaded file against GitHub's immutable-commit Git blob SHA-1, and records byte sizes and SHA-256 hashes.
-
-The MIT declaration is package-specific evidence. It does not resolve the broader Apple SDK-derived material questions documented in the P0.17 Objective-C bindings review.
-
-## 4. Tests and workflow validation
-
-The archive fixture creates a synthetic `.crate` and a single-row Slint Cargo.lock, then checks package/version/SPDX/repository/VCS identity, the one-row crosswalk, archive manifest integrity and rejection of a mismatched lockfile checksum.
-
-The source fixture checks Git blob identity stability and mutation detection, direct package MIT/repository declarations, framework workspace membership, absence of inherited workspace package licensing, MIT grant conditions and safe VCS paths.
-
-The dependency-inventory workflow syntax-checks the four P0.40 scripts, runs both positive/negative fixture suites, captures the actual archive and immutable upstream source evidence, independently verifies the exported records/manifests and uploads them with the dependency inventory.
-
-**Validation status:** implementation and exact-head GitHub Actions execution are pending. Do not treat script presence as successful validation.
-
-## 5. Evidence boundaries and disposition
-
-This task captures exact package archive and pinned upstream source evidence. It does not approve redistribution, resolve Apple SDK-derived source rights, or close the P0.17 package review row.
-
-The single P0.17 `slint-tokio / objc2-app-kit 0.2.2` record remains **OPEN**. No license selection or legal approval is implied.
+The P0.17/package review row remains OPEN because the published crate contains zero license/notice candidates. The upstream package manifest's MIT expression and root MIT source text are retained as source evidence, but do not independently cure the package-archive evidence gap or approve redistribution. All 839 package-review queue records remain OPEN. No legal approval or license selection is implied.
