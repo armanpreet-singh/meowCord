@@ -42,7 +42,7 @@ The source fixture verifies stable and mutation-sensitive Git blob identities, p
 
 The dependency-inventory workflow syntax-checks all four scripts, runs positive/negative fixtures, captures the exact registry archive and immutable source files, verifies archive checksum/crosswalk/provenance, and independently checks compact file manifests before artifact upload.
 
-**Validation status:** exact-head GitHub Actions and artifact inspection are pending.
+**Validation status:** passed on exact head `8e8650f6a0bf07038d2223502fee432df17defad`. Dependency inventory run [48071713569](https://github.com/armanpreet-singh/meowCord/actions/runs/48071713569) completed successfully, 94/94 steps. Artifact [16173546103](https://github.com/armanpreet-singh/meowCord/actions/runs/48071713569/artifacts/16173546103), digest `sha256:48f3a2f47a92bc6cc81e2fde58693d620407d7a9070634a68108ea4f59da351e`, size 8,208,437 bytes, was downloaded and independently verified against GitHub's digest. Its ZIP contains 1,665 entries. All 8 archive manifest entries and all 4 source manifest entries match their recorded byte sizes and SHA-256 hashes; all 3 pinned source files match their Git blob SHA-1 values. The crate archive is 531,744 bytes, matches the Cargo.lock checksum exactly, contains 309 members and has zero license/notice candidates. The one-row Slint crosswalk and all 839 OPEN package-review queue records were independently reconciled. The target package row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN with zero candidate evidence.
 
 ## 5. Evidence boundaries and disposition
 
