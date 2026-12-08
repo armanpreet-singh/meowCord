@@ -549,7 +549,7 @@ Never report a build, test or merge as successful without verifying GitHub. Neve
 Inspect all P0.39 exact-head GitHub Actions on PR #55. Fix any PowerShell syntax, fixture, archive checksum, pinned source or workflow-validation failures. After the inventory job succeeds, download and independently verify every P0.39 archive/source manifest entry, lockfile crosswalk and Git blob identity. Keep the single P0.17 objc2 0.5.3 row OPEN. Keep PR #55 draft and do not merge without explicit authorization.
 
 
-## 23. P0.41 verified closure and P0.42 continuation checkpoint
+## 23. P0.41 and P0.42 verified closure, P0.43 continuation checkpoint
 
 ### P0.39 merged validation
 
@@ -571,20 +571,26 @@ Inspect all P0.39 exact-head GitHub Actions on PR #55. Fix any PowerShell syntax
 - Exact-head dependency inventory [48072884763](https://github.com/armanpreet-singh/meowCord/actions/runs/48072884763) passed 94/94; LiveKit Windows [48072884838](https://github.com/armanpreet-singh/meowCord/actions/runs/48072884838) passed 31/31; post-merge dependency inventory [48075695154](https://github.com/armanpreet-singh/meowCord/actions/runs/48075695154) passed 94/94.
 - Post-merge artifact [16174162541](https://github.com/armanpreet-singh/meowCord/actions/runs/48075695154/artifacts/16174162541), digest sha256:53d0b3168d9878402419d42b0ce93944da543cab10ffafbeffed8a74806570d1, was independently verified. The 8,208,437-byte ZIP has 1,665 entries. The 531,744-byte crate matched Cargo.lock and contains 309 members and zero package license/notice candidates. All 8 archive and 4 source manifest entries matched sizes/SHA-256, as did all 3 Git blob identities. The P0.17 package row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN with zero candidates. All 839 queue records remain OPEN.
 
-### P0.42 selected task and exact identity
+### P0.42 verified closure
 
-- Task: capture the exact objc2-foundation 0.3.2 registry archive shared by the livekit-windows and slint-tokio PoCs, then capture archive-derived package/workspace/license evidence.
-- Base: merged main commit f9873ea45dd1d5b98c5c72e71548f5801d696d45.
-- Feature branch: audit/p0-42-objc2-foundation-0-3-2-evidence.
-- Lockfile scope: one row in each PoC; both have SHA-256 e3e0adef53c21f888deb4fa59fc59f7eb17404926ee8a6f59f5df0fd7f9f3272, Cargo SPDX MIT, no P0.17 native-build signal.
-- Immutable upstream identity: repository madsmtm/objc2, tag frameworks-0.3.2, commit 7b1abfd750a2cacaea71d6a56ecfb83cb7de560b, path framework-crates/objc2-foundation.
-- The package inherits version/repository but directly declares MIT. Its package manifest comment assigns future contributions to Zlib OR Apache-2.0 OR MIT. Root workspace defaults to that trio expression and license-file LICENSE.md; the package does not inherit license-file. Root LICENSE.md identifies Foundation among currently MIT-licensed crates and records the Apple SDK/Xcode caveat.
-- Scripts: Export-Objc2Foundation032CrateArchiveEvidence.ps1, Test-Objc2Foundation032CrateArchiveEvidence.ps1, Export-Objc2Foundation032WorkspaceSourceEvidence.ps1 and Test-Objc2Foundation032WorkspaceSourceEvidence.ps1. Workflow verifies both lockfile rows share the exact checksum, archive metadata/candidates, pinned commit, Git blob identities, sizes and SHA-256.
-- Report: docs/P0-42_OBJC2_FOUNDATION_0_3_2_LICENSE_EVIDENCE.md. P0.17 and project ledger updates are on this branch.
-- No Cargo manifest or lockfile, dependency declaration, SPDX expression, build setting or application source is changed.
-- Exact-head CI and artifact inspection are pending. Keep both package-review rows OPEN. Keep the pull request in draft and do not merge without explicit owner authorization.
-- Existing Phase 0 blockers remain: physical Windows GUI acceptance; real microphone/speaker enumeration and two-client audible audio; lifecycle/resource-release tests; publish-denied-token acceptance; dependency and native-component license review. Phase 1 remains blocked by the Phase 0 exit criteria.
+- PR [#58](https://github.com/armanpreet-singh/meowCord/pull/58) merged to main as 2a31920b9c33aeb4a506fbb6c698ddce347395e8 at 2026-12-08 14:48:43 UTC. The owner marked the PR ready for review at 14:48:30 UTC, after which MergeGuard merged it.
+- Exact-head dependency inventory [48083035254](https://github.com/armanpreet-singh/meowCord/actions/runs/48083035254) passed 100/100; LiveKit Windows [48083035296](https://github.com/armanpreet-singh/meowCord/actions/runs/48083035296) passed 31/31.
+- Post-merge inventory [48085867366](https://github.com/armanpreet-singh/meowCord/actions/runs/48085867366) passed 100/100.
+- Post-merge artifact [16178402936](https://github.com/armanpreet-singh/meowCord/actions/runs/48085867366/artifacts/16178402936), digest sha256:7c39dbd15248264eb59226226a57d36e8ba2ae572220fbb462b3f70b9fd372cf, size 8,577,415 bytes, was downloaded and independently verified. The ZIP has 1,680 entries. All 8 archive and 4 source manifest entries passed size/SHA-256 checks and all 3 pinned source files matched Git blob SHA-1 IDs.
+- The 345,384-byte crate matched both Cargo.lock checksums, had 239 tar members and zero license/notice candidates. The two-project crosswalk matched livekit-windows and slint-tokio. Both target P0.17 rows remain P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN with zero candidate evidence. The artifact queue contained 839 rows, all OPEN.
+
+### P0.43 implementation and dependency evidence validation
+
+- Branch: audit/p0-43-objc2-foundation-0-2-2-evidence. PR [#59](https://github.com/armanpreet-singh/meowCord/pull/59) is open as a draft and has not been merged.
+- Target: the remaining P0.17 slint-tokio / objc2-foundation 0.2.2 row. Cargo.lock checksum 0ee638a5da3799329310ad4cfa62fbf045d5f56e3ef5ba4149e7452dcf89d5a8, Cargo SPDX MIT, no P0.17 native-build signal.
+- Immutable upstream identity: repository madsmtm/objc2, tag frameworks-0.2.2, commit e282618be4c3a3b9542957e0c8540e9588472ce8, package path framework-crates/objc2-foundation. The package directly declares version, repository and MIT. Root Cargo.toml has no [workspace.package] inheritance block, and root LICENSE.txt is the MIT license.
+- Exact-head dependency inventory [48092115604](https://github.com/armanpreet-singh/meowCord/actions/runs/48092115604) passed 106/106 steps on 20c5ad247681df421ae308dd3547ae349ad6768b. All six archive/source evidence stages passed.
+- Artifact [16183041277](https://github.com/armanpreet-singh/meowCord/actions/runs/48092115604/artifacts/16183041277), digest sha256:424a5acd34cc4113f258b3134acd502738d590b51dbfb702a599858779835564, size 8,845,173 bytes, was downloaded and independently verified. ZIP contains 1,695 entries. The 249,330-byte crate matches Cargo.lock SHA-256 and contains 233 tar members. All 8 archive and 4 source manifest entries match sizes/SHA-256; all 3 source Git blob IDs were independently recomputed and match.
+- The archive's actual license/notice candidate count is zero. Rust source files named copying.rs are not license documents. The collector excludes source-code extensions and a fixture verifies a real LICENSE.txt is captured while Rust copying.rs files are excluded.
+- The package review queue contains 839 entries, all OPEN. The target record remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN with zero candidates. The root LICENSE.txt is source evidence, not proof of a packaged notice file.
+- LiveKit Windows [48092115521](https://github.com/armanpreet-singh/meowCord/actions/runs/48092115521) was still running at 13/30 steps at the last check. Do not claim a pass until it completes.
+- No Cargo manifest or lockfile, dependency declaration, SPDX expression, build setting or application source changed. The P0.17 row remains OPEN pending any separate policy/legal disposition.
 
 ### Exact next action
 
-Run the final P0.42 dependency-inventory workflow, fix any PowerShell syntax/fixture/archive/source verification failures, independently verify the resulting archive and source manifests, crosswalk both lockfiles to the same checksum, and check all three Git blob identities. Keep both P0.17 records OPEN and the PR draft. Do not merge without explicit owner authorization.
+Continue checking LiveKit Windows validation [48092115521] to its terminal result. Keep PR #59 in draft pending owner direction, and preserve the P0.17 row as P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN with zero package archive candidates.
