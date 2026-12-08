@@ -74,7 +74,33 @@ $script:GitObjectCommit = ""
 function Get-PinnedGitBlobSha1 {
     param([string]$Repository, [string]$Commit, [string]$Path)
     if ($Repository -cne $expectedRepository) { throw "Unexpected Git object repository: '$Repository'." }
-    if ($Commit -notmatch '^[0-9a-f]{40}
+    if ($Commit -notmatch '^[0-9a-f]{40}$') { throw "Git object lookup requires an immutable 40-character commit SHA." }
+    $Path = Assert-SafeSourcePath -Path $Path
+    if ([string]::IsNullOrWhiteSpace($Path)) { throw "Git object lookup requires a non-empty repository path." }
+
+    if ([string]::IsNullOrWhiteSpace($script:GitObjectCommit)) {
+        New-Item -ItemType Directory -Path $script:GitObjectDirectory -Force | Out-Null
+        & git -C $script:GitObjectDirectory init --quiet
+        if ($LASTEXITCODE -ne 0) { throw "Could not initialize the temporary upstream Git object store." }
+        & git -C $script:GitObjectDirectory fetch --quiet --no-tags --depth=1 "https://github.com/$Repository.git" $Commit
+        if ($LASTEXITCODE -ne 0) { throw "Could not fetch immutable upstream commit $Commit from $Repository using Git transport." }
+        $script:GitObjectCommit = $Commit
+    }
+    elseif ($script:GitObjectCommit -cne $Commit) {
+        throw "One source-evidence export cannot mix upstream Git commits."
+    }
+
+    $objectSpec = "{0}:{1}" -f $Commit, $Path
+    $blobOutput = & git -C $script:GitObjectDirectory rev-parse --verify $objectSpec 2>$null
+    $gitExitCode = $LASTEXITCODE
+    $blob = ($blobOutput | Out-String).Trim().ToLowerInvariant()
+    if ($gitExitCode -ne 0 -or $blob -notmatch '^[0-9a-f]{40}$') {
+        throw "Pinned upstream Git tree has no regular blob for $Repository/$Path at commit $Commit."
+    }
+    return $blob
+}
+
+function Get-SourceFile {
     param([string]$Repository, [string]$Commit, [string]$Path, [string]$Destination)
     if ($Repository -cne $expectedRepository) { throw "Unexpected objc2 upstream repository: '$Repository'." }
     if ($Commit -notmatch '^[0-9a-f]{40}$') { throw "Source commit is not an immutable 40-character SHA: '$Commit'." }
