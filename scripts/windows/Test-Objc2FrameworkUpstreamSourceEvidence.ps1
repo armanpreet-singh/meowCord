@@ -111,6 +111,8 @@ try {
     New-Item -ItemType Directory -Path $tempGit -Force | Out-Null
     & git -C $tempGit init --quiet
     if ($LASTEXITCODE -ne 0) { throw "Could not initialize local Git blob fixture." }
+    & git -C $tempGit config core.autocrlf false
+    if ($LASTEXITCODE -ne 0) { throw "Could not disable Git line-ending conversion in local blob fixture." }
     & git -C $tempGit config user.name "meowCord fixture"
     if ($LASTEXITCODE -ne 0) { throw "Could not configure local Git fixture author." }
     & git -C $tempGit config user.email "fixture@example.invalid"
@@ -124,7 +126,7 @@ try {
     $fixtureCommit = (& git -C $tempGit rev-parse HEAD | Out-String).Trim().ToLowerInvariant()
     if ($LASTEXITCODE -ne 0) { throw "Could not resolve local Git fixture commit." }
     $treeBlob = Get-GitTreeBlobSha1 -GitDirectory $tempGit -Commit $fixtureCommit -Path "Cargo.toml"
-    if ($treeBlob -cne $blobA) { throw "Git tree blob lookup did not match the canonical Git blob SHA-1." }
+    if ($treeBlob -cne $blobA) { throw "Git tree blob lookup did not match the canonical Git blob SHA-1. Expected $blobA, found $treeBlob." }
     $rejected = $false
     try { [void](Get-GitTreeBlobSha1 -GitDirectory $tempGit -Commit $fixtureCommit -Path "../outside") } catch { $rejected = $true }
     if (-not $rejected) { throw "Git tree blob lookup accepted a path traversal." }
