@@ -4,7 +4,7 @@
 **Current phase:** Phase 0, Windows technical validation  
 **Current task:** P0.44, capture and verify the exact `objc2-cloud-kit 0.2.2` archive and pinned MIT source evidence
 **Last completed task:** P0.43 and the P0.40 source-fetch reliability repair; PR #59 merged as `842d771aee21ea15492be366395876cbafe1e377`, PR #60 merged as `1e0dc085aa66c73e11ddaacf64f1b2b5402767af`; P0.17 package rows remain OPEN
-**Active PR:** None yet. P0.44 is being prepared on `audit/p0-44-objc2-cloud-kit-0-2-2-evidence`; open it as a draft after workflow/docs integration is complete. Keep it draft and unmerged pending explicit owner authorization.
+**Active PR:** [#61](https://github.com/armanpreet-singh/meowCord/pull/61), open as DRAFT against `main`. Keep it draft and unmerged pending explicit owner authorization.
 **Active branch:** `audit/p0-44-objc2-cloud-kit-0-2-2-evidence`
 **P0.26 integration commit:** `b25d7e8c8855fa2849e62d4b73986fac98e9b57e`; PR #41 merged as `5b6db826d0edce82723e06613050d7b7869aafc7` by MergeGuard after exact-head CI succeeded.  
 **P0.26 exact-head CI:** Passed. Run [47775363601](https://github.com/armanpreet-singh/meowCord/actions/runs/47775363601) and post-merge main run [47778834412](https://github.com/armanpreet-singh/meowCord/actions/runs/47778834412) both passed all 29 steps. Artifact [16040432925](https://github.com/armanpreet-singh/meowCord/actions/runs/47775363601/artifacts/16040432925) has 93 textual include records across five pinned sources; all 38 manifest file sizes and SHA-256 hashes were independently verified.  
@@ -648,3 +648,11 @@ Inspect the workflow runs for the latest PR #60 head. Fix any PowerShell syntax,
 ### Exact next action
 
 Open a draft PR from `audit/p0-44-objc2-cloud-kit-0-2-2-evidence` to `main`, inspect its exact-head dependency-inventory workflow, fix any PowerShell syntax/fixture/archive/source/workflow issue, then independently verify the published archive checksum, all compact-manifest file sizes/SHA-256 values, pinned Git blob IDs and lockfile crosswalk. Keep the PR draft and do not merge without explicit owner authorization.
+
+
+### PR #61 initial exact-head checks
+
+- Draft PR [#61](https://github.com/armanpreet-singh/meowCord/pull/61) was opened from `audit/p0-44-objc2-cloud-kit-0-2-2-evidence` to `main`, base `1e0dc085aa66c73e11ddaacf64f1b2b5402767af`. The initial head was `a962a457d5483053ecd1af7b9cd4820fdbd38c05`.
+- Dependency inventory run [48119850163](https://github.com/armanpreet-singh/meowCord/actions/runs/48119850163) and LiveKit Windows run [48119850106](https://github.com/armanpreet-singh/meowCord/actions/runs/48119850106) started on that exact head and were still in progress at this handoff refresh.
+- MergeGuard run [48119850122](https://github.com/armanpreet-singh/meowCord/actions/runs/48119850122) completed successfully. PR #61 remained open and draft, with no merge.
+- The handoff refresh itself changes the PR head. Check the latest workflow runs for the new exact head before treating any result as final.
