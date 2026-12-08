@@ -27,21 +27,23 @@ The P0.44 Windows inventory integration:
 - captures the exact registry archive and checks its SHA-256 against the single Slint Cargo.lock checksum;
 - extracts and validates the archive's embedded Cargo VCS commit and package path;
 - records package metadata, archive candidate files and a compact size/SHA-256 manifest;
-- retrieves the three pinned source files from the immutable commit using Git transport and commit-pinned raw URLs;
+- retrieves the three pinned source files from the immutable commit using the shared `scripts/windows/PinnedGitSourceEvidence.psm1` module and commit-pinned raw URLs;
 - compares downloaded file bytes against Git tree blob IDs, then records source SHA-256 values and sizes;
-- tests positive and negative archive/source fixtures, including checksum mismatch, path traversal, mutable refs and incorrect package/workspace/license metadata.
+- tests positive and negative archive/source fixtures, including checksum mismatch, path traversal, mutable refs and incorrect package/workspace/license metadata;
+- exercises the shared Git transport with a local Git repository fixture, checking shallow-fetch/tree-blob identity, URL encoding, path traversal rejection, mutable-ref rejection and canonical blob mutation detection.
 
-The P0.40 source-fetch reliability correction is retained: the P0.44 source collector uses a shallow immutable Git fetch and local Git tree lookup, not the rate-limited unauthenticated GitHub Contents API.
+The P0.40 source-fetch reliability correction is generalized across the older source collectors. Ten previously affected exporters used by the inventory workflow (Android NDK, Lyon, r-efi, block2, dispatch2, objc2 0.6.5, objc2 0.5.3, objc2-app-kit 0.3.2, objc2-foundation 0.3.2 and objc2-foundation 0.2.2) now import the shared helper and no longer call the rate-limited GitHub Contents API. The P0.44 CloudKit source exporter already uses immutable Git transport/tree verification. The new standalone helper fixture runs before Cargo registry fetch.
 
 ## 4. Current status and evidence boundary
 
 - Branch: `audit/p0-44-objc2-cloud-kit-0-2-2-evidence`.
 - Base: `main` at `1e0dc085aa66c73e11ddaacf64f1b2b5402767af`.
-- Implementation: four package-specific PowerShell exporter/fixture scripts are created and the dependency-inventory workflow now contains P0.44 syntax validation, archive capture/verification and pinned-source capture/verification steps.
-- Exact-head GitHub Actions and artifact inspection are pending. No P0.44 archive size, candidate count, source blob hash, or test result is claimed in this document until CI produces and verifies that evidence.
+- Implementation: four package-specific PowerShell exporter/fixture scripts are created. A shared pinned-source module and local-Git fixture now replace the rate-limited Contents API in ten older workflow source exporters. The dependency-inventory workflow parses the shared module, runs its regression fixture, and contains the six P0.44 archive/source capture and verification stages.
+- Initial PR #61 dependency inventory [48120056160](https://github.com/armanpreet-singh/meowCord/actions/runs/48120056160) failed at existing P0.41 step 84 because `Export-Objc2AppKit032WorkspaceSourceEvidence.ps1` still called the unauthenticated Contents API. The P0.44 stages were skipped. The failure was not in the new P0.44 exporters. The separate LiveKit Windows run [48120056173](https://github.com/armanpreet-singh/meowCord/actions/runs/48120056173) passed, and MergeGuard [48120056177](https://github.com/armanpreet-singh/meowCord/actions/runs/48120056177) completed without merging the draft.
+- The broadened source-fetch remediation is committed to the same draft branch. Its exact-head validation and artifact inspection are pending. No P0.44 archive size, candidate count, source blob hash, or test result is claimed in this document until CI produces and verifies that evidence.
 - The P0.17 `slint-tokio / objc2-cloud-kit 0.2.2` row remains **P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN**. The 839-row package review queue remains unchanged and all records remain OPEN.
 - No license option is selected, and no redistribution approval or legal clearance is implied.
 
 ## 5. Next action
 
-Run the P0.44 exact-head Windows dependency-inventory workflow. Fix any exporter, fixture, workflow, archive checksum, source Git blob, or artifact-manifest discrepancy before updating this record with verified results.
+Run the exact-head Windows dependency-inventory workflow after the shared source-retrieval remediation. Confirm the helper fixture and all migrated source exporters pass, then verify the P0.44 archive fixture, source fixture, Cargo.lock checksum, Git blob identities, all compact manifests and the full queue before updating this record with results.
