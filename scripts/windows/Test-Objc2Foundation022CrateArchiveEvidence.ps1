@@ -132,28 +132,3 @@ try {
 finally {
     if (Test-Path -LiteralPath $temp) { Remove-Item -LiteralPath $temp -Recurse -Force }
 }
- }).Count -ne 0) {
-        throw "Expected one retained objc2-foundation 0.2.2 archive and one Cargo VCS provenance record."
-    }
-    $manifestRows = @(Import-Csv -LiteralPath (Join-Path $output "objc2-foundation-0.2.2-crate-evidence-sha256.csv"))
-    foreach ($item in $manifestRows) {
-        $path = Join-Path $output $item.RelativePath.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
-        if (-not (Test-Path -LiteralPath $path -PathType Leaf) -or
-            (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -cne $item.Sha256.ToLowerInvariant() -or
-            (Get-Item -LiteralPath $path).Length -ne [int64]$item.SizeBytes) {
-            throw "objc2-foundation 0.2.2 archive manifest hash/size mismatch: $path"
-        }
-    }
-    Write-Utf8NoBom -Path $badLock -Text (New-LockRecord -Checksum ("0" * 64))
-    Invoke-ExpectedFailure -Description "a lockfile checksum that differs from the exact crate archive" -Action {
-        & $exporter -SlintCargoLockPath $badLock -RegistryCacheRoot $cache -OutputDirectory (Join-Path $temp "negative-output")
-    }
-    Write-Host "[PASS] Captured the synthetic objc2-foundation 0.2.2 archive matching the Slint Cargo.lock row."
-    Write-Host "[PASS] Preserved the exact MIT SPDX declaration and native-signal absence."
-    Write-Host "[PASS] Retained archive-derived immutable commit and framework-crates/objc2-foundation source path."
-    Write-Host "[PASS] Independently verified compact archive evidence sizes and SHA-256 hashes."
-    Write-Host "[PASS] Rejected a lockfile checksum that differs from the archive."
-}
-finally {
-    if (Test-Path -LiteralPath $temp) { Remove-Item -LiteralPath $temp -Recurse -Force }
-}
