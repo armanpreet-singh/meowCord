@@ -1761,9 +1761,8 @@ jobs:
           }
           $evidence = @(Import-Csv -LiteralPath $evidenceCsv)
           if (@($evidence | Where-Object EvidenceType -eq "PUBLISHED_CRATE_ARCHIVE").Count -ne 1 -or
-              @($evidence | Where-Object EvidenceType -eq "PACKAGE_VCS_PROVENANCE").Count -ne 1 -or
-              @($evidence | Where-Object { $_.EvidenceType -eq "LICENSE_OR_NOTICE_FILE" -and $_.RelativePath -eq "LICENSE.md" }).Count -ne 1) {
-            throw "Expected exact archive/VCS provenance and declared LICENSE.md candidate in the published crate."
+              @($evidence | Where-Object EvidenceType -eq "PACKAGE_VCS_PROVENANCE").Count -ne 1) {
+            throw "Expected exactly one published archive and one archive-derived Cargo VCS provenance record."
           }
           $base = [System.IO.Path]::GetFullPath($root) + [System.IO.Path]::DirectorySeparatorChar
           foreach ($record in $evidence) {
@@ -1822,14 +1821,16 @@ jobs:
             throw "objc2-app-kit 0.3.2 immutable source commit or Git blob identity mismatch."
           }
           if (@($packages | Where-Object { $_.SourcePath -ne "framework-crates/objc2-app-kit/Cargo.toml" -or
+              $_.LicenseFileInheritedByPackage -ne "False" -or
               $_.LicenseEvidenceKind -ne "PACKAGE_WORKSPACE_VERSION_REPOSITORY_LICENSE_INHERITANCE" }).Count -ne 0) {
-            throw "objc2-app-kit package manifest does not record workspace inheritance."
+            throw "objc2-app-kit package manifest does not record version/repository/license inheritance separately from license-file."
           }
           if (@($workspaces | Where-Object { $_.SourcePath -ne "Cargo.toml" -or
               $_.DeclaredLicenseExpression -ne "Zlib OR Apache-2.0 OR MIT" -or
-              $_.WorkspaceLicenseFile -ne "LICENSE.md" -or
-              $_.LicenseEvidenceKind -ne "WORKSPACE_DEFAULT_TRIO_LICENSE_AND_LICENSE_FILE_INHERITED_BY_PACKAGE" }).Count -ne 0) {
-            throw "objc2-app-kit workspace version/repository/license/license-file defaults mismatch."
+              $_.WorkspaceLicenseFileDefault -ne "LICENSE.md" -or
+              $_.WorkspaceLicenseFileInheritedByPackage -ne "False" -or
+              $_.LicenseEvidenceKind -ne "WORKSPACE_DEFAULT_TRIO_LICENSE_FILE_NOT_INHERITED_BY_PACKAGE" }).Count -ne 0) {
+            throw "objc2-app-kit workspace license expression/default and package inheritance boundary mismatch."
           }
           if (@($licenses | Where-Object { $_.SourcePath -ne "LICENSE.md" -or
               $_.LicenseEvidenceKind -ne "VERSIONED_WORKSPACE_TRIO_LICENSE_SCOPE_AND_XCODE_CAVEAT" }).Count -ne 0) {
@@ -1847,7 +1848,7 @@ jobs:
           }
           $licenseFilePath = Join-Path $root $licenses[0].RelativePath.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
           $licenseText = Get-Content -LiteralPath $licenseFilePath -Raw
-          if ($licenseText -notmatch '(?is)All other crates are trio-licensed under the [Zlib], [Apache-2.0] or [MIT]' -or
+          if ($licenseText -notmatch '(?is)All other crates are trio-licensed under the \[Zlib\], \[Apache-2\.0\] or \[MIT\]' -or
               $licenseText -notmatch '(?is)unclear whether distributing derived works') {
             throw "Pinned LICENSE.md does not retain the full license choice and Apple SDK/Xcode derived-work caveat."
           }
