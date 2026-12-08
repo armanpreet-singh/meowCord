@@ -1,0 +1,72 @@
+[CmdletBinding()]
+param()
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = "Stop"
+Import-Module (Join-Path $PSScriptRoot "PinnedGitSourceEvidence.psm1") -Force
+
+$temp = Join-Path ([System.IO.Path]::GetTempPath()) ("meowCord-pinned-git-source-test-" + [guid]::NewGuid().ToString("N"))
+$repository = Join-Path $temp "repository"
+New-Item -ItemType Directory -Path $repository -Force | Out-Null
+
+try {
+    & git -C $repository init --quiet
+    if ($LASTEXITCODE -ne 0) { throw "Could not initialize the local Git source fixture." }
+    & git -C $repository config core.autocrlf false
+    if ($LASTEXITCODE -ne 0) { throw "Could not disable fixture line-ending conversion." }
+    & git -C $repository config user.name "meowCord pinned source fixture"
+    if ($LASTEXITCODE -ne 0) { throw "Could not configure fixture Git author." }
+    & git -C $repository config user.email "fixture@example.invalid"
+    if ($LASTEXITCODE -ne 0) { throw "Could not configure fixture Git email." }
+
+    $fixturePath = Join-Path $repository "framework-crates/example/Cargo.toml"
+    New-Item -ItemType Directory -Path (Split-Path -Parent $fixturePath) -Force | Out-Null
+    $fixtureText = @'
+[package]
+name = "fixture"
+version = "1.0.0"
+'@
+    [System.IO.File]::WriteAllText($fixturePath, $fixtureText, (New-Object System.Text.UTF8Encoding($false)))
+    & git -C $repository add -- framework-crates/example/Cargo.toml
+    if ($LASTEXITCODE -ne 0) { throw "Could not stage fixture source." }
+    & git -C $repository commit --quiet -m "fixture source"
+    if ($LASTEXITCODE -ne 0) { throw "Could not commit fixture source." }
+
+    $commit = (& git -C $repository rev-parse HEAD | Out-String).Trim().ToLowerInvariant()
+    if ($LASTEXITCODE -ne 0) { throw "Could not resolve fixture commit." }
+    $objectSpec = "{0}:{1}" -f $commit, "framework-crates/example/Cargo.toml"
+    $expectedBlob = (& git -C $repository rev-parse $objectSpec | Out-String).Trim().ToLowerInvariant()
+    if ($LASTEXITCODE -ne 0) { throw "Could not resolve expected fixture tree blob." }
+
+    $actualBlob = Get-PinnedGitBlobSha1 -Repository "fixture/example" -Commit $commit -Path "framework-crates/example/Cargo.toml" -GitRemoteUrl $repository
+    if ($actualBlob -cne $expectedBlob) { throw "Pinned Git fetch/tree lookup mismatch. Expected $expectedBlob, found $actualBlob." }
+
+    $rawUrl = Get-PinnedRawSourceUrl -Repository "madsmtm/objc2" -Commit "e282618be4c3a3b9542957e0c8540e9588472ce8" -Path "framework-crates/objc2-cloud-kit/Cargo.toml"
+    $expectedUrl = "https://raw.githubusercontent.com/madsmtm/objc2/e282618be4c3a3b9542957e0c8540e9588472ce8/framework-crates/objc2-cloud-kit/Cargo.toml"
+    if ($rawUrl -cne $expectedUrl) { throw "Immutable raw source URL fixture mismatch." }
+
+    $rejected = $false
+    try { [void](Get-PinnedGitBlobSha1 -Repository "fixture/example" -Commit $commit -Path "../outside" -GitRemoteUrl $repository) } catch { $rejected = $true }
+    if (-not $rejected) { throw "Pinned Git tree lookup accepted path traversal." }
+
+    $rejected = $false
+    try { [void](Get-PinnedRawSourceUrl -Repository "fixture/example" -Commit "main" -Path "Cargo.toml") } catch { $rejected = $true }
+    if (-not $rejected) { throw "Raw source URL accepted a mutable branch name." }
+
+    $rejected = $false
+    try { [void](Get-PinnedRawSourceUrl -Repository "not-a-repository" -Commit $commit -Path "Cargo.toml") } catch { $rejected = $true }
+    if (-not $rejected) { throw "Raw source URL accepted an invalid repository slug." }
+
+    $changedBytes = [System.Text.Encoding]::UTF8.GetBytes($fixtureText + "# changed" + [Environment]::NewLine)
+    $changedBlob = Get-GitBlobSha1FromBytes -Bytes $changedBytes
+    if ($changedBlob -ceq $expectedBlob) { throw "Canonical Git blob fixture failed to detect content mutation." }
+
+    Write-Host "[PASS] Shallow Git fetch and commit:path lookup match a local Git tree blob."
+    Write-Host "[PASS] Commit-pinned raw source URL encoding is exact."
+    Write-Host "[PASS] Path traversal, mutable refs and invalid repository slugs are rejected."
+    Write-Host "[PASS] Canonical Git blob SHA-1 detects source-content mutation."
+}
+finally {
+    Clear-PinnedGitSourceStores
+    if (Test-Path -LiteralPath $temp) { Remove-Item -LiteralPath $temp -Recurse -Force }
+}
