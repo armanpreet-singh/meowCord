@@ -549,7 +549,7 @@ Never report a build, test or merge as successful without verifying GitHub. Neve
 Inspect all P0.39 exact-head GitHub Actions on PR #55. Fix any PowerShell syntax, fixture, archive checksum, pinned source or workflow-validation failures. After the inventory job succeeds, download and independently verify every P0.39 archive/source manifest entry, lockfile crosswalk and Git blob identity. Keep the single P0.17 objc2 0.5.3 row OPEN. Keep PR #55 draft and do not merge without explicit authorization.
 
 
-## 21. P0.39 verified closure and P0.40 continuation checkpoint
+## 22. P0.40 verified closure and P0.41 continuation checkpoint
 
 ### P0.39 merged validation
 
@@ -559,22 +559,31 @@ Inspect all P0.39 exact-head GitHub Actions on PR #55. Fix any PowerShell syntax
 - Artifact [16167109524](https://github.com/armanpreet-singh/meowCord/actions/runs/48059880805/artifacts/16167109524), digest \`sha256:8cb74ebd4bf022bc56697237288985ec861fb8ae20c677b0f9d19b5316b09186\`, was downloaded and independently verified. All 8 archive and 4 source manifest entries matched file sizes and SHA-256 hashes; the 201,184-byte crate matched the Cargo.lock checksum; all 3 pinned source files matched Git blob SHA-1 identities.
 - All 839 package review queue records remain OPEN. The P0.17 \`slint-tokio / objc2 0.5.3\` row remains OPEN because the published archive contains no package license/notice candidate file. Source MIT text does not by itself fill the package-archive evidence gap.
 
-### P0.40 selected task and exact identity
+### P0.40 verified closure
 
-- Task: capture the exact published \`objc2-app-kit 0.2.2\` archive used by \`slint-tokio\`, then capture its archive-derived pinned source/license evidence.
-- Base: merged main head \`49f276099feacddd0854d41c7c66933797943821\`.
-- Feature branch: \`audit/p0-40-objc2-app-kit-0-2-2-evidence\`.
-- Draft PR: [#56](https://github.com/armanpreet-singh/meowCord/pull/56). It is intentionally draft and must remain unmerged until explicit owner authorization.
-- Lockfile scope: one \`slint-tokio\` row, \`objc2-app-kit 0.2.2\`, checksum \`e4e89ad9e3d7d297152b17d39ed92cd50ca8063a89a9fa569046d41568891eff\`, Cargo SPDX \`MIT\`, no recorded P0.17 native-build signal.
-- Immutable upstream identity: tag \`frameworks-0.2.2\`, commit \`e282618be4c3a3b9542957e0c8540e9588472ce8\`, repository \`madsmtm/objc2\`, package path \`framework-crates/objc2-app-kit\`.
-- The version-pinned package manifest directly declares MIT and the repository URL. The root workspace includes \`framework-crates/*\` and has no \`[workspace.package]\` license metadata. The pinned root license source is \`LICENSE.txt\`.
-- P0.40 scripts added: \`scripts/windows/Export-Objc2FrameworkCrateArchiveEvidence.ps1\`, \`Test-Objc2FrameworkCrateArchiveEvidence.ps1\`, \`Export-Objc2FrameworkUpstreamSourceEvidence.ps1\`, and \`Test-Objc2FrameworkUpstreamSourceEvidence.ps1\`. Workflow integration is in \`.github/workflows/dependency-license-inventory.yml\`.
-- Report: \`docs/P0-40_OBJC2_APP_KIT_0_2_2_CRATE_LICENSE_EVIDENCE.md\`. Related records updated: \`docs/P0-17_STANDARD_SPDX_SOURCE_REVIEW.md\`, \`docs/DEPENDENCY_LICENSE_AUDIT.md\`, \`ROADMAP.md\`, \`CHANGELOG.md\`, and this handoff.
-- No Cargo manifest or lockfile, dependency declaration, SPDX expression, build configuration or application source was changed.
-- Validation at this checkpoint: scripts, positive/negative fixtures, workflow syntax checks and exact archive/source verification steps are wired but have not yet run on PR #56. The current container does not provide PowerShell, so local PowerShell execution has not been performed. Do not report these checks as passed until GitHub Actions confirms them.
-- Performance measurements: none were taken or changed for this evidence-only audit task.
+- PR [#56](https://github.com/armanpreet-singh/meowCord/pull/56) merged to main as 5b5595ba5afcf11079c440476caf5e1de1c64a26.
+- Exact-head dependency inventory [48062622098] passed 88/88 steps; LiveKit Windows [48062621958] passed 30/30 steps, including MSVC Release linking.
+- Post-merge dependency inventory [48065537198] passed 88/88 steps on the merge commit.
+- Artifact [16168997826](https://github.com/armanpreet-singh/meowCord/actions/runs/48065537198/artifacts/16168997826), digest sha256:d1ed742cf30455ba04c489e5e4cc963d07f370a51c0327fc6d2994bcbe5d09b1, was downloaded and independently verified against GitHub's digest. The 337,435-byte objc2-app-kit 0.2.2 archive matched Cargo.lock; all 8 archive and 4 source manifest entries matched sizes/SHA-256 and all 3 pinned Git blob identities matched.
+- The P0.17/package-review row remains OPEN because the published crate has zero license/notice candidates. Pinned package MIT metadata and upstream root LICENSE.txt do not by themselves close the archive evidence gap. All 839 queue records remain OPEN.
+
+### P0.41 selected task and exact identity
+
+- Task: capture the exact published objc2-app-kit 0.3.2 archive and its archive-derived package/workspace/license evidence.
+- Base: merged main head 5b5595ba5afcf11079c440476caf5e1de1c64a26.
+- Feature branch: audit/p0-41-objc2-app-kit-0-3-2-evidence.
+- Lockfile scope: one slint-tokio row, checksum d49e936b501e5c5bf01fda3a9452ff86dc3ea98ad5f283e1455153142d97518c, Cargo SPDX Zlib OR Apache-2.0 OR MIT, no recorded P0.17 native-build signal.
+- Immutable upstream identity: tag frameworks-0.3.2, commit 7b1abfd750a2cacaea71d6a56ecfb83cb7de560b, repository madsmtm/objc2, path framework-crates/objc2-app-kit.
+- The package manifest inherits version, repository and license from [workspace.package]. The workspace's license-file = "LICENSE.md" default is not inherited by this package because its member manifest does not set license-file.workspace = true. The root LICENSE.md contains the Zlib/Apache-2.0/MIT alternatives and the Apple SDK/Xcode-derived-work caveat.
+- P0.41 scripts: Export-Objc2AppKit032CrateArchiveEvidence.ps1, Test-Objc2AppKit032CrateArchiveEvidence.ps1, Export-Objc2AppKit032WorkspaceSourceEvidence.ps1, and Test-Objc2AppKit032WorkspaceSourceEvidence.ps1. Workflow adds exact archive/source capture, positive/negative fixtures, and independent hash/size/Git blob validation.
+- Report: docs/P0-41_OBJC2_APP_KIT_0_3_2_LICENSE_EVIDENCE.md. Related project records include the P0.17 source review, roadmap, changelog, dependency audit and this handoff.
+- No Cargo manifest or lockfile, dependency declaration, SPDX expression, build setting or application source is modified.
+- Exact-head dependency inventory [48071713569](https://github.com/armanpreet-singh/meowCord/actions/runs/48071713569) passed 94/94 steps on `8e8650f6a0bf07038d2223502fee432df17defad`.
+- Artifact [16173546103](https://github.com/armanpreet-singh/meowCord/actions/runs/48071713569/artifacts/16173546103), digest `sha256:48f3a2f47a92bc6cc81e2fde58693d620407d7a9070634a68108ea4f59da351e`, downloaded and independently verified. All 8 archive manifest entries and 4 source manifest entries match sizes/SHA-256; all 3 source Git blob IDs match. The 531,744-byte crate matches Cargo.lock and contains 309 members, zero license/notice candidates. Queue record is P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN with CandidateEvidenceCount 0; all 839 queue entries remain OPEN.
+- LiveKit Windows validation [48071050639](https://github.com/armanpreet-singh/meowCord/actions/runs/48071050639) is still running on `5ba3e853de43d46f5109e98ec7d55312703c4519`; at the latest check it had passed 16/30 steps and was at Release link, with no failure reported. Since that run started, changes have been confined to license-evidence scripts/docs; no Rust source, Cargo manifest/lockfile or build settings changed.
+- PR [#57](https://github.com/armanpreet-singh/meowCord/pull/57) remains open as a draft and is not merged. Keep the package-review row OPEN; do not mark ready or merge without explicit owner authorization.
 - Existing Phase 0 blockers remain: physical Windows GUI acceptance; real microphone/speaker enumeration and two-client audible audio; lifecycle/resource-release tests; publish-denied-token acceptance; dependency and native-component license review. Phase 1 remains blocked by the documented Phase 0 exit criteria.
 
 ### Exact next action
 
-Inspect exact-head GitHub Actions for PR #56. Fix any archive identity/checksum, PowerShell syntax, fixture, pinned source path or artifact-manifest failures. After the inventory job succeeds, download and independently verify every P0.40 archive/source manifest entry, crosswalk, package manifest identity, Git blob SHA-1 and root MIT source. Keep the single P0.17 \`objc2-app-kit 0.2.2\` row OPEN. Keep PR #56 draft and do not merge without explicit owner authorization.
+Continue monitoring the existing LiveKit Windows validation [48071050639](https://github.com/armanpreet-singh/meowCord/actions/runs/48071050639) through its remaining link/build/artifact checks. The P0.41 dependency inventory and artifact checks have passed; keep PR #57 in draft and the package-review queue entry OPEN. Do not mark the PR ready or merge without explicit owner authorization.
