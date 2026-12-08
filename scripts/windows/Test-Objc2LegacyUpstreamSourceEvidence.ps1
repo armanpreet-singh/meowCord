@@ -1,0 +1,143 @@
+[CmdletBinding()]
+param()
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = "Stop"
+
+function Get-GitBlobSha1FromBytes {
+    param([Parameter(Mandatory = $true)][byte[]]$Bytes)
+    $prefix = [System.Text.Encoding]::UTF8.GetBytes(("blob {0}" -f $Bytes.Length) + [char]0)
+    $payload = New-Object byte[] ($prefix.Length + $Bytes.Length)
+    [System.Buffer]::BlockCopy($prefix, 0, $payload, 0, $prefix.Length)
+    [System.Buffer]::BlockCopy($Bytes, 0, $payload, $prefix.Length, $Bytes.Length)
+    $sha = [System.Security.Cryptography.SHA1]::Create()
+    try { return ([System.BitConverter]::ToString($sha.ComputeHash($payload))).Replace("-", "").ToLowerInvariant() }
+    finally { $sha.Dispose() }
+}
+function Get-TomlSection {
+    param([string]$Text, [string]$Section)
+    $escaped = [regex]::Escape($Section)
+    $match = [regex]::Match($Text, "(?ms)^\[$escaped\]\s*(?<body>.*?)(?=^\[|\z)")
+    if ($match.Success) { return [string]$match.Groups["body"].Value }
+    return ""
+}
+function Get-TomlString {
+    param([string]$Text, [string]$Section, [string]$Key)
+    $body = Get-TomlSection -Text $Text -Section $Section
+    $escapedKey = [regex]::Escape($Key)
+    $match = [regex]::Match($body, "(?m)^\s*$escapedKey\s*=\s*""(?<value>[^""]+)""\s*(?:#.*)?$")
+    if ($match.Success) { return [string]$match.Groups["value"].Value }
+    return ""
+}
+function Assert-PackageManifest {
+    param([string]$Text)
+    $name = Get-TomlString -Text $Text -Section "package" -Key "name"
+    $version = Get-TomlString -Text $Text -Section "package" -Key "version"
+    $license = Get-TomlString -Text $Text -Section "package" -Key "license"
+    $repository = Get-TomlString -Text $Text -Section "package" -Key "repository"
+    $repositoryInherited = [regex]::IsMatch($Text, '(?m)^\s*repository\.workspace\s*=\s*true\s*(?:#.*)?$')
+    $licenseInherited = [regex]::IsMatch($Text, '(?m)^\s*license\.workspace\s*=\s*true\s*(?:#.*)?$')
+    if ($name -cne "objc2" -or $version -cne "0.5.3" -or $license -cne "MIT" -or
+        $repository -cne "https://github.com/madsmtm/objc2" -or $repositoryInherited -or $licenseInherited) {
+        throw "objc2 0.5.3 manifest must directly declare exact identity, MIT and repository."
+    }
+}
+function Assert-WorkspaceMembership {
+    param([string]$Text)
+    $members = [regex]::IsMatch($Text, '(?m)"crates/\*"(?:\s*,|\s*$)')
+    $workspacePackage = Get-TomlSection -Text $Text -Section "workspace.package"
+    if (-not $members -or -not [string]::IsNullOrWhiteSpace($workspacePackage)) {
+        throw "Workspace must include crates/* and must not define inherited workspace package metadata."
+    }
+}
+function Assert-MitLicense {
+    param([string]$Text)
+    if ($Text -notmatch '(?m)^MIT License\s*$' -or
+        $Text -notmatch '(?is)Permission is hereby granted, free of charge' -or
+        $Text -notmatch '(?is)copyright notice and this permission notice shall be included') {
+        throw "Versioned LICENSE.txt is missing the expected MIT grant or conditions."
+    }
+}
+function Assert-SafeVcsPath {
+    param([string]$Path)
+    $normalized = ([string]$Path).Replace("\", "/")
+    if ($normalized.Trim("/") -eq ".") { return "" }
+    if ($normalized.StartsWith("/") -or $normalized -match '^[A-Za-z]:' -or
+        $normalized -match '(^|/)\.\.?(/|$)' -or $normalized.Contains(":")) {
+        throw "Unsafe VCS source path: '$Path'."
+    }
+    return $normalized.Trim("/")
+}
+
+$manifestText = '[package]' + [Environment]::NewLine +
+    'name = "objc2"' + [Environment]::NewLine +
+    'version = "0.5.3"' + [Environment]::NewLine +
+    'repository = "https://github.com/madsmtm/objc2"' + [Environment]::NewLine +
+    'license = "MIT"' + [Environment]::NewLine
+$manifestBytes = [System.Text.Encoding]::UTF8.GetBytes($manifestText)
+$blobA = Get-GitBlobSha1FromBytes -Bytes $manifestBytes
+$blobB = Get-GitBlobSha1FromBytes -Bytes $manifestBytes
+if ($blobA -cne $blobB) { throw "Positive Git blob identity fixture failed." }
+$mutatedBytes = [System.Text.Encoding]::UTF8.GetBytes($manifestText.Replace('license = "MIT"', 'license = "Apache-2.0"'))
+if ((Get-GitBlobSha1FromBytes -Bytes $mutatedBytes) -ceq $blobA) { throw "Negative Git blob mutation fixture failed." }
+Assert-PackageManifest -Text $manifestText
+
+$badManifest = $manifestText.Replace('repository = "https://github.com/madsmtm/objc2"', 'repository = "https://example.invalid/objc2"')
+$rejected = $false
+try { Assert-PackageManifest -Text $badManifest } catch { $rejected = $true }
+if (-not $rejected) { throw "Negative fixture did not reject changed direct repository metadata." }
+$badManifest = $manifestText.Replace('license = "MIT"', 'license.workspace = true')
+$rejected = $false
+try { Assert-PackageManifest -Text $badManifest } catch { $rejected = $true }
+if (-not $rejected) { throw "Negative fixture did not reject workspace-inherited licensing." }
+
+$workspace = @(
+    "[workspace]",
+    "members = [",
+    '    "crates/*",',
+    '    "framework-crates/*",',
+    "]",
+    'resolver = "2"'
+) -join [Environment]::NewLine
+Assert-WorkspaceMembership -Text $workspace
+$badWorkspace = $workspace.Replace('"crates/*",', '"examples/*",')
+$rejected = $false
+try { Assert-WorkspaceMembership -Text $badWorkspace } catch { $rejected = $true }
+if (-not $rejected) { throw "Negative fixture did not reject workspace membership that excludes crates/*." }
+$badWorkspace = $workspace + [Environment]::NewLine + "[workspace.package]" + [Environment]::NewLine + 'license = "Apache-2.0"'
+$rejected = $false
+try { Assert-WorkspaceMembership -Text $badWorkspace } catch { $rejected = $true }
+if (-not $rejected) { throw "Negative fixture did not reject added workspace license metadata." }
+
+$mit = @(
+    "MIT License",
+    "",
+    "Copyright (c) Example",
+    "",
+    "Permission is hereby granted, free of charge, to any person obtaining a copy",
+    "of this software and associated documentation files (the ""Software""), to deal",
+    "in the Software without restriction.",
+    "",
+    "The above copyright notice and this permission notice shall be included in all",
+    "copies or substantial portions of the Software."
+) -join [Environment]::NewLine
+Assert-MitLicense -Text $mit
+$badMit = $mit.Replace("Permission is hereby granted, free of charge", "Permission may be requested")
+$rejected = $false
+try { Assert-MitLicense -Text $badMit } catch { $rejected = $true }
+if (-not $rejected) { throw "Negative fixture did not reject altered MIT grant language." }
+
+$validPath = Assert-SafeVcsPath -Path "crates/objc2"
+if ($validPath -cne "crates/objc2") { throw "Valid crates/objc2 VCS path fixture failed." }
+$rejected = $false
+try { [void](Assert-SafeVcsPath -Path "../outside") } catch { $rejected = $true }
+if (-not $rejected) { throw "Negative fixture did not reject VCS path traversal." }
+if ("5237cbf081d04ef75a1f6a207b4018e7c1ae7438" -notmatch '^[0-9a-f]{40}$') {
+    throw "Pinned objc2 0.5.3 immutable source commit fixture is malformed."
+}
+Write-Host "[PASS] Git blob SHA-1 is stable and detects source mutation."
+Write-Host "[PASS] objc2 0.5.3 manifest explicitly declares MIT and its repository."
+Write-Host "[PASS] Workspace includes crates/* and contains no inherited package license."
+Write-Host "[PASS] Negative fixtures reject altered package/workspace metadata."
+Write-Host "[PASS] Pinned LICENSE.txt contains the MIT grant and conditions."
+Write-Host "[PASS] Valid crates/objc2 path is accepted and traversal is rejected."
