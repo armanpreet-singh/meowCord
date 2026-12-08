@@ -2,10 +2,10 @@
 
 **Last reviewed:** 2026-12-08  
 **Current phase:** Phase 0, Windows technical validation  
-**Current task:** P0.40, capture the exact `objc2-app-kit 0.2.2` crate archive and archive-derived source/license provenance
-**Last completed task:** P0.39 objc2 0.5.3 archive and source evidence; PR [#55](https://github.com/armanpreet-singh/meowCord/pull/55) merged to `main` as `49f276099feacddd0854d41c7c66933797943821`; its P0.17 record remains OPEN
-**Active PR:** [#56](https://github.com/armanpreet-singh/meowCord/pull/56), open as a draft against `main`. Keep it draft and unmerged pending explicit owner authorization. Exact-head dependency-inventory and Windows checks are pending.
-**Active branch:** `audit/p0-40-objc2-app-kit-0-2-2-evidence`
+**Current task:** Repair the P0.40 pinned-source collector's GitHub REST rate-limit failure; PR [#60](https://github.com/armanpreet-singh/meowCord/pull/60) is draft and under validation
+**Last completed task:** P0.43 objc2-foundation 0.2.2 archive and pinned source evidence; PR [#59](https://github.com/armanpreet-singh/meowCord/pull/59) merged to `main` as `842d771aee21ea15492be366395876cbafe1e377`; its P0.17 record remains OPEN
+**Active PR:** [#60](https://github.com/armanpreet-singh/meowCord/pull/60), draft against `main`; do not mark ready or merge without owner authorization. The post-merge inventory failure is confirmed; the fix branch's Actions results must be checked before validation is claimed.
+**Active branch:** `fix/p0-40-pinned-source-rate-limit`
 **P0.26 integration commit:** `b25d7e8c8855fa2849e62d4b73986fac98e9b57e`; PR #41 merged as `5b6db826d0edce82723e06613050d7b7869aafc7` by MergeGuard after exact-head CI succeeded.  
 **P0.26 exact-head CI:** Passed. Run [47775363601](https://github.com/armanpreet-singh/meowCord/actions/runs/47775363601) and post-merge main run [47778834412](https://github.com/armanpreet-singh/meowCord/actions/runs/47778834412) both passed all 29 steps. Artifact [16040432925](https://github.com/armanpreet-singh/meowCord/actions/runs/47775363601/artifacts/16040432925) has 93 textual include records across five pinned sources; all 38 manifest file sizes and SHA-256 hashes were independently verified.  
 **P0.25 base:** `aaa6d3c4fdd36b49ebe0f80b6e18be6ba2eb26e7`  
@@ -594,3 +594,28 @@ Inspect all P0.39 exact-head GitHub Actions on PR #55. Fix any PowerShell syntax
 ### Exact next action
 
 Continue checking LiveKit Windows validation [48092115521] to its terminal result. Keep PR #59 in draft pending owner direction, and preserve the P0.17 row as P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN with zero package archive candidates.
+## 24. 2026-12-08 repository recovery and P0.40 CI reliability repair
+
+### Verified repository state
+
+- Default branch: `main`.
+- Latest verified main commit at recovery: `842d771aee21ea15492be366395876cbafe1e377`, merge commit for PR #59, dated 2026-12-08 15:56:31 UTC.
+- PR [#59](https://github.com/armanpreet-singh/meowCord/pull/59) is CLOSED and MERGED. The older P0.43 paragraphs above are historical pre-merge notes; their draft/unmerged statements are superseded by this checkpoint.
+- PR #59 exact-head dependency inventory [48092115604](https://github.com/armanpreet-singh/meowCord/actions/runs/48092115604) passed 106/106 steps. LiveKit Windows run [48092115521](https://github.com/armanpreet-singh/meowCord/actions/runs/48092115521) has since completed successfully. Artifact [16183041277](https://github.com/armanpreet-singh/meowCord/actions/runs/48092115604/artifacts/16183041277) was independently verified; the target P0.17 row remains OPEN with zero package license/notice candidates.
+- First post-merge dependency inventory on main, run [48099727706](https://github.com/armanpreet-singh/meowCord/actions/runs/48099727706), FAILED at the existing P0.40 source capture step. Its archive collection and prior evidence stages succeeded; the failure was `API rate limit exceeded` from the unauthenticated GitHub Contents API call in `Export-Objc2FrameworkUpstreamSourceEvidence.ps1`. The P0.43 capture stages were skipped after that failure. A partial artifact [16185303839](https://github.com/armanpreet-singh/meowCord/actions/runs/48099727706/artifacts/16185303839) was uploaded but is not a successful inventory result.
+- No open issues and no unmerged PRs were present at recovery before PR #60 was opened. The GitHub connector does not expose an uncommitted local working tree; recovery is limited to committed remote state.
+
+### PR #60: rate-limit remediation
+
+- Branch: `fix/p0-40-pinned-source-rate-limit`.
+- PR [#60](https://github.com/armanpreet-singh/meowCord/pull/60) is intentionally DRAFT and must remain unmerged until the owner authorizes ready-for-review status.
+- The P0.40 source exporter now obtains the expected file blob ID from an isolated shallow Git fetch of the immutable upstream commit, resolves `<commit>:<path>` from the Git object tree, downloads the exact commit-pinned raw file, and compares the downloaded bytes' canonical Git blob SHA-1 with that tree object. The rate-limited Contents API request is removed.
+- The fixture now exercises Git-tree blob lookup against a locally created Git repository, checks canonical blob identity, rejects path traversal, and enforces the expected upstream repository and immutable commit in raw source URLs.
+- Current PR head when this checkpoint was written: `91cc7171329234b9372a4e7339441465a26a93d9`. Subsequent code commits on this branch must be reflected by the current GitHub head before reporting final validation.
+- CI status for PR #60: not yet established at this handoff update. Do not claim PowerShell syntax, fixture, dependency inventory, or artifact verification has passed until the exact current PR head's Actions results are inspected.
+- No Cargo manifest/lockfile, dependency metadata, SPDX expression, application source, or build configuration changed.
+- Performance measurements: none. This is a CI reliability-only change.
+
+### Exact next action
+
+Inspect the workflow runs for the latest PR #60 head. Fix any PowerShell syntax, Git transport, Git tree lookup, raw-source download, checksum, or fixture failure. Once exact-head CI passes, inspect the uploaded artifact and verify all three pinned P0.40 source file identities and the full P0.43 evidence stage. Keep PR #60 draft; do not merge without owner authorization.
