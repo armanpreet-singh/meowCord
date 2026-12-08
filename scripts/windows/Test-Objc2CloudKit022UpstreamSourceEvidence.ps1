@@ -1,4 +1,13 @@
 [CmdletBinding()]
+$expectedArchiveChecksum = "74dd3b56391c7a0596a295029734d3c1c5e7e510a4cb30245f8221ccea96b009"
+$exporterPath = Join-Path $PSScriptRoot "Export-Objc2CloudKit022UpstreamSourceEvidence.ps1"
+$exporterText = Get-Content -LiteralPath $exporterPath -Raw
+$expectedChecksumLiteral = '$expectedChecksum = "' + $expectedArchiveChecksum + '"'
+if (-not $exporterText.Contains($expectedChecksumLiteral)) {
+    throw "Source exporter checksum must match the immutable Slint Cargo.lock archive SHA-256."
+}
+
+
 param()
 
 Set-StrictMode -Version Latest
