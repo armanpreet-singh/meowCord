@@ -5,6 +5,7 @@ param(
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
+Import-Module (Join-Path $PSScriptRoot "PinnedGitSourceEvidence.psm1") -Force
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 if ([string]::IsNullOrWhiteSpace($ArchiveEvidenceDirectory)) {
     $ArchiveEvidenceDirectory = Join-Path $RepoRoot "artifacts\objc2-foundation-0.3.2-crate-archive-evidence"
@@ -73,36 +74,8 @@ function Get-SourceFile {
     if ($Commit -notmatch '^[0-9a-f]{40}$') { throw "Source commit is not an immutable 40-character SHA: '$Commit'." }
     $Path = Assert-SafeSourcePath -Path $Path
     if ([string]::IsNullOrWhiteSpace($Path)) { throw "Cannot fetch an empty upstream source path." }
-    $encodedPath = (($Path -split "/") | ForEach-Object { [uri]::EscapeDataString($_) }) -join "/"
-    $apiUrl = "https://api.github.com/repos/$Repository/contents/$($encodedPath)?ref=$($Commit)"
-    $headers = @{
-        "User-Agent" = "meowCord-dependency-license-audit"
-        "Accept" = "application/vnd.github+json"
-    }
-    $api = Invoke-RestMethod -Uri $apiUrl -Headers $headers -Method Get
-    $expectedBlob = [string]$api.sha
-    if ($expectedBlob -notmatch '^[0-9a-fA-F]{40}$') {
-        throw "GitHub Contents API returned no valid blob SHA for $Repository/$Path at commit $Commit."
-    }
-    $rawUrl = "https://raw.githubusercontent.com/$Repository/$Commit/$encodedPath"
-    New-Item -ItemType Directory -Path (Split-Path -Parent $Destination) -Force | Out-Null
-    Invoke-WebRequest -Uri $rawUrl -Headers @{ "User-Agent" = "meowCord-dependency-license-audit" } -OutFile $Destination -Method Get
-    $actualBlob = Get-GitBlobSha1 -Path $Destination
-    if ($actualBlob -cne $expectedBlob.ToLowerInvariant()) {
-        throw "Pinned Git blob mismatch for $Repository/$Path at commit $Commit. Expected $expectedBlob, found $actualBlob."
-    }
-    return [pscustomobject]@{
-        Repository = $Repository
-        Commit = $Commit
-        SourcePath = $Path
-        RawUrl = $rawUrl
-        ExpectedGitBlobSha1 = $expectedBlob.ToLowerInvariant()
-        ActualGitBlobSha1 = $actualBlob
-        SizeBytes = [int64](Get-Item -LiteralPath $Destination).Length
-        Sha256 = Get-Sha256 -Path $Destination
-    }
+    return Get-PinnedGitSourceFile -Repository $Repository -Commit $Commit -Path $Path -Destination $Destination
 }
-
 $archiveCsv = Join-Path $ArchiveEvidenceDirectory "objc2-foundation-0.3.2-crate-archives.csv"
 if (-not (Test-Path -LiteralPath $archiveCsv -PathType Leaf)) {
     throw "objc2-foundation 0.3.2 archive evidence CSV not found: $archiveCsv"
@@ -294,3 +267,5 @@ Write-Host "[PASS] Verified the root workspace trio-license default and separate
 Write-Host "[PASS] Captured LICENSE.md's current MIT Foundation classification and Apple SDK/Xcode caveat."
 Write-Host "[PASS] Verified all three source files against Git blob SHA-1, byte size and SHA-256."
 Write-Host "[PASS] Both P0.17 objc2-foundation 0.3.2 records remain OPEN."
+
+Clear-PinnedGitSourceStores
