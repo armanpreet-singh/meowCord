@@ -202,7 +202,6 @@ $records.Add([pscustomobject]@{
     SourcePath = "Cargo.toml"
     SourceUrl = $workspaceResult.RawUrl
     EvidenceType = "WORKSPACE_LICENSE_SCOPE"
-    ExpectedLicenseExpression = $expectedLicense
     ExpectedLicenseExpression = $expectedWorkspaceLicense
     DeclaredLicenseExpression = $workspaceLicense
     RepositoryDeclaration = $workspaceRepository
