@@ -287,3 +287,13 @@ The exact source identity is repository `madsmtm/objc2`, tag `frameworks-0.2.2`,
 Four package-specific archive/source exporters and fixtures plus six inventory capture/verification stages have been added on branch `audit/p0-44-objc2-cloud-kit-0-2-2-evidence`, based on main `1e0dc085aa66c73e11ddaacf64f1b2b5402767af`. Exact-head Windows CI and artifact inspection are pending. Do not infer archive candidate count, close the row, or approve redistribution until exact archive and source artifact evidence has been independently verified.
 
 The queue-state invariant remains unchanged: all 92 Appendix A records are OPEN, and the 839-record generated package review queue remains OPEN in full.
+
+## P0.45 selected package and capture checkpoint
+
+P0.45 selects the next Appendix A row after objc2-cloud-kit: the single `slint-tokio / objc2-contacts 0.2.2` record. Its Cargo.lock SHA-256 is `a5ff520e9c33812fd374d8deecef01d4a840e7b41862d849513de77e44aa4889`, Cargo SPDX is `MIT`, and no P0.17 native-build signal is recorded.
+
+The pinned source identity is repository `madsmtm/objc2`, tag `frameworks-0.2.2`, immutable commit `e282618be4c3a3b9542957e0c8540e9588472ce8`, path `framework-crates/objc2-contacts`. The package manifest at that commit declares package name/version, repository and MIT directly. The root workspace includes `framework-crates/*` and has no `[workspace.package]` license inheritance section; the pinned root `LICENSE.txt` contains MIT text. These source facts do not establish which license/notice files are present in the published archive.
+
+P0.45 archive/source capture and verification is implemented on `audit/p0-45-objc2-contacts-0-2-2-evidence`. Exact archive checksum, embedded Cargo VCS provenance, actual package candidate count, and captured source blob identities remain pending the exact-head Windows workflow and artifact verification.
+
+The queue-state invariant remains unchanged: all 92 Appendix A records are OPEN, and the 839-record generated package review queue remains OPEN in full. The P0.45 target row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN until exact archive/source evidence and applicable notice scope are reviewed.
