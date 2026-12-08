@@ -47,7 +47,7 @@ function Assert-WorkspaceMembership {
     $members = [regex]::IsMatch($Text, '(?m)"framework-crates/\*"(?:\s*,|\s*$)')
     $workspacePackage = Get-TomlSection -Text $Text -Section "workspace.package"
     if (-not $members -or -not [string]::IsNullOrWhiteSpace($workspacePackage)) {
-        throw "Workspace must include crates/* and must not define inherited workspace package metadata."
+        throw "Workspace must include framework-crates/* and must not define inherited workspace package metadata."
     }
 }
 function Assert-MitLicense {
@@ -100,10 +100,10 @@ $workspace = @(
     'resolver = "2"'
 ) -join [Environment]::NewLine
 Assert-WorkspaceMembership -Text $workspace
-$badWorkspace = $workspace.Replace('"crates/*",', '"examples/*",')
+$badWorkspace = $workspace.Replace('"framework-crates/*",', '"examples/*",')
 $rejected = $false
 try { Assert-WorkspaceMembership -Text $badWorkspace } catch { $rejected = $true }
-if (-not $rejected) { throw "Negative fixture did not reject workspace membership that excludes crates/*." }
+if (-not $rejected) { throw "Negative fixture did not reject workspace membership that excludes framework-crates/*." }
 $badWorkspace = $workspace + [Environment]::NewLine + "[workspace.package]" + [Environment]::NewLine + 'license = "Apache-2.0"'
 $rejected = $false
 try { Assert-WorkspaceMembership -Text $badWorkspace } catch { $rejected = $true }
