@@ -31,10 +31,9 @@ $tarCommand = Get-Command tar.exe -ErrorAction SilentlyContinue
 if ($null -eq $tarCommand) { throw "tar.exe is required to inspect Cargo .crate archives on this Windows runner." }
 
 $expectedLicense = "Zlib OR Apache-2.0 OR MIT"
-$expectedLicenseFile = "LICENSE.md"
 $expectedRepository = "madsmtm/objc2"
 $expectedPackages = @(
-    [pscustomobject]@{ Name="objc2-app-kit"; Version="0.3.2"; Projects=@("slint-tokio"); License=$expectedLicense; LicenseFile=$expectedLicenseFile; Repository=$expectedRepository; NativeBuildSignal="NO_P0_17_SIGNAL_RECORDED" }
+    [pscustomobject]@{ Name="objc2-app-kit"; Version="0.3.2"; Projects=@("slint-tokio"); License=$expectedLicense; Repository=$expectedRepository; NativeBuildSignal="NO_P0_17_SIGNAL_RECORDED" }
 )
 
 function Get-Sha256 {
@@ -230,9 +229,7 @@ try {
         }
         Copy-EvidenceFile -SourcePath $vcsPath -DestinationDirectory (Join-Path $packageOutput "vcs-provenance") -RelativePath "cargo-vcs-info.json" -PackageName $expected.Name -PackageVersion $expected.Version -PackageId $packageId -EvidenceType "PACKAGE_VCS_PROVENANCE" -Records $evidenceRows
 
-        $expectedLicenseFilePath = Join-Path $packageDirectory $expected.LicenseFile
-        if (-not (Test-Path -LiteralPath $expectedLicenseFilePath -PathType Leaf)) { throw "Published archive is missing its declared license-file: $($expected.LicenseFile)." }
-        $candidateFiles = @(Get-ChildItem -LiteralPath $packageDirectory -File -Recurse | Where-Object {
+                $candidateFiles = @(Get-ChildItem -LiteralPath $packageDirectory -File -Recurse | Where-Object {
             $_.Name -match '^(?i:LICENSE|LICENCE|COPYING|COPYRIGHT|NOTICE|PATENTS|UNLICENSE|AUTHORS?)(?:[._-].*)?(?:\.txt)?$'
         } | Sort-Object FullName)
         $candidatePaths = New-Object System.Collections.Generic.List[string]
@@ -284,7 +281,7 @@ $crosswalkRows | Export-Csv -LiteralPath (Join-Path $OutputDirectory "objc2-app-
 $evidenceRows | Export-Csv -LiteralPath (Join-Path $OutputDirectory "objc2-app-kit-0.3.2-crate-evidence-files.csv") -NoTypeInformation -Encoding UTF8
 
 $summary = @(
-    "# P0.40 objc2-app-kit 0.3.2 Crate Archive Evidence",
+    "# P0.41 objc2-app-kit 0.3.2 Crate Archive Evidence",
     "",
     "- Unique published crate archives: $($archiveRows.Count)",
     "- Project/lockfile records reconciled: $($crosswalkRows.Count)",

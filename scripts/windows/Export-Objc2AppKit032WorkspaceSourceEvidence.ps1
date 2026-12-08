@@ -137,7 +137,144 @@ $packageLicense = Get-TomlString -Text $packageText -Section "package" -Key "lic
 $packageRepository = Get-TomlString -Text $packageText -Section "package" -Key "repository"
 $versionInherited = [regex]::IsMatch($packageText, '(?m)^\s*version\.workspace\s*=\s*true\s*(?:#.*)?$')
 $repositoryInherited = [regex]::IsMatch($packageText, '(?m)^\s*repository\.workspace\s*=\s*true\s*(?:#.*)?$')
-$licenseInherited = [regex]::IsMatch($packageText, '(?m)^\s*license\.workspace\s*=\s*true\s*(?:#.*)?$')
+$licenseInherited = [regex]::IsMatch($packageText, '(?m)^\s*license\.workspace\s*=\s*true\s*(?:#.*)?
+if ($packageName -cne "objc2-app-kit" -or -not $versionInherited -or -not $repositoryInherited -or -not $licenseInherited -or
+    -not [string]::IsNullOrWhiteSpace($packageVersion) -or -not [string]::IsNullOrWhiteSpace($packageLicense) -or
+    -not [string]::IsNullOrWhiteSpace($packageRepository) -or $licenseFileInherited -or
+    -not [string]::IsNullOrWhiteSpace($packageLicenseFile)) {
+    throw "Pinned objc2-app-kit 0.3.2 manifest must inherit version, repository and license from its workspace."
+}
+$records.Add([pscustomobject]@{
+    Projects = [string]$archive.Projects
+    Package = "objc2-app-kit"
+    Version = $expectedVersion
+    SourceRepository = $expectedRepository
+    SourceCommit = $vcsCommit
+    SourcePath = "framework-crates/objc2-app-kit/Cargo.toml"
+    SourceUrl = $packageResult.RawUrl
+    EvidenceType = "PACKAGE_MANIFEST"
+    ExpectedLicenseExpression = $expectedLicense
+    DeclaredLicenseExpression = "version.workspace = true; repository.workspace = true; license.workspace = true"
+    RepositoryDeclaration = $packageRepository
+    LicenseEvidenceKind = "PACKAGE_WORKSPACE_VERSION_REPOSITORY_LICENSE_INHERITANCE"
+    ExpectedGitBlobSha1 = $packageResult.ExpectedGitBlobSha1
+    ActualGitBlobSha1 = $packageResult.ActualGitBlobSha1
+    SizeBytes = $packageResult.SizeBytes
+    Sha256 = $packageResult.Sha256
+    RelativePath = "objc2-app-kit-0.3.2-source-evidence/$safeGroup/package-source/objc2-app-kit-0.3.2/Cargo.toml"
+})
+
+$workspaceManifestPath = Join-Path (Join-Path $sourceRoot $safeGroup) "workspace-source/Cargo.toml"
+$workspaceResult = Get-SourceFile -Repository $expectedRepository -Commit $vcsCommit -Path "Cargo.toml" -Destination $workspaceManifestPath
+$workspaceText = Get-Content -LiteralPath $workspaceManifestPath -Raw
+$workspaceMembers = [regex]::IsMatch($workspaceText, '(?m)"framework-crates/\*"(?:\s*,|\s*$)')
+$workspacePackageSection = Get-TomlSection -Text $workspaceText -Section "workspace.package"
+$workspaceVersion = Get-TomlString -Text $workspaceText -Section "workspace.package" -Key "version"
+$workspaceRepository = Get-TomlString -Text $workspaceText -Section "workspace.package" -Key "repository"
+$workspaceLicense = Get-TomlString -Text $workspaceText -Section "workspace.package" -Key "license"
+$workspaceLicenseFile = Get-TomlString -Text $workspaceText -Section "workspace.package" -Key "license-file"
+if (-not $workspaceMembers -or [string]::IsNullOrWhiteSpace($workspacePackageSection) -or
+    $workspaceVersion -cne $expectedVersion -or $workspaceRepository -cne "https://github.com/madsmtm/objc2" -or
+    $workspaceLicense -cne $expectedLicense -or $workspaceLicenseFile -cne $expectedLicenseFile) {
+    throw "Pinned objc2-app-kit 0.3.2 workspace must include framework-crates/* and declare the exact version/repository/license/license-file defaults."
+}
+$records.Add([pscustomobject]@{
+    Projects = [string]$archive.Projects
+    Package = "objc2-app-kit"
+    Version = $expectedVersion
+    SourceRepository = $expectedRepository
+    SourceCommit = $vcsCommit
+    SourcePath = "Cargo.toml"
+    SourceUrl = $workspaceResult.RawUrl
+    EvidenceType = "WORKSPACE_LICENSE_SCOPE"
+    ExpectedLicenseExpression = $expectedLicense
+    DeclaredLicenseExpression = $workspaceLicense
+    WorkspaceLicenseFileDefault = $workspaceLicenseFile
+    WorkspaceLicenseFileInheritedByPackage = "False"
+    RepositoryDeclaration = ""
+    LicenseEvidenceKind = "WORKSPACE_DEFAULT_TRIO_LICENSE_AND_LICENSE_FILE_INHERITED_BY_PACKAGE"
+    ExpectedGitBlobSha1 = $workspaceResult.ExpectedGitBlobSha1
+    ActualGitBlobSha1 = $workspaceResult.ActualGitBlobSha1
+    SizeBytes = $workspaceResult.SizeBytes
+    Sha256 = $workspaceResult.Sha256
+    RelativePath = "objc2-app-kit-0.3.2-source-evidence/$safeGroup/workspace-source/Cargo.toml"
+})
+
+$licenseDestination = Join-Path (Join-Path $sourceRoot $safeGroup) "license-scope/LICENSE.md"
+$licenseResult = Get-SourceFile -Repository $expectedRepository -Commit $vcsCommit -Path "LICENSE.md" -Destination $licenseDestination
+$licenseText = Get-Content -LiteralPath $licenseDestination -Raw
+if ($licenseText -notmatch '(?is)All other crates are trio-licensed under the \[Zlib\], \[Apache-2\.0\] or \[MIT\]' -or
+    $licenseText -notmatch '(?is)unclear whether distributing derived works') {
+    throw "Pinned objc2-app-kit 0.3.2 LICENSE.md does not preserve the trio-license scope and Apple SDK/Xcode caveat."
+}
+$records.Add([pscustomobject]@{
+    Projects = [string]$archive.Projects
+    Package = "objc2-app-kit"
+    Version = $expectedVersion
+    SourceRepository = $expectedRepository
+    SourceCommit = $vcsCommit
+    SourcePath = "LICENSE.md"
+    SourceUrl = $licenseResult.RawUrl
+    EvidenceType = "LICENSE_SCOPE_SOURCE"
+    ExpectedLicenseExpression = $expectedLicense
+    DeclaredLicenseExpression = "Workspace default: Zlib OR Apache-2.0 OR MIT; license-file: LICENSE.md"
+    RepositoryDeclaration = ""
+    LicenseEvidenceKind = "VERSIONED_WORKSPACE_TRIO_LICENSE_SCOPE_AND_XCODE_CAVEAT"
+    ExpectedGitBlobSha1 = $licenseResult.ExpectedGitBlobSha1
+    ActualGitBlobSha1 = $licenseResult.ActualGitBlobSha1
+    SizeBytes = $licenseResult.SizeBytes
+    Sha256 = $licenseResult.Sha256
+    RelativePath = "objc2-app-kit-0.3.2-source-evidence/$safeGroup/license-scope/LICENSE.md"
+})
+
+if ($records.Count -ne 3 -or
+    @($records | Where-Object EvidenceType -eq "PACKAGE_MANIFEST").Count -ne 1 -or
+    @($records | Where-Object EvidenceType -eq "WORKSPACE_MEMBERSHIP").Count -ne 1 -or
+    @($records | Where-Object EvidenceType -eq "LICENSE_SCOPE_SOURCE").Count -ne 1) {
+    throw "Expected one package manifest, one workspace membership manifest and one license scope source."
+}
+New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
+$recordsPath = Join-Path $OutputDirectory "objc2-app-kit-0.3.2-upstream-source-evidence.csv"
+$manifestPath = Join-Path $OutputDirectory "objc2-app-kit-0.3.2-upstream-source-sha256.csv"
+$summaryPath = Join-Path $OutputDirectory "objc2-app-kit-0.3.2-upstream-source-summary.md"
+$records | Export-Csv -LiteralPath $recordsPath -NoTypeInformation -Encoding UTF8
+$manifestRows = New-Object System.Collections.Generic.List[object]
+foreach ($file in @(Get-ChildItem -LiteralPath $OutputDirectory -File -Recurse | Where-Object { $_.FullName -ne $manifestPath } | Sort-Object FullName)) {
+    $relative = $file.FullName.Substring($OutputDirectory.Length).TrimStart([char[]]@([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)).Replace("\", "/")
+    $manifestRows.Add([pscustomobject]@{
+        RelativePath = $relative
+        SizeBytes = [int64]$file.Length
+        Sha256 = Get-Sha256 -Path $file.FullName
+    })
+}
+$manifestRows | Export-Csv -LiteralPath $manifestPath -NoTypeInformation -Encoding UTF8
+$verifiedBlobCount = @($records | Where-Object { $_.ExpectedGitBlobSha1 -eq $_.ActualGitBlobSha1 }).Count
+if ($verifiedBlobCount -ne 3) { throw "One or more objc2-app-kit 0.3.2 source files failed Git blob identity verification." }
+$summary = @(
+    "# P0.41 objc2-app-kit 0.3.2 Pinned Source Evidence",
+    "",
+    "- Package manifests: 1",
+    "- Workspace membership manifests: 1",
+    "- License scope sources: 1",
+    "- Archive-derived immutable commit: $vcsCommit",
+    "- Source path in repository: $vcsPath",
+    "- Package license declaration: workspace-inherited Zlib OR Apache-2.0 OR MIT",
+    "- Package repository declaration: $packageRepository (explicit in the package manifest)",
+    "- Package inherits version 0.3.2, repository and Zlib OR Apache-2.0 OR MIT. Workspace license-file default is LICENSE.md, but the member does not request license-file inheritance.",
+    "- Verified Git blob SHA-1 identities: $verifiedBlobCount",
+    "- SHA-256/size manifest entries: $($manifestRows.Count)",
+    "",
+    "The version-pinned LICENSE.md records the trio-license alternatives and the Apple SDK/Xcode caveat. This source capture does not establish the full scope of generated/native materials or approve redistribution. The P0.17 slint-tokio objc2-app-kit 0.3.2 record remains OPEN."
+)
+Set-Content -LiteralPath $summaryPath -Value $summary -Encoding UTF8
+Write-Host "[PASS] Captured objc2-app-kit 0.3.2 package manifest at the archive-derived immutable commit."
+Write-Host "[PASS] Verified package version, repository and trio SPDX expression are inherited from the pinned workspace."
+Write-Host "[PASS] Verified workspace membership and version/repository/license/license-file defaults; confirmed the package does not inherit license-file."
+Write-Host "[PASS] Captured version-pinned LICENSE.md with the trio-license scope and Apple SDK/Xcode caveat."
+Write-Host "[PASS] Verified all three source files against Git blob SHA-1, byte size and SHA-256."
+Write-Host "[PASS] The P0.17 slint-tokio objc2-app-kit 0.3.2 record remains OPEN."
+)
+$licenseFileInherited = [regex]::IsMatch($packageText, '(?m)^\s*license-file\.workspace\s*=\s*true\s*(?:#.*)?
 if ($packageName -cne "objc2-app-kit" -or -not $versionInherited -or -not $repositoryInherited -or -not $licenseInherited -or
     -not [string]::IsNullOrWhiteSpace($packageVersion) -or -not [string]::IsNullOrWhiteSpace($packageLicense) -or
     -not [string]::IsNullOrWhiteSpace($packageRepository)) {
@@ -249,7 +386,142 @@ $manifestRows | Export-Csv -LiteralPath $manifestPath -NoTypeInformation -Encodi
 $verifiedBlobCount = @($records | Where-Object { $_.ExpectedGitBlobSha1 -eq $_.ActualGitBlobSha1 }).Count
 if ($verifiedBlobCount -ne 3) { throw "One or more objc2-app-kit 0.3.2 source files failed Git blob identity verification." }
 $summary = @(
-    "# P0.40 objc2-app-kit 0.3.2 Pinned Source Evidence",
+    "# P0.41 objc2-app-kit 0.3.2 Pinned Source Evidence",
+    "",
+    "- Package manifests: 1",
+    "- Workspace membership manifests: 1",
+    "- License scope sources: 1",
+    "- Archive-derived immutable commit: $vcsCommit",
+    "- Source path in repository: $vcsPath",
+    "- Package license declaration: workspace-inherited Zlib OR Apache-2.0 OR MIT",
+    "- Package repository declaration: $packageRepository (explicit in the package manifest)",
+    "- Workspace package inheritance: version 0.3.2, repository, Zlib OR Apache-2.0 OR MIT and LICENSE.md",
+    "- Verified Git blob SHA-1 identities: $verifiedBlobCount",
+    "- SHA-256/size manifest entries: $($manifestRows.Count)",
+    "",
+    "The version-pinned LICENSE.md records the trio-license alternatives and the Apple SDK/Xcode caveat. This source capture does not establish the full scope of generated/native materials or approve redistribution. The P0.17 slint-tokio objc2-app-kit 0.3.2 record remains OPEN."
+)
+Set-Content -LiteralPath $summaryPath -Value $summary -Encoding UTF8
+Write-Host "[PASS] Captured objc2-app-kit 0.3.2 package manifest at the archive-derived immutable commit."
+Write-Host "[PASS] Verified package version, repository and trio SPDX expression are inherited from the pinned workspace."
+Write-Host "[PASS] Verified workspace membership and exact version/repository/license/license-file defaults."
+Write-Host "[PASS] Captured version-pinned LICENSE.md with MIT grant and conditions."
+Write-Host "[PASS] Verified all three source files against Git blob SHA-1, byte size and SHA-256."
+Write-Host "[PASS] The P0.17 slint-tokio objc2-app-kit 0.3.2 record remains OPEN."
+)
+$packageLicenseFile = Get-TomlString -Text $packageText -Section "package" -Key "license-file"
+if ($packageName -cne "objc2-app-kit" -or -not $versionInherited -or -not $repositoryInherited -or -not $licenseInherited -or
+    -not [string]::IsNullOrWhiteSpace($packageVersion) -or -not [string]::IsNullOrWhiteSpace($packageLicense) -or
+    -not [string]::IsNullOrWhiteSpace($packageRepository)) {
+    throw "Pinned objc2-app-kit 0.3.2 manifest must inherit version, repository and license from its workspace."
+}
+$records.Add([pscustomobject]@{
+    Projects = [string]$archive.Projects
+    Package = "objc2-app-kit"
+    Version = $expectedVersion
+    SourceRepository = $expectedRepository
+    SourceCommit = $vcsCommit
+    SourcePath = "framework-crates/objc2-app-kit/Cargo.toml"
+    SourceUrl = $packageResult.RawUrl
+    EvidenceType = "PACKAGE_MANIFEST"
+    ExpectedLicenseExpression = $expectedLicense
+    DeclaredLicenseExpression = "version.workspace = true; repository.workspace = true; license.workspace = true"
+    RepositoryDeclaration = $packageRepository
+    LicenseEvidenceKind = "PACKAGE_WORKSPACE_VERSION_REPOSITORY_LICENSE_INHERITANCE"
+    ExpectedGitBlobSha1 = $packageResult.ExpectedGitBlobSha1
+    ActualGitBlobSha1 = $packageResult.ActualGitBlobSha1
+    SizeBytes = $packageResult.SizeBytes
+    Sha256 = $packageResult.Sha256
+    RelativePath = "objc2-app-kit-0.3.2-source-evidence/$safeGroup/package-source/objc2-app-kit-0.3.2/Cargo.toml"
+})
+
+$workspaceManifestPath = Join-Path (Join-Path $sourceRoot $safeGroup) "workspace-source/Cargo.toml"
+$workspaceResult = Get-SourceFile -Repository $expectedRepository -Commit $vcsCommit -Path "Cargo.toml" -Destination $workspaceManifestPath
+$workspaceText = Get-Content -LiteralPath $workspaceManifestPath -Raw
+$workspaceMembers = [regex]::IsMatch($workspaceText, '(?m)"framework-crates/\*"(?:\s*,|\s*$)')
+$workspacePackageSection = Get-TomlSection -Text $workspaceText -Section "workspace.package"
+$workspaceVersion = Get-TomlString -Text $workspaceText -Section "workspace.package" -Key "version"
+$workspaceRepository = Get-TomlString -Text $workspaceText -Section "workspace.package" -Key "repository"
+$workspaceLicense = Get-TomlString -Text $workspaceText -Section "workspace.package" -Key "license"
+$workspaceLicenseFile = Get-TomlString -Text $workspaceText -Section "workspace.package" -Key "license-file"
+if (-not $workspaceMembers -or [string]::IsNullOrWhiteSpace($workspacePackageSection) -or
+    $workspaceVersion -cne $expectedVersion -or $workspaceRepository -cne "https://github.com/madsmtm/objc2" -or
+    $workspaceLicense -cne $expectedLicense -or $workspaceLicenseFile -cne $expectedLicenseFile) {
+    throw "Pinned objc2-app-kit 0.3.2 workspace must include framework-crates/* and declare the exact version/repository/license/license-file defaults."
+}
+$records.Add([pscustomobject]@{
+    Projects = [string]$archive.Projects
+    Package = "objc2-app-kit"
+    Version = $expectedVersion
+    SourceRepository = $expectedRepository
+    SourceCommit = $vcsCommit
+    SourcePath = "Cargo.toml"
+    SourceUrl = $workspaceResult.RawUrl
+    EvidenceType = "WORKSPACE_MEMBERSHIP"
+    ExpectedLicenseExpression = $expectedLicense
+    DeclaredLicenseExpression = $workspaceLicense
+    WorkspaceLicenseFile = $workspaceLicenseFile
+    RepositoryDeclaration = ""
+    LicenseEvidenceKind = "WORKSPACE_DEFAULT_TRIO_LICENSE_AND_LICENSE_FILE_INHERITED_BY_PACKAGE"
+    ExpectedGitBlobSha1 = $workspaceResult.ExpectedGitBlobSha1
+    ActualGitBlobSha1 = $workspaceResult.ActualGitBlobSha1
+    SizeBytes = $workspaceResult.SizeBytes
+    Sha256 = $workspaceResult.Sha256
+    RelativePath = "objc2-app-kit-0.3.2-source-evidence/$safeGroup/workspace-source/Cargo.toml"
+})
+
+$licenseDestination = Join-Path (Join-Path $sourceRoot $safeGroup) "license-scope/LICENSE.md"
+$licenseResult = Get-SourceFile -Repository $expectedRepository -Commit $vcsCommit -Path "LICENSE.md" -Destination $licenseDestination
+$licenseText = Get-Content -LiteralPath $licenseDestination -Raw
+if ($licenseText -notmatch '(?is)All other crates are trio-licensed under the \[Zlib\], \[Apache-2\.0\] or \[MIT\]' -or
+    $licenseText -notmatch '(?is)unclear whether distributing derived works') {
+    throw "Pinned objc2-app-kit 0.3.2 LICENSE.md does not preserve the trio-license scope and Apple SDK/Xcode caveat."
+}
+$records.Add([pscustomobject]@{
+    Projects = [string]$archive.Projects
+    Package = "objc2-app-kit"
+    Version = $expectedVersion
+    SourceRepository = $expectedRepository
+    SourceCommit = $vcsCommit
+    SourcePath = "LICENSE.md"
+    SourceUrl = $licenseResult.RawUrl
+    EvidenceType = "LICENSE_SCOPE_SOURCE"
+    ExpectedLicenseExpression = $expectedLicense
+    DeclaredLicenseExpression = "Workspace default: Zlib OR Apache-2.0 OR MIT; license-file: LICENSE.md"
+    RepositoryDeclaration = ""
+    LicenseEvidenceKind = "VERSIONED_WORKSPACE_TRIO_LICENSE_SCOPE_AND_XCODE_CAVEAT"
+    ExpectedGitBlobSha1 = $licenseResult.ExpectedGitBlobSha1
+    ActualGitBlobSha1 = $licenseResult.ActualGitBlobSha1
+    SizeBytes = $licenseResult.SizeBytes
+    Sha256 = $licenseResult.Sha256
+    RelativePath = "objc2-app-kit-0.3.2-source-evidence/$safeGroup/license-scope/LICENSE.md"
+})
+
+if ($records.Count -ne 3 -or
+    @($records | Where-Object EvidenceType -eq "PACKAGE_MANIFEST").Count -ne 1 -or
+    @($records | Where-Object EvidenceType -eq "WORKSPACE_MEMBERSHIP").Count -ne 1 -or
+    @($records | Where-Object EvidenceType -eq "LICENSE_SCOPE_SOURCE").Count -ne 1) {
+    throw "Expected one package manifest, one workspace membership manifest and one license scope source."
+}
+New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
+$recordsPath = Join-Path $OutputDirectory "objc2-app-kit-0.3.2-upstream-source-evidence.csv"
+$manifestPath = Join-Path $OutputDirectory "objc2-app-kit-0.3.2-upstream-source-sha256.csv"
+$summaryPath = Join-Path $OutputDirectory "objc2-app-kit-0.3.2-upstream-source-summary.md"
+$records | Export-Csv -LiteralPath $recordsPath -NoTypeInformation -Encoding UTF8
+$manifestRows = New-Object System.Collections.Generic.List[object]
+foreach ($file in @(Get-ChildItem -LiteralPath $OutputDirectory -File -Recurse | Where-Object { $_.FullName -ne $manifestPath } | Sort-Object FullName)) {
+    $relative = $file.FullName.Substring($OutputDirectory.Length).TrimStart([char[]]@([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)).Replace("\", "/")
+    $manifestRows.Add([pscustomobject]@{
+        RelativePath = $relative
+        SizeBytes = [int64]$file.Length
+        Sha256 = Get-Sha256 -Path $file.FullName
+    })
+}
+$manifestRows | Export-Csv -LiteralPath $manifestPath -NoTypeInformation -Encoding UTF8
+$verifiedBlobCount = @($records | Where-Object { $_.ExpectedGitBlobSha1 -eq $_.ActualGitBlobSha1 }).Count
+if ($verifiedBlobCount -ne 3) { throw "One or more objc2-app-kit 0.3.2 source files failed Git blob identity verification." }
+$summary = @(
+    "# P0.41 objc2-app-kit 0.3.2 Pinned Source Evidence",
     "",
     "- Package manifests: 1",
     "- Workspace membership manifests: 1",

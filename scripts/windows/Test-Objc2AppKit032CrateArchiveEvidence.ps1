@@ -84,9 +84,8 @@ try {
         $row.Projects -cne "slint-tokio" -or $row.ProjectLockfileCount -ne "1" -or
         $row.CargoLockChecksumSha256 -cne $checksum -or $row.ArchiveSha256 -cne $checksum -or
         $row.ArchiveChecksumMatchesCargoLock -cne "True" -or
-        $row.NormalizedManifestLicense -cne "MIT" -or
+        $row.NormalizedManifestLicense -cne "Zlib OR Apache-2.0 OR MIT" -or
         $row.ExpectedLicenseExpression -cne "Zlib OR Apache-2.0 OR MIT" -or
-        $row.NormalizedManifestLicenseFile -cne "LICENSE.md" -or
         [int]$row.CandidateLicenseNoticeFileCount -lt 1 -or
         $row.NativeBuildSignal -cne "NO_P0_17_SIGNAL_RECORDED" -or
         $row.ManifestIdentityStatus -cne "MATCH" -or
