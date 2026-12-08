@@ -276,3 +276,14 @@ The package manifest directly declares version 0.2.2, repository and MIT. The ro
 Dependency inventory [48092115604](https://github.com/armanpreet-singh/meowCord/actions/runs/48092115604) passed 106/106 steps on exact head 20c5ad247681df421ae308dd3547ae349ad6768b; all six P0.43 archive/source stages passed. Artifact [16183041277](https://github.com/armanpreet-singh/meowCord/actions/runs/48092115604/artifacts/16183041277), digest sha256:424a5acd34cc4113f258b3134acd502738d590b51dbfb702a599858779835564, size 8,845,173 bytes, was downloaded and independently verified. Its ZIP contains 1,695 entries. All 8 archive and 4 source manifest entries passed size/SHA-256 verification, and all 3 source files matched independently recomputed Git blob SHA-1 identities. The 1-row crosswalk matches slint-tokio. The 839-record queue is all OPEN; the target row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN with zero candidate evidence.
 
 LiveKit Windows validation [48092115521](https://github.com/armanpreet-singh/meowCord/actions/runs/48092115521) is still in progress. PR [#59](https://github.com/armanpreet-singh/meowCord/pull/59) remains draft and unmerged. See docs/P0-43_OBJC2_FOUNDATION_0_2_2_LICENSE_EVIDENCE.md.
+
+
+## P0.44 selected package and capture checkpoint
+
+P0.44 is the next focused evidence task selected from Appendix A: the single `slint-tokio / objc2-cloud-kit 0.2.2` row. Its Cargo.lock SHA-256 is `74dd3b56391c7a0596a295029734d3c1c5e7e510a4cb30245f8221ccea96b009`, Cargo SPDX is `MIT`, and no P0.17 native-build signal is recorded.
+
+The exact source identity is repository `madsmtm/objc2`, tag `frameworks-0.2.2`, immutable commit `e282618be4c3a3b9542957e0c8540e9588472ce8`, package path `framework-crates/objc2-cloud-kit`. The pinned package manifest directly declares MIT and the repository. The root workspace includes `framework-crates/*` and has no `[workspace.package]` license inheritance section; the pinned root `LICENSE.txt` contains MIT text. Root source text is not proof of a license/notice file in the published crate.
+
+Four package-specific archive/source exporters and fixtures plus six inventory capture/verification stages have been added on branch `audit/p0-44-objc2-cloud-kit-0-2-2-evidence`, based on main `1e0dc085aa66c73e11ddaacf64f1b2b5402767af`. Exact-head Windows CI and artifact inspection are pending. Do not infer archive candidate count, close the row, or approve redistribution until exact archive and source artifact evidence has been independently verified.
+
+The queue-state invariant remains unchanged: all 92 Appendix A records are OPEN, and the 839-record generated package review queue remains OPEN in full.
