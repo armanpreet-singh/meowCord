@@ -62,6 +62,13 @@ try {
     } | ConvertTo-Json -Depth 4
     Write-Utf8NoBom -Path (Join-Path $packageDir ".cargo_vcs_info.json") -Text ($vcs + [Environment]::NewLine)
 
+    $sourceDir = Join-Path $packageDir "src"
+    $testSourceDir = Join-Path $sourceDir "tests"
+    New-Item -ItemType Directory -Path $testSourceDir -Force | Out-Null
+    Write-Utf8NoBom -Path (Join-Path $sourceDir "copying.rs") -Text ("pub fn copy_fixture() {}" + [Environment]::NewLine)
+    Write-Utf8NoBom -Path (Join-Path $testSourceDir "copying.rs") -Text ("#[test]" + [Environment]::NewLine + "fn copy_fixture() {}" + [Environment]::NewLine)
+    Write-Utf8NoBom -Path (Join-Path $packageDir "LICENSE-MIT") -Text ("SPDX-License-Identifier: MIT" + [Environment]::NewLine + "Permission is hereby granted, free of charge." + [Environment]::NewLine)
+
     $archivePath = Join-Path $cache "$packageRoot.crate"
     & $tarCommand.Source -czf $archivePath -C $sourceRoot $packageRoot | Out-Null
     if ($LASTEXITCODE -ne 0) { throw "Could not create objc2-foundation 0.3.2 archive fixture." }
@@ -80,7 +87,7 @@ try {
         $row.CargoLockChecksumSha256 -cne $checksum -or $row.ArchiveSha256 -cne $checksum -or
         $row.ArchiveChecksumMatchesCargoLock -cne "True" -or
         $row.NormalizedManifestLicense -cne "MIT" -or $row.ExpectedLicenseExpression -cne "MIT" -or
-        $row.CandidateLicenseNoticeFileCount -ne "0" -or
+        $row.CandidateLicenseNoticeFileCount -ne "1" -or $row.CandidatePaths -cne "LICENSE-MIT" -or
         $row.NativeBuildSignal -cne "NO_P0_17_SIGNAL_RECORDED" -or
         $row.ManifestIdentityStatus -cne "MATCH" -or
         $row.SourceRepository -cne "madsmtm/objc2" -or
@@ -99,8 +106,10 @@ try {
     $evidence = @(Import-Csv -LiteralPath (Join-Path $output "objc2-foundation-0.3.2-crate-evidence-files.csv"))
     if (@($evidence | Where-Object EvidenceType -eq "PUBLISHED_CRATE_ARCHIVE").Count -ne 1 -or
         @($evidence | Where-Object EvidenceType -eq "PACKAGE_VCS_PROVENANCE").Count -ne 1 -or
-        @($evidence | Where-Object EvidenceType -eq "LICENSE_OR_NOTICE_FILE").Count -ne 0) {
-        throw "Expected one archive/VCS evidence pair and no package-contained license/notice candidate."
+        @($evidence | Where-Object EvidenceType -eq "LICENSE_OR_NOTICE_FILE").Count -ne 1 -or
+        @($evidence | Where-Object { $_.EvidenceType -eq "LICENSE_OR_NOTICE_FILE" -and $_.RelativePath -eq "LICENSE-MIT" }).Count -ne 1 -or
+        @($evidence | Where-Object { $_.RelativePath -match '(^|/)copying\.rs$' }).Count -ne 0) {
+        throw "Expected one actual LICENSE-MIT candidate and no false-positive Rust copying.rs source candidates."
     }
 
     $manifestRows = @(Import-Csv -LiteralPath (Join-Path $output "objc2-foundation-0.3.2-crate-evidence-sha256.csv"))
@@ -119,7 +128,7 @@ try {
     }
     Write-Host "[PASS] One exact objc2-foundation 0.3.2 archive matches both PoC lockfile rows."
     Write-Host "[PASS] Both project crosswalk rows share the same SHA-256 and direct MIT SPDX expression."
-    Write-Host "[PASS] Archive contains zero license/notice candidates and preserves the pinned VCS path."
+    Write-Host "[PASS] LICENSE-MIT is detected while src/copying.rs implementation/test files are not false positives."
     Write-Host "[PASS] Compact archive manifest sizes and SHA-256 hashes match."
     Write-Host "[PASS] Negative fixture rejects differing checksums across the two PoC lockfiles."
 }
