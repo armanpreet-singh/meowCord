@@ -30,3 +30,11 @@ PR [#56](https://github.com/armanpreet-singh/meowCord/pull/56) merged as 5b5595b
 ## 4. Evidence boundaries and disposition
 
 The P0.17/package review row remains OPEN because the published crate contains zero license/notice candidates. The upstream package manifest's MIT expression and root MIT source text are retained as source evidence, but do not independently cure the package-archive evidence gap or approve redistribution. All 839 package-review queue records remain OPEN. No legal approval or license selection is implied.
+
+## 5. Pinned-source fetch reliability follow-up
+
+The initial post-merge inventory on 2026-12-08 (run [48099727706](https://github.com/armanpreet-singh/meowCord/actions/runs/48099727706)) failed in the P0.40 source collector because its GitHub Contents API request exceeded the unauthenticated API rate limit. No source hash mismatch was reported; the exporter stopped before P0.43 ran.
+
+Draft PR [#60](https://github.com/armanpreet-singh/meowCord/pull/60) changes the collector to fetch the archive-derived immutable commit into a temporary shallow Git object store, resolve each expected blob with `git rev-parse <commit>:<path>`, download the source from the corresponding commit-pinned raw URL, and compare the bytes' canonical Git blob SHA-1 against the Git tree object. The fixture creates a local Git repository and verifies that the tree lookup returns the canonical blob object ID. It also checks path traversal rejection and fixed repository/commit URL constraints.
+
+This is a CI reliability correction only. It does not modify Cargo metadata or change the evidence boundary: package MIT source text still does not prove a packaged license notice or approve redistribution. PR #60 remains draft pending exact-head CI and artifact verification.
