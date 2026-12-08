@@ -549,7 +549,7 @@ Never report a build, test or merge as successful without verifying GitHub. Neve
 Inspect all P0.39 exact-head GitHub Actions on PR #55. Fix any PowerShell syntax, fixture, archive checksum, pinned source or workflow-validation failures. After the inventory job succeeds, download and independently verify every P0.39 archive/source manifest entry, lockfile crosswalk and Git blob identity. Keep the single P0.17 objc2 0.5.3 row OPEN. Keep PR #55 draft and do not merge without explicit authorization.
 
 
-## 23. P0.41 verified closure and P0.42 continuation checkpoint
+## 23. P0.41 and P0.42 verified closure, P0.43 continuation checkpoint
 
 ### P0.39 merged validation
 
@@ -571,20 +571,24 @@ Inspect all P0.39 exact-head GitHub Actions on PR #55. Fix any PowerShell syntax
 - Exact-head dependency inventory [48072884763](https://github.com/armanpreet-singh/meowCord/actions/runs/48072884763) passed 94/94; LiveKit Windows [48072884838](https://github.com/armanpreet-singh/meowCord/actions/runs/48072884838) passed 31/31; post-merge dependency inventory [48075695154](https://github.com/armanpreet-singh/meowCord/actions/runs/48075695154) passed 94/94.
 - Post-merge artifact [16174162541](https://github.com/armanpreet-singh/meowCord/actions/runs/48075695154/artifacts/16174162541), digest sha256:53d0b3168d9878402419d42b0ce93944da543cab10ffafbeffed8a74806570d1, was independently verified. The 8,208,437-byte ZIP has 1,665 entries. The 531,744-byte crate matched Cargo.lock and contains 309 members and zero package license/notice candidates. All 8 archive and 4 source manifest entries matched sizes/SHA-256, as did all 3 Git blob identities. The P0.17 package row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN with zero candidates. All 839 queue records remain OPEN.
 
-### P0.42 selected task and exact identity
+### P0.42 verified closure
 
-- Task: capture the exact objc2-foundation 0.3.2 registry archive shared by the livekit-windows and slint-tokio PoCs, then capture archive-derived package/workspace/license evidence.
-- Base: merged main commit f9873ea45dd1d5b98c5c72e71548f5801d696d45.
-- Feature branch: audit/p0-42-objc2-foundation-0-3-2-evidence.
-- Lockfile scope: one row in each PoC; both have SHA-256 e3e0adef53c21f888deb4fa59fc59f7eb17404926ee8a6f59f5df0fd7f9f3272, Cargo SPDX MIT, no P0.17 native-build signal.
-- Immutable upstream identity: repository madsmtm/objc2, tag frameworks-0.3.2, commit 7b1abfd750a2cacaea71d6a56ecfb83cb7de560b, path framework-crates/objc2-foundation.
-- The package inherits version/repository but directly declares MIT. Its package manifest comment assigns future contributions to Zlib OR Apache-2.0 OR MIT. Root workspace defaults to that trio expression and license-file LICENSE.md; the package does not inherit license-file. Root LICENSE.md identifies Foundation among currently MIT-licensed crates and records the Apple SDK/Xcode caveat.
-- Scripts: Export-Objc2Foundation032CrateArchiveEvidence.ps1, Test-Objc2Foundation032CrateArchiveEvidence.ps1, Export-Objc2Foundation032WorkspaceSourceEvidence.ps1 and Test-Objc2Foundation032WorkspaceSourceEvidence.ps1. Workflow verifies both lockfile rows share the exact checksum, archive metadata/candidates, pinned commit, Git blob identities, sizes and SHA-256.
-- Report: docs/P0-42_OBJC2_FOUNDATION_0_3_2_LICENSE_EVIDENCE.md. P0.17 and project ledger updates are on this branch.
-- No Cargo manifest or lockfile, dependency declaration, SPDX expression, build setting or application source is changed.
-- Exact-head CI and artifact inspection are pending. Keep both package-review rows OPEN. Keep the pull request in draft and do not merge without explicit owner authorization.
-- Existing Phase 0 blockers remain: physical Windows GUI acceptance; real microphone/speaker enumeration and two-client audible audio; lifecycle/resource-release tests; publish-denied-token acceptance; dependency and native-component license review. Phase 1 remains blocked by the Phase 0 exit criteria.
+- PR [#58](https://github.com/armanpreet-singh/meowCord/pull/58) merged to main as 2a31920b9c33aeb4a506fbb6c698ddce347395e8 at 2026-12-08 14:48:43 UTC. The owner marked the PR ready for review at 14:48:30 UTC, after which MergeGuard merged it.
+- Exact-head dependency inventory [48083035254](https://github.com/armanpreet-singh/meowCord/actions/runs/48083035254) passed 100/100; LiveKit Windows [48083035296](https://github.com/armanpreet-singh/meowCord/actions/runs/48083035296) passed 31/31.
+- Post-merge inventory [48085867366](https://github.com/armanpreet-singh/meowCord/actions/runs/48085867366) passed 100/100.
+- Post-merge artifact [16178402936](https://github.com/armanpreet-singh/meowCord/actions/runs/48085867366/artifacts/16178402936), digest sha256:7c39dbd15248264eb59226226a57d36e8ba2ae572220fbb462b3f70b9fd372cf, size 8,577,415 bytes, was downloaded and independently verified. The ZIP has 1,680 entries. All 8 archive and 4 source manifest entries passed size/SHA-256 checks and all 3 pinned source files matched Git blob SHA-1 IDs.
+- The 345,384-byte crate matched both Cargo.lock checksums, had 239 tar members and zero license/notice candidates. The two-project crosswalk matched livekit-windows and slint-tokio. Both target P0.17 rows remain P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN with zero candidate evidence. The artifact queue contained 839 rows, all OPEN.
 
-### Exact next action
+### P0.43 selected task and exact identity
 
-Run the final P0.42 dependency-inventory workflow, fix any PowerShell syntax/fixture/archive/source verification failures, independently verify the resulting archive and source manifests, crosswalk both lockfiles to the same checksum, and check all three Git blob identities. Keep both P0.17 records OPEN and the PR draft. Do not merge without explicit owner authorization.
+- Task: capture the exact objc2-foundation 0.2.2 registry archive and pinned source evidence for the remaining P0.17 row.
+- Base: merged main commit 2a31920b9c33aeb4a506fbb6c698ddce347395e8.
+- Feature branch: audit/p0-43-objc2-foundation-0-2-2-evidence.
+- Lockfile scope: one slint-tokio row, checksum 0ee638a5da3799329310ad4cfa62fbf045d5f56e3ef5ba4149e7452dcf89d5a8, Cargo SPDX MIT, no P0.17 native-build signal.
+- Immutable upstream identity: repository madsmtm/objc2, tag frameworks-0.2.2, commit e282618be4c3a3b9542957e0c8540e9588472ce8, path framework-crates/objc2-foundation.
+- The package manifest directly declares version 0.2.2, repository and MIT. Root Cargo.toml has no [workspace.package] inheritance block, while root LICENSE.txt is the MIT license. Exact published archive and Cargo VCS provenance remain to be verified.
+- P0.43 should add package-specific archive collectors and positive/negative fixtures, then verify the archive-derived VCS identity before capturing the package manifest, root Cargo.toml and root LICENSE.txt at that immutable commit. Keep archive content distinct from root license source evidence.
+- No Cargo manifest or lockfile, dependency declaration, SPDX expression, build setting or application source should be changed. Keep the P0.17 row OPEN pending archive inspection.
+- Existing Phase 0 blockers remain: physical Windows GUI acceptance; real microphone/speaker enumeration and two-client audible audio; lifecycle/resource-release tests; publish-denied-token acceptance; dependency and native-component license review. Phase 1 remains blocked by the Phase 0 exit criteria.### Exact next action
+
+Continue P0.43 by capturing the exact objc2-foundation 0.2.2 registry archive matching the Slint Cargo.lock checksum, verifying archive-derived VCS commit/path, then capturing the package manifest, root Cargo.toml and root LICENSE.txt at that immutable commit. Add positive/negative fixtures and exact size/SHA-256/Git blob checks. Keep the P0.17 row OPEN unless archive evidence is complete.

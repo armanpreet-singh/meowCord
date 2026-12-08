@@ -49,8 +49,14 @@ The source fixture verifies stable and mutation-sensitive Git blob hashes; direc
 
 The dependency-inventory workflow syntax-checks all four scripts, runs positive/negative fixtures, captures the exact registry archive and pinned source files, and independently checks archive/source manifests, sizes, SHA-256 hashes and Git blob identities before artifact upload.
 
-**Validation status:** implementation is committed on audit/p0-42-objc2-foundation-0-3-2-evidence. Exact-head GitHub Actions and artifact inspection are pending.
+**Validation status: merged and independently verified.**
+
+- PR [#58](https://github.com/armanpreet-singh/meowCord/pull/58) merged to main as 2a31920b9c33aeb4a506fbb6c698ddce347395e8 at 2026-12-08 14:48:43 UTC. The owner marked the PR ready for review at 14:48:30 UTC; MergeGuard then completed the merge.
+- Exact-head dependency inventory [48083035254](https://github.com/armanpreet-singh/meowCord/actions/runs/48083035254) passed 100/100 steps; LiveKit Windows [48083035296](https://github.com/armanpreet-singh/meowCord/actions/runs/48083035296) passed 31/31.
+- Post-merge dependency inventory [48085867366](https://github.com/armanpreet-singh/meowCord/actions/runs/48085867366) passed 100/100 steps.
+- Artifact [16178402936](https://github.com/armanpreet-singh/meowCord/actions/runs/48085867366/artifacts/16178402936), digest sha256:7c39dbd15248264eb59226226a57d36e8ba2ae572220fbb462b3f70b9fd372cf, size 8,577,415 bytes, was downloaded and independently verified. Its ZIP contains 1,680 entries. All 8 archive and 4 source manifest entries passed byte-size/SHA-256 verification; all 3 pinned source files matched their Git blob SHA-1 IDs.
+- The 345,384-byte published crate matches both Cargo.lock checksums exactly and has 239 tar members. The package contains zero license/notice candidates. The two-row crosswalk matches livekit-windows and slint-tokio. The artifact queue contains 839 records, all OPEN; both objc2-foundation 0.3.2 rows remain P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN with zero candidates.
 
 ## 5. Evidence boundaries and disposition
 
-P0.42 does not approve redistribution, decide how third-party downstream native payloads must be licensed, or close the Apple SDK/Xcode-derived-work question. The two P0.17 package-review records remain OPEN pending inspection of the published archive and full evidence reconciliation.
+P0.42 does not approve redistribution, decide how third-party downstream native payloads must be licensed, or close the Apple SDK/Xcode-derived-work question. Both P0.17 package-review records remain OPEN because the published archive contains zero package license/notice candidates. The source evidence corroborates the direct MIT metadata but does not itself provide a package-contained notice or resolve the Apple SDK/Xcode-derived-work caveat.
