@@ -99,6 +99,8 @@ on:
       - "scripts/windows/Test-Objc2CloudKit022CrateArchiveEvidence.ps1"
       - "scripts/windows/Export-Objc2CloudKit022UpstreamSourceEvidence.ps1"
       - "scripts/windows/Test-Objc2CloudKit022UpstreamSourceEvidence.ps1"
+      - "scripts/windows/PinnedGitSourceEvidence.psm1"
+      - "scripts/windows/Test-PinnedGitSourceEvidence.ps1"
       - "docs/P0-44_OBJC2_CLOUD_KIT_0_2_2_LICENSE_EVIDENCE.md"
       - "scripts/windows/Export-Objc2AppKit032CrateArchiveEvidence.ps1"
       - "scripts/windows/Test-Objc2AppKit032CrateArchiveEvidence.ps1"
@@ -119,6 +121,8 @@ on:
       - "scripts/windows/Test-Objc2CloudKit022CrateArchiveEvidence.ps1"
       - "scripts/windows/Export-Objc2CloudKit022UpstreamSourceEvidence.ps1"
       - "scripts/windows/Test-Objc2CloudKit022UpstreamSourceEvidence.ps1"
+      - "scripts/windows/PinnedGitSourceEvidence.psm1"
+      - "scripts/windows/Test-PinnedGitSourceEvidence.ps1"
       - "docs/P0-44_OBJC2_CLOUD_KIT_0_2_2_LICENSE_EVIDENCE.md"
       - "docs/P0-40_OBJC2_APP_KIT_0_2_2_CRATE_LICENSE_EVIDENCE.md"
       - "scripts/windows/Export-Objc2AppKit032CrateArchiveEvidence.ps1"
@@ -271,6 +275,10 @@ jobs:
           [void][scriptblock]::Create($cloudKit022SourceText)
           $cloudKit022SourceTestText = Get-Content -LiteralPath scripts/windows/Test-Objc2CloudKit022UpstreamSourceEvidence.ps1 -Raw
           [void][scriptblock]::Create($cloudKit022SourceTestText)
+          $pinnedGitSourceModuleText = Get-Content -LiteralPath scripts/windows/PinnedGitSourceEvidence.psm1 -Raw
+          [void][scriptblock]::Create($pinnedGitSourceModuleText)
+          $pinnedGitSourceTestText = Get-Content -LiteralPath scripts/windows/Test-PinnedGitSourceEvidence.ps1 -Raw
+          [void][scriptblock]::Create($pinnedGitSourceTestText)
           $packageScopeCrosswalkText = Get-Content -LiteralPath scripts/windows/Test-LiveKitPackageLicenseScopeCrosswalk.ps1 -Raw
           [void][scriptblock]::Create($packageScopeCrosswalkText)
           $slintArchiveText = Get-Content -LiteralPath scripts/windows/Export-SlintHelperCrateArchiveEvidence.ps1 -Raw
@@ -365,6 +373,10 @@ jobs:
           if ($spdxData.licenseListVersion -ne "3.29.0" -or $spdxData.licenses.Count -lt 700 -or $spdxData.exceptions.Count -lt 80) {
             throw "Pinned SPDX identifier data failed version or completeness checks."
           }
+
+      - name: Test pinned Git source evidence transport helpers
+        shell: pwsh
+        run: ./scripts/windows/Test-PinnedGitSourceEvidence.ps1
 
       - name: Fetch locked Cargo registry archives
         shell: pwsh
