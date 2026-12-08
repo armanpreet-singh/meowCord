@@ -102,14 +102,14 @@ function Get-SourceFile {
 $archives = @(Import-Csv -LiteralPath $archiveCsv)
 if ($archives.Count -ne 1) { throw "Expected exactly one unique objc2-app-kit 0.2.2 archive row; found $($archives.Count)." }
 $archive = $archives[0]
-if ($archive.Package -cne "objc2" -or $archive.Version -cne $expectedVersion -or
+if ($archive.Package -cne "objc2-app-kit" -or $archive.Version -cne $expectedVersion -or
     $archive.Projects -cne "slint-tokio" -or $archive.ProjectLockfileCount -ne "1" -or
     $archive.CargoLockChecksumSha256 -cne $expectedChecksum -or $archive.ArchiveSha256 -cne $expectedChecksum -or
     $archive.ArchiveChecksumMatchesCargoLock -cne "True" -or
     $archive.ExpectedLicenseExpression -cne $expectedLicense -or $archive.NormalizedManifestLicense -cne $expectedLicense -or
     $archive.SourceRepository -cne $expectedRepository -or $archive.VcsCommit -cne $expectedCommit -or
     $archive.VcsPathInRepository -cne $expectedPath -or $archive.NativeBuildSignal -cne "NO_P0_17_SIGNAL_RECORDED") {
-    throw "objc2 archive row does not match the exact 0.2.2 Slint-only P0.17 scope."
+    throw "objc2-app-kit archive row does not match the exact 0.2.2 Slint-only P0.17 scope."
 }
 
 $packageKey = "objc2-app-kit-$expectedVersion"
@@ -167,7 +167,7 @@ $workspaceText = Get-Content -LiteralPath $workspaceManifestPath -Raw
 $workspaceMembers = [regex]::IsMatch($workspaceText, '(?m)"framework-crates/\*"(?:\s*,|\s*$)')
 $workspacePackageSection = Get-TomlSection -Text $workspaceText -Section "workspace.package"
 if (-not $workspaceMembers -or -not [string]::IsNullOrWhiteSpace($workspacePackageSection)) {
-    throw "Pinned objc2-app-kit 0.2.2 workspace must include crates/* and must not supply inherited workspace package metadata."
+    throw "Pinned objc2-app-kit 0.2.2 workspace must include framework-crates/* and must not supply inherited workspace package metadata."
 }
 $records.Add([pscustomobject]@{
     Projects = [string]$archive.Projects
