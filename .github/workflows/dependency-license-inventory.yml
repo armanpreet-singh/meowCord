@@ -2005,7 +2005,7 @@ jobs:
           }
           $licensePath = Join-Path $root $licenses[0].RelativePath.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
           $licenseText = Get-Content -LiteralPath $licensePath -Raw
-          if ($licenseText -notmatch '(?is)objc2-foundation\b.*?currently\b.*?MIT license' -or
+          if ($licenseText -notmatch '(?is)objc2-foundation(?![A-Za-z0-9_-]).*?currently.*?MIT license' -or
               $licenseText -notmatch '(?is)unclear whether distributing derived works') {
             throw "Root LICENSE.md does not retain Foundation's current MIT family assignment and Apple SDK/Xcode caveat."
           }
