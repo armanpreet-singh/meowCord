@@ -579,16 +579,18 @@ Inspect all P0.39 exact-head GitHub Actions on PR #55. Fix any PowerShell syntax
 - Post-merge artifact [16178402936](https://github.com/armanpreet-singh/meowCord/actions/runs/48085867366/artifacts/16178402936), digest sha256:7c39dbd15248264eb59226226a57d36e8ba2ae572220fbb462b3f70b9fd372cf, size 8,577,415 bytes, was downloaded and independently verified. The ZIP has 1,680 entries. All 8 archive and 4 source manifest entries passed size/SHA-256 checks and all 3 pinned source files matched Git blob SHA-1 IDs.
 - The 345,384-byte crate matched both Cargo.lock checksums, had 239 tar members and zero license/notice candidates. The two-project crosswalk matched livekit-windows and slint-tokio. Both target P0.17 rows remain P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN with zero candidate evidence. The artifact queue contained 839 rows, all OPEN.
 
-### P0.43 selected task and exact identity
+### P0.43 implementation and dependency evidence validation
 
-- Task: capture the exact objc2-foundation 0.2.2 registry archive and pinned source evidence for the remaining P0.17 row.
-- Base: merged main commit 2a31920b9c33aeb4a506fbb6c698ddce347395e8.
-- Feature branch: audit/p0-43-objc2-foundation-0-2-2-evidence.
-- Lockfile scope: one slint-tokio row, checksum 0ee638a5da3799329310ad4cfa62fbf045d5f56e3ef5ba4149e7452dcf89d5a8, Cargo SPDX MIT, no P0.17 native-build signal.
-- Immutable upstream identity: repository madsmtm/objc2, tag frameworks-0.2.2, commit e282618be4c3a3b9542957e0c8540e9588472ce8, path framework-crates/objc2-foundation.
-- The package manifest directly declares version 0.2.2, repository and MIT. Root Cargo.toml has no [workspace.package] inheritance block, while root LICENSE.txt is the MIT license. Exact published archive and Cargo VCS provenance remain to be verified.
-- P0.43 should add package-specific archive collectors and positive/negative fixtures, then verify the archive-derived VCS identity before capturing the package manifest, root Cargo.toml and root LICENSE.txt at that immutable commit. Keep archive content distinct from root license source evidence.
-- No Cargo manifest or lockfile, dependency declaration, SPDX expression, build setting or application source should be changed. Keep the P0.17 row OPEN pending archive inspection.
-- Existing Phase 0 blockers remain: physical Windows GUI acceptance; real microphone/speaker enumeration and two-client audible audio; lifecycle/resource-release tests; publish-denied-token acceptance; dependency and native-component license review. Phase 1 remains blocked by the Phase 0 exit criteria.### Exact next action
+- Branch: audit/p0-43-objc2-foundation-0-2-2-evidence. PR [#59](https://github.com/armanpreet-singh/meowCord/pull/59) is open as a draft and has not been merged.
+- Target: the remaining P0.17 slint-tokio / objc2-foundation 0.2.2 row. Cargo.lock checksum 0ee638a5da3799329310ad4cfa62fbf045d5f56e3ef5ba4149e7452dcf89d5a8, Cargo SPDX MIT, no P0.17 native-build signal.
+- Immutable upstream identity: repository madsmtm/objc2, tag frameworks-0.2.2, commit e282618be4c3a3b9542957e0c8540e9588472ce8, package path framework-crates/objc2-foundation. The package directly declares version, repository and MIT. Root Cargo.toml has no [workspace.package] inheritance block, and root LICENSE.txt is the MIT license.
+- Exact-head dependency inventory [48092115604](https://github.com/armanpreet-singh/meowCord/actions/runs/48092115604) passed 106/106 steps on 20c5ad247681df421ae308dd3547ae349ad6768b. All six archive/source evidence stages passed.
+- Artifact [16183041277](https://github.com/armanpreet-singh/meowCord/actions/runs/48092115604/artifacts/16183041277), digest sha256:424a5acd34cc4113f258b3134acd502738d590b51dbfb702a599858779835564, size 8,845,173 bytes, was downloaded and independently verified. ZIP contains 1,695 entries. The 249,330-byte crate matches Cargo.lock SHA-256 and contains 233 tar members. All 8 archive and 4 source manifest entries match sizes/SHA-256; all 3 source Git blob IDs were independently recomputed and match.
+- The archive's actual license/notice candidate count is zero. Rust source files named copying.rs are not license documents. The collector excludes source-code extensions and a fixture verifies a real LICENSE.txt is captured while Rust copying.rs files are excluded.
+- The package review queue contains 839 entries, all OPEN. The target record remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN with zero candidates. The root LICENSE.txt is source evidence, not proof of a packaged notice file.
+- LiveKit Windows [48092115521](https://github.com/armanpreet-singh/meowCord/actions/runs/48092115521) was still running at 13/30 steps at the last check. Do not claim a pass until it completes.
+- No Cargo manifest or lockfile, dependency declaration, SPDX expression, build setting or application source changed. The P0.17 row remains OPEN pending any separate policy/legal disposition.
 
-Continue P0.43 by capturing the exact objc2-foundation 0.2.2 registry archive matching the Slint Cargo.lock checksum, verifying archive-derived VCS commit/path, then capturing the package manifest, root Cargo.toml and root LICENSE.txt at that immutable commit. Add positive/negative fixtures and exact size/SHA-256/Git blob checks. Keep the P0.17 row OPEN unless archive evidence is complete.
+### Exact next action
+
+Continue checking LiveKit Windows validation [48092115521] to its terminal result. Keep PR #59 in draft pending owner direction, and preserve the P0.17 row as P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN with zero package archive candidates.
