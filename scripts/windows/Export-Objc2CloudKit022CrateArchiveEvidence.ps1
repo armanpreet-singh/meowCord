@@ -281,7 +281,7 @@ $crosswalkRows | Export-Csv -LiteralPath (Join-Path $OutputDirectory "objc2-clou
 $evidenceRows | Export-Csv -LiteralPath (Join-Path $OutputDirectory "objc2-cloud-kit-0.2.2-crate-evidence-files.csv") -NoTypeInformation -Encoding UTF8
 
 $summary = @(
-    "# P0.43 objc2-cloud-kit 0.2.2 Crate Archive Evidence",
+    "# P0.44 objc2-cloud-kit 0.2.2 Crate Archive Evidence",
     "",
     "- Unique published crate archives: $($archiveRows.Count)",
     "- Project/lockfile records reconciled: $($crosswalkRows.Count)",
