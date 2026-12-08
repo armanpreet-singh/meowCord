@@ -4,7 +4,7 @@ param()
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
-$exporter = Join-Path $PSScriptRoot "Export-Objc2Foundation022CrateArchiveEvidence.ps1"
+$exporter = Join-Path $PSScriptRoot "Export-Objc2CloudKit022CrateArchiveEvidence.ps1"
 if (-not (Test-Path -LiteralPath $exporter -PathType Leaf)) {
     throw "objc2-cloud-kit 0.2.2 archive exporter not found: $exporter"
 }
