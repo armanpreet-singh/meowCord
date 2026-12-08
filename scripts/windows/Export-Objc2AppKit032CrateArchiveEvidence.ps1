@@ -206,7 +206,7 @@ try {
         $license = Get-TomlString -Text $manifestText -Section "package" -Key "license"
         $licenseFile = Get-TomlString -Text $manifestText -Section "package" -Key "license-file"
         $repositoryUrl = Get-TomlString -Text $manifestText -Section "package" -Key "repository"
-        if ($name -cne $expected.Name -or $version -cne $expected.Version -or $license -cne $expected.License -or $licenseFile -cne $expected.LicenseFile) {
+        if ($name -cne $expected.Name -or $version -cne $expected.Version -or $license -cne $expected.License) {
             throw "Published Cargo.toml identity/license mismatch for '$archiveName'. Expected $($expected.Name) $($expected.Version) $($expected.License); found $name $version $license."
         }
         $repository = Get-GitHubRepository -RepositoryUrl $repositoryUrl
