@@ -656,3 +656,44 @@ Open a draft PR from `audit/p0-44-objc2-cloud-kit-0-2-2-evidence` to `main`, ins
 - Dependency inventory run [48119850163](https://github.com/armanpreet-singh/meowCord/actions/runs/48119850163) and LiveKit Windows run [48119850106](https://github.com/armanpreet-singh/meowCord/actions/runs/48119850106) started on that exact head and were still in progress at this handoff refresh.
 - MergeGuard run [48119850122](https://github.com/armanpreet-singh/meowCord/actions/runs/48119850122) completed successfully. PR #61 remained open and draft, with no merge.
 - The handoff refresh itself changes the PR head. Check the latest workflow runs for the new exact head before treating any result as final.
+
+
+## 26. 2026-12-08 PR #61 failure diagnosis and source-wide rate-limit remediation
+
+### Confirmed first PR #61 failure
+
+- The first exact-head dependency inventory for PR [#61](https://github.com/armanpreet-singh/meowCord/pull/61), run [48120056160](https://github.com/armanpreet-singh/meowCord/actions/runs/48120056160), completed with failure. The P0.44 scripts were not the cause.
+- The failure was existing P0.41 step 84: `Capture objc2-app-kit 0.3.2 archive-derived pinned workspace license evidence`. The exporter `scripts/windows/Export-Objc2AppKit032WorkspaceSourceEvidence.ps1` called `https://api.github.com/repos/$Repository/contents/...` and GitHub returned `API rate limit exceeded`.
+- P0.41 archive capture, its archive fixture and archive verification all passed before the source exporter failed. P0.44 steps 99-104, SPDX validation, final inventory/queue validation and final artifact collection were skipped.
+- LiveKit Windows run [48120056173](https://github.com/armanpreet-singh/meowCord/actions/runs/48120056173) completed successfully. MergeGuard run [48120056177](https://github.com/armanpreet-singh/meowCord/actions/runs/48120056177) completed successfully but preserved PR #61 as draft and unmerged.
+
+### Root cause expansion and source transport fix
+
+PR #60 corrected only the P0.40 objc2-app-kit 0.2.2 collector. A source-exporter scan found ten additional workflow collectors that still used the unauthenticated GitHub Contents API. These were migrated:
+- Android NDK workspace source exporter
+- Lyon workspace source exporter
+- r-efi upstream source exporter
+- block2 upstream source exporter
+- dispatch2 upstream source exporter
+- objc2 0.6.5 upstream source exporter
+- objc2 0.5.3 upstream source exporter
+- objc2-app-kit 0.3.2 workspace source exporter
+- objc2-foundation 0.3.2 workspace source exporter
+- objc2-foundation 0.2.2 upstream source exporter
+
+The other source exporters in the inventory workflow were inspected; they already avoided the Contents API. The P0.40 objc2-app-kit 0.2.2 and P0.44 objc2-cloud-kit 0.2.2 collectors retain immutable Git transport/tree verification.
+
+### Shared implementation
+
+- Added `scripts/windows/PinnedGitSourceEvidence.psm1`: validates owner/repository slugs, immutable commit SHAs and safe paths; fetches shallow immutable Git objects; resolves `<commit>:<path>`; constructs commit-pinned raw URLs; downloads and verifies canonical Git blob SHA-1; records byte size and SHA-256; caches object stores by repository/commit and exposes cleanup.
+- Added `scripts/windows/Test-PinnedGitSourceEvidence.ps1`: creates a local Git repository and validates shallow fetch/tree object identity, immutable raw URL construction, rejection of path traversal, mutable refs and invalid repository names, plus content-mutation detection.
+- Migrated the ten older exporters to import and use the shared helper and clean up temporary Git stores after successful capture.
+- Updated the dependency-inventory workflow to parse the module/test and execute the local-Git fixture before Cargo registry fetch. The module and test are included in both push and pull-request path filters.
+- Updated the P0.44 record, P0.17 source review, dependency audit, roadmap and changelog. The P0.44 record explicitly notes that its archive/source evidence has not yet been accepted.
+
+### Acceptance boundary and next action
+
+- The broadened source-fetch remediation is committed on `audit/p0-44-objc2-cloud-kit-0-2-2-evidence` and remains part of draft PR #61. No exact-head Actions pass is claimed for this expanded revision yet.
+- Re-run the local Git helper fixture, then let the inventory progress through P0.41, P0.42, P0.43 and the six P0.44 stages. Inspect every failure at the first failing step and do not stop after the previously failing exporter.
+- After the exact-head inventory passes, download its artifact and independently verify the archive checksum, all size/SHA-256 manifest entries, all pinned Git blob IDs, the lockfile crosswalk and the unchanged 839-row OPEN review queue.
+- Do not mark PR #61 ready or merge without explicit owner authorization. No P0.17 row is closed by the transport change.
