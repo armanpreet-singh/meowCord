@@ -2,8 +2,8 @@
 
 **Last reviewed:** 2026-12-08  
 **Current phase:** Phase 0, Windows technical validation  
-**Current task:** P0.44, capture and verify the exact `objc2-cloud-kit 0.2.2` archive and pinned MIT source evidence
-**Last completed task:** P0.43 and the P0.40 source-fetch reliability repair; PR #59 merged as `842d771aee21ea15492be366395876cbafe1e377`, PR #60 merged as `1e0dc085aa66c73e11ddaacf64f1b2b5402767af`; P0.17 package rows remain OPEN
+**Current task:** P0.44 archive/source evidence captured and inventory verified; close the remaining exact-head Windows CI check and keep the package review OPEN
+**Last completed task:** P0.44 archive/source evidence and artifact verification on code head `1005fc09fb6e3394ed7ec63586a177ad012b23bc`; P0.17 package rows remain OPEN
 **Active PR:** [#61](https://github.com/armanpreet-singh/meowCord/pull/61), open as DRAFT against `main`. Keep it draft and unmerged pending explicit owner authorization.
 **Active branch:** `audit/p0-44-objc2-cloud-kit-0-2-2-evidence`
 **P0.26 integration commit:** `b25d7e8c8855fa2849e62d4b73986fac98e9b57e`; PR #41 merged as `5b6db826d0edce82723e06613050d7b7869aafc7` by MergeGuard after exact-head CI succeeded.  
@@ -697,3 +697,26 @@ The other source exporters in the inventory workflow were inspected; they alread
 - Re-run the local Git helper fixture, then let the inventory progress through P0.41, P0.42, P0.43 and the six P0.44 stages. Inspect every failure at the first failing step and do not stop after the previously failing exporter.
 - After the exact-head inventory passes, download its artifact and independently verify the archive checksum, all size/SHA-256 manifest entries, all pinned Git blob IDs, the lockfile crosswalk and the unchanged 839-row OPEN review queue.
 - Do not mark PR #61 ready or merge without explicit owner authorization. No P0.17 row is closed by the transport change.
+
+
+## 27. 2026-12-08 P0.44 checksum correction, full inventory pass and artifact verification
+
+### Exact defects and corrections
+
+- The dependency inventory on head `bf4cbf355a59ae45c53c55805b81cc74ee773080`, run [48125654484](https://github.com/armanpreet-singh/meowCord/actions/runs/48125654484), passed the earlier exporters but failed at P0.44 step 103. `Export-Objc2CloudKit022UpstreamSourceEvidence.ps1` hard-coded the wrong expected archive checksum `e4e89ad9e3d7d297152b17d39ed92cd50ca8063a89a9fa569046d41568891eff`. The actual lockfile and registry archive checksum is `74dd3b56391c7a0596a295029734d3c1c5e7e510a4cb30245f8221ccea96b009`. The exporter constant was corrected.
+- A new regression assertion was added to `Test-Objc2CloudKit022UpstreamSourceEvidence.ps1` to ensure the exporter checksum stays aligned with the lockfile checksum. Its first placement preceded the mandatory PowerShell `param()` block, so the syntax gate failed at step 4 on run [48128002288](https://github.com/armanpreet-singh/meowCord/actions/runs/48128002288). The assertion was moved below `param()`; PowerShell syntax validation and the shared pinned-Git helper fixture then passed on code head `1005fc09fb6e3394ed7ec63586a177ad012b23bc`.
+
+### Verified inventory and archive
+
+- Exact-head dependency inventory [48128189395](https://github.com/armanpreet-singh/meowCord/actions/runs/48128189395) passed all 113 steps, with no failed steps. This includes the shared helper fixture, all ten migrated Contents-API exporters, the P0.41/P0.42/P0.43 collectors, P0.44 steps 100-105, SPDX/source validation, native-build footprint checks, and queue generation/tests.
+- P0.44 archive: 27,094 bytes; SHA-256 `74dd3b56391c7a0596a295029734d3c1c5e7e510a4cb30245f8221ccea96b009`, matching the sole `slint-tokio` Cargo.lock row. Cargo VCS provenance matches `madsmtm/objc2` commit `e282618be4c3a3b9542957e0c8540e9588472ce8`, path `framework-crates/objc2-cloud-kit`.
+- The published archive has zero package-level license/notice candidates. Three pinned source files (package manifest, workspace manifest, root `LICENSE.txt`) match their Git tree blob SHA-1 identities. The package manifest explicitly declares MIT and the upstream repository; the workspace does not supply inherited package license metadata.
+- Downloaded artifact [16197513334](https://github.com/armanpreet-singh/meowCord/actions/runs/48128189395/artifacts/16197513334): 8,887,371 bytes, digest `sha256:172c252f7aff5bd3f477771a45c953d457488815a95e333e3d4e4172ebb52353`. Independent ZIP inspection verified all 32 compact manifests and 313 listed file sizes/SHA-256 values, with zero mismatches.
+- The review queue has 839 rows and all remain OPEN. Target row `slint-tokio / objc2-cloud-kit 0.2.2` remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. No license option, legal clearance, or redistribution approval is implied.
+
+### Remaining exact-head checks and continuation
+
+- LiveKit Windows run [48128189256](https://github.com/armanpreet-singh/meowCord/actions/runs/48128189256) was still on its Release link step at this checkpoint. Format, Check, Test, executable build, environment smoke, and Clippy had passed; no failure was recorded.
+- The P0.44 record, dependency-license audit, roadmap and changelog were updated after the inventory pass. Those documentation-only commits do not alter the validated PowerShell/Rust implementation. Check the latest PR head and workflow runs after the handoff commit, because the P0.44 record and dependency-audit paths can trigger the dependency inventory again.
+- PR [#61](https://github.com/armanpreet-singh/meowCord/pull/61) remains OPEN and DRAFT. Do not mark ready or merge it without explicit owner authorization.
+- Next: verify the latest doc-updated PR head's required workflow results, finish the LiveKit release-link run, then retain the queue's OPEN state and continue source/license review. Do not close the P0.17 target row solely because evidence files now exist.
