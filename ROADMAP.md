@@ -1,7 +1,7 @@
 # meowCord Roadmap
 
 **Last reviewed:** 2026-12-09  
-**Last completed audit task:** P0.60 `livekit-windows + slint-tokio / objc2-encode 4.1.0`, completed on `audit/p0-60-objc2-encode-4-1-0-evidence`; exact-head Windows run [48357951330](https://github.com/armanpreet-singh/meowCord/actions/runs/48357951330) passed 209/209 and its artifact passed ZIP integrity plus all 506 file-manifest checks. **Current active task:** P0.61 `livekit-windows + slint-tokio / objc2-io-surface 0.3.2` on `audit/p0-61-objc2-io-surface-0-3-2-evidence`, based on P0.60 tested head `9176ae7e1ddc928a9c5f3b2bb99807fe86058314`. Earlier main-based P0.57 and the P0.56-labelled Core Foundation placeholder remain superseded.
+**Last completed audit task:** P0.61 `livekit-windows + slint-tokio / objc2-io-surface 0.3.2`, completed on `audit/p0-61-objc2-io-surface-0-3-2-evidence`; exact-head Dependency license inventory run [48362250338](https://github.com/armanpreet-singh/meowCord/actions/runs/48362250338) passed on `b509e12a1a560fcc91ac06799db63bf92d66849f`. **Current work:** sequential integration review of P0.49-P0.61 through stacked PRs [#67](https://github.com/armanpreet-singh/meowCord/pull/67) to [#72](https://github.com/armanpreet-singh/meowCord/pull/72). #67 targets `main`; #68-#72 are based on their immediate predecessor branches. All remain unmerged pending exact-head validation and repository-owner authorization.
 **Status:** Working roadmap. Items marked planned are targets, not claims of implementation.
 
 ## Product direction
