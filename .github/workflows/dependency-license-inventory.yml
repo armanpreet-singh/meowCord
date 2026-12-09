@@ -26,7 +26,6 @@ on:
       - audit/p0-46-objc2-core-data-0-2-2-evidence
       - audit/p0-47-objc2-core-image-0-2-2-evidence
       - audit/p0-48-objc2-core-location-0-2-2-evidence
-      - audit/p0-48-objc2-core-location-0-2-2-evidence
     paths:
       - "poc/slint-tokio-windows/Cargo.toml"
       - "poc/livekit-windows/Cargo.toml"

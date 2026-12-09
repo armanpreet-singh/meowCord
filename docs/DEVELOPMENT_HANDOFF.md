@@ -4,8 +4,9 @@
 **Current phase:** Phase 0, Windows technical validation  
 **Current task:** P0.48, capture exact `objc2-core-location 0.2.2` archive and pinned MIT source evidence; keep the P0.17 row OPEN
 **Last completed task:** P0.47 merged as `aa0a9f0ee4a7ffadd6a2140604b38c5f99964373`; exact-head dependency inventory, LiveKit Windows, MergeGuard and follow-up passed, followed by post-merge inventory; all P0.17 package rows remain OPEN
-**Active PR:** None. P0.48 scope PR [#65](https://github.com/armanpreet-singh/meowCord/pull/65) merged as `853497c6bfc9f6f029c85fce8b3f843ecf06bd70`; no PR is open for this implementation chunk.
-**Active branch:** `audit/p0-48-objc2-core-location-0-2-2-evidence`
+**Active PR:** [#66](https://github.com/armanpreet-singh/meowCord/pull/66), OPEN and DRAFT, head `8d6886c89aefc711af0b06319eb3549c92db3c27`; P0.48 scope PR #65 merged as `853497c6bfc9f6f029c85fce8b3f843ecf06bd70`.
+**Active branch:** `audit/p0-48-objc2-core-location-0-2-2-evidence`  
+**Latest P0.48 implementation commit:** `8d6886c89aefc711af0b06319eb3549c92db3c27` (`feat(audit): capture objc2-core-location 0.2.2 source evidence`).
 **P0.26 integration commit:** `b25d7e8c8855fa2849e62d4b73986fac98e9b57e`; PR #41 merged as `5b6db826d0edce82723e06613050d7b7869aafc7` by MergeGuard after exact-head CI succeeded.  
 **P0.26 exact-head CI:** Passed. Run [47775363601](https://github.com/armanpreet-singh/meowCord/actions/runs/47775363601) and post-merge main run [47778834412](https://github.com/armanpreet-singh/meowCord/actions/runs/47778834412) both passed all 29 steps. Artifact [16040432925](https://github.com/armanpreet-singh/meowCord/actions/runs/47775363601/artifacts/16040432925) has 93 textual include records across five pinned sources; all 38 manifest file sizes and SHA-256 hashes were independently verified.  
 **P0.25 base:** `aaa6d3c4fdd36b49ebe0f80b6e18be6ba2eb26e7`  
@@ -766,3 +767,20 @@ The other source exporters in the inventory workflow were inspected; they alread
 ### Exact next action
 
 Run the exact-head Windows checks. Inspect the archive/source artifact manifests, confirm the P0.17 target remains OPEN, and verify the 839 generated review records remain unchanged. Do not open or merge another PR without explicit owner authorization.
+
+
+## P0.48 implementation checkpoint, 2026-12-09
+
+- **Phase:** Phase 0, Windows technical validation.
+- **Last completed task:** P0.47, merged as `aa0a9f0ee4a7ffadd6a2140604b38c5f99964373`.
+- **Current task:** P0.48, exact archive and pinned source evidence for `slint-tokio / objc2-core-location 0.2.2`.
+- **Branch:** `audit/p0-48-objc2-core-location-0-2-2-evidence`.
+- **Implementation commit:** `8d6886c89aefc711af0b06319eb3549c92db3c27`; PR [#66](https://github.com/armanpreet-singh/meowCord/pull/66) is OPEN and DRAFT. Do not merge without explicit owner authorization.
+- **Changed files:** dependency inventory workflow, root `ROADMAP.md`, this handoff, P0.48 evidence note, and four package-specific PowerShell exporter/fixture scripts.
+- **Push CI:** Dependency license inventory run [48251258391](https://github.com/armanpreet-singh/meowCord/actions/runs/48251258391) completed successfully. The workflow executed all six P0.48 archive/source capture, fixture and verification stages successfully.
+- **Artifact:** [16259345823](https://github.com/armanpreet-singh/meowCord/actions/runs/48251258391/artifacts/16259345823), digest `sha256:3d1b2a9832c7e777266c5bef0c88b92edf7d472b9fba69ac450aed1958d87b61`. Independent inspection verified the 13,100-byte crate against Cargo.lock SHA-256 `000cfee34e683244f284252ee206a27953279d370e309649dc3ee317b37e5781`; archive-derived VCS commit/path match the pin; all three source Git blob identities match; all 361 manifest entries across 40 manifest CSVs match recorded sizes and SHA-256.
+- **Archive scope:** zero package-level license/notice candidate files. The P0.17 queue row remains `P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN`; no legal clearance or redistribution approval is implied.
+- **Queue preservation:** artifact queue contains 839 records, all OPEN. The 92 P2 records are all OPEN. The target package row remains OPEN with zero candidate evidence.
+- **PR checks:** MergeGuard run [48273395660](https://github.com/armanpreet-singh/meowCord/actions/runs/48273395660) completed successfully without merging because PR #66 is draft. Exact-head PR dependency inventory [48273396142](https://github.com/armanpreet-singh/meowCord/actions/runs/48273396142) and LiveKit Windows validation [48273395696](https://github.com/armanpreet-singh/meowCord/actions/runs/48273395696) were IN_PROGRESS at this handoff update. Recheck both before changing PR readiness.
+- **Workflow cleanup:** Removed the duplicate P0.48 push branch filter. This follow-up commit must receive fresh exact-head CI.
+- **Next action:** Verify the final-head PR dependency inventory and LiveKit Windows workflows, inspect their job steps and artifacts, then update this handoff with their terminal results. Keep PR #66 in draft until checks and review are complete.

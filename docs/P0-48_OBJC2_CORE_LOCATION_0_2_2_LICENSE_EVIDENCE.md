@@ -28,18 +28,20 @@ The package manifest at this immutable commit identifies `objc2-core-location` v
 
 ## 3. Evidence still required
 
-The following work is not complete and must not be inferred from the source-tree pin:
+The push-triggered Windows dependency-inventory run completed successfully and executed the P0.48 archive/source stages. Independent artifact inspection confirmed:
 
-1. Download the exact crates.io archive and verify its SHA-256 against the selected Cargo.lock record.
-2. Validate archive paths, file types, package identity, and full SPDX metadata.
-3. Extract embedded Cargo VCS metadata from the archive and prove its commit and package path match the immutable source pin.
-4. Capture package manifest, workspace manifest, and root license from the archive-derived source commit, then compare Git blob IDs and byte hashes.
-5. Run positive and negative Windows PowerShell fixtures, including checksum mismatch, wrong package metadata, unsafe archive paths, mutable source refs, and altered source bytes.
-6. Independently inspect the CI artifact manifest and verify the original 92 Appendix A records and all 839 generated package-review records remain OPEN.
+1. The exact 13,100-byte crates.io archive SHA-256 matches the selected Cargo.lock checksum.
+2. Archive structure, package identity, MIT SPDX metadata, and embedded Cargo VCS commit/path passed workflow verification.
+3. The three pinned source files match their expected Git blob IDs and recorded SHA-256/size values.
+4. Positive and negative PowerShell fixtures passed, including archive checksum mismatch and pinned-source metadata/path checks.
+5. All 361 entries across 40 artifact SHA-256 manifests were independently verified by size and SHA-256.
+6. The generated review queue contains 839 OPEN rows, including 92 OPEN P2 records; the selected P0.17 row remains OPEN with zero package archive license/notice candidates.
+
+The final pull-request event workflows still need terminal verification on the exact PR head.
 
 ## 4. Current status
 
-<badge>In progress</badge> P0.48 is scoped and pinned. Archive-derived VCS provenance, package archive candidate count, Windows capture/test results, and artifact verification are pending.
+<badge color="success">Push evidence verified</badge> P0.48 archive/source capture and artifact verification passed on push run [48251258391](https://github.com/armanpreet-singh/meowCord/actions/runs/48251258391). Exact-head PR inventory and LiveKit Windows checks remain pending on the current draft PR.
 
 ## 5. Review boundary
 
@@ -52,4 +54,4 @@ Four package-specific PowerShell scripts now implement archive capture, source c
 
 The source exporter and workflow pin the package manifest Git blob `353861c70ff6873c94212b9735d28f417f6094ea`, workspace manifest blob `101da673b2274b0824e2225bc2333c86a0c7da12`, and root MIT license blob `e9ab3babc0d8602b83dccde8a462f8f3dc1e52ad`.
 
-Archive-derived VCS capture, Windows execution and independent artifact-manifest inspection remain pending. Do not mark P0.48 complete until exact-head CI passes and all evidence manifests are reconciled.
+The push workflow passed its six P0.48 stages. Artifact [16259345823](https://github.com/armanpreet-singh/meowCord/actions/runs/48251258391/artifacts/16259345823), digest `sha256:3d1b2a9832c7e777266c5bef0c88b92edf7d472b9fba69ac450aed1958d87b61`, was independently inspected: all 361 manifest entries passed size/SHA-256 verification. Exact-head PR dependency-inventory and LiveKit Windows workflows must still reach success before P0.48 is considered complete. PR #66 remains OPEN and DRAFT; do not merge without explicit owner authorization.
