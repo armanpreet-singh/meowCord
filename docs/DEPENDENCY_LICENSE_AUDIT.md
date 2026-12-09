@@ -440,4 +440,17 @@ P0.57 adds four package-specific PowerShell exporters/fixture tests and six Wind
 
 The two P0.17 rows remain P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. All 839 package-review rows remain OPEN. No Cargo manifest or lockfile metadata has been changed; no license clearance, project license selection or redistribution approval is implied.
 
-Exact next action: select P0.58 by inspecting the remaining OPEN standard-SPDX package rows against both current lockfiles and the P0.17 review appendix. Verify the exact package/version/checksum/upstream identity before creating a new branch from verified P0.57 head `3430c0938f15bd341e0f8491d71b6eedd7cc2a76`. P0.57 does not close either P0.17 target row; both remain OPEN. Do not merge a PR without owner authorization.
+Exact next action: continue P0.58 on `audit/p0-58-objc2-core-graphics-0-3-2-evidence`. Run and verify its final Windows dependency-inventory workflow, then record the artifact and source metrics in the P0.58 evidence document and handoff. P0.57 is complete and remains unmerged. Do not merge a PR without owner authorization.
+
+
+## P0.58 objc2-core-graphics 0.3.2 archive and workspace-license evidence
+
+P0.58 scopes both P0.17 standard-SPDX records for `objc2-core-graphics 0.3.2`: one in `poc/livekit-windows/Cargo.lock` and one in `poc/slint-tokio-windows/Cargo.lock`. Both records share Cargo registry checksum `e022c9d066895efa1345f8e33e584b9f958da2fd4cd116792e15e07e4720a807`, SPDX expression `Zlib OR Apache-2.0 OR MIT`, and no P0.17 native-build signal.
+
+The upstream source identity is `madsmtm/objc2`, immutable commit `7b1abfd750a2cacaea71d6a56ecfb83cb7de560b`, package path `framework-crates/objc2-core-graphics`. The package manifest inherits version, repository and license from the workspace using `version.workspace = true`, `repository.workspace = true` and `license.workspace = true`. It does not inherit the workspace `license-file = "LICENSE.md"` default. The pinned root `LICENSE.md` places Core Graphics in the all-other-crates trio-license group and retains the Apple SDK/Xcode derived-works caveat. This is source evidence, not legal clearance or redistribution approval.
+
+P0.58 adds four package-specific PowerShell exporters/fixture tests and six Windows dependency-inventory gates for archive capture, archive fixture, archive verification, pinned-source capture, source fixture and source verification. The workflow syntax-parses all four scripts. The P0.58 review rows remain P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN until exact evidence and review justify a change.
+
+Exact-head Windows run [48346967031](https://github.com/armanpreet-singh/meowCord/actions/runs/48346967031) passed 197/197 on tested head `9bd9c28ba07bfe1c28ad0527ff7920f62b9b7d93`. Artifact [16305984812](https://github.com/armanpreet-singh/meowCord/actions/runs/48346967031/artifacts/16305984812), 9,896,068 bytes, SHA-256 `2ac5cdc4602e791ba63ef5edd2fbc4858e9940403c7026e07015d84696e66b4e`, passed ZIP integrity and all 482/482 file size/SHA-256 checks across 60 manifests. The 84,981-byte published archive matched both lockfiles, contained 61 regular entries, zero non-regular entries and zero license/notice candidates. All three pinned upstream Git blob IDs matched. The P0.17 target rows and all 839 package-review rows remain OPEN.
+
+Exact next action: select P0.59 by inspecting remaining OPEN standard-SPDX rows in both current Cargo.lock files and the P0.17 appendix. Verify exact package/version/checksum/upstream identity before creating a new feature branch from P0.58 tested head `9bd9c28ba07bfe1c28ad0527ff7920f62b9b7d93`. P0.58 does not close either review row; both remain OPEN. Do not merge without explicit owner authorization.
