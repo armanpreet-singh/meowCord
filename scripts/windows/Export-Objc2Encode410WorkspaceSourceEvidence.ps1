@@ -254,7 +254,7 @@ $summary = @(
     "- Source path in repository: $vcsPath",
     "- Package version 4.1.0 and MIT license are explicit; repository is inherited",
     "- Package repository declaration: workspace-inherited https://github.com/madsmtm/objc2",
-    "- Package inherits version 4.1.0 and repository, directly declares MIT, and records the future-contributions trio comment. The workspace default is Zlib OR Apache-2.0 OR MIT and its LICENSE.md default is not inherited.",
+    "- Package directly declares version 4.1.0 and MIT, inherits repository, and records the future-contributions trio comment. The workspace version default is 0.3.0; its Zlib OR Apache-2.0 OR MIT license default and LICENSE.md default are not package declarations.",
     "- Verified Git blob SHA-1 identities: $verifiedBlobCount",
     "- SHA-256/size manifest entries: $($manifestRows.Count)",
     "",
