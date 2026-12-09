@@ -2,10 +2,10 @@
 
 **Last reviewed:** 2026-12-09  
 **Current phase:** Phase 0, Windows technical validation  
-**Current task:** P0.51, capture exact `slint-tokio / objc2-quartz-core 0.2.2` archive and pinned MIT source evidence; exclude the distinct 0.3.2 lock identities and keep the P0.17 row OPEN
-**Last completed task:** P0.50 `objc2-metal 0.2.2` archive/source evidence verified on `audit/p0-50-objc2-metal-0-2-2-evidence`; Windows run [48259488217](https://github.com/armanpreet-singh/meowCord/actions/runs/48259488217) passed 149/149 steps and artifact [16262663012](https://github.com/armanpreet-singh/meowCord/actions/runs/48259488217/artifacts/16262663012) passed independent archive/source manifest and Git-blob verification. All 839 review rows remain OPEN.
+**Current task:** P0.52, capture exact `slint-tokio / objc2-symbols 0.2.2` archive and pinned MIT source evidence; preserve the P0.17 row as OPEN
+**Last completed task:** P0.51 `objc2-quartz-core 0.2.2` archive/source evidence completed on `audit/p0-51-objc2-quartz-core-0-2-2-evidence`; Windows run [48263503465](https://github.com/armanpreet-singh/meowCord/actions/runs/48263503465) passed 155/155 steps and artifact [16264620923](https://github.com/armanpreet-singh/meowCord/actions/runs/48263503465/artifacts/16264620923) passed independent archive/source manifest and Git-blob verification. All 839 review rows remain OPEN.
 **Active PR:** None. P0.48 scope PR [#65](https://github.com/armanpreet-singh/meowCord/pull/65) merged as `853497c6bfc9f6f029c85fce8b3f843ecf06bd70`; P0.48/P0.49 implementation work remains on feature branches. No PR is open.
-**Active branch:** `audit/p0-51-objc2-quartz-core-0-2-2-evidence`
+**Active branch:** `audit/p0-52-objc2-symbols-0-2-2-evidence`
 **P0.26 integration commit:** `b25d7e8c8855fa2849e62d4b73986fac98e9b57e`; PR #41 merged as `5b6db826d0edce82723e06613050d7b7869aafc7` by MergeGuard after exact-head CI succeeded.  
 **P0.26 exact-head CI:** Passed. Run [47775363601](https://github.com/armanpreet-singh/meowCord/actions/runs/47775363601) and post-merge main run [47778834412](https://github.com/armanpreet-singh/meowCord/actions/runs/47778834412) both passed all 29 steps. Artifact [16040432925](https://github.com/armanpreet-singh/meowCord/actions/runs/47775363601/artifacts/16040432925) has 93 textual include records across five pinned sources; all 38 manifest file sizes and SHA-256 hashes were independently verified.  
 **P0.25 base:** `aaa6d3c4fdd36b49ebe0f80b6e18be6ba2eb26e7`  
@@ -829,8 +829,7 @@ Proceed to P0.51 `slint-tokio / objc2-quartz-core 0.2.2`. Exclude the distinct 0
 - Implementation changed only audit scripts, workflow and documentation. No Cargo manifests/lockfiles, dependencies, features, build configuration or application source changed.
 
 - P0.51 implementation commit: `db96e960eeb231bfb75a48368b0ab9fdd882bf47` on `audit/p0-51-objc2-quartz-core-0-2-2-evidence`. No PR has been opened and no merge has been performed.
-- Exact-head Windows dependency-inventory run [48263503465](https://github.com/armanpreet-singh/meowCord/actions/runs/48263503465) is running against the implementation commit. Last observed state: 42 steps completed, no failures, with Lyon archive-derived source capture active. No artifact was available at that observation.
-- The P0.51 archive/source evidence result remains pending until the exact-head run completes successfully and its artifact is independently inspected.
+- P0.51 documentation follow-up commit: `08e93ea1a8da98843cc485dcba65507f8016aef7`. Exact-head follow-up workflow [48264542709](https://github.com/armanpreet-singh/meowCord/actions/runs/48264542709) is in progress against the completed evidence-documentation update; final-head confirmation is pending.
 
 ### Exact next action
 
