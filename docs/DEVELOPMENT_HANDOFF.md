@@ -842,4 +842,7 @@ Proceed to P0.52 `slint-tokio / objc2-symbols 0.2.2` on `audit/p0-52-objc2-symbo
 - Pinned source: `madsmtm/objc2`, immutable commit `e282618be4c3a3b9542957e0c8540e9588472ce8`, package path `framework-crates/objc2-symbols`.
 - Package manifest Git blob: `f7ec0c1e734e9db6de488c8a8043eb7efd4703b8`; workspace root manifest blob: `101da673b2274b0824e2225bc2333c86a0c7da12`; root LICENSE blob: `e9ab3babc0d8602b83dccde8a462f8f3dc1e52ad`.
 - The immutable package manifest directly declares version 0.2.2, repository `https://github.com/madsmtm/objc2`, and MIT. The target P0.17 row is P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN, with no package license file candidate and no recorded native-build signal.
-- Archive and pinned-source capture, negative fixtures, workflow gates, exact-head CI and independent artifact review are pending.
+- Four package-specific PowerShell scripts are implemented: exact archive exporter, archive fixture, archive-derived source exporter, and source fixture. The archive fixture includes a separate `objc2-quartz-core 0.2.2` lock row with checksum `e42bee7bff906b14b167da2bac5efe6b6a07e6f7c0a21a7308d40c960242dc7a` and asserts that it does not enter the P0.52 symbols crosswalk.
+- The workflow includes four syntax validations and six P0.52 archive/source capture, fixture and verification stages. Exact-head Windows CI and artifact inspection are pending.
+- Implementation is limited to audit scripts, workflow and documentation. No Cargo manifest/lockfile, dependency, feature, SPDX declaration, build configuration or application source changed.
+- The P0.17 `objc2-symbols 0.2.2` row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. Do not infer redistribution approval from upstream SPDX metadata.
