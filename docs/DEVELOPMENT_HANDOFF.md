@@ -800,4 +800,11 @@ Proceed to P0.50 `slint-tokio / objc2-metal 0.2.2` on `audit/p0-50-objc2-metal-0
 - The P0.17 review queue row is P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN, with zero collected archive candidates and no native-build signal.
 - Immutable source: `madsmtm/objc2`, commit `e282618be4c3a3b9542957e0c8540e9588472ce8`, path `framework-crates/objc2-metal`. Package manifest blob: `ae58d092be07fb06a02d86c040e8d68b77e36947`; workspace root blob: `101da673b2274b0824e2225bc2333c86a0c7da12`; root LICENSE blob: `e9ab3babc0d8602b83dccde8a462f8f3dc1e52ad`.
 - The source manifest directly declares version 0.2.2, repository `https://github.com/madsmtm/objc2`, and MIT. Workspace package metadata does not provide inherited licensing.
-- Scope is verified; archive capture, package-specific scripts, Windows gates, and artifact inspection are not yet implemented. Do not resolve the P0.17 queue row or approve redistribution based on source metadata alone.
+- Four package-specific archive/source exporter and fixture scripts are implemented on `audit/p0-50-objc2-metal-0-2-2-evidence`. The workflow adds four PowerShell syntax checks and six archive/source capture, fixture and verification stages. Exact-head Windows CI and artifact inspection remain pending.
+- The archive fixture explicitly adds the separate `objc2-metal 0.3.2` lock row with checksum `a0125f776a10d00af4152d74616409f0d4a2053a6f57fa5b7d6aa2854ac04794` and asserts that it is not included in the P0.50 0.2.2 crosswalk.
+- Implementation is confined to audit tooling and documentation. No Cargo manifest/lockfile, dependencies, features, build configuration, or application source was changed.
+- Do not resolve the P0.17 queue row or approve redistribution based on source metadata alone.
+
+### Exact next action
+
+Verify all four P0.50 PowerShell scripts and six archive/source stages on Windows CI for the exact branch head. If they pass, independently inspect the artifact, verify the 0.2.2 archive checksum and VCS commit/path, match all three Git blob pins and all compact manifest hashes, and reconcile the P0.17 target plus the 839-row review queue. The separate 0.3.2 record must remain out of scope. Do not open or merge a PR without explicit owner authorization.
