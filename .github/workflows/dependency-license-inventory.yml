@@ -3975,9 +3975,10 @@ jobs:
           }
           if ($archiveRow.VcsCommit -ne "8271551172eb6fa4cba47369aedd93790c623df9" -or
               $archiveRow.VcsPathInRepository -ne "profiling") { throw "profiling archive VCS identity mismatch." }
-          if ($archiveRow.CandidateLicenseNoticeFileCount -ne "2" -or
-              $archiveRow.CandidatePaths -ne "LICENSE-APACHE; LICENSE-MIT") {
-            throw "profiling archive license/notice candidate inventory changed."
+          if ($archiveRow.CandidateLicenseNoticeFileCount -ne "0" -or
+              -not [string]::IsNullOrEmpty($archiveRow.CandidatePaths) -or
+              $archiveRow.ReviewDisposition -ne "OPEN_NO_LICENSE_FILE_IN_PUBLISHED_ARCHIVE") {
+            throw "profiling archive license/notice candidate inventory or OPEN disposition changed."
           }
           $crosswalk = @(Import-Csv -LiteralPath (Join-Path $root $required[1]))
           if ($crosswalk.Count -ne 1 -or $crosswalk[0].Package -ne "profiling" -or $crosswalk[0].Version -ne "1.0.18" -or $crosswalk[0].Project -ne "slint-tokio") { throw "profiling lockfile crosswalk mismatch." }
