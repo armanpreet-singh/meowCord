@@ -124,10 +124,10 @@ checksum = "9df9128cbbfef73cda168416ccf7f837b62737d748333bfe9ab71c245d76613e"
     if (@($crosswalk | Where-Object { $_.Package -eq "objc2-link-presentation" -and $_.Version -eq "0.2.2" }).Count -ne 0) {
         throw "P0.55 incorrectly included the unrelated objc2-link-presentation 0.2.2 lockfile row."
     }
-    $liveKitLockText = Get-Content -LiteralPath $liveKitLock -Raw
-    if ($liveKitLockText -notmatch '(?m)^name = "objc2-user-notifications"$' -or
-        $liveKitLockText -notmatch '(?m)^version = "0.3.2"$' -or
-        $liveKitLockText -notmatch '(?m)^checksum = "9df9128cbbfef73cda168416ccf7f837b62737d748333bfe9ab71c245d76613e"$') {
+    $liveKitLockLines = @(Get-Content -LiteralPath $liveKitLock)
+    if (-not ($liveKitLockLines -contains 'name = "objc2-user-notifications"') -or
+        -not ($liveKitLockLines -contains 'version = "0.3.2"') -or
+        -not ($liveKitLockLines -contains 'checksum = "9df9128cbbfef73cda168416ccf7f837b62737d748333bfe9ab71c245d76613e"')) {
         throw "P0.55 LiveKit 0.3.2 negative fixture does not preserve its separate package identity/checksum."
     }
     if (@($crosswalk | Where-Object { $_.Package -eq "objc2-user-notifications" -and $_.Version -eq "0.3.2" }).Count -ne 0) {
