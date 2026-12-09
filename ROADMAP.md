@@ -1,7 +1,7 @@
 # meowCord Roadmap
 
 **Last reviewed:** 2026-12-09  
-**Last completed audit task:** P0.58 `livekit-windows + slint-tokio / objc2-core-graphics 0.3.2`, exact-head Windows run [48346967031](https://github.com/armanpreet-singh/meowCord/actions/runs/48346967031) passed 197/197 on tested head `9bd9c28ba07bfe1c28ad0527ff7920f62b9b7d93`; artifact passed ZIP integrity and all 482 file-manifest checks. **Current active task:** P0.59 `livekit-windows + slint-tokio / objc2-core-text 0.3.2` on `audit/p0-59-objc2-core-text-0-3-2-evidence`, based on completed P0.58. Earlier main-based P0.57 and the P0.56-labelled Core Foundation placeholder remain superseded.
+**Last completed audit task:** P0.59 `livekit-windows + slint-tokio / objc2-core-text 0.3.2`, completed on `audit/p0-59-objc2-core-text-0-3-2-evidence`; exact-head Windows run [48349417710](https://github.com/armanpreet-singh/meowCord/actions/runs/48349417710) passed 203/203 on tested head `e53c2b8601bf389a3357e87d77387603a5686f6e`, and its artifact passed ZIP integrity plus all 494 file-manifest checks. **Current active task:** none. Next: select P0.60 from the remaining OPEN standard-SPDX package rows. Earlier main-based P0.57 and the P0.56-labelled Core Foundation placeholder remain superseded.
 **Status:** Working roadmap. Items marked planned are targets, not claims of implementation.
 
 ## Product direction
@@ -245,12 +245,12 @@ Cross-platform support is a future target, not a current implementation claim.
 
 ## P0.59: objc2-core-text 0.3.2 archive and source evidence target
 
-- **Status:** In progress. Four package-specific PowerShell archive/source exporters and fixture tests are committed, with six Windows CI evidence stages and syntax parsing wired into the dependency inventory workflow. Final exact-head Windows validation is pending.
+- **Status:** Complete. All six archive/source stages and the full Windows inventory passed in exact-head run [48349417710](https://github.com/armanpreet-singh/meowCord/actions/runs/48349417710), 203/203 steps, on tested head `e53c2b8601bf389a3357e87d77387603a5686f6e`.
 - **Selected rows:** both `livekit-windows` and `slint-tokio` lockfiles contain `objc2-core-text 0.3.2` with shared SHA-256 `0cde0dfb48d25d2b4862161a4d5fcc0e3c24367869ad306b0c9ec0073bfed92d`.
 - **SPDX / native signal:** `Zlib OR Apache-2.0 OR MIT`, inherited via `license.workspace = true`; no P0.17 native-build signal is recorded.
 - **Pinned upstream:** `madsmtm/objc2` commit `7b1abfd750a2cacaea71d6a56ecfb83cb7de560b`, package path `framework-crates/objc2-core-text`. Workspace `LICENSE.md` default is not inherited as package license-file.
 - **License scope:** root `LICENSE.md` places Core Text in the all-other-crates trio-license group and retains the Apple SDK/Xcode-derived-works caveat. This is evidence, not redistribution approval.
 - **Queue:** both P0.17 target rows remain P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN.
-- **CI:** pending for P0.59. Exact archive size, candidate count, source Git blob IDs and artifact digest will be recorded after the final-head run and independent artifact verification.
+- **CI/artifact:** artifact [16308846282](https://github.com/armanpreet-singh/meowCord/actions/runs/48349417710/artifacts/16308846282), 10,010,758 bytes, SHA-256 `50c03e981c3977a9ac1fd4d52a2f58c171a7d687ef610938cfcc725f7f97123b`. ZIP integrity passed; 62 manifests and 494/494 size/SHA-256 entries matched. The 96,485-byte crate matched both lockfiles, contained 30 regular entries, zero non-regular entries and zero license/notice candidates. All three pinned source Git blobs matched.
 - **Evidence:** `docs/P0-59_OBJC2_CORE_TEXT_0_3_2_LICENSE_EVIDENCE.md`.
 - **Active branch:** `audit/p0-59-objc2-core-text-0-3-2-evidence`, created from the completed P0.58 branch. No PR is open; nothing has been merged.
