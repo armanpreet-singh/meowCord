@@ -1,7 +1,7 @@
 # meowCord Roadmap
 
-**Last reviewed:** 2026-12-08  
-**Current active task:** P0.45, capture the exact objc2-contacts 0.2.2 archive and pinned MIT source/license evidence on `audit/p0-45-objc2-contacts-0-2-2-evidence`
+**Last reviewed:** 2026-12-09  
+**Current active task:** P0.46, capture the exact objc2-core-data 0.2.2 archive and pinned MIT source/license evidence on `audit/p0-46-objc2-core-data-0-2-2-evidence`
 **Status:** Working roadmap. Items marked planned are targets, not claims of implementation.
 
 ## Product direction

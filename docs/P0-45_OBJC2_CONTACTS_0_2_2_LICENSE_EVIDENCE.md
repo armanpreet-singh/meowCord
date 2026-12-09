@@ -2,44 +2,32 @@
 
 ## 1. Scope
 
-P0.45 selects the next P0.17 Appendix A row after objc2-cloud-kit.
+P0.45 captured the next P0.17 Appendix A row after objc2-cloud-kit.
 
 | Project | Package | Version | Cargo.lock SHA-256 | Cargo SPDX | P0.17 native-build signal |
 |---|---|---:|---|---|---|
 | slint-tokio | objc2-contacts | 0.2.2 | a5ff520e9c33812fd374d8deecef01d4a840e7b41862d849513de77e44aa4889 | MIT | No |
 
-The exact lockfile row is present only in `poc/slint-tokio-windows/Cargo.lock`. No Cargo manifest or lockfile, dependency declaration, SPDX expression, feature, or build configuration is changed by this evidence task.
+The exact lockfile row is present only in `poc/slint-tokio-windows/Cargo.lock`. No Cargo manifest or lockfile, dependency declaration, SPDX expression, feature, or build configuration was changed.
 
 ## 2. Pinned upstream source identity
 
-The pinned upstream `frameworks-0.2.2` source revision is repository `madsmtm/objc2`, immutable commit `e282618be4c3a3b9542957e0c8540e9588472ce8`, package path `framework-crates/objc2-contacts`.
+The archive-derived upstream identity is repository `madsmtm/objc2`, tag `frameworks-0.2.2`, immutable commit `e282618be4c3a3b9542957e0c8540e9588472ce8`, package path `framework-crates/objc2-contacts`.
 
-The package manifest at that commit was fetched and declares package `objc2-contacts` version `0.2.2`, repository `https://github.com/madsmtm/objc2`, and license `MIT` directly. The root workspace includes `framework-crates/*` and has no `[workspace.package]` section for inherited package-license metadata. The pinned root `LICENSE.txt` contains the MIT grant and conditions.
+The package manifest directly declares package `objc2-contacts` version `0.2.2`, repository `https://github.com/madsmtm/objc2`, and license `MIT`. The root workspace includes `framework-crates/*` and has no `[workspace.package]` license inheritance section. The pinned root `LICENSE.txt` contains the MIT grant and conditions.
 
-These are version-pinned source-provenance facts. They do not establish that the published `.crate` archive includes a license or notice file. The archive's embedded `.cargo_vcs_info.json` commit/path and actual package-contained candidate count must be checked from the exact locked archive.
+## 3. Capture and verification results
 
-## 3. Capture and validation plan
+- PR [#62](https://github.com/armanpreet-singh/meowCord/pull/62) merged on 2026-12-09 at 05:26:40 UTC as `6766acac24aa7d31d76f800fafd80cc2b5513e84`.
+- Exact PR-head dependency inventory [48135864779](https://github.com/armanpreet-singh/meowCord/actions/runs/48135864779) passed 119/119 steps. Exact-head LiveKit Windows [48135864760](https://github.com/armanpreet-singh/meowCord/actions/runs/48135864760) passed 31/31 steps.
+- Post-merge main dependency inventory [48236057203](https://github.com/armanpreet-singh/meowCord/actions/runs/48236057203) passed 119/119 steps.
+- Post-merge artifact [16252505714](https://github.com/armanpreet-singh/meowCord/actions/runs/48236057203/artifacts/16252505714) is 8,918,032 bytes with digest `sha256:ac90e063c35c0e35d22c47d58f0fb7fcd678e3a0a01074e5ab63012758b36d3a`. Independent ZIP inspection verified 34 compact manifests and 325 file entries with zero missing files or size/hash mismatches.
+- The exact published archive is 17,094 bytes and matches the Cargo.lock SHA-256. Its 37 members include the normalized/original package manifests and `.cargo_vcs_info.json`; no package-contained license/notice candidate was found. Embedded Cargo VCS provenance identifies commit `e282618be4c3a3b9542957e0c8540e9588472ce8` and path `framework-crates/objc2-contacts`.
+- The package manifest, workspace `Cargo.toml`, and root `LICENSE.txt` were captured from the immutable source commit. Their canonical Git blob SHA-1 values matched: `a8a30e31a52efc4616337e39bb9a1251fb9a236f`, `101da673b2274b0824e2225bc2333c86a0c7da12`, and `e9ab3babc0d8602b83dccde8a462f8f3dc1e52ad`, respectively. Independent artifact inspection recomputed and confirmed all three values.
+- The generated review queue contains 839 rows, all `OPEN`. The target remains `P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN`, with `LicenseFileExists=False`, `CandidateEvidenceCount=0`, and no P0.17 native-build signal.
 
-The P0.45 Windows inventory integration:
+## 4. Review boundary and next action
 
-- captures the exact registry archive and checks SHA-256 against the single Slint Cargo.lock checksum;
-- extracts the archive's normalized manifest and embedded Cargo VCS provenance;
-- validates package name, version, repository, MIT expression, single-project crosswalk and no recorded P0.17 native-build signal;
-- records candidate license/notice files while excluding Rust source files with matching basenames;
-- retrieves the package manifest, workspace manifest and root LICENSE.txt from the immutable commit;
-- compares each downloaded source file with the Git tree blob SHA-1 and records size/SHA-256;
-- tests positive and negative archive/source cases, including checksum mismatch, path traversal, mutable refs and incorrect package/workspace/license metadata;
-- runs all six archive/source capture and verification stages before aggregate SPDX, source-evidence and queue validation.
+The archive's lack of a package-level license/notice candidate does not negate the source-level MIT declaration, but it leaves the published-package evidence gap unresolved. No license option is selected; no redistribution approval or legal clearance is implied. Keep the P0.17 row OPEN until applicable notice scope and rights questions have been reviewed.
 
-## 4. Current status and evidence boundary
-
-- Branch: `audit/p0-45-objc2-contacts-0-2-2-evidence`.
-- Base: `main` at `e035d887d20a299030ec1c6bcc47423f73950b8a` (P0.44 merge commit).
-- Implementation: four package-specific PowerShell exporter/fixture scripts and six workflow stages have been added. Workflow path filters and PowerShell syntax validation include the P0.45 files.
-- Archive evidence is pending exact-head Windows inventory. The lockfile checksum is a confirmed project input; the embedded archive commit/path and actual license/notice candidate count are not claimed until the capture step runs.
-- The P0.17 `slint-tokio / objc2-contacts 0.2.2` row remains **P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN**. The 839-row generated package review queue remains all OPEN.
-- No license option is selected, and no redistribution approval or legal clearance is implied.
-
-## 5. Next action
-
-Validate the four new PowerShell scripts on the P0.45 branch, run the exact-head dependency inventory through all six P0.45 stages, and independently inspect the resulting artifact. Keep the target package-review row OPEN until the exact published archive and full license/notice scope have been reviewed.
+P0.46 continues with the next Appendix A row, `slint-tokio / objc2-core-data 0.2.2`. See `docs/P0-46_OBJC2_CORE_DATA_0_2_2_LICENSE_EVIDENCE.md`.
