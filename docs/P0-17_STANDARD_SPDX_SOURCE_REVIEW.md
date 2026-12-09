@@ -309,3 +309,10 @@ P0.47 selects the next legacy Appendix A row: `slint-tokio / objc2-core-image 0.
 Pinned source identity: repository `madsmtm/objc2`, tag `frameworks-0.2.2`, commit `e282618be4c3a3b9542957e0c8540e9588472ce8`, path `framework-crates/objc2-core-image`. The package manifest directly declares MIT and the repository; root workspace membership is `framework-crates/*` with no inherited license metadata; root `LICENSE.txt` contains MIT text. Expected Git blob SHA-1 values: `946d1cdf4551287bbe6d883c367bbd6008da9606` (package manifest), `101da673b2274b0824e2225bc2333c86a0c7da12` (root workspace), and `e9ab3babc0d8602b83dccde8a462f8f3dc1e52ad` (root LICENSE).
 
 P0.47 archive/source capture implementation is present on `audit/p0-47-objc2-core-image-0-2-2-evidence`. Exact archive checksum, archive-derived VCS identity, package candidate count and CI/artifact verification remain pending. The target P0.17 row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. The 92 Appendix A records and 839 generated package-review records remain OPEN.
+
+
+## P0.47 completion and P0.48 target selection
+
+P0.47 merged as PR #64 at `aa0a9f0ee4a7ffadd6a2140604b38c5f99964373`. Its dependency inventory, LiveKit Windows, MergeGuard, MergeGuard follow-up and post-merge dependency inventory runs all passed (runs 48240063856, 48240063874, 48240063929, 48243671293 and 48243698623 respectively). The P0.17 target record remains OPEN.
+
+P0.48 selects `slint-tokio / objc2-core-location 0.2.2`, checksum `000cfee34e683244f284252ee206a27953279d370e309649dc3ee317b37e5781`, SPDX MIT, native-build signal No. The different LiveKit 0.3.2 row is excluded. Pinned source commit `e282618be4c3a3b9542957e0c8540e9588472ce8`, package manifest blob `353861c70ff6873c94212b9735d28f417f6094ea`; archive-derived VCS provenance and Windows validation are not yet verified. Keep the P0.17 target OPEN. All 92 Appendix A and 839 package-review records remain OPEN.
