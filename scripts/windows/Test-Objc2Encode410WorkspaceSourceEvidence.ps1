@@ -40,7 +40,7 @@ function Assert-PackageManifest {
     $repository = Get-TomlString -Text $Text -Section "package" -Key "repository"
     $license = Get-TomlString -Text $Text -Section "package" -Key "license"
     $licenseFile = Get-TomlString -Text $Text -Section "package" -Key "license-file"
-    $futureComment = [regex]::IsMatch($Text, '(?im)^\s*license\s*=\s*"MIT"\s*#.*future contributions are licensed under "Zlib OR Apache-2\.0 OR MIT"\.')
+    $futureComment = [regex]::IsMatch($Text, '(?im)^\s*#\s*All future contributions are licensed under "Zlib OR Apache-2\.0 OR MIT"\s*\.')
     if ($name -cne "objc2-encode" -or $versionInherited -or -not $repositoryInherited -or
         $licenseInherited -or $version -cne "4.1.0" -or
         -not [string]::IsNullOrWhiteSpace($repository) -or $license -cne "MIT" -or
@@ -84,7 +84,8 @@ $manifestText = @'
 name = "objc2-encode"
 version = "4.1.0"
 repository.workspace = true
-license = "MIT" # All future contributions are licensed under "Zlib OR Apache-2.0 OR MIT".
+# All future contributions are licensed under "Zlib OR Apache-2.0 OR MIT".
+license = "MIT"
 '@
 $manifestBytes = [System.Text.Encoding]::UTF8.GetBytes($manifestText)
 $blobA = Get-GitBlobSha1FromBytes -Bytes $manifestBytes
