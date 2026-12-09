@@ -26,20 +26,23 @@ Verified Git tree blob identities:
 
 The package manifest at this immutable commit identifies `objc2-metal` version `0.2.2`, repository `https://github.com/madsmtm/objc2`, and a direct `MIT` license declaration. The root workspace uses `framework-crates/*` membership and does not provide inherited workspace license metadata.
 
-## 3. Evidence still required
+## 3. Verified archive and source evidence
 
-The following work must be established from the exact published crate archive and Windows CI, not inferred from the source manifest:
+Independent archive and source capture is complete. Exact-head Windows CI run [48259488217](https://github.com/armanpreet-singh/meowCord/actions/runs/48259488217) passed all 149 steps, including all six P0.50 archive/source capture, fixture, and verification gates.
 
-1. Download the exact crates.io archive and verify its SHA-256 against the selected Cargo.lock record.
-2. Validate archive paths, file types, package identity, and full SPDX metadata.
-3. Extract embedded Cargo VCS metadata from the archive and prove its commit and package path match the immutable source pin.
-4. Capture package manifest, workspace manifest, and root license from the archive-derived source commit, then compare Git blob IDs and byte hashes.
-5. Run positive and negative Windows PowerShell fixtures, including checksum mismatch, wrong package metadata, unsafe archive paths, mutable source refs, altered source bytes, and explicit exclusion of the separate 0.3.2 lock row.
-6. Independently inspect the CI artifact manifest and verify the original 92 Appendix A records and all 839 generated package-review records remain OPEN.
+- Published crate archive: 75,276 bytes; SHA-256 `dd0cba1276f6023976a406a14ffa85e1fdd19df6b0f737b063b95f6c8c7aadd6`, exactly matching the selected `slint-tokio` Cargo.lock record.
+- Archive identity: `objc2-metal 0.2.2`, MIT, repository `madsmtm/objc2`, immutable VCS commit `e282618be4c3a3b9542957e0c8540e9588472ce8`, path `framework-crates/objc2-metal`.
+- Archive content: 75 regular files, zero non-regular members, and zero package-contained license/notice candidates.
+- Archive compact manifest: 8 entries. All file sizes and SHA-256 values independently verified.
+- Pinned source compact manifest: 4 entries. All file sizes and SHA-256 values independently verified; all three Git blob identities match the package manifest, workspace root manifest, and root `LICENSE.txt`.
+- The archive fixture included the separate `objc2-metal 0.3.2` lock row and passed its explicit exclusion assertion. The final 0.2.2 project/lock crosswalk contains one `slint-tokio` record only.
+- The P0.17 Appendix A remains 92 records, all `OPEN`. The artifact package-review queue remains 839/839 `OPEN`; the target is `P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN`, with zero candidate evidence and no native-build signal.
+
+Artifact [16262663012](https://github.com/armanpreet-singh/meowCord/actions/runs/48259488217/artifacts/16262663012) is 9,134,010 bytes with digest `sha256:272467c302b4d5ffb1ed11ff58f7c162c90c7294df07e56bc254818a4e04d100`. The downloaded ZIP SHA-256 independently matches the published artifact digest.
 
 ## 4. Current status
 
-<badge>In progress</badge> P0.50 scope, package-specific capture scripts, and six Windows archive/source workflow gates are implemented. Exact-head CI and independent artifact verification are pending.
+<badge>Done</badge> P0.50 archive/source evidence and exact-head CI artifact verification are complete. The P0.17 package-review record remains OPEN.
 
 ## 5. Review boundary
 
@@ -47,4 +50,4 @@ The upstream MIT declaration is source evidence only. It does not establish comp
 
 ## 6. P0.50 capture implementation
 
-Four package-specific PowerShell scripts implement archive capture, pinned source capture, and positive/negative fixtures. The archive fixture also includes the distinct `objc2-metal 0.3.2` Cargo.lock record and confirms that only the 0.2.2 target enters the P0.50 evidence crosswalk. The Windows workflow includes four syntax checks and six archive/source capture, fixture, and verification stages. Exact-head CI and artifact inspection are pending.
+Four package-specific PowerShell scripts implement archive capture, pinned source capture, and positive/negative fixtures. The archive fixture also includes the distinct `objc2-metal 0.3.2` Cargo.lock record and confirms that only the 0.2.2 target enters the P0.50 evidence crosswalk. The Windows workflow includes four syntax checks and six archive/source capture, fixture, and verification stages. All six P0.50 stages passed in workflow run [48259488217](https://github.com/armanpreet-singh/meowCord/actions/runs/48259488217). The published artifact and all compact manifests were independently inspected.
