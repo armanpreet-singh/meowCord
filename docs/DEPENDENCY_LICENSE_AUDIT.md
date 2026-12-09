@@ -385,3 +385,31 @@ Four package-specific PowerShell exporter/fixture scripts and six dependency-inv
 ## P0.47 completion and P0.48 target selection
 
 P0.47 merged as PR #64 at `aa0a9f0ee4a7ffadd6a2140604b38c5f99964373`; its exact-head inventory, LiveKit Windows, MergeGuard, follow-up and post-merge inventory runs succeeded. P0.48 scopes the exact `slint-tokio / objc2-core-location 0.2.2` record and excludes the different LiveKit 0.3.2 dependency. The target remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. This evidence work is not redistribution approval.
+
+
+## P0.53 objc2-ui-kit 0.2.2 evidence scope
+
+P0.53 captures the single `slint-tokio / objc2-ui-kit 0.2.2` lockfile identity. Cargo.lock SHA-256 is `b8bb46798b20cd6b91cbd113524c490f1686f4c4e8f49502431415f3512e2b6f`; Cargo SPDX is MIT; no P0.17 native-build signal is recorded.
+
+The separate `objc2-ui-kit 0.3.2` lock row has checksum `d87d638e33c06f577498cbcc50491496a3ed4246998a7fbba7ccb98b1e7eab22` and is excluded. The unrelated Quartz Core 0.2.2 identity is included only as a negative crosswalk fixture.
+
+Pinned source: `madsmtm/objc2`, commit `e282618be4c3a3b9542957e0c8540e9588472ce8`, path `framework-crates/objc2-ui-kit`. Expected Git blob IDs: `714cd03a421ea80c45289e9149e8556a1eb733b9` (package manifest), `101da673b2274b0824e2225bc2333c86a0c7da12` (workspace manifest), and `e9ab3babc0d8602b83dccde8a462f8f3dc1e52ad` (root LICENSE).
+
+P0.53 Windows run [48271514279](https://github.com/armanpreet-singh/meowCord/actions/runs/48271514279) passed all 165 steps, including the six objc2-ui-kit archive/source gates, SPDX validation, aggregate evidence checks and package-review queue tests. Artifact [16267832762](https://github.com/armanpreet-singh/meowCord/actions/runs/48271514279/artifacts/16267832762) is 9,520,595 bytes with SHA-256 `085c4bdc5c457cfcc1c8940ea348164f4e5fff8c3ddbb2a6e805d7121d963ea9`; the downloaded ZIP digest matched and `unzip -t` reported no corrupt members. The 303,111-byte crate matches the Slint Cargo.lock checksum and archive-derived VCS commit/path. All 8 archive manifest entries and 4 source manifest entries matched recorded size/SHA-256; all three source Git blob IDs matched the immutable commit. The archive collector found zero package license/notice candidates. The P0.17 row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN, with zero candidates and no native-build signal. All 839 package-review rows remain OPEN.
+
+## 37. 2026-12-09 P0.54 objc2-uniform-type-identifiers 0.2.2 target scope
+
+- Target: the single `slint-tokio / objc2-uniform-type-identifiers 0.2.2` row; Cargo.lock SHA-256 `44fa5f9748dbfe1ca6c0b79ad20725a11eca7c2218bceb4b005cb1be26273bfe`; Cargo SPDX MIT; no P0.17 native-build signal is recorded.
+- Pinned source: `madsmtm/objc2`, immutable commit `e282618be4c3a3b9542957e0c8540e9588472ce8`, package path `framework-crates/objc2-uniform-type-identifiers`.
+- Package manifest Git blob: `fc88916c532fa31a4f187165a75512f53de341fa`; workspace root manifest blob: `101da673b2274b0824e2225bc2333c86a0c7da12`; root LICENSE blob: `e9ab3babc0d8602b83dccde8a462f8f3dc1e52ad`.
+- The immutable package manifest directly declares version 0.2.2, repository `https://github.com/madsmtm/objc2`, and MIT. The root workspace includes `framework-crates/*` but does not provide inherited package license metadata.
+- The target queue row is P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. P0.54 implementation commit `d1692bfd6391989922424d79fe725d390f01e375` added the four package-specific PowerShell scripts and six Windows workflow gates. Exact-head Windows run [48273407901](https://github.com/armanpreet-singh/meowCord/actions/runs/48273407901) passed all 172/172 steps, including archive capture/fixture/verification, pinned-source capture/fixture/verification, SPDX validation, native-build footprint validation and package-review queue tests. Artifact [16268209367](https://github.com/armanpreet-singh/meowCord/actions/runs/48273407901/artifacts/16268209367) is 9,540,401 bytes with digest `sha256:b677eeb8cee71b263fef7760cf0f8d5c79ecfe1ede6108d8a5836f12f98a233f`; the downloaded ZIP digest matched and ZIP integrity validation passed. The 6,017-byte crate matched the Cargo.lock SHA-256 and contained 13 regular archive members, zero non-regular members and zero package license/notice candidates. Its embedded Cargo VCS metadata matched commit `e282618be4c3a3b9542957e0c8540e9588472ce8` and path `framework-crates/objc2-uniform-type-identifiers`. All 8 archive and 4 source manifest entries matched size/SHA-256; all three pinned source Git blob IDs matched. The 839-row package-review queue remains 839/839 OPEN; the target remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN, with zero candidates and no native-build signal. No license clearance or redistribution approval is implied.
+- The package manifest declares MIT directly, the workspace provides no inherited package-license field, and the pinned root LICENSE.txt contains MIT grant/conditions. This remains source evidence only, not license clearance.
+
+### Exact next action
+
+Proceed to P0.55 `slint-tokio / objc2-user-notifications 0.2.2`. Its lockfile SHA-256 is `76cfcbf642358e8689af64cee815d139339f3ed8ad05103ed5eaf73db8d84cb3`; pinned source is `madsmtm/objc2` commit `e282618be4c3a3b9542957e0c8540e9588472ce8`, path `framework-crates/objc2-user-notifications`, package-manifest blob `78c48933ebb37464dbf605e32027925dfc66d5cb`. First verify the exact archive/VCS pin and source provenance, then add the package-specific capture scripts and Windows gates. Preserve the P0.17 review row as OPEN. Do not open or merge a PR without explicit owner authorization.
+
+### Exact next action
+
+Implement and validate P0.54 archive/source evidence on `audit/p0-54-objc2-uniform-type-identifiers-0-2-2-evidence`. Run exact-head Windows CI, independently inspect the artifact and preserve the target P0.17 row as OPEN. Do not open or merge a PR without explicit owner authorization.
