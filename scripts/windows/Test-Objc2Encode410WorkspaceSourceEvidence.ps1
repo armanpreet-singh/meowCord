@@ -42,7 +42,7 @@ function Assert-PackageManifest {
     $licenseFile = Get-TomlString -Text $Text -Section "package" -Key "license-file"
     $futureComment = [regex]::IsMatch($Text, '(?im)^\s*license\s*=\s*"MIT"\s*#.*future contributions are licensed under "Zlib OR Apache-2\.0 OR MIT"\.')
     if ($name -cne "objc2-encode" -or $versionInherited -or -not $repositoryInherited -or
-        $licenseInherited -or $version -cne "0.3.0" -or
+        $licenseInherited -or $version -cne "4.1.0" -or
         -not [string]::IsNullOrWhiteSpace($repository) -or $license -cne "MIT" -or
         -not $futureComment -or $licenseFileInherited -or
         -not [string]::IsNullOrWhiteSpace($licenseFile)) {
@@ -51,12 +51,12 @@ function Assert-PackageManifest {
 }
 function Assert-Workspace {
     param([string]$Text)
-    $members = [regex]::IsMatch($Text, '(?m)"framework-crates/\*"')
+    $members = [regex]::IsMatch($Text, '(?m)"crates/\*"') -and [regex]::IsMatch($Text, '(?m)"framework-crates/\*"')
     $version = Get-TomlString -Text $Text -Section "workspace.package" -Key "version"
     $repository = Get-TomlString -Text $Text -Section "workspace.package" -Key "repository"
     $license = Get-TomlString -Text $Text -Section "workspace.package" -Key "license"
     $licenseFile = Get-TomlString -Text $Text -Section "workspace.package" -Key "license-file"
-    if (-not $members -or $version -cne "4.1.0" -or
+    if (-not $members -or $version -cne "0.3.0" -or
         $repository -cne "https://github.com/madsmtm/objc2" -or
         $license -cne "Zlib OR Apache-2.0 OR MIT" -or $licenseFile -cne "LICENSE.md") {
         throw "Workspace membership or version/repository/trio-license/license-file defaults mismatch."
