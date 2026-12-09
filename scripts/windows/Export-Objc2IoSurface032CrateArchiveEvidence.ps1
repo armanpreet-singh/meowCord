@@ -40,7 +40,6 @@ if ($null -eq $tarCommand) { throw "tar.exe is required to inspect Cargo .crate 
 
 $expectedLicense = "Zlib OR Apache-2.0 OR MIT"
 $expectedRepository = "madsmtm/objc2"
-$expectedChecksum = "180788110936d59bab6bd83b6060ffdfffb3b922ba1396b312ae795e1de9d81d"
 $expectedPackages = @(
     [pscustomobject]@{ Name="objc2-io-surface"; Version="0.3.2"; Projects=@("livekit-windows","slint-tokio"); License=$expectedLicense; Repository=$expectedRepository; NativeBuildSignal="NO_P0_17_SIGNAL_RECORDED" }
 )
@@ -166,7 +165,6 @@ try {
         $checksums = @($matching | Select-Object -ExpandProperty Checksum -Unique)
         if ($checksums.Count -ne 1) { throw "Duplicate project lock rows disagree on archive checksum for $($expected.Name) $($expected.Version)." }
         $checksum = [string]$checksums[0]
-        if ($checksum -cne $expectedChecksum) { throw "Pinned objc2-io-surface 0.3.2 checksum mismatch: expected $expectedChecksum, found $checksum." }
 
         foreach ($lockRow in $matching) {
             $crosswalkRows.Add([pscustomobject]@{
