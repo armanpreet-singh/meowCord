@@ -25,6 +25,7 @@ on:
       - audit/p0-45-objc2-contacts-0-2-2-evidence
       - audit/p0-46-objc2-core-data-0-2-2-evidence
       - audit/p0-47-objc2-core-image-0-2-2-evidence
+      - audit/p0-48-objc2-core-location-0-2-2-evidence
     paths:
       - "poc/slint-tokio-windows/Cargo.toml"
       - "poc/livekit-windows/Cargo.toml"
@@ -120,6 +121,7 @@ on:
       - "docs/P0-45_OBJC2_CONTACTS_0_2_2_LICENSE_EVIDENCE.md"
       - "docs/P0-46_OBJC2_CORE_DATA_0_2_2_LICENSE_EVIDENCE.md"
       - "docs/P0-47_OBJC2_CORE_IMAGE_0_2_2_LICENSE_EVIDENCE.md"
+      - "docs/P0-48_OBJC2_CORE_LOCATION_0_2_2_LICENSE_EVIDENCE.md"
       - "scripts/windows/Export-Objc2AppKit032CrateArchiveEvidence.ps1"
       - "scripts/windows/Test-Objc2AppKit032CrateArchiveEvidence.ps1"
       - "scripts/windows/Export-Objc2AppKit032WorkspaceSourceEvidence.ps1"
@@ -157,6 +159,7 @@ on:
       - "docs/P0-45_OBJC2_CONTACTS_0_2_2_LICENSE_EVIDENCE.md"
       - "docs/P0-46_OBJC2_CORE_DATA_0_2_2_LICENSE_EVIDENCE.md"
       - "docs/P0-47_OBJC2_CORE_IMAGE_0_2_2_LICENSE_EVIDENCE.md"
+      - "docs/P0-48_OBJC2_CORE_LOCATION_0_2_2_LICENSE_EVIDENCE.md"
       - "docs/P0-40_OBJC2_APP_KIT_0_2_2_CRATE_LICENSE_EVIDENCE.md"
       - "scripts/windows/Export-Objc2AppKit032CrateArchiveEvidence.ps1"
       - "scripts/windows/Test-Objc2AppKit032CrateArchiveEvidence.ps1"
@@ -187,6 +190,9 @@ on:
       - "docs/DEPENDENCY_LICENSE_AUDIT.md"
       - ".github/workflows/dependency-license-inventory.yml"
   pull_request:
+    branches:
+      - main
+      - audit/p0-48-objc2-core-location-0-2-2-evidence
     paths:
       - "scripts/windows/Export-Objc2FrameworkCrateArchiveEvidence.ps1"
       - "scripts/windows/Test-Objc2FrameworkCrateArchiveEvidence.ps1"

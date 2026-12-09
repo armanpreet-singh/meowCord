@@ -2,15 +2,15 @@
 
 **Last reviewed:** 2026-12-09  
 **Current phase:** Phase 0, Windows technical validation  
-**Current task:** P0.47, capture exact `objc2-core-image 0.2.2` archive and pinned MIT source evidence; keep the P0.17 row OPEN
-**Last completed task:** P0.46 merged as `66403fec26dcfd531fa27460d8c103c1654bb2cc`; exact-head inventory 125/125, LiveKit Windows 31/31, post-merge inventory 125/125, and artifact verification 337/337 entries; all P0.17 package rows remain OPEN
-**Active PR:** [#64](https://github.com/armanpreet-singh/meowCord/pull/64), OPEN and DRAFT. PR [#63](https://github.com/armanpreet-singh/meowCord/pull/63) merged as `66403fec26dcfd531fa27460d8c103c1654bb2cc`.
-**Active branch:** `audit/p0-47-objc2-core-image-0-2-2-evidence`
+**Current task:** P0.48, capture exact `objc2-core-location 0.2.2` archive and pinned MIT source evidence; keep the P0.17 row OPEN
+**Last completed task:** P0.47 merged as `aa0a9f0ee4a7ffadd6a2140604b38c5f99964373`; exact-head dependency inventory, LiveKit Windows, MergeGuard and follow-up passed, followed by post-merge inventory; all P0.17 package rows remain OPEN
+**Active PR:** None at P0.47 recovery. PR [#64](https://github.com/armanpreet-singh/meowCord/pull/64) merged as `aa0a9f0ee4a7ffadd6a2140604b38c5f99964373`.
+**Active branch:** `audit/p0-48-objc2-core-location-0-2-2-evidence`
 **P0.26 integration commit:** `b25d7e8c8855fa2849e62d4b73986fac98e9b57e`; PR #41 merged as `5b6db826d0edce82723e06613050d7b7869aafc7` by MergeGuard after exact-head CI succeeded.  
 **P0.26 exact-head CI:** Passed. Run [47775363601](https://github.com/armanpreet-singh/meowCord/actions/runs/47775363601) and post-merge main run [47778834412](https://github.com/armanpreet-singh/meowCord/actions/runs/47778834412) both passed all 29 steps. Artifact [16040432925](https://github.com/armanpreet-singh/meowCord/actions/runs/47775363601/artifacts/16040432925) has 93 textual include records across five pinned sources; all 38 manifest file sizes and SHA-256 hashes were independently verified.  
 **P0.25 base:** `aaa6d3c4fdd36b49ebe0f80b6e18be6ba2eb26e7`  
 **P0.25 merge:** PR #37 merged as `d0b0cc0cb3739c8579d89ad1d81bd8d5e3e6b23d`  
-**Current verified main head:** `66403fec26dcfd531fa27460d8c103c1654bb2cc`
+**Current verified main head:** `aa0a9f0ee4a7ffadd6a2140604b38c5f99964373`
 **P0.14 validation:** PR #22 merged as `618ec71f30e6f1bb67ad76284ec42bc70fb05c5e`; dependency inventory push run [47631035552](https://github.com/armanpreet-singh/meowCord/actions/runs/47631035552) and final-head LiveKit Windows run [47626962359](https://github.com/armanpreet-singh/meowCord/actions/runs/47626962359) passed. Artifact [15977987405](https://github.com/armanpreet-singh/meowCord/actions/runs/47626554409/artifacts/15977987405) contains 839 unique queue rows, all OPEN; priorities P0=2, P1=45, P2=92, P3=700; 111 rows without candidate evidence and 167 native build/link rows.  
 **MergeGuard updates:** PR #24 merged as `c54eec4a7bd3c380f956f297b82b10dabede5d3b`; PR #25 merged as `4cbcf04b971da96f68a2cf3ae4e49052e79e37c3`. MergeGuard run [47630937264](https://github.com/armanpreet-singh/meowCord/actions/runs/47630937264) verified the `FunctionFox-star` identity. Historical runs show the event-driven behavior and earlier marker-related inconsistency: PR #33 was merged by the bot in workflow_run [47677844314](https://github.com/armanpreet-singh/meowCord/actions/runs/47677844314) without a body marker; PRs #34 and #35 were manually merged; PR #36 was merged after a marker was present. The current owner-directed policy is automatic merge after all exact-head project CI workflows and published checks succeed. No PR-body authorization marker is required. The direct pull_request event returns while CI is pending; the later workflow_run completion rechecks the same head and merges only if the PR remains eligible. PR #39 demonstrates this: MergeGuard run [47761507873](https://github.com/armanpreet-singh/meowCord/actions/runs/47761507873) returned while Windows CI was running, workflow_run [47763036820](https://github.com/armanpreet-singh/meowCord/actions/runs/47763036820) merged PR #39 as `FunctionFox-star` after exact-head LiveKit run [47761507889](https://github.com/armanpreet-singh/meowCord/actions/runs/47761507889) passed. Post-merge Windows run [47763057250](https://github.com/armanpreet-singh/meowCord/actions/runs/47763057250) also passed all 29 steps. The secret value remains private.  
 **P0.15 result:** PR #26 merged as `f7f31fe114d35d897f3b6adb7527a1056de36bac`. The 13 Slint 1.19.1 custom-reference rows were mapped to the exact upstream tag and both custom license texts. No project license option has been selected.  
@@ -748,25 +748,20 @@ The other source exporters in the inventory workflow were inspected; they alread
 - The post-merge queue contains 839 records, all OPEN. The `slint-tokio / objc2-core-data 0.2.2` target remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN, with no candidate package notice and no native-build signal.
 - These are source/archive facts only. No license option or redistribution permission is selected.
 
-## 30. 2026-12-09 P0.47 objc2-core-image 0.2.2 evidence continuation
+## 30. 2026-12-09 P0.47 objc2-core-image 0.2.2 evidence completion
 
-### Selected row and pinned source facts
+- PR [#64](https://github.com/armanpreet-singh/meowCord/pull/64) merged as `aa0a9f0ee4a7ffadd6a2140604b38c5f99964373`.
+- Dependency inventory [48240063856](https://github.com/armanpreet-singh/meowCord/actions/runs/48240063856), LiveKit Windows [48240063874](https://github.com/armanpreet-singh/meowCord/actions/runs/48240063874), MergeGuard [48240063929](https://github.com/armanpreet-singh/meowCord/actions/runs/48240063929), follow-up [48243671293](https://github.com/armanpreet-singh/meowCord/actions/runs/48243671293), and post-merge inventory [48243698623](https://github.com/armanpreet-singh/meowCord/actions/runs/48243698623) passed.
+- Exact archive size/member count and independent ZIP manifest totals were not available in the handoff evidence.
 
-- Target: `slint-tokio / objc2-core-image 0.2.2`.
-- Cargo.lock SHA-256: `55260963a527c99f1819c4f8e3b47fe04f9650694ef348ffd2227e8196d34c80`; Cargo SPDX MIT; no P0.17 native-build signal.
-- The separate `livekit-windows / objc2-core-image 0.3.2` row uses a different checksum and is explicitly outside P0.47.
-- Pinned source identity: `madsmtm/objc2`, tag `frameworks-0.2.2`, commit `e282618be4c3a3b9542957e0c8540e9588472ce8`, path `framework-crates/objc2-core-image`.
-- The package manifest directly declares MIT and the repository; root workspace includes `framework-crates/*` and has no package-license inheritance; root `LICENSE.txt` contains MIT text.
-- Expected Git blob SHA-1 values: package manifest `946d1cdf4551287bbe6d883c367bbd6008da9606`, workspace `101da673b2274b0824e2225bc2333c86a0c7da12`, root LICENSE `e9ab3babc0d8602b83dccde8a462f8f3dc1e52ad`.
+## 31. 2026-12-09 P0.48 objc2-core-location 0.2.2 target selection
 
-### P0.47 implementation
-
-- Branch: `audit/p0-47-objc2-core-image-0-2-2-evidence`, based on P0.46 merge commit `66403fec26dcfd531fa27460d8c103c1654bb2cc`.
-- Added four package-specific archive/source exporter and fixture scripts.
-- Added six Windows dependency-inventory archive/source capture and verification stages, branch/path filters, and PowerShell syntax validation.
-- Added `docs/P0-47_OBJC2_CORE_IMAGE_0_2_2_LICENSE_EVIDENCE.md`; updated the P0.17 source review, dependency audit, roadmap, changelog, P0.46 evidence record and this handoff.
+- Target: `slint-tokio / objc2-core-location 0.2.2`, Cargo.lock checksum `000cfee34e683244f284252ee206a27953279d370e309649dc3ee317b37e5781`, SPDX MIT, native-build signal No.
+- Separate `livekit-windows / objc2-core-location 0.3.2` checksum `ca347214e24bc973fc025fd0d36ebb179ff30536ed1f80252706db19ee452009` is excluded.
+- Pinned upstream source: `madsmtm/objc2` commit `e282618be4c3a3b9542957e0c8540e9588472ce8`, package path `framework-crates/objc2-core-location`, manifest blob `353861c70ff6873c94212b9735d28f417f6094ea`.
+- Branch: `audit/p0-48-objc2-core-location-0-2-2-evidence`, based on main `aa0a9f0ee4a7ffadd6a2140604b38c5f99964373`.
+- Archive-derived VCS proof, capture scripts, Windows tests and artifact manifest inspection are pending.
 
 ### Next action
 
-- Open a DRAFT PR for P0.47, run exact-head dependency inventory and LiveKit Windows CI, then independently inspect the exact archive, embedded Cargo VCS commit/path, source Git blob identities, every compact manifest and the 839-row queue.
-- Keep the target P0.17 row P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN and all queue records OPEN. Do not mark the PR ready or merge it without explicit owner authorization. No redistribution approval or legal clearance is implied.
+Implement and independently test the P0.48 archive and source evidence exporters and negative fixtures. Add their PowerShell syntax checks and six-stage workflow integration only after validating their exact package constants. Preserve the 92 Appendix A and 839 package-review records as OPEN.
