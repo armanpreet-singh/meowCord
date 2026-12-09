@@ -441,3 +441,16 @@ P0.57 adds four package-specific PowerShell exporters/fixture tests and six Wind
 The two P0.17 rows remain P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. All 839 package-review rows remain OPEN. No Cargo manifest or lockfile metadata has been changed; no license clearance, project license selection or redistribution approval is implied.
 
 Exact next action: select P0.58 by inspecting the remaining OPEN standard-SPDX package rows against both current lockfiles and the P0.17 review appendix. Verify the exact package/version/checksum/upstream identity before creating a new branch from verified P0.57 head `3430c0938f15bd341e0f8491d71b6eedd7cc2a76`. P0.57 does not close either P0.17 target row; both remain OPEN. Do not merge a PR without owner authorization.
+
+
+## P0.58 objc2-core-graphics 0.3.2 archive and workspace-license evidence
+
+P0.58 scopes both P0.17 standard-SPDX records for `objc2-core-graphics 0.3.2`: one in `poc/livekit-windows/Cargo.lock` and one in `poc/slint-tokio-windows/Cargo.lock`. Both records share Cargo registry checksum `e022c9d066895efa1345f8e33e584b9f958da2fd4cd116792e15e07e4720a807`, SPDX expression `Zlib OR Apache-2.0 OR MIT`, and no P0.17 native-build signal.
+
+The upstream source identity is `madsmtm/objc2`, immutable commit `7b1abfd750a2cacaea71d6a56ecfb83cb7de560b`, package path `framework-crates/objc2-core-graphics`. The package manifest inherits version, repository and license from the workspace using `version.workspace = true`, `repository.workspace = true` and `license.workspace = true`. It does not inherit the workspace `license-file = "LICENSE.md"` default. The pinned root `LICENSE.md` places Core Graphics in the all-other-crates trio-license group and retains the Apple SDK/Xcode derived-works caveat. This is source evidence, not legal clearance or redistribution approval.
+
+P0.58 adds four package-specific PowerShell exporters/fixture tests and six Windows dependency-inventory gates for archive capture, archive fixture, archive verification, pinned-source capture, source fixture and source verification. The workflow syntax-parses all four scripts. The P0.58 review rows remain P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN until exact evidence and review justify a change.
+
+CI and artifact verification are pending on the final P0.58 branch head. Do not mark the work complete until the exact archive/VCS identity, pinned source Git blobs, artifact ZIP digest and all size/SHA-256 manifest entries have been verified.
+
+Exact next action: run the P0.58 Windows dependency-license inventory workflow, fix any failed script or evidence gate, independently verify the workflow artifact and every file-manifest size/SHA-256 entry, then update the P0.58 evidence document and handoff with measured results. Keep both P0.17 review rows OPEN unless a separate owner-approved review changes them. Do not merge without explicit owner authorization.
