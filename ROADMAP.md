@@ -1,7 +1,7 @@
 # meowCord Roadmap
 
 **Last reviewed:** 2026-12-09  
-**Current active task:** P0.54, capture exact `slint-tokio / objc2-uniform-type-identifiers 0.2.2` archive and pinned MIT source/license evidence on `audit/p0-54-objc2-uniform-type-identifiers-0-2-2-evidence`
+**Last completed audit task:** P0.54 `slint-tokio / objc2-uniform-type-identifiers 0.2.2` archive/source evidence passed 172/172 Windows CI steps and independent artifact verification. **Next target:** P0.55 `slint-tokio / objc2-user-notifications 0.2.2`.
 **Status:** Working roadmap. Items marked planned are targets, not claims of implementation.
 
 ## Product direction
