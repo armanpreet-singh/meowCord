@@ -32,6 +32,7 @@ on:
       - audit/p0-51-objc2-quartz-core-0-2-2-evidence
       - audit/p0-52-objc2-symbols-0-2-2-evidence
       - audit/p0-53-objc2-ui-kit-0-2-2-evidence
+      - audit/p0-54-objc2-uniform-type-identifiers-0-2-2-evidence
     paths:
       - "poc/slint-tokio-windows/Cargo.toml"
       - "poc/livekit-windows/Cargo.toml"
@@ -156,6 +157,11 @@ on:
       - "scripts/windows/Test-Objc2UIKit022CrateArchiveEvidence.ps1"
       - "scripts/windows/Export-Objc2UIKit022UpstreamSourceEvidence.ps1"
       - "scripts/windows/Test-Objc2UIKit022UpstreamSourceEvidence.ps1"
+      - "scripts/windows/Export-Objc2UniformTypeIdentifiers022CrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-Objc2UniformTypeIdentifiers022CrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-Objc2UniformTypeIdentifiers022UpstreamSourceEvidence.ps1"
+      - "scripts/windows/Test-Objc2UniformTypeIdentifiers022UpstreamSourceEvidence.ps1"
+      - "docs/P0-54_OBJC2_UNIFORM_TYPE_IDENTIFIERS_0_2_2_LICENSE_EVIDENCE.md"
       - "docs/P0-53_OBJC2_UI_KIT_0_2_2_LICENSE_EVIDENCE.md"
       - "scripts/windows/Export-Objc2AppKit032CrateArchiveEvidence.ps1"
       - "scripts/windows/Test-Objc2AppKit032CrateArchiveEvidence.ps1"
@@ -223,6 +229,11 @@ on:
       - "scripts/windows/Test-Objc2UIKit022CrateArchiveEvidence.ps1"
       - "scripts/windows/Export-Objc2UIKit022UpstreamSourceEvidence.ps1"
       - "scripts/windows/Test-Objc2UIKit022UpstreamSourceEvidence.ps1"
+      - "scripts/windows/Export-Objc2UniformTypeIdentifiers022CrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-Objc2UniformTypeIdentifiers022CrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-Objc2UniformTypeIdentifiers022UpstreamSourceEvidence.ps1"
+      - "scripts/windows/Test-Objc2UniformTypeIdentifiers022UpstreamSourceEvidence.ps1"
+      - "docs/P0-54_OBJC2_UNIFORM_TYPE_IDENTIFIERS_0_2_2_LICENSE_EVIDENCE.md"
       - "docs/P0-53_OBJC2_UI_KIT_0_2_2_LICENSE_EVIDENCE.md"
       - "docs/P0-40_OBJC2_APP_KIT_0_2_2_CRATE_LICENSE_EVIDENCE.md"
       - "scripts/windows/Export-Objc2AppKit032CrateArchiveEvidence.ps1"
@@ -262,6 +273,7 @@ on:
       - audit/p0-51-objc2-quartz-core-0-2-2-evidence
       - audit/p0-52-objc2-symbols-0-2-2-evidence
       - audit/p0-53-objc2-ui-kit-0-2-2-evidence
+      - audit/p0-54-objc2-uniform-type-identifiers-0-2-2-evidence
     paths:
       - "scripts/windows/Export-Objc2FrameworkCrateArchiveEvidence.ps1"
       - "scripts/windows/Test-Objc2FrameworkCrateArchiveEvidence.ps1"
@@ -3736,6 +3748,79 @@ jobs:
             $path = Join-Path $root $item.RelativePath.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
             if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "objc2-ui-kit source manifest entry missing: $path" }
             if ((Get-Item -LiteralPath $path).Length -ne [int64]$item.SizeBytes -or (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -ne $item.Sha256.ToLowerInvariant()) { throw "objc2-ui-kit source manifest size/hash mismatch: $path" }
+          }
+          Write-Host "[PASS] Verified three pinned source Git blobs and the complete source evidence size/SHA-256 manifest."
+
+      - name: Capture exact objc2-uniform-type-identifiers 0.2.2 crates.io archive evidence
+        shell: pwsh
+        run: ./scripts/windows/Export-Objc2UniformTypeIdentifiers022CrateArchiveEvidence.ps1 -SlintCargoLockPath "poc/slint-tokio-windows/Cargo.lock" -OutputDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/objc2-uniform-type-identifiers-0.2.2-crate-archive-evidence"
+
+      - name: Test objc2-uniform-type-identifiers 0.2.2 crate archive evidence exporter
+        shell: pwsh
+        run: ./scripts/windows/Test-Objc2UniformTypeIdentifiers022CrateArchiveEvidence.ps1
+
+      - name: Verify exact objc2-uniform-type-identifiers 0.2.2 crate archive evidence
+        shell: pwsh
+        run: |
+          $root = "$env:RUNNER_TEMP/meowCord-license-inventory/objc2-uniform-type-identifiers-0.2.2-crate-archive-evidence"
+          $required = @(
+            "objc2-uniform-type-identifiers-0.2.2-crate-archives.csv",
+            "objc2-uniform-type-identifiers-0.2.2-project-lock-crosswalk.csv",
+            "objc2-uniform-type-identifiers-0.2.2-crate-evidence-files.csv",
+            "objc2-uniform-type-identifiers-0.2.2-crate-evidence-sha256.csv"
+          )
+          foreach ($file in $required) {
+            if (-not (Test-Path -LiteralPath (Join-Path $root $file) -PathType Leaf)) { throw "Required objc2-uniform-type-identifiers archive output missing: $file" }
+          }
+          $rows = @(Import-Csv -LiteralPath (Join-Path $root $required[0]))
+          if ($rows.Count -ne 1) { throw "Expected one exact objc2-uniform-type-identifiers 0.2.2 archive row; found $($rows.Count)." }
+          if ($rows[0].ArchiveChecksumMatchesCargoLock -ne "True" -or $rows[0].CargoLockChecksumSha256 -ne "44fa5f9748dbfe1ca6c0b79ad20725a11eca7c2218bceb4b005cb1be26273bfe") { throw "objc2-uniform-type-identifiers 0.2.2 archive checksum mismatch." }
+          if ($rows[0].VcsCommit -ne "e282618be4c3a3b9542957e0c8540e9588472ce8" -or $rows[0].VcsPathInRepository -ne "framework-crates/objc2-uniform-type-identifiers") { throw "objc2-uniform-type-identifiers archive VCS identity mismatch." }
+          $crosswalk = @(Import-Csv -LiteralPath (Join-Path $root $required[1]))
+          if ($crosswalk.Count -ne 1 -or $crosswalk[0].Package -ne "objc2-uniform-type-identifiers" -or $crosswalk[0].Version -ne "0.2.2" -or $crosswalk[0].Project -ne "slint-tokio") { throw "objc2-uniform-type-identifiers lockfile crosswalk mismatch." }
+          $manifest = @(Import-Csv -LiteralPath (Join-Path $root $required[3]))
+          if ($manifest.Count -lt 1) { throw "objc2-uniform-type-identifiers archive compact manifest is empty." }
+          foreach ($item in $manifest) {
+            $path = Join-Path $root $item.RelativePath.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "objc2-uniform-type-identifiers archive manifest entry missing: $path" }
+            if ((Get-Item -LiteralPath $path).Length -ne [int64]$item.SizeBytes -or (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -ne $item.Sha256.ToLowerInvariant()) { throw "objc2-uniform-type-identifiers archive manifest size/hash mismatch: $path" }
+          }
+          Write-Host "[PASS] Verified exact objc2-uniform-type-identifiers 0.2.2 archive, crosswalk, VCS provenance and compact manifest."
+
+      - name: Capture objc2-uniform-type-identifiers 0.2.2 archive-derived pinned source and license evidence
+        shell: pwsh
+        run: ./scripts/windows/Export-Objc2UniformTypeIdentifiers022UpstreamSourceEvidence.ps1 -ArchiveEvidenceDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/objc2-uniform-type-identifiers-0.2.2-crate-archive-evidence" -OutputDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/objc2-uniform-type-identifiers-0.2.2-upstream-source"
+
+      - name: Test objc2-uniform-type-identifiers 0.2.2 pinned source/license evidence exporter
+        shell: pwsh
+        run: ./scripts/windows/Test-Objc2UniformTypeIdentifiers022UpstreamSourceEvidence.ps1
+
+      - name: Verify objc2-uniform-type-identifiers 0.2.2 archive-pinned source/license evidence
+        shell: pwsh
+        run: |
+          $root = "$env:RUNNER_TEMP/meowCord-license-inventory/objc2-uniform-type-identifiers-0.2.2-upstream-source"
+          $recordsPath = Join-Path $root "objc2-uniform-type-identifiers-0.2.2-upstream-source-evidence.csv"
+          $manifestPath = Join-Path $root "objc2-uniform-type-identifiers-0.2.2-upstream-source-sha256.csv"
+          foreach ($path in @($recordsPath, $manifestPath)) {
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Required objc2-uniform-type-identifiers source output missing: $path" }
+          }
+          $rows = @(Import-Csv -LiteralPath $recordsPath)
+          if ($rows.Count -ne 3) { throw "Expected exactly three pinned objc2-uniform-type-identifiers package/workspace/license source records." }
+          $expected = @{
+            "framework-crates/objc2-uniform-type-identifiers/Cargo.toml" = "fc88916c532fa31a4f187165a75512f53de341fa"
+            "Cargo.toml" = "101da673b2274b0824e2225bc2333c86a0c7da12"
+            "LICENSE.txt" = "e9ab3babc0d8602b83dccde8a462f8f3dc1e52ad"
+          }
+          foreach ($row in $rows) {
+            if (-not $expected.ContainsKey($row.SourcePath)) { throw "Unexpected objc2-uniform-type-identifiers source path: $($row.SourcePath)" }
+            if ($row.ExpectedGitBlobSha1 -ne $expected[$row.SourcePath] -or $row.ActualGitBlobSha1 -ne $expected[$row.SourcePath]) { throw "objc2-uniform-type-identifiers source Git blob identity mismatch: $($row.SourcePath)" }
+          }
+          $manifest = @(Import-Csv -LiteralPath $manifestPath)
+          if ($manifest.Count -lt 4) { throw "objc2-uniform-type-identifiers source compact manifest must include all three pinned files and its records CSV." }
+          foreach ($item in $manifest) {
+            $path = Join-Path $root $item.RelativePath.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "objc2-uniform-type-identifiers source manifest entry missing: $path" }
+            if ((Get-Item -LiteralPath $path).Length -ne [int64]$item.SizeBytes -or (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -ne $item.Sha256.ToLowerInvariant()) { throw "objc2-uniform-type-identifiers source manifest size/hash mismatch: $path" }
           }
           Write-Host "[PASS] Verified three pinned source Git blobs and the complete source evidence size/SHA-256 manifest."
 
