@@ -44,3 +44,12 @@ The following work is not complete and must not be inferred from the source-tree
 ## 5. Review boundary
 
 The upstream MIT declaration is source evidence only. It does not establish complete notices, resolve Apple SDK-derived materials, select meowCord's distribution license, or authorize redistribution. Keep the P0.17 target record `P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN`.
+
+
+## 6. P0.48 capture implementation
+
+Four package-specific PowerShell scripts now implement archive capture, source capture, and positive/negative fixtures. The Windows workflow adds four syntax checks and six archive/source capture, fixture and verification stages.
+
+The source exporter and workflow pin the package manifest Git blob `353861c70ff6873c94212b9735d28f417f6094ea`, workspace manifest blob `101da673b2274b0824e2225bc2333c86a0c7da12`, and root MIT license blob `e9ab3babc0d8602b83dccde8a462f8f3dc1e52ad`.
+
+Archive-derived VCS capture, Windows execution and independent artifact-manifest inspection remain pending. Do not mark P0.48 complete until exact-head CI passes and all evidence manifests are reconciled.
