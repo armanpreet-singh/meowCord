@@ -5,25 +5,18 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
 $expectedChecksum = "3d595e54a326bc53c1c197b32d295e14b169e3cfeaa8dc82b529f947fba6bcf5"
-$expectedPackageManifestBlobSha1 = "f1a1a97cfa6e3b1bcafc6f53c91671cecf319f43"
-$expectedWorkspaceManifestBlobSha1 = "8e089ad85fc2ed9a59bad17a08fc10ab762a5251"
-$expectedMitLicenseBlobSha1 = "6a84e059ad8b43e03c2b06bc2af4dc1d8442808d"
-$expectedApacheLicenseBlobSha1 = "139dce95d473c201a8561ef17536314d8b8cda65"
 $exporterPath = Join-Path $PSScriptRoot "Export-Profiling118UpstreamSourceEvidence.ps1"
-$exporterText = Get-Content -LiteralPath $exporterPath -Raw
-$expectedChecksumLiteral = '$expectedChecksum = "' + $expectedChecksum + '"'
-if (-not $exporterText.Contains($expectedChecksumLiteral)) {
-    throw "Source exporter checksum must match the immutable Slint Cargo.lock archive SHA-256."
-}
-$expectedBlobLiterals = @(
-    '$expectedPackageManifestBlobSha1 = "' + $expectedPackageManifestBlobSha1 + '"',
-    '$expectedWorkspaceManifestBlobSha1 = "' + $expectedWorkspaceManifestBlobSha1 + '"',
-    '$expectedMitLicenseBlobSha1 = "' + $expectedMitLicenseBlobSha1 + '"',
-    '$expectedApacheLicenseBlobSha1 = "' + $expectedApacheLicenseBlobSha1 + '"'
+$expectedExporterDeclarations = @(
+    '$expectedChecksum = "3d595e54a326bc53c1c197b32d295e14b169e3cfeaa8dc82b529f947fba6bcf5"',
+    '$expectedPackageManifestBlobSha1 = "f1a1a97cfa6e3b1bcafc6f53c91671cecf319f43"',
+    '$expectedWorkspaceManifestBlobSha1 = "8e089ad85fc2ed9a59bad17a08fc10ab762a5251"',
+    '$expectedMitLicenseBlobSha1 = "6a84e059ad8b43e03c2b06bc2af4dc1d8442808d"',
+    '$expectedApacheLicenseBlobSha1 = "139dce95d473c201a8561ef17536314d8b8cda65"'
 )
-foreach ($literal in $expectedBlobLiterals) {
-    if (-not $exporterText.Contains($literal)) {
-        throw "Source exporter must pin package, workspace, LICENSE-MIT and LICENSE-APACHE Git blob identities."
+foreach ($declaration in $expectedExporterDeclarations) {
+    $found = Select-String -LiteralPath $exporterPath -SimpleMatch -Pattern $declaration -Quiet
+    if (-not $found) {
+        throw "Source exporter is missing an immutable pin declaration: $declaration"
     }
 }
 
