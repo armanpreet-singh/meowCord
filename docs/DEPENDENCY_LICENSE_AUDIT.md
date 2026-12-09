@@ -440,7 +440,7 @@ P0.57 adds four package-specific PowerShell exporters/fixture tests and six Wind
 
 The two P0.17 rows remain P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. All 839 package-review rows remain OPEN. No Cargo manifest or lockfile metadata has been changed; no license clearance, project license selection or redistribution approval is implied.
 
-Exact next action: select P0.58 by inspecting the remaining OPEN standard-SPDX package rows against both current lockfiles and the P0.17 review appendix. Verify the exact package/version/checksum/upstream identity before creating a new branch from verified P0.57 head `3430c0938f15bd341e0f8491d71b6eedd7cc2a76`. P0.57 does not close either P0.17 target row; both remain OPEN. Do not merge a PR without owner authorization.
+Exact next action: continue P0.58 on `audit/p0-58-objc2-core-graphics-0-3-2-evidence`. Run and verify its final Windows dependency-inventory workflow, then record the artifact and source metrics in the P0.58 evidence document and handoff. P0.57 is complete and remains unmerged. Do not merge a PR without owner authorization.
 
 
 ## P0.58 objc2-core-graphics 0.3.2 archive and workspace-license evidence
