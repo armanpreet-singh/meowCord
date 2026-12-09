@@ -1,6 +1,6 @@
 # P0.57 objc2-core-foundation 0.3.2 archive and source evidence
 
-**Status:** In progress. The package-specific capture scripts, fixture tests and Windows workflow gates are committed on `audit/p0-57-objc2-core-foundation-0-3-2-evidence-p056`. Exact Windows CI execution and artifact verification are pending.
+**Status:** Complete. All six P0.57 archive/source stages and all 191 Windows dependency-inventory job steps passed on tested implementation head `3430c0938f15bd341e0f8491d71b6eedd7cc2a76`.
 
 ## Selected dependency identity
 
@@ -44,17 +44,19 @@ The fixture tests cover shared and conflicting lockfile checksums, archive-membe
 
 The dependency-license workflow contains six package-specific stages: archive capture, archive fixture, archive verification, pinned-source capture, source fixture and source verification. The existing full inventory, SPDX and review-queue checks remain in the workflow.
 
-## Verification state
+## Verified Windows CI and artifact results
 
-- GitHub Actions: pending for the final branch head.
-- Windows PowerShell syntax and fixture execution: pending GitHub Actions.
-- Exact crate archive checksum and embedded Cargo VCS metadata: pending Windows run.
-- Archive/source manifest size and SHA-256 verification: pending Windows run.
-- Pinned upstream Git blob verification: pending Windows run.
-- Package review queue: 839/839 rows remain OPEN; both P0.17 target rows remain P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN.
+- **Workflow:** [48342892939](https://github.com/armanpreet-singh/meowCord/actions/runs/48342892939), branch `audit/p0-57-objc2-core-foundation-0-3-2-evidence-p056`, tested head `3430c0938f15bd341e0f8491d71b6eedd7cc2a76`.
+- **Result:** success, 191/191 job steps, zero failed steps. All six P0.57 stages passed: archive capture, archive fixture, archive verification, pinned-source capture, source fixture, and pinned-source verification. SPDX validation, captured source-license validation, native-build footprint validation, package-review queue construction and queue tests also passed.
+- **Artifact:** [16304107116](https://github.com/armanpreet-singh/meowCord/actions/runs/48342892939/artifacts/16304107116), 9,791,306 bytes, GitHub digest `sha256:d52db2ffba45ba3d6adf5d77ce12484b8be5ed0210dff179c2df05a1b6a59053`. Downloaded ZIP SHA-256 matched this digest; `unzip -t` reported no corrupt members.
+- **Independent artifact verification:** 58 SHA-256 manifests and 470/470 file entries passed exact size and SHA-256 checks, with zero missing files or mismatches.
+- **Published archive:** 180,804 bytes; SHA-256 `2a180dd8642fa45cdb7dd721cd4c11b1cadd4929ce112ebd8b9f5803cc79d536`, matching both Cargo.lock records. It contains 76 regular entries, zero non-regular entries and zero license/notice candidates.
+- **Identity/VCS:** one archive reconciles the `livekit-windows` and `slint-tokio` lockfile rows. Manifest SPDX is `Zlib OR Apache-2.0 OR MIT`; the normalized manifest license-file value is empty. Embedded VCS metadata matches `madsmtm/objc2` commit `7b1abfd750a2cacaea71d6a56ecfb83cb7de560b` and path `framework-crates/objc2-core-foundation`.
+- **Pinned source:** package manifest Git blob `f235f792d5a173d2eec988d3860b275586bc512a`; workspace Cargo.toml blob `2ebd2c878fc38565ec58ee7593352319344d3c37`; root LICENSE.md blob `540ae4c81adb5f64a9f61e222b688880da24300e`. All three were recomputed from artifact file bytes using Git blob framing and matched their recorded IDs. Their SHA-256 values and sizes also matched the source manifest.
+- **Review queue:** 839/839 package rows remain OPEN. Both target rows remain P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN, with zero archive candidates and no P0.17 native-build signal.
 
-No license clearance, distribution route, project license selection or redistribution approval is implied by this source-evidence task.
+This work records package/source license evidence only. It does not resolve the upstream Apple SDK/Xcode-derived-works caveat, select a project license, establish legal compatibility, or grant redistribution approval. No Cargo manifest or lockfile was changed.
 
 ## Exact next action
 
-Run the dependency-license inventory workflow on the final P0.57 branch head. Fix any failing PowerShell fixture or evidence assertion, then independently inspect the resulting workflow artifact and record its ZIP digest and per-file manifest checks here and in `docs/DEVELOPMENT_HANDOFF.md`. Do not open or merge a pull request without owner authorization.
+Select P0.58 by reviewing the remaining OPEN standard-SPDX package rows against the current two-lockfile inventory and the P0.17 review appendix. Verify the exact package/version/checksum/upstream identity before creating a new feature branch from this verified P0.57 head. Do not open or merge a pull request without explicit owner authorization.
