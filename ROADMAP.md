@@ -234,7 +234,7 @@ Cross-platform support is a future target, not a current implementation claim.
 
 - **Status:** In progress. Four package-specific PowerShell archive/source exporters and fixture tests are committed, with six Windows CI evidence stages and syntax parsing wired into the dependency inventory workflow. Final exact-head Windows validation is pending.
 - **Selected rows:** both `livekit-windows` and `slint-tokio` lockfiles contain `objc2-core-graphics 0.3.2` with shared SHA-256 `e022c9d066895efa1345f8e33e584b9f958da2fd4cd116792e15e07e4720a807`.
-- **SPDX / native signal:** `Zlib OR Apache-2.0 OR MIT), inherited via `license.workspace = true`; no P0.17 native-build signal is recorded.
+- **SPDX / native signal:** `Zlib OR Apache-2.0 OR MIT`, inherited via `license.workspace = true`; no P0.17 native-build signal is recorded.
 - **Pinned upstream:** `madsmtm/objc2` commit `7b1abfd750a2cacaea71d6a56ecfb83cb7de560b`, package path `framework-crates/objc2-core-graphics`. Workspace `LICENSE.md` default is not inherited as package license-file.
 - **License scope:** root `LICENSE.md` places Core Graphics in the all-other-crates trio-license group and retains the Apple SDK/Xcode derived-works caveat. This is evidence, not redistribution approval.
 - **Queue:** both P0.17 target rows remain P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN.
