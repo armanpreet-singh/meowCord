@@ -480,3 +480,16 @@ P0.60 adds four package-specific PowerShell archive/source exporters and fixture
 Exact-head Windows run [48357951330](https://github.com/armanpreet-singh/meowCord/actions/runs/48357951330) passed 209/209 on final tested head `9176ae7e1ddc928a9c5f3b2bb99807fe86058314`. Artifact [16311641993](https://github.com/armanpreet-singh/meowCord/actions/runs/48357951330/artifacts/16311641993), 10,044,366 bytes, SHA-256 `a5efde98c05a81f4170d97a0c3609b4736ad8cc57cda554fd9cc536b91061529`, passed ZIP integrity and all 506/506 file size/SHA-256 checks across 64 manifests. The 21,004-byte published archive matched both lockfiles, contained 12 regular entries, zero non-regular entries and zero license/notice candidates. All three pinned source Git blob IDs matched. Both target rows and all 839 package-review rows remain OPEN.
 
 Exact next action: select P0.61 by reviewing remaining OPEN standard-SPDX package rows in both current Cargo.lock files and the P0.17 appendix. Verify exact package/version/checksum/upstream identity before creating a new feature branch from P0.60 tested head `9176ae7e1ddc928a9c5f3b2bb99807fe86058314`. P0.60 does not close either review row; both remain OPEN. Do not merge without explicit owner authorization.
+
+
+## P0.61 objc2-io-surface 0.3.2 archive and workspace-license evidence
+
+P0.61 scopes both P0.17 standard-SPDX rows for `objc2-io-surface 0.3.2`: one in `poc/livekit-windows/Cargo.lock` and one in `poc/slint-tokio-windows/Cargo.lock`. Both rows share registry checksum `180788110936d59bab6bd83b6060ffdfffb3b922ba1396b312ae795e1de9d81d`, SPDX expression `Zlib OR Apache-2.0 OR MIT`, and no recorded P0.17 native-build signal.
+
+The pinned upstream identity is `madsmtm/objc2`, immutable commit `7b1abfd750a2cacaea71d6a56ecfb83cb7de560b`, package path `framework-crates/objc2-io-surface`. Its package manifest inherits version, repository and license through workspace keys. The root workspace defaults are version `0.3.2`, repository `https://github.com/madsmtm/objc2`, SPDX `Zlib OR Apache-2.0 OR MIT`, and `license-file = "LICENSE.md"`. The package does not inherit `license-file`. Root `LICENSE.md` places IO Surface in the all-other-crates trio-license group and retains the Apple SDK/Xcode-derived-works caveat. This evidence is not legal clearance or redistribution approval.
+
+P0.61 adds four package-specific PowerShell archive/source exporters and fixture tests, plus six Windows dependency-inventory gates for archive capture, archive fixture, archive verification, pinned-source capture, source fixture and source verification. The workflow syntax-parses all four scripts. Both P0.17 target rows remain P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN until separate evidence and review justify a change.
+
+Windows CI and artifact verification are pending on the P0.61 branch. Do not mark the task complete until the exact archive checksum and VCS identity, pinned source Git blobs, artifact ZIP digest and every size/SHA-256 manifest entry are independently verified.
+
+Exact next action: run the P0.61 Windows dependency-license inventory workflow, fix any failed syntax/fixture/evidence gate, independently verify the artifact ZIP and every file-manifest entry, then record measured results in the P0.61 evidence document and handoff. Keep both P0.17 rows OPEN and do not merge without explicit owner authorization.
