@@ -829,7 +829,7 @@ Proceed to P0.51 `slint-tokio / objc2-quartz-core 0.2.2`. Exclude the distinct 0
 - Implementation changed only audit scripts, workflow and documentation. No Cargo manifests/lockfiles, dependencies, features, build configuration or application source changed.
 
 - P0.51 implementation commit: `db96e960eeb231bfb75a48368b0ab9fdd882bf47` on `audit/p0-51-objc2-quartz-core-0-2-2-evidence`. No PR has been opened and no merge has been performed.
-- P0.51 documentation follow-up commit: `08e93ea1a8da98843cc485dcba65507f8016aef7`. Exact-head follow-up workflow [48264542709](https://github.com/armanpreet-singh/meowCord/actions/runs/48264542709) is in progress against the completed evidence-documentation update; final-head confirmation is pending.
+- P0.51 documentation follow-up commit: `08e93ea1a8da98843cc485dcba65507f8016aef7`. Exact-head follow-up workflow [48264542709](https://github.com/armanpreet-singh/meowCord/actions/runs/48264542709) also passed 155/155 steps. Artifact [16264022349](https://github.com/armanpreet-singh/meowCord/actions/runs/48264542709/artifacts/16264022349), 9,169,555 bytes, digest `sha256:34cef7afb4f98f026c69dae102358faf99282ccb80a27966493b0ebc3b1e7c41`, was downloaded and rechecked. Its digest matched; the target crosswalk remained one row, all 8 archive and 4 source manifest entries matched, all three Git blob identities matched, and all 839 review records remained OPEN.
 
 ### Exact next action
 
@@ -845,4 +845,5 @@ Proceed to P0.52 `slint-tokio / objc2-symbols 0.2.2` on `audit/p0-52-objc2-symbo
 - Four package-specific PowerShell scripts are implemented: exact archive exporter, archive fixture, archive-derived source exporter, and source fixture. The archive fixture includes a separate `objc2-quartz-core 0.2.2` lock row with checksum `e42bee7bff906b14b167da2bac5efe6b6a07e6f7c0a21a7308d40c960242dc7a` and asserts that it does not enter the P0.52 symbols crosswalk.
 - The workflow includes four syntax validations and six P0.52 archive/source capture, fixture and verification stages. Exact-head Windows CI and artifact inspection are pending.
 - Implementation is limited to audit scripts, workflow and documentation. No Cargo manifest/lockfile, dependency, feature, SPDX declaration, build configuration or application source changed.
+- P0.52 implementation commit: `7fac9a38ca07e695d46709209fee25c444845d37`. Exact-head workflow [48265499304](https://github.com/armanpreet-singh/meowCord/actions/runs/48265499304) is running; last observation showed 7 completed steps, no failures, and dependency inventory generation active. The six package-specific gates are pending.
 - The P0.17 `objc2-symbols 0.2.2` row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. Do not infer redistribution approval from upstream SPDX metadata.
