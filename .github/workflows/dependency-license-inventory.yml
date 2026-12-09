@@ -3990,11 +3990,11 @@ jobs:
             if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Required profiling source output missing: $path" }
           }
           $rows = @(Import-Csv -LiteralPath $recordsPath)
-          if ($rows.Count -ne 3) { throw "Expected exactly three pinned profiling package/workspace/license source records." }
+          if ($rows.Count -ne 4) { throw "Expected exactly three pinned profiling package/workspace/license source records." }
           $expected = @{
             "profiling/Cargo.toml" = "f1a1a97cfa6e3b1bcafc6f53c91671cecf319f43"
             "Cargo.toml" = "8e089ad85fc2ed9a59bad17a08fc10ab762a5251"
-            "LICENSE.txt" = "6a84e059ad8b43e03c2b06bc2af4dc1d8442808d"
+            "LICENSE-MIT" = "6a84e059ad8b43e03c2b06bc2af4dc1d8442808d"
           }
           foreach ($row in $rows) {
             if (-not $expected.ContainsKey($row.SourcePath)) { throw "Unexpected profiling source path: $($row.SourcePath)" }
@@ -4063,11 +4063,11 @@ jobs:
             if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Required profiling source output missing: $path" }
           }
           $rows = @(Import-Csv -LiteralPath $recordsPath)
-          if ($rows.Count -ne 3) { throw "Expected exactly three pinned profiling package/workspace/license source records." }
+          if ($rows.Count -ne 4) { throw "Expected exactly three pinned profiling package/workspace/license source records." }
           $expected = @{
             "profiling/Cargo.toml" = "f1a1a97cfa6e3b1bcafc6f53c91671cecf319f43"
             "Cargo.toml" = "8e089ad85fc2ed9a59bad17a08fc10ab762a5251"
-            "LICENSE.txt" = "6a84e059ad8b43e03c2b06bc2af4dc1d8442808d"
+            "LICENSE-MIT" = "6a84e059ad8b43e03c2b06bc2af4dc1d8442808d"
           }
           foreach ($row in $rows) {
             if (-not $expected.ContainsKey($row.SourcePath)) { throw "Unexpected profiling source path: $($row.SourcePath)" }
@@ -4079,6 +4079,13 @@ jobs:
             $path = Join-Path $root $item.RelativePath.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
             if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "profiling source manifest entry missing: $path" }
             if ((Get-Item -LiteralPath $path).Length -ne [int64]$item.SizeBytes -or (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -ne $item.Sha256.ToLowerInvariant()) { throw "profiling source manifest size/hash mismatch: $path" }
+          }
+          $apacheRows = @($rows | Where-Object EvidenceType -eq "LICENSE_APACHE_SOURCE")
+          if ($apacheRows.Count -ne 1 -or $apacheRows[0].SourcePath -ne "LICENSE-APACHE" -or
+              $apacheRows[0].ExpectedGitBlobSha1 -ne "139dce95d473c201a8561ef17536314d8b8cda65" -or
+              $apacheRows[0].ActualGitBlobSha1 -ne "139dce95d473c201a8561ef17536314d8b8cda65" -or
+              $apacheRows[0].ExpectedLicenseExpression -ne "MIT OR Apache-2.0") {
+            throw "profiling 1.0.18 LICENSE-APACHE source evidence does not match the pinned Apache 2.0 release blob."
           }
           Write-Host "[PASS] Verified three pinned source Git blobs and the complete source evidence size/SHA-256 manifest."
 
