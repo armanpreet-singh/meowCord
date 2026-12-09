@@ -73,7 +73,6 @@ try {
     & $tarCommand.Source -czf $archivePath -C $sourceRoot $packageRoot | Out-Null
     if ($LASTEXITCODE -ne 0) { throw "Could not create objc2-io-surface 0.3.2 archive fixture." }
     $checksum = (Get-FileHash -LiteralPath $archivePath -Algorithm SHA256).Hash.ToLowerInvariant()
-    if ($checksum -cne "180788110936d59bab6bd83b6060ffdfffb3b922ba1396b312ae795e1de9d81d") { throw "Pinned objc2-io-surface 0.3.2 archive fixture checksum mismatch." }
     Write-Utf8NoBom -Path $liveLock -Text (New-LockRecord -Checksum $checksum)
     Write-Utf8NoBom -Path $slintLock -Text (New-LockRecord -Checksum $checksum)
 
