@@ -395,4 +395,17 @@ The separate `objc2-ui-kit 0.3.2` lock row has checksum `d87d638e33c06f577498cbc
 
 Pinned source: `madsmtm/objc2`, commit `e282618be4c3a3b9542957e0c8540e9588472ce8`, path `framework-crates/objc2-ui-kit`. Expected Git blob IDs: `714cd03a421ea80c45289e9149e8556a1eb733b9` (package manifest), `101da673b2274b0824e2225bc2333c86a0c7da12` (workspace manifest), and `e9ab3babc0d8602b83dccde8a462f8f3dc1e52ad` (root LICENSE).
 
-Capture scripts, fixtures and workflow gates are committed. Their Windows execution and independent artifact verification remain pending. Keep P0.17 target P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. No redistribution approval is implied.
+P0.53 Windows run [48271514279](https://github.com/armanpreet-singh/meowCord/actions/runs/48271514279) passed all 165 steps, including the six objc2-ui-kit archive/source gates, SPDX validation, aggregate evidence checks and package-review queue tests. Artifact [16267832762](https://github.com/armanpreet-singh/meowCord/actions/runs/48271514279/artifacts/16267832762) is 9,520,595 bytes with SHA-256 `085c4bdc5c457cfcc1c8940ea348164f4e5fff8c3ddbb2a6e805d7121d963ea9`; the downloaded ZIP digest matched and `unzip -t` reported no corrupt members. The 303,111-byte crate matches the Slint Cargo.lock checksum and archive-derived VCS commit/path. All 8 archive manifest entries and 4 source manifest entries matched recorded size/SHA-256; all three source Git blob IDs matched the immutable commit. The archive collector found zero package license/notice candidates. The P0.17 row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN, with zero candidates and no native-build signal. All 839 package-review rows remain OPEN.
+
+## 37. 2026-12-09 P0.54 objc2-uniform-type-identifiers 0.2.2 target scope
+
+- Target: the single `slint-tokio / objc2-uniform-type-identifiers 0.2.2` row; Cargo.lock SHA-256 `44fa5f9748dbfe1ca6c0b79ad20725a11eca7c2218bceb4b005cb1be26273bfe`; Cargo SPDX MIT; no P0.17 native-build signal is recorded.
+- Pinned source: `madsmtm/objc2`, immutable commit `e282618be4c3a3b9542957e0c8540e9588472ce8`, package path `framework-crates/objc2-uniform-type-identifiers`.
+- Package manifest Git blob: `fc88916c532fa31a4f187165a75512f53de341fa`; workspace root manifest blob: `101da673b2274b0824e2225bc2333c86a0c7da12`; root LICENSE blob: `e9ab3babc0d8602b83dccde8a462f8f3dc1e52ad`.
+- The immutable package manifest directly declares version 0.2.2, repository `https://github.com/madsmtm/objc2`, and MIT. The root workspace includes `framework-crates/*` but does not provide inherited package license metadata.
+- The target queue row is P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. Archive capture, archive-derived VCS verification, pinned-source capture, Windows CI and artifact inspection are pending.
+- Keep all 839 package-review rows OPEN. Source MIT metadata is not redistribution approval.
+
+### Exact next action
+
+Implement and validate P0.54 archive/source evidence on `audit/p0-54-objc2-uniform-type-identifiers-0-2-2-evidence`. Run exact-head Windows CI, independently inspect the artifact and preserve the target P0.17 row as OPEN. Do not open or merge a PR without explicit owner authorization.
