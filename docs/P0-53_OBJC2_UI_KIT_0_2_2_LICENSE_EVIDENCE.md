@@ -35,6 +35,6 @@ The archive fixture contains the separate `objc2-ui-kit 0.3.2` lock row and unre
 
 ## 4. Verification status
 
-**Windows CI pending.** PowerShell parsing, fixture execution, exact crate checksum/VCS proof, and independent artifact verification must pass before P0.53 is complete.
+**Windows CI and artifact verification passed.** Run [48271514279](https://github.com/armanpreet-singh/meowCord/actions/runs/48271514279) passed all 165 steps. Artifact [16267832762](https://github.com/armanpreet-singh/meowCord/actions/runs/48271514279/artifacts/16267832762) is 9,520,595 bytes with SHA-256 `085c4bdc5c457cfcc1c8940ea348164f4e5fff8c3ddbb2a6e805d7121d963ea9`; the downloaded ZIP digest matched and the ZIP integrity check passed. The 303,111-byte crate matched Cargo.lock and embedded VCS provenance. All 8 archive and 4 source manifest entries matched size/SHA-256; all three pinned Git blob identities matched. The package archive contained zero filename-based license/notice candidates.
 
 The P0.17 target remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN.
