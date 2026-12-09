@@ -33,6 +33,7 @@ on:
       - audit/p0-53-objc2-ui-kit-0-2-2-evidence
       - audit/p0-54-objc2-uniform-type-identifiers-0-2-2-evidence
       - audit/p0-55-objc2-user-notifications-0-2-2-evidence
+      - audit/p0-56-profiling-1-0-18-evidence
     paths:
       - "poc/slint-tokio-windows/Cargo.toml"
       - "poc/livekit-windows/Cargo.toml"
@@ -167,6 +168,11 @@ on:
       - "scripts/windows/Export-Objc2UserNotifications022UpstreamSourceEvidence.ps1"
       - "scripts/windows/Test-Objc2UserNotifications022UpstreamSourceEvidence.ps1"
       - "docs/P0-55_OBJC2_USER_NOTIFICATIONS_0_2_2_LICENSE_EVIDENCE.md"
+      - "scripts/windows/Export-Profiling118CrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-Profiling118CrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-Profiling118UpstreamSourceEvidence.ps1"
+      - "scripts/windows/Test-Profiling118UpstreamSourceEvidence.ps1"
+      - "docs/P0-56_PROFILING_1_0_18_LICENSE_EVIDENCE.md"
       - "docs/P0-53_OBJC2_UI_KIT_0_2_2_LICENSE_EVIDENCE.md"
       - "scripts/windows/Export-Objc2AppKit032CrateArchiveEvidence.ps1"
       - "scripts/windows/Test-Objc2AppKit032CrateArchiveEvidence.ps1"
@@ -244,6 +250,11 @@ on:
       - "scripts/windows/Export-Objc2UserNotifications022UpstreamSourceEvidence.ps1"
       - "scripts/windows/Test-Objc2UserNotifications022UpstreamSourceEvidence.ps1"
       - "docs/P0-55_OBJC2_USER_NOTIFICATIONS_0_2_2_LICENSE_EVIDENCE.md"
+      - "scripts/windows/Export-Profiling118CrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-Profiling118CrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-Profiling118UpstreamSourceEvidence.ps1"
+      - "scripts/windows/Test-Profiling118UpstreamSourceEvidence.ps1"
+      - "docs/P0-56_PROFILING_1_0_18_LICENSE_EVIDENCE.md"
       - "docs/P0-53_OBJC2_UI_KIT_0_2_2_LICENSE_EVIDENCE.md"
       - "docs/P0-40_OBJC2_APP_KIT_0_2_2_CRATE_LICENSE_EVIDENCE.md"
       - "scripts/windows/Export-Objc2AppKit032CrateArchiveEvidence.ps1"
@@ -285,6 +296,7 @@ on:
       - audit/p0-53-objc2-ui-kit-0-2-2-evidence
       - audit/p0-54-objc2-uniform-type-identifiers-0-2-2-evidence
       - audit/p0-55-objc2-user-notifications-0-2-2-evidence
+      - audit/p0-56-profiling-1-0-18-evidence
     paths:
       - "scripts/windows/Export-Objc2FrameworkCrateArchiveEvidence.ps1"
       - "scripts/windows/Test-Objc2FrameworkCrateArchiveEvidence.ps1"
@@ -376,6 +388,14 @@ jobs:
           [void][scriptblock]::Create($userNotifications022SourceText)
           $userNotifications022SourceTestText = Get-Content -LiteralPath scripts/windows/Test-Objc2UserNotifications022UpstreamSourceEvidence.ps1 -Raw
           [void][scriptblock]::Create($userNotifications022SourceTestText)
+          $profiling118ArchiveText = Get-Content -LiteralPath scripts/windows/Export-Profiling118CrateArchiveEvidence.ps1 -Raw
+          [void][scriptblock]::Create($profiling118ArchiveText)
+          $profiling118ArchiveTestText = Get-Content -LiteralPath scripts/windows/Test-Profiling118CrateArchiveEvidence.ps1 -Raw
+          [void][scriptblock]::Create($profiling118ArchiveTestText)
+          $profiling118SourceText = Get-Content -LiteralPath scripts/windows/Export-Profiling118UpstreamSourceEvidence.ps1 -Raw
+          [void][scriptblock]::Create($profiling118SourceText)
+          $profiling118SourceTestText = Get-Content -LiteralPath scripts/windows/Test-Profiling118UpstreamSourceEvidence.ps1 -Raw
+          [void][scriptblock]::Create($profiling118SourceTestText)
           $spdxScriptText = Get-Content -LiteralPath scripts/windows/Validate-DependencyLicenseExpressions.ps1 -Raw
           [void][scriptblock]::Create($spdxScriptText)
           $queueScriptText = Get-Content -LiteralPath scripts/windows/New-PackageLicenseReviewQueue.ps1 -Raw
@@ -3913,6 +3933,152 @@ jobs:
             $path = Join-Path $root $item.RelativePath.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
             if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "objc2-user-notifications source manifest entry missing: $path" }
             if ((Get-Item -LiteralPath $path).Length -ne [int64]$item.SizeBytes -or (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -ne $item.Sha256.ToLowerInvariant()) { throw "objc2-user-notifications source manifest size/hash mismatch: $path" }
+          }
+          Write-Host "[PASS] Verified three pinned source Git blobs and the complete source evidence size/SHA-256 manifest."
+
+      - name: Capture exact profiling 1.0.18 crates.io archive evidence
+        shell: pwsh
+        run: ./scripts/windows/Export-Profiling118CrateArchiveEvidence.ps1 -SlintCargoLockPath "poc/slint-tokio-windows/Cargo.lock" -OutputDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/profiling-1.0.18-crate-archive-evidence"
+
+      - name: Test profiling 1.0.18 crate archive evidence exporter
+        shell: pwsh
+        run: ./scripts/windows/Test-Profiling118CrateArchiveEvidence.ps1
+
+      - name: Verify exact profiling 1.0.18 crate archive evidence
+        shell: pwsh
+        run: |
+          $root = "$env:RUNNER_TEMP/meowCord-license-inventory/profiling-1.0.18-crate-archive-evidence"
+          $required = @(
+            "profiling-1.0.18-crate-archives.csv",
+            "profiling-1.0.18-project-lock-crosswalk.csv",
+            "profiling-1.0.18-crate-evidence-files.csv",
+            "profiling-1.0.18-crate-evidence-sha256.csv"
+          )
+          foreach ($file in $required) {
+            if (-not (Test-Path -LiteralPath (Join-Path $root $file) -PathType Leaf)) { throw "Required profiling archive output missing: $file" }
+          }
+          $rows = @(Import-Csv -LiteralPath (Join-Path $root $required[0]))
+          if ($rows.Count -ne 1) { throw "Expected one exact profiling 1.0.18 archive row; found $($rows.Count)." }
+          if ($rows[0].ArchiveChecksumMatchesCargoLock -ne "True" -or $rows[0].CargoLockChecksumSha256 -ne "3d595e54a326bc53c1c197b32d295e14b169e3cfeaa8dc82b529f947fba6bcf5") { throw "profiling 1.0.18 archive checksum mismatch." }
+          if ($rows[0].VcsCommit -ne "8271551172eb6fa4cba47369aedd93790c623df9" -or $rows[0].VcsPathInRepository -ne "profiling") { throw "profiling archive VCS identity mismatch." }
+          $crosswalk = @(Import-Csv -LiteralPath (Join-Path $root $required[1]))
+          if ($crosswalk.Count -ne 1 -or $crosswalk[0].Package -ne "profiling" -or $crosswalk[0].Version -ne "1.0.18" -or $crosswalk[0].Project -ne "slint-tokio") { throw "profiling lockfile crosswalk mismatch." }
+          $manifest = @(Import-Csv -LiteralPath (Join-Path $root $required[3]))
+          if ($manifest.Count -lt 1) { throw "profiling archive compact manifest is empty." }
+          foreach ($item in $manifest) {
+            $path = Join-Path $root $item.RelativePath.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "profiling archive manifest entry missing: $path" }
+            if ((Get-Item -LiteralPath $path).Length -ne [int64]$item.SizeBytes -or (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -ne $item.Sha256.ToLowerInvariant()) { throw "profiling archive manifest size/hash mismatch: $path" }
+          }
+          Write-Host "[PASS] Verified exact profiling 1.0.18 archive, crosswalk, VCS provenance and compact manifest."
+
+      - name: Capture profiling 1.0.18 archive-derived pinned source and license evidence
+        shell: pwsh
+        run: ./scripts/windows/Export-Profiling118UpstreamSourceEvidence.ps1 -ArchiveEvidenceDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/profiling-1.0.18-crate-archive-evidence" -OutputDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/profiling-1.0.18-upstream-source"
+
+      - name: Test profiling 1.0.18 pinned source/license evidence exporter
+        shell: pwsh
+        run: ./scripts/windows/Test-Profiling118UpstreamSourceEvidence.ps1
+
+      - name: Verify profiling 1.0.18 archive-pinned source/license evidence
+        shell: pwsh
+        run: |
+          $root = "$env:RUNNER_TEMP/meowCord-license-inventory/profiling-1.0.18-upstream-source"
+          $recordsPath = Join-Path $root "profiling-1.0.18-upstream-source-evidence.csv"
+          $manifestPath = Join-Path $root "profiling-1.0.18-upstream-source-sha256.csv"
+          foreach ($path in @($recordsPath, $manifestPath)) {
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Required profiling source output missing: $path" }
+          }
+          $rows = @(Import-Csv -LiteralPath $recordsPath)
+          if ($rows.Count -ne 3) { throw "Expected exactly three pinned profiling package/workspace/license source records." }
+          $expected = @{
+            "profiling/Cargo.toml" = "f1a1a97cfa6e3b1bcafc6f53c91671cecf319f43"
+            "Cargo.toml" = "8e089ad85fc2ed9a59bad17a08fc10ab762a5251"
+            "LICENSE.txt" = "6a84e059ad8b43e03c2b06bc2af4dc1d8442808d"
+          }
+          foreach ($row in $rows) {
+            if (-not $expected.ContainsKey($row.SourcePath)) { throw "Unexpected profiling source path: $($row.SourcePath)" }
+            if ($row.ExpectedGitBlobSha1 -ne $expected[$row.SourcePath] -or $row.ActualGitBlobSha1 -ne $expected[$row.SourcePath]) { throw "profiling source Git blob identity mismatch: $($row.SourcePath)" }
+          }
+          $manifest = @(Import-Csv -LiteralPath $manifestPath)
+          if ($manifest.Count -lt 4) { throw "profiling source compact manifest must include all three pinned files and its records CSV." }
+          foreach ($item in $manifest) {
+            $path = Join-Path $root $item.RelativePath.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "profiling source manifest entry missing: $path" }
+            if ((Get-Item -LiteralPath $path).Length -ne [int64]$item.SizeBytes -or (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -ne $item.Sha256.ToLowerInvariant()) { throw "profiling source manifest size/hash mismatch: $path" }
+          }
+          Write-Host "[PASS] Verified three pinned source Git blobs and the complete source evidence size/SHA-256 manifest."
+
+      - name: Capture exact profiling 1.0.18 crates.io archive evidence
+        shell: pwsh
+        run: ./scripts/windows/Export-Profiling118CrateArchiveEvidence.ps1 -SlintCargoLockPath "poc/slint-tokio-windows/Cargo.lock" -OutputDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/profiling-1.0.18-crate-archive-evidence"
+
+      - name: Test profiling 1.0.18 crate archive evidence exporter
+        shell: pwsh
+        run: ./scripts/windows/Test-Profiling118CrateArchiveEvidence.ps1
+
+      - name: Verify exact profiling 1.0.18 crate archive evidence
+        shell: pwsh
+        run: |
+          $root = "$env:RUNNER_TEMP/meowCord-license-inventory/profiling-1.0.18-crate-archive-evidence"
+          $required = @(
+            "profiling-1.0.18-crate-archives.csv",
+            "profiling-1.0.18-project-lock-crosswalk.csv",
+            "profiling-1.0.18-crate-evidence-files.csv",
+            "profiling-1.0.18-crate-evidence-sha256.csv"
+          )
+          foreach ($file in $required) {
+            if (-not (Test-Path -LiteralPath (Join-Path $root $file) -PathType Leaf)) { throw "Required profiling archive output missing: $file" }
+          }
+          $rows = @(Import-Csv -LiteralPath (Join-Path $root $required[0]))
+          if ($rows.Count -ne 1) { throw "Expected one exact profiling 1.0.18 archive row; found $($rows.Count)." }
+          if ($rows[0].ArchiveChecksumMatchesCargoLock -ne "True" -or $rows[0].CargoLockChecksumSha256 -ne "3d595e54a326bc53c1c197b32d295e14b169e3cfeaa8dc82b529f947fba6bcf5") { throw "profiling 1.0.18 archive checksum mismatch." }
+          if ($rows[0].VcsCommit -ne "8271551172eb6fa4cba47369aedd93790c623df9" -or $rows[0].VcsPathInRepository -ne "profiling") { throw "profiling archive VCS identity mismatch." }
+          $crosswalk = @(Import-Csv -LiteralPath (Join-Path $root $required[1]))
+          if ($crosswalk.Count -ne 1 -or $crosswalk[0].Package -ne "profiling" -or $crosswalk[0].Version -ne "1.0.18" -or $crosswalk[0].Project -ne "slint-tokio") { throw "profiling lockfile crosswalk mismatch." }
+          $manifest = @(Import-Csv -LiteralPath (Join-Path $root $required[3]))
+          if ($manifest.Count -lt 1) { throw "profiling archive compact manifest is empty." }
+          foreach ($item in $manifest) {
+            $path = Join-Path $root $item.RelativePath.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "profiling archive manifest entry missing: $path" }
+            if ((Get-Item -LiteralPath $path).Length -ne [int64]$item.SizeBytes -or (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -ne $item.Sha256.ToLowerInvariant()) { throw "profiling archive manifest size/hash mismatch: $path" }
+          }
+          Write-Host "[PASS] Verified exact profiling 1.0.18 archive, crosswalk, VCS provenance and compact manifest."
+
+      - name: Capture profiling 1.0.18 archive-derived pinned source and license evidence
+        shell: pwsh
+        run: ./scripts/windows/Export-Profiling118UpstreamSourceEvidence.ps1 -ArchiveEvidenceDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/profiling-1.0.18-crate-archive-evidence" -OutputDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/profiling-1.0.18-upstream-source"
+
+      - name: Test profiling 1.0.18 pinned source/license evidence exporter
+        shell: pwsh
+        run: ./scripts/windows/Test-Profiling118UpstreamSourceEvidence.ps1
+
+      - name: Verify profiling 1.0.18 archive-pinned source/license evidence
+        shell: pwsh
+        run: |
+          $root = "$env:RUNNER_TEMP/meowCord-license-inventory/profiling-1.0.18-upstream-source"
+          $recordsPath = Join-Path $root "profiling-1.0.18-upstream-source-evidence.csv"
+          $manifestPath = Join-Path $root "profiling-1.0.18-upstream-source-sha256.csv"
+          foreach ($path in @($recordsPath, $manifestPath)) {
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Required profiling source output missing: $path" }
+          }
+          $rows = @(Import-Csv -LiteralPath $recordsPath)
+          if ($rows.Count -ne 3) { throw "Expected exactly three pinned profiling package/workspace/license source records." }
+          $expected = @{
+            "profiling/Cargo.toml" = "f1a1a97cfa6e3b1bcafc6f53c91671cecf319f43"
+            "Cargo.toml" = "8e089ad85fc2ed9a59bad17a08fc10ab762a5251"
+            "LICENSE.txt" = "6a84e059ad8b43e03c2b06bc2af4dc1d8442808d"
+          }
+          foreach ($row in $rows) {
+            if (-not $expected.ContainsKey($row.SourcePath)) { throw "Unexpected profiling source path: $($row.SourcePath)" }
+            if ($row.ExpectedGitBlobSha1 -ne $expected[$row.SourcePath] -or $row.ActualGitBlobSha1 -ne $expected[$row.SourcePath]) { throw "profiling source Git blob identity mismatch: $($row.SourcePath)" }
+          }
+          $manifest = @(Import-Csv -LiteralPath $manifestPath)
+          if ($manifest.Count -lt 4) { throw "profiling source compact manifest must include all three pinned files and its records CSV." }
+          foreach ($item in $manifest) {
+            $path = Join-Path $root $item.RelativePath.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "profiling source manifest entry missing: $path" }
+            if ((Get-Item -LiteralPath $path).Length -ne [int64]$item.SizeBytes -or (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -ne $item.Sha256.ToLowerInvariant()) { throw "profiling source manifest size/hash mismatch: $path" }
           }
           Write-Host "[PASS] Verified three pinned source Git blobs and the complete source evidence size/SHA-256 manifest."
 

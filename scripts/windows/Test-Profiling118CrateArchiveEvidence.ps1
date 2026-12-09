@@ -103,7 +103,7 @@ checksum = "a1a1ae721c5e35be65f01a03b6d2ac13a54cb4fa70d8a5da293d7b0020261398"
         $row.CandidateLicenseNoticeFileCount -ne "2" -or $row.CandidatePaths -cne "LICENSE-APACHE; LICENSE-MIT" -or
         $row.ManifestIdentityStatus -cne "MATCH" -or
         $row.SourceRepository -cne "aclysma/profiling" -or
-        $row.VcsCommit -cne $commit -or $row.VcsPathInRepository -cne "framework-crates/profiling") {
+        $row.VcsCommit -cne $commit -or $row.VcsPathInRepository -cne "profiling") {
         throw "profiling 1.0.18 archive identity, license, VCS or single-lockfile mapping mismatch."
     }
     $crosswalk = @(Import-Csv -LiteralPath (Join-Path $output "profiling-1.0.18-project-lock-crosswalk.csv"))
