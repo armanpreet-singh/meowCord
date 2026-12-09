@@ -20,7 +20,7 @@ $expectedRepository = "madsmtm/objc2"
 $expectedLicense = "Zlib OR Apache-2.0 OR MIT"
 $expectedWorkspaceLicense = "Zlib OR Apache-2.0 OR MIT"
 $expectedVersion = "0.3.2"
-$expectedChecksum = "2a180dd8642fa45cdb7dd721cd4c11b1cadd4929ce112ebd8b9f5803cc79d536"
+$expectedChecksum = "e022c9d066895efa1345f8e33e584b9f958da2fd4cd116792e15e07e4720a807"
 $expectedCommit = "7b1abfd750a2cacaea71d6a56ecfb83cb7de560b"
 $expectedPath = "framework-crates/objc2-core-graphics"
 $expectedLicenseFileDefault = "LICENSE.md"
@@ -90,7 +90,7 @@ if ($archive.Package -cne "objc2-core-graphics" -or $archive.Version -cne $expec
     $archive.ExpectedLicenseExpression -cne $expectedLicense -or $archive.NormalizedManifestLicense -cne $expectedLicense -or
     $archive.SourceRepository -cne $expectedRepository -or $archive.VcsCommit -cne $expectedCommit -or
     $archive.VcsPathInRepository -cne $expectedPath -or $archive.NativeBuildSignal -cne "NO_P0_17_SIGNAL_RECORDED") {
-    throw "objc2-core-graphics 0.3.2 archive row does not match the exact Slint-only P0.17 scope."
+    throw "objc2-core-graphics 0.3.2 archive row does not match the two-project P0.17 scope."
 }
 $packageKey = "objc2-core-graphics-$expectedVersion"
 $vcsFile = Join-Path $ArchiveEvidenceDirectory ("package-evidence/" + $packageKey + "/vcs-provenance/cargo-vcs-info.json")
@@ -210,7 +210,7 @@ $records.Add([pscustomobject]@{
     LicenseFileInheritedByPackage = "False"
     WorkspaceLicenseFileDefault = ""
     WorkspaceLicenseFileInheritedByPackage = "False"
-    LicenseEvidenceKind = "VERSIONED_CORE_FOUNDATION_TRIO_SCOPE_AND_XCODE_CAVEAT"
+    LicenseEvidenceKind = "VERSIONED_CORE_GRAPHICS_TRIO_SCOPE_AND_XCODE_CAVEAT"
     FutureContributionsLicenseComment = "Zlib OR Apache-2.0 OR MIT"
     ExpectedGitBlobSha1 = $licenseResult.ExpectedGitBlobSha1
     ActualGitBlobSha1 = $licenseResult.ActualGitBlobSha1
