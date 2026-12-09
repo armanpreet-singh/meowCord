@@ -119,7 +119,7 @@ $versionInherited = [regex]::IsMatch($packageText, '(?m)^\s*version\.workspace\s
 $repositoryInherited = [regex]::IsMatch($packageText, '(?m)^\s*repository\.workspace\s*=\s*true\s*(?:#.*)?$')
 $licenseInherited = [regex]::IsMatch($packageText, '(?m)^\s*license\.workspace\s*=\s*true\s*(?:#.*)?$')
 $licenseFileInherited = [regex]::IsMatch($packageText, '(?m)^\s*license-file\.workspace\s*=\s*true\s*(?:#.*)?$')
-$hasFutureContributionsComment = [regex]::IsMatch($packageText, '(?im)^\s*license\s*=\s*"MIT"\s*#.*future contributions are licensed under "Zlib OR Apache-2\.0 OR MIT"\.')
+$hasFutureContributionsComment = [regex]::IsMatch($packageText, '(?im)^\s*#\s*All future contributions are licensed under "Zlib OR Apache-2\.0 OR MIT"\s*\.')
 if ($packageName -cne "objc2-encode" -or $versionInherited -or -not $repositoryInherited -or
     $licenseInherited -or $packageVersion -cne $expectedVersion -or
     -not [string]::IsNullOrWhiteSpace($packageRepository) -or $packageLicense -cne "MIT" -or
