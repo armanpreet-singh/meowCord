@@ -1,7 +1,7 @@
 # meowCord Roadmap
 
 **Last reviewed:** 2026-12-09  
-**Last completed audit task:** P0.60 `livekit-windows + slint-tokio / objc2-encode 4.1.0`, completed on `audit/p0-60-objc2-encode-4-1-0-evidence`; exact-head Windows run [48357951330](https://github.com/armanpreet-singh/meowCord/actions/runs/48357951330) passed 209/209 on tested head `9176ae7e1ddc928a9c5f3b2bb99807fe86058314`, and its artifact passed ZIP integrity plus all 506 file-manifest checks. **Current active task:** none. Next: select P0.61 from the remaining OPEN standard-SPDX package rows. Earlier main-based P0.57 and the P0.56-labelled Core Foundation placeholder remain superseded.
+**Last completed audit task:** P0.60 `livekit-windows + slint-tokio / objc2-encode 4.1.0`, completed on `audit/p0-60-objc2-encode-4-1-0-evidence`; exact-head Windows run [48357951330](https://github.com/armanpreet-singh/meowCord/actions/runs/48357951330) passed 209/209 and its artifact passed ZIP integrity plus all 506 file-manifest checks. **Current active task:** P0.61 `livekit-windows + slint-tokio / objc2-io-surface 0.3.2` on `audit/p0-61-objc2-io-surface-0-3-2-evidence`, based on P0.60 tested head `9176ae7e1ddc928a9c5f3b2bb99807fe86058314`. Earlier main-based P0.57 and the P0.56-labelled Core Foundation placeholder remain superseded.
 **Status:** Working roadmap. Items marked planned are targets, not claims of implementation.
 
 ## Product direction
@@ -268,3 +268,17 @@ Cross-platform support is a future target, not a current implementation claim.
 - **CI/artifact:** artifact [16311641993](https://github.com/armanpreet-singh/meowCord/actions/runs/48357951330/artifacts/16311641993), 10,044,366 bytes, SHA-256 `a5efde98c05a81f4170d97a0c3609b4736ad8cc57cda554fd9cc536b91061529`. ZIP integrity passed; 64 manifests and 506/506 size/SHA-256 entries matched. The 21,004-byte crate matched both lockfiles, contained 12 regular entries, zero non-regular entries and zero license/notice candidates. All three pinned source Git blobs matched.
 - **Evidence:** `docs/P0-60_OBJC2_ENCODE_4_1_0_LICENSE_EVIDENCE.md`.
 - **Branch:** `audit/p0-60-objc2-encode-4-1-0-evidence`, based on P0.59 checkpoint `efa055f550639b3c2ab5e9c9cb59824e182bc19b`. P0.60 is complete and unmerged; no PR was opened.
+
+
+## P0.61: objc2-io-surface 0.3.2 archive and source evidence target
+
+- **Status:** In progress. Four package-specific PowerShell archive/source exporters and fixture tests are committed, with six Windows CI evidence stages and PowerShell syntax parsing wired into the dependency inventory workflow. Exact-head Windows validation is pending.
+- **Selected rows:** both `livekit-windows` and `slint-tokio` lockfiles contain `objc2-io-surface 0.3.2` with shared SHA-256 `180788110936d59bab6bd83b6060ffdfffb3b922ba1396b312ae795e1de9d81d`.
+- **SPDX / native signal:** `Zlib OR Apache-2.0 OR MIT), inherited via `license.workspace = true`; no P0.17 native-build signal is recorded.
+- **Pinned upstream:** `madsmtm/objc2` commit `7b1abfd750a2cacaea71d6a56ecfb83cb7de560b`, package path `framework-crates/objc2-io-surface`.
+- **Manifest boundary:** package inherits version, repository and trio SPDX license from workspace metadata. Workspace `license-file = "LICENSE.md"` is not inherited by the package.
+- **License scope:** root `LICENSE.md` groups IO Surface under the all-other-crates trio-license alternatives and retains the Apple SDK/Xcode-derived-works caveat. This evidence is not redistribution approval.
+- **Queue:** both P0.17 target rows remain P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN.
+- **CI:** pending for P0.61. Archive size, candidate count, VCS details, pinned Git blob IDs and artifact digest will be recorded after final-head Windows execution and independent artifact verification.
+- **Evidence:** `docs/P0-61_OBJC2_IO_SURFACE_0_3_2_LICENSE_EVIDENCE.md`.
+- **Active branch:** `audit/p0-61-objc2-io-surface-0-3-2-evidence`, created from completed P0.60 tested head `9176ae7e1ddc928a9c5f3b2bb99807fe86058314`. No PR is open; nothing has been merged.
