@@ -1,7 +1,7 @@
 # meowCord Roadmap
 
 **Last reviewed:** 2026-12-09  
-**Last completed audit task:** P0.54 `slint-tokio / objc2-uniform-type-identifiers 0.2.2` archive/source evidence passed 172/172 Windows CI steps and independent artifact verification. **Current active task:** P0.55 `slint-tokio / objc2-user-notifications 0.2.2` on `audit/p0-55-objc2-user-notifications-0-2-2-evidence`.
+**Last completed audit task:** P0.55 `slint-tokio / objc2-user-notifications 0.2.2` passed 179/179 Windows CI steps and independent artifact verification. **Current active task:** P0.56 `objc2-core-foundation 0.3.2` on `audit/p0-56-objc2-core-foundation-0-3-2-evidence`.
 **Status:** Working roadmap. Items marked planned are targets, not claims of implementation.
 
 ## Product direction
@@ -193,13 +193,20 @@ Cross-platform support is a future target, not a current implementation claim.
 
 ## P0.55: objc2-user-notifications 0.2.2 evidence target
 
-- **Status:** In progress on `audit/p0-55-objc2-user-notifications-0-2-2-evidence`.
-- **Selected row:** `slint-tokio / objc2-user-notifications 0.2.2`.
-- **Cargo.lock SHA-256:** `76cfcbf642358e8689af64cee815d139339f3ed8ad05103ed5eaf73db8d84cb3`.
-- **SPDX / native signal:** MIT; no P0.17 native-build signal.
-- **Excluded row:** `livekit-windows / objc2-user-notifications 0.3.2`, checksum `9df9128cbbfef73cda168416ccf7f837b62737d748333bfe9ab71c245d76613e`, SPDX `Zlib OR Apache-2.0 OR MIT`.
-- **Pinned upstream:** `madsmtm/objc2` commit `e282618be4c3a3b9542957e0c8540e9588472ce8`, package path `framework-crates/objc2-user-notifications`.
-- **Expected source Git blobs:** package `78c48933ebb37464dbf605e32027925dfc66d5cb`, workspace `101da673b2274b0824e2225bc2333c86a0c7da12`, root license `e9ab3babc0d8602b83dccde8a462f8f3dc1e52ad`.
-- **Acceptance:** exact archive checksum and VCS provenance, three pinned source Git blob identities, PowerShell positive/negative fixtures, six Windows capture/test/verification stages, and independent artifact SHA-256/size reconciliation.
-- **Review state:** retain the P0.17 row as P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN and all 839 package-review rows OPEN.
+- **Status:** Done; exact-head Windows CI and artifact independently verified on `audit/p0-55-objc2-user-notifications-0-2-2-evidence`.
+- **Selected identity:** `slint-tokio / objc2-user-notifications 0.2.2`, Cargo.lock SHA-256 `76cfcbf642358e8689af64cee815d139339f3ed8ad05103ed5eaf73db8d84cb3`, SPDX MIT, no P0.17 native-build signal.
+- **Excluded identity:** `livekit-windows / objc2-user-notifications 0.3.2`, checksum `9df9128cbbfef73cda168416ccf7f837b62737d748333bfe9ab71c245d76613e`, SPDX `Zlib OR Apache-2.0 OR MIT`.
+- **Pinned upstream:** `madsmtm/objc2` commit `e282618be4c3a3b9542957e0c8540e9588472ce8`, path `framework-crates/objc2-user-notifications`; source blob IDs package `78c48933ebb37464dbf605e32027925dfc66d5cb`, workspace `101da673b2274b0824e2225bc2333c86a0c7da12`, and root license `e9ab3babc0d8602b83dccde8a462f8f3dc1e52ad`.
+- **Verification:** Windows run [48315710991](https://github.com/armanpreet-singh/meowCord/actions/runs/48315710991) passed 179/179 steps. Artifact [16292456401](https://github.com/armanpreet-singh/meowCord/actions/runs/48315710991/artifacts/16292456401), 9,563,977 bytes, digest `sha256:ea9d74c5a0513c2d85f1ffddc0b1e4b08a2351c3fbd05b2dfe08edcfaedcb467`, passed ZIP integrity and independent verification of 8 archive and 4 source manifest entries and all three Git blob IDs. The exact 9,600-byte archive matched Cargo.lock, had 22 regular members and zero package license/notice candidates.
+- **Review state:** P0.17 Appendix A remains 92/92 OPEN. All 839 package-review rows remain OPEN; target remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. No license clearance or redistribution approval is implied.
 - **Evidence:** `docs/P0-55_OBJC2_USER_NOTIFICATIONS_0_2_2_LICENSE_EVIDENCE.md`.
+
+## P0.56: objc2-core-foundation 0.3.2 evidence target
+
+- **Status:** In progress on `audit/p0-56-objc2-core-foundation-0-3-2-evidence`.
+- **Selected identities:** `livekit-windows / objc2-core-foundation 0.3.2` and `slint-tokio / objc2-core-foundation 0.3.2`, both lockfile SHA-256 `2a180dd8642fa45cdb7dd721cd4c11b1cadd4929ce112ebd8b9f5803cc79d536`, SPDX `Zlib OR Apache-2.0 OR MIT`, no P0.17 native-build signal.
+- **Pinned upstream:** `madsmtm/objc2` commit `7b1abfd750a2cacaea71d6a56ecfb83cb7de560b`, path `framework-crates/objc2-core-foundation`.
+- **Expected source Git blobs:** package manifest `f235f792d5a173d2eec988d3860b275586bc512a`, workspace manifest `2ebd2c878fc38565ec58ee7593352319344d3c37`, root `LICENSE.md` `540ae4c81adb5f64a9f61e222b688880da24300e`.
+- **Source metadata:** package version, repository and license are workspace-inherited. The workspace defaults to version 0.3.2, repository `https://github.com/madsmtm/objc2`, license `Zlib OR Apache-2.0 OR MIT`, and `license-file = LICENSE.md`. The root license records the trio-license family and Apple SDK/Xcode caveat.
+- **Acceptance:** capture one exact registry archive, reconcile both Cargo.lock rows, verify embedded VCS provenance, capture package/workspace/license source files, and independently verify all source Git blobs and artifact manifests. Preserve both P0.17 rows as OPEN.
+- **Evidence:** `docs/P0-56_OBJC2_CORE_FOUNDATION_0_3_2_LICENSE_EVIDENCE.md`.
