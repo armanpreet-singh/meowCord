@@ -26,6 +26,7 @@ These are pinned-source expectations. Archive-derived VCS metadata and captured 
 ## 3. Implementation and validation status
 
 - Branch: `audit/p0-47-objc2-core-image-0-2-2-evidence`, based on P0.46 merge commit `66403fec26dcfd531fa27460d8c103c1654bb2cc`.
+- Draft PR: [#64](https://github.com/armanpreet-singh/meowCord/pull/64), OPEN and unmerged; exact-head CI and artifact verification are pending.
 - Added four package-specific PowerShell scripts for exact registry archive capture, archive fixture validation, archive-derived source capture, and source fixture validation.
 - Added six dependency-inventory stages for archive capture/test/verification and pinned-source capture/test/verification, including branch/path filters and PowerShell syntax validation.
 - The source exporter and fixture pin the exact Cargo.lock checksum, immutable source commit/path, direct MIT metadata, and no workspace license inheritance.
