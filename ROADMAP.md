@@ -1,7 +1,7 @@
 # meowCord Roadmap
 
 **Last reviewed:** 2026-12-09  
-**Last completed audit task:** P0.59 `livekit-windows + slint-tokio / objc2-core-text 0.3.2`, completed on `audit/p0-59-objc2-core-text-0-3-2-evidence`; exact-head Windows run [48349417710](https://github.com/armanpreet-singh/meowCord/actions/runs/48349417710) passed 203/203 and its artifact passed all 494 file-manifest checks. **Current active task:** P0.60 `livekit-windows + slint-tokio / objc2-encode 4.1.0` on `audit/p0-60-objc2-encode-4-1-0-evidence`, based on P0.59 branch checkpoint `efa055f550639b3c2ab5e9c9cb59824e182bc19b`. The earlier main-based P0.57 and P0.56-labelled Core Foundation placeholder remain superseded.
+**Last completed audit task:** P0.60 `livekit-windows + slint-tokio / objc2-encode 4.1.0`, completed on `audit/p0-60-objc2-encode-4-1-0-evidence`; exact-head Windows run [48357951330](https://github.com/armanpreet-singh/meowCord/actions/runs/48357951330) passed 209/209 on tested head `9176ae7e1ddc928a9c5f3b2bb99807fe86058314`, and its artifact passed ZIP integrity plus all 506 file-manifest checks. **Current active task:** none. Next: select P0.61 from the remaining OPEN standard-SPDX package rows. Earlier main-based P0.57 and the P0.56-labelled Core Foundation placeholder remain superseded.
 **Status:** Working roadmap. Items marked planned are targets, not claims of implementation.
 
 ## Product direction
@@ -258,13 +258,13 @@ Cross-platform support is a future target, not a current implementation claim.
 
 ## P0.60: objc2-encode 4.1.0 archive and source evidence target
 
-- **Status:** In progress. Four package-specific PowerShell archive/source exporters and fixture tests are committed, with six Windows CI evidence stages and PowerShell syntax parsing wired into the dependency inventory workflow. Final exact-head Windows validation is pending.
+- **Status:** Complete. All six archive/source stages and the full Windows inventory passed in exact-head run [48357951330](https://github.com/armanpreet-singh/meowCord/actions/runs/48357951330), 209/209 steps, on tested head `9176ae7e1ddc928a9c5f3b2bb99807fe86058314`.
 - **Selected rows:** both `livekit-windows` and `slint-tokio` lockfiles contain `objc2-encode 4.1.0` with shared SHA-256 `ef25abbcd74fb2609453eb695bd2f860d389e457f67dc17cafc8b8cbc89d0c33`.
 - **SPDX / native signal:** package SPDX expression is directly declared `MIT`; no P0.17 native-build signal is recorded.
 - **Pinned upstream:** `madsmtm/objc2` annotated release tag `objc-encode-4.1.0` resolves to commit `8d214f5477365ffcbcbb7de058c86ed9a518efb7`, package path `crates/objc2-encode`.
 - **Manifest boundary:** package directly declares version `4.1.0` and license `MIT`, inherits only repository, and retains the future-contributions trio-license comment. Root workspace version is `0.3.0`, SPDX default is `Zlib OR Apache-2.0 OR MIT`, and `LICENSE.md` default is not inherited by the package.
 - **License scope:** root `LICENSE.md` lists `objc2-encode` in the direct-MIT exception group and retains the Apple SDK/Xcode-derived-works caveat. This is source evidence, not redistribution approval.
 - **Queue:** both P0.17 target rows remain P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN.
-- **CI:** pending for P0.60. Exact archive size, candidate count, VCS details, source Git blob IDs and artifact digest will be recorded after final-head Windows run and independent artifact verification.
+- **CI/artifact:** artifact [16311641993](https://github.com/armanpreet-singh/meowCord/actions/runs/48357951330/artifacts/16311641993), 10,044,366 bytes, SHA-256 `a5efde98c05a81f4170d97a0c3609b4736ad8cc57cda554fd9cc536b91061529`. ZIP integrity passed; 64 manifests and 506/506 size/SHA-256 entries matched. The 21,004-byte crate matched both lockfiles, contained 12 regular entries, zero non-regular entries and zero license/notice candidates. All three pinned source Git blobs matched.
 - **Evidence:** `docs/P0-60_OBJC2_ENCODE_4_1_0_LICENSE_EVIDENCE.md`.
-- **Active branch:** `audit/p0-60-objc2-encode-4-1-0-evidence`, created from P0.59 branch checkpoint `efa055f550639b3c2ab5e9c9cb59824e182bc19b`. No PR is open; nothing has been merged.
+- **Branch:** `audit/p0-60-objc2-encode-4-1-0-evidence`, based on P0.59 checkpoint `efa055f550639b3c2ab5e9c9cb59824e182bc19b`. P0.60 is complete and unmerged; no PR was opened.
