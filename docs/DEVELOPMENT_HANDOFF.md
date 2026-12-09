@@ -2,11 +2,11 @@
 
 **Last reviewed:** 2026-12-09  
 **Current phase:** Phase 0, Windows technical validation  
-**Current task:** P0.55, capture exact `objc2-user-notifications 0.2.2` archive and pinned MIT source evidence; exclude the separate LiveKit 0.3.2 identity.
-**Last completed task:** P0.54 `slint-tokio / objc2-uniform-type-identifiers 0.2.2`; Windows run [48273407901](https://github.com/armanpreet-singh/meowCord/actions/runs/48273407901) passed 172/172 steps. Artifact [16268209367](https://github.com/armanpreet-singh/meowCord/actions/runs/48273407901/artifacts/16268209367), 9,540,401 bytes, passed independent archive/source manifest and Git-blob verification. All 839 review rows remain OPEN.
-**Active PR:** None. P0.55 implementation is in progress; no PR has been opened. P0.48 implementation PR #66 merged into main as `f013f6d29c98bd3d7400f5538d95807d48579434`.
-**Active branch:** `audit/p0-55-objc2-user-notifications-0-2-2-evidence`, based on the verified P0.54 checkpoint `2524af5b62fa7dc41b03c3bcfb386eeb48d74752`.
-**Latest relevant audit commits:** P0.53 verifier correction `32314c4f31db825a79e0b5fe934149cee9af69df`; P0.54 archive exporter `0fa2928b2db809d9b70a6ad05fad694f1002225f`, archive fixture `e0e89e66132c3bb1dc464fe0a20235f0cbce3207`, source exporter `5ab28c061c94f4cffd90c04812870197b99865c6`, source fixture `40a810504a9b425fa5c8ed426783eb9422d800b0`, and workflow gates `d1692bfd6391989922424d79fe725d390f01e375`. Exact-head P0.54 Windows run [48273407901](https://github.com/armanpreet-singh/meowCord/actions/runs/48273407901) passed all 172 steps; artifact [16268209367](https://github.com/armanpreet-singh/meowCord/actions/runs/48273407901/artifacts/16268209367) passed independent ZIP, archive/source manifest and pinned Git-blob verification.
+**Current task:** P0.56, capture exact `profiling 1.0.18` archive and pinned MIT OR Apache-2.0 source/license evidence for `slint-tokio`.
+**Last completed task:** P0.55 `slint-tokio / objc2-user-notifications 0.2.2`. Windows run [48315710991](https://github.com/armanpreet-singh/meowCord/actions/runs/48315710991) passed 179/179 steps. Artifact [16292456401](https://github.com/armanpreet-singh/meowCord/actions/runs/48315710991/artifacts/16292456401), 9,563,977 bytes, digest `sha256:ea9d74c5a0513c2d85f1ffddc0b1e4b08a2351c3fbd05b2dfe08edcfaedcb467`, passed ZIP, 445-entry/54-manifest size-SHA256, archive checksum, VCS and three pinned Git-blob checks. The package review queue remains 839/839 OPEN.
+**Active PR:** None. P0.55 is complete on its feature branch; no PR has been opened. P0.48 implementation PR #66 merged into main as `f013f6d29c98bd3d7400f5538d95807d48579434`.
+**Active branch:** `audit/p0-56-profiling-1-0-18-evidence`, created from P0.55 verified merge checkpoint `f98524af2d12cd5b76e2626ec171f9250e9f37ba`.
+**Latest relevant audit commits:** P0.55 implementation head `314c10289612df7df565829f4a73152c9e93b388`, reconciled with main and owner-authorized MergeGuard in merge commit `f98524af2d12cd5b76e2626ec171f9250e9f37ba`; P0.55 CI [48315710991](https://github.com/armanpreet-singh/meowCord/actions/runs/48315710991) passed 179/179 and artifact [16292456401](https://github.com/armanpreet-singh/meowCord/actions/runs/48315710991/artifacts/16292456401) was independently verified. P0.53 verifier correction `32314c4f31db825a79e0b5fe934149cee9af69df`; P0.54 archive exporter `0fa2928b2db809d9b70a6ad05fad694f1002225f`, archive fixture `e0e89e66132c3bb1dc464fe0a20235f0cbce3207`, source exporter `5ab28c061c94f4cffd90c04812870197b99865c6`, source fixture `40a810504a9b425fa5c8ed426783eb9422d800b0`, and workflow gates `d1692bfd6391989922424d79fe725d390f01e375`. Exact-head P0.54 Windows run [48273407901](https://github.com/armanpreet-singh/meowCord/actions/runs/48273407901) passed all 172 steps; artifact [16268209367](https://github.com/armanpreet-singh/meowCord/actions/runs/48273407901/artifacts/16268209367) passed independent ZIP, archive/source manifest and pinned Git-blob verification.
 **P0.26 integration commit:** `b25d7e8c8855fa2849e62d4b73986fac98e9b57e`; PR #41 merged as `5b6db826d0edce82723e06613050d7b7869aafc7` by MergeGuard after exact-head CI succeeded.  
 **P0.26 exact-head CI:** Passed. Run [47775363601](https://github.com/armanpreet-singh/meowCord/actions/runs/47775363601) and post-merge main run [47778834412](https://github.com/armanpreet-singh/meowCord/actions/runs/47778834412) both passed all 29 steps. Artifact [16040432925](https://github.com/armanpreet-singh/meowCord/actions/runs/47775363601/artifacts/16040432925) has 93 textual include records across five pinned sources; all 38 manifest file sizes and SHA-256 hashes were independently verified.  
 **P0.25 base:** `aaa6d3c4fdd36b49ebe0f80b6e18be6ba2eb26e7`  
@@ -879,7 +879,7 @@ Proceed to P0.53 `slint-tokio / objc2-ui-kit 0.2.2` on `audit/p0-53-objc2-ui-kit
 Proceed to P0.55 `slint-tokio / objc2-user-notifications 0.2.2`. Its lockfile SHA-256 is `76cfcbf642358e8689af64cee815d139339f3ed8ad05103ed5eaf73db8d84cb3`; pinned source is `madsmtm/objc2` commit `e282618be4c3a3b9542957e0c8540e9588472ce8`, path `framework-crates/objc2-user-notifications`, package-manifest blob `78c48933ebb37464dbf605e32027925dfc66d5cb`. First verify the exact archive/VCS pin and source provenance, then add the package-specific capture scripts and Windows gates. Preserve the P0.17 review row as OPEN. Do not open or merge a PR without explicit owner authorization.
 
 
-## P0.55 implementation checkpoint
+## P0.55 completed checkpoint
 
 - **Current phase:** Phase 0, Windows technical validation.
 - **Last completed task:** P0.54, `slint-tokio / objc2-uniform-type-identifiers 0.2.2`; exact-head Windows run [48273407901](https://github.com/armanpreet-singh/meowCord/actions/runs/48273407901) passed 172/172 steps. Artifact [16268209367](https://github.com/armanpreet-singh/meowCord/actions/runs/48273407901/artifacts/16268209367) passed independent verification.
@@ -890,6 +890,21 @@ Proceed to P0.55 `slint-tokio / objc2-user-notifications 0.2.2`. Its lockfile SH
 - **Pinned upstream:** `madsmtm/objc2` commit `e282618be4c3a3b9542957e0c8540e9588472ce8`, path `framework-crates/objc2-user-notifications`.
 - **Expected Git blobs:** package `78c48933ebb37464dbf605e32027925dfc66d5cb`; workspace `101da673b2274b0824e2225bc2333c86a0c7da12`; root license `e9ab3babc0d8602b83dccde8a462f8f3dc1e52ad`.
 - **Changed files:** four P0.55 PowerShell scripts, dependency inventory workflow, P0.55 evidence note, roadmap, changelog, dependency audit index, handoff, and synchronized MergeGuard workflow.
-- **Validation:** Not yet executed for P0.55. Exact archive/VCS evidence, positive/negative fixtures, six Windows workflow stages and artifact reconciliation remain pending.
+- **Validation:** Passed on the CI-tested tree in merge commit `f98524af2d12cd5b76e2626ec171f9250e9f37ba`; run [48315710991](https://github.com/armanpreet-singh/meowCord/actions/runs/48315710991) passed 179/179. Artifact [16292456401](https://github.com/armanpreet-singh/meowCord/actions/runs/48315710991/artifacts/16292456401) passed ZIP integrity and all 445 file-manifest size/SHA-256 checks. The 9,600-byte archive matches Cargo.lock, has 22 regular entries and zero package license/notice candidates; archive VCS and all three pinned source Git blobs match. The generated queue remains 839/839 OPEN.
 - **Review boundary:** P0.17 target stays `P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN`; preserve all 839 package-review rows as OPEN.
-- **Next action:** Verify exact-head Windows inventory, inspect CI artifact, and update this handoff. Any PR merge requires an explicit owner command for that exact PR head.
+- **Next action:** Complete P0.56 `slint-tokio / profiling 1.0.18` archive/source evidence on `audit/p0-56-profiling-1-0-18-evidence`. Preserve all 839 review rows OPEN and require the exact-head owner command before any PR merge.
+
+
+## P0.56 implementation checkpoint
+
+- **Current phase:** Phase 0, Windows technical validation.
+- **Last completed task:** P0.55, `slint-tokio / objc2-user-notifications 0.2.2`; exact-head Windows dependency inventory [48315710991](https://github.com/armanpreet-singh/meowCord/actions/runs/48315710991) passed 179/179 steps. Artifact [16292456401](https://github.com/armanpreet-singh/meowCord/actions/runs/48315710991/artifacts/16292456401) passed independent verification across 445 entries in 54 manifests, with zero mismatches.
+- **Current task:** P0.56, `slint-tokio / profiling 1.0.18`.
+- **Active branch:** `audit/p0-56-profiling-1-0-18-evidence`.
+- **Target Cargo.lock SHA-256:** `3d595e54a326bc53c1c197b32d295e14b169e3cfeaa8dc82b529f947fba6bcf5`.
+- **Cargo SPDX expression:** `MIT OR Apache-2.0`; no P0.17 native-build signal is recorded; no LiveKit lockfile row exists.
+- **Pinned upstream release:** `aclysma/profiling`, commit `8271551172eb6fa4cba47369aedd93790c623df9` (commit message: `Release 1.0.18`), package path `profiling`.
+- **Expected Git blobs:** package `profiling/Cargo.toml` `f1a1a97cfa6e3b1bcafc6f53c91671cecf319f43`; workspace `Cargo.toml` `8e089ad85fc2ed9a59bad17a08fc10ab762a5251`; `LICENSE-MIT` `6a84e059ad8b43e03c2b06bc2af4dc1d8442808d`; `LICENSE-APACHE` `139dce95d473c201a8561ef17536314d8b8cda65`.
+- **Implementation status:** Target identity, source release commit, manifest, workspace and both license source blob IDs are verified. Published archive checksum/VCS metadata, archive candidate count, archive/source fixtures, CI gates and artifact verification are pending.
+- **Review boundary:** P0.17 row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN; preserve all 839 generated package-review rows as OPEN.
+- **Next action:** Implement P0.56 archive and source capture scripts, six Windows workflow stages, positive/negative fixtures, then validate the exact head and independently inspect the CI artifact. Any PR merge requires exact-head repository-owner authorization.

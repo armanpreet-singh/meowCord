@@ -1,7 +1,7 @@
 # meowCord Roadmap
 
 **Last reviewed:** 2026-12-09  
-**Last completed audit task:** P0.54 `slint-tokio / objc2-uniform-type-identifiers 0.2.2` archive/source evidence passed 172/172 Windows CI steps and independent artifact verification. **Current active task:** P0.55 `slint-tokio / objc2-user-notifications 0.2.2` on `audit/p0-55-objc2-user-notifications-0-2-2-evidence`.
+**Last completed audit task:** P0.55 `slint-tokio / objc2-user-notifications 0.2.2` archive/source evidence passed 179/179 Windows CI steps and independent artifact verification. **Current active task:** P0.56 `slint-tokio / profiling 1.0.18` on `audit/p0-56-profiling-1-0-18-evidence`.
 **Status:** Working roadmap. Items marked planned are targets, not claims of implementation.
 
 ## Product direction
@@ -193,13 +193,22 @@ Cross-platform support is a future target, not a current implementation claim.
 
 ## P0.55: objc2-user-notifications 0.2.2 evidence target
 
-- **Status:** In progress on `audit/p0-55-objc2-user-notifications-0-2-2-evidence`.
-- **Selected row:** `slint-tokio / objc2-user-notifications 0.2.2`.
-- **Cargo.lock SHA-256:** `76cfcbf642358e8689af64cee815d139339f3ed8ad05103ed5eaf73db8d84cb3`.
-- **SPDX / native signal:** MIT; no P0.17 native-build signal.
+- **Status:** Done (all six P0.55 stages passed; 179/179 exact-head Windows dependency inventory steps passed).
+- **Selected row:** `slint-tokio / objc2-user-notifications 0.2.2`, Cargo.lock SHA-256 `76cfcbf642358e8689af64cee815d139339f3ed8ad05103ed5eaf73db8d84cb3`, SPDX MIT, no native-build signal.
 - **Excluded row:** `livekit-windows / objc2-user-notifications 0.3.2`, checksum `9df9128cbbfef73cda168416ccf7f837b62737d748333bfe9ab71c245d76613e`, SPDX `Zlib OR Apache-2.0 OR MIT`.
-- **Pinned upstream:** `madsmtm/objc2` commit `e282618be4c3a3b9542957e0c8540e9588472ce8`, package path `framework-crates/objc2-user-notifications`.
-- **Expected source Git blobs:** package `78c48933ebb37464dbf605e32027925dfc66d5cb`, workspace `101da673b2274b0824e2225bc2333c86a0c7da12`, root license `e9ab3babc0d8602b83dccde8a462f8f3dc1e52ad`.
-- **Acceptance:** exact archive checksum and VCS provenance, three pinned source Git blob identities, PowerShell positive/negative fixtures, six Windows capture/test/verification stages, and independent artifact SHA-256/size reconciliation.
-- **Review state:** retain the P0.17 row as P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN and all 839 package-review rows OPEN.
+- **Pinned upstream:** `madsmtm/objc2` commit `e282618be4c3a3b9542957e0c8540e9588472ce8`, package path `framework-crates/objc2-user-notifications`; all three source Git blob identities verified.
+- **Archive:** 9,600 bytes, checksum matched, 22 regular entries, zero package license/notice candidates.
+- **CI:** Run [48315710991](https://github.com/armanpreet-singh/meowCord/actions/runs/48315710991) passed 179/179. Artifact [16292456401](https://github.com/armanpreet-singh/meowCord/actions/runs/48315710991/artifacts/16292456401), digest `sha256:ea9d74c5a0513c2d85f1ffddc0b1e4b08a2351c3fbd05b2dfe08edcfaedcb467`, passed ZIP integrity and 445/445 file-manifest size/SHA-256 checks across 54 manifests.
+- **Queue:** 839/839 OPEN; all 92 P2 records OPEN. The target remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN with zero candidates.
 - **Evidence:** `docs/P0-55_OBJC2_USER_NOTIFICATIONS_0_2_2_LICENSE_EVIDENCE.md`.
+
+## P0.56: profiling 1.0.18 evidence target
+
+- **Status:** In progress on `audit/p0-56-profiling-1-0-18-evidence`.
+- **Selected row:** `slint-tokio / profiling 1.0.18`, Cargo.lock SHA-256 `3d595e54a326bc53c1c197b32d295e14b169e3cfeaa8dc82b529f947fba6bcf5`.
+- **SPDX / native signal:** `MIT OR Apache-2.0`; no P0.17 native-build signal.
+- **Upstream source:** `aclysma/profiling`, release commit `8271551172eb6fa4cba47369aedd93790c623df9`, package path `profiling`.
+- **Expected source Git blobs:** package `profiling/Cargo.toml` `f1a1a97cfa6e3b1bcafc6f53c91671cecf319f43`; workspace `Cargo.toml` `8e089ad85fc2ed9a59bad17a08fc10ab762a5251`; `LICENSE-MIT` `6a84e059ad8b43e03c2b06bc2af4dc1d8442808d`; `LICENSE-APACHE` `139dce95d473c201a8561ef17536314d8b8cda65`.
+- **Acceptance:** exact archive checksum and archive-derived VCS metadata, four pinned Git blob identities, package license candidate capture, positive/negative PowerShell fixtures, six Windows workflow stages, and independent artifact verification.
+- **Review state:** preserve the target P0.17 row as P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN and all 839 generated package-review rows OPEN.
+- **Evidence:** `docs/P0-56_PROFILING_1_0_18_LICENSE_EVIDENCE.md`.
