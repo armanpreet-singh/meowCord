@@ -26,20 +26,24 @@ Verified Git tree blob identities:
 
 The package manifest at this immutable commit identifies `objc2-core-location` version `0.2.2`, repository `https://github.com/madsmtm/objc2`, and a direct `MIT` license declaration.
 
-## 3. Evidence still required
+## 3. Verified archive and source evidence
 
 The following work is not complete and must not be inferred from the source-tree pin:
 
-1. Download the exact crates.io archive and verify its SHA-256 against the selected Cargo.lock record.
-2. Validate archive paths, file types, package identity, and full SPDX metadata.
-3. Extract embedded Cargo VCS metadata from the archive and prove its commit and package path match the immutable source pin.
-4. Capture package manifest, workspace manifest, and root license from the archive-derived source commit, then compare Git blob IDs and byte hashes.
-5. Run positive and negative Windows PowerShell fixtures, including checksum mismatch, wrong package metadata, unsafe archive paths, mutable source refs, and altered source bytes.
-6. Independently inspect the CI artifact manifest and verify the original 92 Appendix A records and all 839 generated package-review records remain OPEN.
+The exact published archive, archive-derived VCS provenance, pinned upstream source files, Windows fixtures, and compact evidence manifests were captured and verified on the P0.48 feature branch.
+
+- Crate archive: 13,100 bytes; SHA-256 exactly matches Cargo.lock `000cfee34e683244f284252ee206a27953279d370e309649dc3ee317b37e5781`.
+- Archive identity: `objc2-core-location 0.2.2`, repository `madsmtm/objc2`, immutable VCS commit `e282618be4c3a3b9542957e0c8540e9588472ce8`, path `framework-crates/objc2-core-location`.
+- Published archive license/notice candidates: 0.
+- Archive evidence compact manifest: 8 entries. All 8 file sizes and SHA-256 values independently verified.
+- Pinned source evidence compact manifest: 4 entries. All 4 file sizes and SHA-256 values independently verified; the package manifest, workspace manifest, and root `LICENSE.txt` canonical Git blob IDs all match the immutable source pins.
+- The original Appendix A remains 92 records; the generated package-review queue remains 839 records, all `OPEN`.
+
+Artifact: [workflow run 48251258391](https://github.com/armanpreet-singh/meowCord/actions/runs/48251258391), artifact ID `16259345823`, size 9,025,619 bytes, SHA-256 `3d1b2a9832c7e777266c5bef0c88b92edf7d472b9fba69ac450aed1958d87b61`. The workflow passed all 135 steps, including all six P0.48 archive/source capture, fixture, and verification stages.
 
 ## 4. Current status
 
-<badge>In progress</badge> P0.48 is scoped and pinned. Archive-derived VCS provenance, package archive candidate count, Windows capture/test results, and artifact verification are pending.
+<badge>Done</badge> P0.48 evidence capture and CI artifact verification are complete. The P0.17 package-review row remains OPEN.
 
 ## 5. Review boundary
 
@@ -52,4 +56,4 @@ Four package-specific PowerShell scripts now implement archive capture, source c
 
 The source exporter and workflow pin the package manifest Git blob `353861c70ff6873c94212b9735d28f417f6094ea`, workspace manifest blob `101da673b2274b0824e2225bc2333c86a0c7da12`, and root MIT license blob `e9ab3babc0d8602b83dccde8a462f8f3dc1e52ad`.
 
-Archive-derived VCS capture, Windows execution and independent artifact-manifest inspection remain pending. Do not mark P0.48 complete until exact-head CI passes and all evidence manifests are reconciled.
+Exact-head Windows execution and independent artifact inspection passed on workflow run [48251258391](https://github.com/armanpreet-singh/meowCord/actions/runs/48251258391). The archive and source manifests were independently reconciled. The P0.17 target remains OPEN; source MIT evidence does not constitute redistribution approval.

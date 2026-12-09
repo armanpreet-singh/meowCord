@@ -2,10 +2,10 @@
 
 **Last reviewed:** 2026-12-09  
 **Current phase:** Phase 0, Windows technical validation  
-**Current task:** P0.48, capture exact `objc2-core-location 0.2.2` archive and pinned MIT source evidence; keep the P0.17 row OPEN
-**Last completed task:** P0.47 merged as `aa0a9f0ee4a7ffadd6a2140604b38c5f99964373`; exact-head dependency inventory, LiveKit Windows, MergeGuard and follow-up passed, followed by post-merge inventory; all P0.17 package rows remain OPEN
-**Active PR:** None. P0.48 scope PR [#65](https://github.com/armanpreet-singh/meowCord/pull/65) merged as `853497c6bfc9f6f029c85fce8b3f843ecf06bd70`; no PR is open for this implementation chunk.
-**Active branch:** `audit/p0-48-objc2-core-location-0-2-2-evidence`
+**Current task:** P0.49, capture exact `objc2-link-presentation 0.2.2` archive and pinned MIT source evidence; keep the P0.17 row OPEN
+**Last completed task:** P0.48 archive/source evidence verified on branch `audit/p0-48-objc2-core-location-0-2-2-evidence`; Windows run [48251258391](https://github.com/armanpreet-singh/meowCord/actions/runs/48251258391) passed 135/135 steps and artifact [16259345823](https://github.com/armanpreet-singh/meowCord/actions/runs/48251258391/artifacts/16259345823) passed independent manifest and Git-blob verification. All 839 package-review rows remain OPEN.
+**Active PR:** None. P0.48 scope PR [#65](https://github.com/armanpreet-singh/meowCord/pull/65) merged as `853497c6bfc9f6f029c85fce8b3f843ecf06bd70`; P0.48/P0.49 implementation work remains on feature branches. No PR is open.
+**Active branch:** `audit/p0-49-objc2-link-presentation-0-2-2-evidence`
 **P0.26 integration commit:** `b25d7e8c8855fa2849e62d4b73986fac98e9b57e`; PR #41 merged as `5b6db826d0edce82723e06613050d7b7869aafc7` by MergeGuard after exact-head CI succeeded.  
 **P0.26 exact-head CI:** Passed. Run [47775363601](https://github.com/armanpreet-singh/meowCord/actions/runs/47775363601) and post-merge main run [47778834412](https://github.com/armanpreet-singh/meowCord/actions/runs/47778834412) both passed all 29 steps. Artifact [16040432925](https://github.com/armanpreet-singh/meowCord/actions/runs/47775363601/artifacts/16040432925) has 93 textual include records across five pinned sources; all 38 manifest file sizes and SHA-256 hashes were independently verified.  
 **P0.25 base:** `aaa6d3c4fdd36b49ebe0f80b6e18be6ba2eb26e7`  
@@ -761,8 +761,28 @@ The other source exporters in the inventory workflow were inspected; they alread
 - Four package-specific archive/source exporter and test scripts are implemented.
 - Source exporter enforces package manifest `353861c70ff6873c94212b9735d28f417f6094ea`, workspace manifest `101da673b2274b0824e2225bc2333c86a0c7da12`, and root license `e9ab3babc0d8602b83dccde8a462f8f3dc1e52ad` Git blob pins.
 - Windows workflow adds four syntax checks and six archive/source capture, test and verification stages.
-- Archive-derived VCS capture, Windows execution and artifact inspection remain pending.
+- Implementation commit: `8d6886c89aefc711af0b06319eb3549c92db3c27` on `audit/p0-48-objc2-core-location-0-2-2-evidence`; P0.48 scope PR #65 is merged to main as `853497c6bfc9f6f029c85fce8b3f843ecf06bd70`, while this implementation branch remains unmerged.
+- Windows dependency-inventory run [48251258391](https://github.com/armanpreet-singh/meowCord/actions/runs/48251258391) passed all 135 steps, including all six P0.48 archive/source capture, fixture, and verification stages.
+- Artifact [16259345823](https://github.com/armanpreet-singh/meowCord/actions/runs/48251258391/artifacts/16259345823) is 9,025,619 bytes with digest `sha256:3d1b2a9832c7e777266c5bef0c88b92edf7d472b9fba69ac450aed1958d87b61`. The downloaded ZIP digest independently matched the published artifact digest.
+- Exact crate archive: 13,100 bytes, SHA-256 `000cfee34e683244f284252ee206a27953279d370e309649dc3ee317b37e5781`, matching the selected `slint-tokio` Cargo.lock row. The archive identifies one project/lock row, package `objc2-core-location 0.2.2`, source repository `madsmtm/objc2`, immutable VCS commit `e282618be4c3a3b9542957e0c8540e9588472ce8`, path `framework-crates/objc2-core-location`, and zero package license/notice candidates.
+- Independent inspection verified all 8 archive manifest entries and all 4 upstream source manifest entries by exact size and SHA-256. The three source files' canonical Git blob SHA-1 identities match the pinned package manifest, workspace root manifest, and root LICENSE.txt.
+- The P0.17 Appendix A remains 92 records, and the package review queue remains 839/839 `OPEN`. The target is still P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. No legal approval or distribution-license route is implied.
 
 ### Exact next action
 
-Run the exact-head Windows checks. Inspect the archive/source artifact manifests, confirm the P0.17 target remains OPEN, and verify the 839 generated review records remain unchanged. Do not open or merge another PR without explicit owner authorization.
+Proceed to P0.49 `slint-tokio / objc2-link-presentation 0.2.2` on the new feature branch. Verify exact-head Windows CI and independently inspect its archive/source evidence artifact. Do not open or merge a PR without explicit owner authorization.
+
+
+## 32. 2026-12-09 P0.49 objc2-link-presentation 0.2.2 evidence capture implementation
+
+- Target: `slint-tokio / objc2-link-presentation 0.2.2`, Cargo.lock SHA-256 `a1a1ae721c5e35be65f01a03b6d2ac13a54cb4fa70d8a5da293d7b0020261398`, Cargo SPDX MIT, no recorded P0.17 native-build signal.
+- Pinned source: repository `madsmtm/objc2`, immutable commit `e282618be4c3a3b9542957e0c8540e9588472ce8`, package path `framework-crates/objc2-link-presentation`.
+- Package manifest Git blob: `69544664383abf2c4d75cb3bdd1f0e58717797e8`; shared workspace manifest blob: `101da673b2274b0824e2225bc2333c86a0c7da12`; root license blob: `e9ab3babc0d8602b83dccde8a462f8f3dc1e52ad`.
+- Four package-specific archive/source exporter and fixture scripts are implemented. The workflow includes four syntax checks and six archive/source capture, fixture and verification stages.
+- Branch: `audit/p0-49-objc2-link-presentation-0-2-2-evidence`, based on validated P0.48 implementation commit `8d6886c89aefc711af0b06319eb3549c92db3c27`. No PR opened; no merge performed.
+- Exact archive-derived VCS capture, Windows execution, artifact inspection and queue reconciliation remain pending. Keep the P0.17 target P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN.
+- No Cargo manifest or lockfile, dependency declaration, SPDX expression, build configuration or application source is changed.
+
+### Exact next action
+
+Inspect the push-triggered dependency inventory workflow for the exact current P0.49 branch head. Fix only confirmed syntax, fixture, archive checksum, source-pin or workflow-validation failures. After the workflow succeeds, independently verify every P0.49 archive/source manifest entry, archive VCS commit/path, source Git blob identity, target P0.17 queue row and 839-record review queue. Do not open or merge a PR without explicit owner authorization.
