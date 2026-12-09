@@ -3,6 +3,8 @@ name: MergeGuard Auto-Merge
 on:
   pull_request:
     types: [opened, reopened, synchronize, ready_for_review, edited]
+  issue_comment:
+    types: [created]
   workflow_run:
     workflows:
       - Slint + Tokio Windows PoC
@@ -14,11 +16,12 @@ permissions:
   actions: read
   checks: read
   contents: read
+  issues: read
   pull-requests: read
 
 jobs:
   merge:
-    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request')
+    if: github.event_name == 'pull_request' || github.event_name == 'issue_comment' || (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -44,6 +47,30 @@ jobs:
               }
               headSha = payloadPr.head.sha;
               candidateNumbers = [payloadPr.number];
+            } else if (context.eventName === 'issue_comment') {
+              const payloadIssue = context.payload.issue;
+              if (!payloadIssue?.pull_request) {
+                core.info('MergeGuard ignores comments on ordinary issues.');
+                return;
+              }
+              const comment = context.payload.comment;
+              if (comment?.user?.login !== repository.owner.login) {
+                core.info('Only the repository owner can authorize a merge.');
+                return;
+              }
+              const { data: commentedPr } = await github.rest.pulls.get({
+                owner, repo, pull_number: payloadIssue.number
+              });
+              if (commentedPr.head.repo?.full_name !== repositoryName) {
+                core.info('MergeGuard skips fork PRs.');
+                return;
+              }
+              headSha = commentedPr.head.sha;
+              if ((comment.body || '').trim() !== `/merge ${headSha}`) {
+                core.info(`Owner authorization must be exactly: /merge ${headSha}`);
+                return;
+              }
+              candidateNumbers = [commentedPr.number];
             } else {
               const sourceRun = context.payload.workflow_run;
               const allowedTriggers = [
@@ -96,6 +123,19 @@ jobs:
 
             for (const prNumber of candidateNumbers) {
               const { data: current } = await github.rest.pulls.get({ owner, repo, pull_number: prNumber });
+              const requiredOwnerCommand = `/merge ${headSha}`;
+              const ownerComments = await github.paginate(
+                github.rest.issues.listComments,
+                { owner, repo, issue_number: prNumber, per_page: 100 }
+              );
+              const explicitlyAuthorized = ownerComments.some(comment =>
+                comment.user?.login === repository.owner.login &&
+                (comment.body || '').trim() === requiredOwnerCommand
+              );
+              if (!explicitlyAuthorized) {
+                core.info(`PR #${prNumber} has no exact-head owner authorization (${requiredOwnerCommand}); refusing to merge.`);
+                continue;
+              }
               if (
                 current.state !== 'open' ||
                 current.draft ||

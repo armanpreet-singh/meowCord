@@ -1,7 +1,7 @@
 # meowCord Roadmap
 
 **Last reviewed:** 2026-12-09  
-**Last completed audit task:** P0.54 `slint-tokio / objc2-uniform-type-identifiers 0.2.2` archive/source evidence passed 172/172 Windows CI steps and independent artifact verification. **Next target:** P0.55 `slint-tokio / objc2-user-notifications 0.2.2`.
+**Last completed audit task:** P0.54 `slint-tokio / objc2-uniform-type-identifiers 0.2.2` archive/source evidence passed 172/172 Windows CI steps and independent artifact verification. **Current active task:** P0.55 `slint-tokio / objc2-user-notifications 0.2.2` on `audit/p0-55-objc2-user-notifications-0-2-2-evidence`.
 **Status:** Working roadmap. Items marked planned are targets, not claims of implementation.
 
 ## Product direction
@@ -189,3 +189,17 @@ Cross-platform support is a future target, not a current implementation claim.
 6. Open or update a pull request targeting `main`; do not commit directly to `main` by default.
 7. Merge only after the PR's required checks have completed successfully and the merge is confirmed on GitHub.
 8. Keep planned work distinct from implemented work and automated checks distinct from manual acceptance.
+
+
+## P0.55: objc2-user-notifications 0.2.2 evidence target
+
+- **Status:** In progress on `audit/p0-55-objc2-user-notifications-0-2-2-evidence`.
+- **Selected row:** `slint-tokio / objc2-user-notifications 0.2.2`.
+- **Cargo.lock SHA-256:** `76cfcbf642358e8689af64cee815d139339f3ed8ad05103ed5eaf73db8d84cb3`.
+- **SPDX / native signal:** MIT; no P0.17 native-build signal.
+- **Excluded row:** `livekit-windows / objc2-user-notifications 0.3.2`, checksum `9df9128cbbfef73cda168416ccf7f837b62737d748333bfe9ab71c245d76613e`, SPDX `Zlib OR Apache-2.0 OR MIT`.
+- **Pinned upstream:** `madsmtm/objc2` commit `e282618be4c3a3b9542957e0c8540e9588472ce8`, package path `framework-crates/objc2-user-notifications`.
+- **Expected source Git blobs:** package `78c48933ebb37464dbf605e32027925dfc66d5cb`, workspace `101da673b2274b0824e2225bc2333c86a0c7da12`, root license `e9ab3babc0d8602b83dccde8a462f8f3dc1e52ad`.
+- **Acceptance:** exact archive checksum and VCS provenance, three pinned source Git blob identities, PowerShell positive/negative fixtures, six Windows capture/test/verification stages, and independent artifact SHA-256/size reconciliation.
+- **Review state:** retain the P0.17 row as P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN and all 839 package-review rows OPEN.
+- **Evidence:** `docs/P0-55_OBJC2_USER_NOTIFICATIONS_0_2_2_LICENSE_EVIDENCE.md`.

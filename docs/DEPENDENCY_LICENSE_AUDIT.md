@@ -413,3 +413,8 @@ Proceed to P0.55 `slint-tokio / objc2-user-notifications 0.2.2`. Its lockfile SH
 ### Exact next action
 
 Implement and validate P0.54 archive/source evidence on `audit/p0-54-objc2-uniform-type-identifiers-0-2-2-evidence`. Run exact-head Windows CI, independently inspect the artifact and preserve the target P0.17 row as OPEN. Do not open or merge a PR without explicit owner authorization.
+
+
+## P0.55 selected package and evidence target
+
+P0.55 selects the single `slint-tokio / objc2-user-notifications 0.2.2` P0.17 row. Its Cargo.lock SHA-256 is `76cfcbf642358e8689af64cee815d139339f3ed8ad05103ed5eaf73db8d84cb3`, SPDX expression is MIT, and no P0.17 native-build signal is recorded. The separate `livekit-windows / objc2-user-notifications 0.3.2` row has checksum `9df9128cbbfef73cda168416ccf7f837b62737d748333bfe9ab71c245d76613e` and expression `Zlib OR Apache-2.0 OR MIT`; it is a distinct project/version identity and is excluded. The pinned upstream source is `madsmtm/objc2` commit `e282618be4c3a3b9542957e0c8540e9588472ce8`, path `framework-crates/objc2-user-notifications`; expected package, workspace and root license Git blobs are `78c48933ebb37464dbf605e32027925dfc66d5cb`, `101da673b2274b0824e2225bc2333c86a0c7da12`, and `e9ab3babc0d8602b83dccde8a462f8f3dc1e52ad`. P0.55 archive/source capture is in progress on `audit/p0-55-objc2-user-notifications-0-2-2-evidence`. Keep the P0.17 row P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN.
