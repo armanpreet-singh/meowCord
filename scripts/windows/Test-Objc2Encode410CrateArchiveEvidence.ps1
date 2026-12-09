@@ -107,7 +107,7 @@ try {
         @($evidence | Where-Object EvidenceType -eq "PACKAGE_VCS_PROVENANCE").Count -ne 1 -or
         @($evidence | Where-Object EvidenceType -eq "LICENSE_OR_NOTICE_FILE").Count -ne 0 -or
         @($evidence | Where-Object { $_.RelativePath -match '(^|/)copying\.rs$' }).Count -ne 0) {
-        throw "Expected one actual LICENSE-MIT candidate and no false-positive Rust copying.rs source candidates."
+        throw "Expected no license/notice candidate records and no false-positive Rust source candidates."
     }
 
     $manifestRows = @(Import-Csv -LiteralPath (Join-Path $output "objc2-encode-4.1.0-crate-evidence-sha256.csv"))
