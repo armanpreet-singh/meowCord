@@ -4,7 +4,7 @@ param()
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
-$exporter = Join-Path $PSScriptRoot "Export-Objc2Encode032CrateArchiveEvidence.ps1"
+$exporter = Join-Path $PSScriptRoot "Export-Objc2Encode410CrateArchiveEvidence.ps1"
 if (-not (Test-Path -LiteralPath $exporter -PathType Leaf)) { throw "objc2-encode 4.1.0 archive exporter not found." }
 $tarCommand = Get-Command tar.exe -ErrorAction SilentlyContinue
 if ($null -eq $tarCommand) { throw "tar.exe is required for the objc2-encode 4.1.0 archive fixture." }
