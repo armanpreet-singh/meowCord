@@ -4210,7 +4210,7 @@ jobs:
             throw "Workspace triple-license or non-inherited license-file boundary mismatch."
           }
           if (@($licenses | Where-Object { $_.SourcePath -ne "LICENSE.md" -or
-              $_.LicenseEvidenceKind -ne "VERSIONED_CORE_FOUNDATION_TRIO_SCOPE_AND_XCODE_CAVEAT" }).Count -ne 0) {
+              $_.LicenseEvidenceKind -ne "VERSIONED_CORE_GRAPHICS_TRIO_SCOPE_AND_XCODE_CAVEAT" }).Count -ne 0) {
             throw "Root LICENSE.md evidence is missing or misclassified."
           }
           $manifest = @(Import-Csv -LiteralPath $manifestCsv)
