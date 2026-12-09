@@ -1,7 +1,7 @@
 # meowCord Roadmap
 
 **Last reviewed:** 2026-12-09  
-**Current active task:** P0.53, capture exact `slint-tokio / objc2-ui-kit 0.2.2` archive and pinned MIT source/license evidence on `audit/p0-53-objc2-ui-kit-0-2-2-evidence`
+**Current active task:** P0.54, capture exact `slint-tokio / objc2-uniform-type-identifiers 0.2.2` archive and pinned MIT source/license evidence on `audit/p0-54-objc2-uniform-type-identifiers-0-2-2-evidence`
 **Status:** Working roadmap. Items marked planned are targets, not claims of implementation.
 
 ## Product direction
