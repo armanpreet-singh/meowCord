@@ -1,7 +1,7 @@
 # meowCord Roadmap
 
 **Last reviewed:** 2026-12-09  
-**Last completed audit task:** P0.55 `slint-tokio / objc2-user-notifications 0.2.2` archive/source evidence passed 179/179 Windows CI steps and independent artifact verification. **Current active task:** P0.56 `slint-tokio / profiling 1.0.18` on `audit/p0-56-profiling-1-0-18-evidence`.
+**Last completed audit task:** P0.56 `slint-tokio / profiling 1.0.18` archive/source evidence passed all 185 Windows CI steps and independent artifact verification. **Current active task:** none. P0.56 is complete on `audit/p0-56-profiling-1-0-18-evidence`; the separate Core Foundation branch is parked at the pre-P0.56 checkpoint and is not an active implementation.
 **Status:** Working roadmap. Items marked planned are targets, not claims of implementation.
 
 ## Product direction
@@ -204,11 +204,14 @@ Cross-platform support is a future target, not a current implementation claim.
 
 ## P0.56: profiling 1.0.18 evidence target
 
-- **Status:** In progress on `audit/p0-56-profiling-1-0-18-evidence`.
+- **Status:** Done (all six P0.56 archive/source stages and all 185 exact-head Windows dependency inventory steps passed).
 - **Selected row:** `slint-tokio / profiling 1.0.18`, Cargo.lock SHA-256 `3d595e54a326bc53c1c197b32d295e14b169e3cfeaa8dc82b529f947fba6bcf5`.
 - **SPDX / native signal:** `MIT OR Apache-2.0`; no P0.17 native-build signal.
 - **Upstream source:** `aclysma/profiling`, release commit `8271551172eb6fa4cba47369aedd93790c623df9`, package path `profiling`.
 - **Expected source Git blobs:** package `profiling/Cargo.toml` `f1a1a97cfa6e3b1bcafc6f53c91671cecf319f43`; workspace `Cargo.toml` `8e089ad85fc2ed9a59bad17a08fc10ab762a5251`; `LICENSE-MIT` `6a84e059ad8b43e03c2b06bc2af4dc1d8442808d`; `LICENSE-APACHE` `139dce95d473c201a8561ef17536314d8b8cda65`.
-- **Acceptance:** exact archive checksum and archive-derived VCS metadata, four pinned Git blob identities, package license candidate capture, positive/negative PowerShell fixtures, six Windows workflow stages, and independent artifact verification.
-- **Review state:** preserve the target P0.17 row as P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN and all 839 generated package-review rows OPEN.
+- **Archive:** 11,931 bytes; checksum matched Cargo.lock; 13 regular members, zero non-regular entries, zero package license/notice candidates; embedded VCS commit/path matched the immutable release pin.
+- **Pinned sources:** package, workspace, MIT and Apache Git blob IDs all matched; every captured file passed byte-size and SHA-256 checks.
+- **CI:** exact-head run [48326825179](https://github.com/armanpreet-singh/meowCord/actions/runs/48326825179) passed 185/185 steps. Artifact [16296767726](https://github.com/armanpreet-singh/meowCord/actions/runs/48326825179/artifacts/16296767726), digest `sha256:2aa9fd3581e5673276c008b3e95d949fb6e943d8d51b5f575f172dc16b9a703c`, passed ZIP integrity and 458/458 file-manifest size/SHA-256 checks across 56 manifests.
+- **Review state:** 839/839 generated package-review rows remain OPEN. The P0.17 target remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN with zero archive license/notice candidates.
 - **Evidence:** `docs/P0-56_PROFILING_1_0_18_LICENSE_EVIDENCE.md`.
+- **Merge state:** feature branch only; not merged into `main`.

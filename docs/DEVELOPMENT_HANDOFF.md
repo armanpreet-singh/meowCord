@@ -895,16 +895,17 @@ Proceed to P0.55 `slint-tokio / objc2-user-notifications 0.2.2`. Its lockfile SH
 - **Next action:** Complete P0.56 `slint-tokio / profiling 1.0.18` archive/source evidence on `audit/p0-56-profiling-1-0-18-evidence`. Preserve all 839 review rows OPEN and require the exact-head owner command before any PR merge.
 
 
-## P0.56 implementation checkpoint
+## P0.56 completed checkpoint
 
 - **Current phase:** Phase 0, Windows technical validation.
-- **Last completed task:** P0.55, `slint-tokio / objc2-user-notifications 0.2.2`; exact-head Windows dependency inventory [48315710991](https://github.com/armanpreet-singh/meowCord/actions/runs/48315710991) passed 179/179 steps. Artifact [16292456401](https://github.com/armanpreet-singh/meowCord/actions/runs/48315710991/artifacts/16292456401) passed independent verification across 445 entries in 54 manifests, with zero mismatches.
-- **Current task:** P0.56, `slint-tokio / profiling 1.0.18`.
-- **Active branch:** `audit/p0-56-profiling-1-0-18-evidence`.
-- **Target Cargo.lock SHA-256:** `3d595e54a326bc53c1c197b32d295e14b169e3cfeaa8dc82b529f947fba6bcf5`.
-- **Cargo SPDX expression:** `MIT OR Apache-2.0`; no P0.17 native-build signal is recorded; no LiveKit lockfile row exists.
-- **Pinned upstream release:** `aclysma/profiling`, commit `8271551172eb6fa4cba47369aedd93790c623df9` (commit message: `Release 1.0.18`), package path `profiling`.
-- **Expected Git blobs:** package `profiling/Cargo.toml` `f1a1a97cfa6e3b1bcafc6f53c91671cecf319f43`; workspace `Cargo.toml` `8e089ad85fc2ed9a59bad17a08fc10ab762a5251`; `LICENSE-MIT` `6a84e059ad8b43e03c2b06bc2af4dc1d8442808d`; `LICENSE-APACHE` `139dce95d473c201a8561ef17536314d8b8cda65`.
-- **Implementation status:** Target identity, source release commit, manifest, workspace and both license source blob IDs are verified. Published archive checksum/VCS metadata, archive candidate count, archive/source fixtures, CI gates and artifact verification are pending.
-- **Review boundary:** P0.17 row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN; preserve all 839 generated package-review rows as OPEN.
-- **Next action:** Implement P0.56 archive and source capture scripts, six Windows workflow stages, positive/negative fixtures, then validate the exact head and independently inspect the CI artifact. Any PR merge requires exact-head repository-owner authorization.
+- **Completed task:** P0.56, `slint-tokio / profiling 1.0.18`.
+- **Feature branch:** `audit/p0-56-profiling-1-0-18-evidence`.
+- **Verified branch head:** `6abeff4e5bc1d60eab29cd3fefbe9e6588e45282`.
+- **Windows validation:** exact-head run [48326825179](https://github.com/armanpreet-singh/meowCord/actions/runs/48326825179) passed all 185 steps, including the six P0.56 archive/source gates, SPDX validation, source-license validation, native-build footprint verification and package-review queue tests.
+- **Artifact:** [16296767726](https://github.com/armanpreet-singh/meowCord/actions/runs/48326825179/artifacts/16296767726), 9,591,547 bytes, SHA-256 `2aa9fd3581e5673276c008b3e95d949fb6e943d8d51b5f575f172dc16b9a703c`. Independent ZIP integrity passed; 56 manifests and 458/458 file size/SHA-256 checks passed with no missing files or mismatches.
+- **Archive:** 11,931 bytes, exact Cargo.lock checksum match; 13 regular entries, zero non-regular entries, zero package license/notice candidates. Embedded VCS commit/path matches `8271551172eb6fa4cba47369aedd93790c623df9` / `profiling`.
+- **Source:** package manifest, workspace manifest, MIT license and Apache license all match the four expected immutable Git blob IDs and the captured file size/SHA-256 records. Full SPDX expression remains `MIT OR Apache-2.0`.
+- **Review state:** all 839 generated package-review rows remain OPEN. P0.17 target remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN, with zero package archive candidates.
+- **Merge state:** implementation remains on the feature branch and has not been merged into `main`.
+- **Next action:** no next chunk has been started. The separate `audit/p0-56-objc2-core-foundation-0-3-2-evidence` branch is only a placeholder at the pre-P0.56 checkpoint. Reconcile its sequence/name before any future implementation; do not treat it as a second completed P0.56 task. Await the next chunk direction.
+

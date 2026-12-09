@@ -26,19 +26,19 @@ The upstream repository is `aclysma/profiling`, pinned to release commit `827155
 
 The immutable package manifest declares version `1.0.18`, repository `https://github.com/aclysma/profiling`, and a direct `MIT OR Apache-2.0` expression. The upstream workspace manifest contains no `[workspace.package]` license inheritance section. Both upstream license files are separately pinned because the manifest declares the full dual-license option.
 
-## 3. Evidence required for completion
+## 3. Captured and independently verified evidence
 
-1. Capture the published `profiling-1.0.18.crate` and verify its SHA-256 against the Slint Cargo.lock record.
-2. Validate archive paths, entry types, package identity, normalized manifest, and candidate license/notice files.
-3. Extract embedded Cargo VCS metadata and prove its commit/path match the immutable release source pin.
-4. Capture package manifest, root workspace manifest, `LICENSE-MIT`, and `LICENSE-APACHE` from the archive-derived commit.
-5. Verify all four Git blob identities plus byte sizes and SHA-256 values.
-6. Run positive and negative PowerShell fixtures, including checksum mismatch, wrong package identity, unsafe paths, changed metadata and altered pinned source bytes.
-7. Independently inspect the resulting CI artifact and verify the P0.17 target row and all 839 package-review rows remain OPEN.
+- Exact-head Windows workflow [48326825179](https://github.com/armanpreet-singh/meowCord/actions/runs/48326825179) passed all 185 steps on branch commit `6abeff4e5bc1d60eab29cd3fefbe9e6588e45282`. The run includes the six P0.56 archive/source stages, SPDX validation, source-license validation, native-build footprint verification, and package-review queue tests.
+- Published archive: 11,931 bytes; SHA-256 `3d595e54a326bc53c1c197b32d295e14b169e3cfeaa8dc82b529f947fba6bcf5`, matching the exact Slint Cargo.lock checksum. It has 13 regular archive members and zero non-regular members.
+- Embedded `.cargo_vcs_info.json` matches commit `8271551172eb6fa4cba47369aedd93790c623df9` and path `profiling`. The archive manifest directly declares `MIT OR Apache-2.0`; no native-build signal is recorded.
+- The published crate contains **zero** license/notice candidate files. The package archive therefore does not close the P0.17 evidence gap. The separately captured upstream `LICENSE-MIT` and `LICENSE-APACHE` files are source-provenance evidence, not archive-contained notices.
+- All four immutable upstream Git blob identities matched. Captured file sizes were package manifest 1,582 bytes, workspace manifest 111 bytes, MIT license 1,093 bytes, and Apache license 10,818 bytes. Each file also matched its exported byte-size and SHA-256 manifest record.
+- CI artifact [16296767726](https://github.com/armanpreet-singh/meowCord/actions/runs/48326825179/artifacts/16296767726) is 9,591,547 bytes with digest `sha256:2aa9fd3581e5673276c008b3e95d949fb6e943d8d51b5f575f172dc16b9a703c`. Independent ZIP integrity passed. All 56 compact SHA-256 manifests and all 458 referenced file size/SHA-256 checks passed with zero missing files and zero mismatches.
+- The artifact contains 839 dependency inventory rows and 839 package-review queue rows. Every queue row remains OPEN. The exact target row is P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN, with zero package-level license/notice candidates.
 
-## 4. Current implementation status
+## 4. Completion status
 
-P0.56 target identity and pinned upstream source expectations are verified. Archive-derived VCS metadata, archive candidate count, Windows fixtures, six CI stages, and artifact reconciliation remain pending on `audit/p0-56-profiling-1-0-18-evidence`. Do not mark P0.56 complete until the exact feature-branch head passes Windows CI and its artifact is independently verified.
+P0.56 implementation and evidence capture are complete on `audit/p0-56-profiling-1-0-18-evidence` at commit `6abeff4e5bc1d60eab29cd3fefbe9e6588e45282`. Exact-head Windows CI and independent artifact reconciliation passed. The branch has not been merged into `main`.
 
 ## 5. Review boundary
 
