@@ -23,6 +23,8 @@ Expected Git tree blob identities at the immutable source commit:
 
 These source-level facts do not establish which license/notice files are present in the published crate archive.
 
+Expected Git tree IDs above are pinned reference identities. Their byte-for-byte confirmation from the archive-derived source collector and artifact remains an acceptance check, not yet claimed as passed.
+
 ## 3. Implementation and validation status
 
 - Branch: `audit/p0-46-objc2-core-data-0-2-2-evidence`, based on P0.45 merge commit `6766acac24aa7d31d76f800fafd80cc2b5513e84`.
