@@ -205,6 +205,9 @@ try {
     & git -C $tempGit rev-parse --verify "${fixtureCommit}:../outside" 2>$null | Out-Null
     $outsideExitCode = $LASTEXITCODE
     if ($outsideExitCode -eq 0) { throw "Local Git tree lookup did not reject path traversal." }
+    # The nonzero status is expected for this negative fixture, but must not
+    # become the exit status of the enclosing GitHub Actions PowerShell step.
+    $global:LASTEXITCODE = 0
 }
 finally {
     if (Test-Path -LiteralPath $tempGit) { Remove-Item -LiteralPath $tempGit -Recurse -Force }
