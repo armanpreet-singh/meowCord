@@ -1,14 +1,14 @@
 [CmdletBinding()]
 param()
 
-$expectedArchiveChecksum = "0a684efe3dec1b305badae1a28f6555f6ddd3bb2c2267896782858d5a78404dc"
-$exporterPath = Join-Path $PSScriptRoot "Export-Objc2Symbols022UpstreamSourceEvidence.ps1"
+$expectedArchiveChecksum = "76cfcbf642358e8689af64cee815d139339f3ed8ad05103ed5eaf73db8d84cb3"
+$exporterPath = Join-Path $PSScriptRoot "Export-Objc2UserNotifications022UpstreamSourceEvidence.ps1"
 $exporterText = Get-Content -LiteralPath $exporterPath -Raw
 $expectedChecksumLiteral = '$expectedChecksum = "' + $expectedArchiveChecksum + '"'
 if (-not $exporterText.Contains($expectedChecksumLiteral)) {
     throw "Source exporter checksum must match the immutable Slint Cargo.lock archive SHA-256."
 }
-$expectedPackageManifestBlobLiteral = '$expectedPackageManifestBlobSha1 = "' + "f7ec0c1e734e9db6de488c8a8043eb7efd4703b8" + '"'
+$expectedPackageManifestBlobLiteral = '$expectedPackageManifestBlobSha1 = "' + "78c48933ebb37464dbf605e32027925dfc66d5cb" + '"'
 $expectedWorkspaceManifestBlobLiteral = '$expectedWorkspaceManifestBlobSha1 = "' + "101da673b2274b0824e2225bc2333c86a0c7da12" + '"'
 $expectedLicenseBlobLiteral = '$expectedLicenseBlobSha1 = "' + "e9ab3babc0d8602b83dccde8a462f8f3dc1e52ad" + '"'
 foreach ($expectedBlobLiteral in @($expectedPackageManifestBlobLiteral, $expectedWorkspaceManifestBlobLiteral, $expectedLicenseBlobLiteral)) {
@@ -53,9 +53,9 @@ function Assert-PackageManifest {
     $repository = Get-TomlString -Text $Text -Section "package" -Key "repository"
     $repositoryInherited = [regex]::IsMatch($Text, '(?m)^\s*repository\.workspace\s*=\s*true\s*(?:#.*)?$')
     $licenseInherited = [regex]::IsMatch($Text, '(?m)^\s*license\.workspace\s*=\s*true\s*(?:#.*)?$')
-    if ($name -cne "objc2-symbols" -or $version -cne "0.2.2" -or $license -cne "MIT" -or
+    if ($name -cne "objc2-user-notifications" -or $version -cne "0.2.2" -or $license -cne "MIT" -or
         $repository -cne "https://github.com/madsmtm/objc2" -or $repositoryInherited -or $licenseInherited) {
-        throw "objc2-symbols 0.2.2 manifest must directly declare exact identity, MIT and repository."
+        throw "objc2-user-notifications 0.2.2 manifest must directly declare exact identity, MIT and repository."
     }
 }
 function Assert-WorkspaceMembership {
@@ -111,7 +111,7 @@ function Get-GitTreeBlobSha1 {
 }
 
 $manifestText = '[package]' + [Environment]::NewLine +
-    'name = "objc2-symbols"' + [Environment]::NewLine +
+    'name = "objc2-user-notifications"' + [Environment]::NewLine +
     'version = "0.2.2"' + [Environment]::NewLine +
     'repository = "https://github.com/madsmtm/objc2"' + [Environment]::NewLine +
     'license = "MIT"' + [Environment]::NewLine
@@ -197,13 +197,13 @@ $rejected = $false
 try { Assert-MitLicense -Text $badMit } catch { $rejected = $true }
 if (-not $rejected) { throw "Negative fixture did not reject altered MIT grant language." }
 
-$validPath = Assert-SafeVcsPath -Path "framework-crates/objc2-symbols"
-if ($validPath -cne "framework-crates/objc2-symbols") { throw "Valid framework-crates/objc2-symbols path fixture failed." }
+$validPath = Assert-SafeVcsPath -Path "framework-crates/objc2-user-notifications"
+if ($validPath -cne "framework-crates/objc2-user-notifications") { throw "Valid framework-crates/objc2-user-notifications path fixture failed." }
 $rejected = $false
 try { [void](Assert-SafeVcsPath -Path "../outside") } catch { $rejected = $true }
 if (-not $rejected) { throw "Negative fixture did not reject VCS path traversal." }
 $rawUrl = Get-PinnedRawSourceUrl -Repository "madsmtm/objc2" -Commit "e282618be4c3a3b9542957e0c8540e9588472ce8" -Path $validPath
-$expectedRawUrl = "https://raw.githubusercontent.com/madsmtm/objc2/e282618be4c3a3b9542957e0c8540e9588472ce8/framework-crates/objc2-symbols"
+$expectedRawUrl = "https://raw.githubusercontent.com/madsmtm/objc2/e282618be4c3a3b9542957e0c8540e9588472ce8/framework-crates/objc2-user-notifications"
 if ($rawUrl -cne $expectedRawUrl) { throw "Commit-pinned raw source URL fixture failed." }
 $rejected = $false
 try { [void](Get-PinnedRawSourceUrl -Repository "madsmtm/other" -Commit "e282618be4c3a3b9542957e0c8540e9588472ce8" -Path $validPath) } catch { $rejected = $true }
@@ -212,12 +212,12 @@ $rejected = $false
 try { [void](Get-PinnedRawSourceUrl -Repository "madsmtm/objc2" -Commit "main" -Path $validPath) } catch { $rejected = $true }
 if (-not $rejected) { throw "Pinned source URL fixture did not reject a mutable branch name." }
 if ("e282618be4c3a3b9542957e0c8540e9588472ce8" -notmatch '^[0-9a-f]{40}$') {
-    throw "Pinned objc2-symbols 0.2.2 immutable source commit fixture is malformed."
+    throw "Pinned objc2-user-notifications 0.2.2 immutable source commit fixture is malformed."
 }
 Write-Host "[PASS] Git blob SHA-1 is stable, detects source mutation and matches a local Git tree object."
-Write-Host "[PASS] objc2-symbols 0.2.2 manifest explicitly declares MIT and its repository."
+Write-Host "[PASS] objc2-user-notifications 0.2.2 manifest explicitly declares MIT and its repository."
 Write-Host "[PASS] Workspace includes framework-crates/* and contains no inherited package license."
 Write-Host "[PASS] Negative fixtures reject altered package/workspace metadata."
 Write-Host "[PASS] Pinned LICENSE.txt contains the MIT grant and conditions."
-Write-Host "[PASS] Valid framework-crates/objc2-symbols path is accepted and traversal is rejected."
+Write-Host "[PASS] Valid framework-crates/objc2-user-notifications path is accepted and traversal is rejected."
 Write-Host "[PASS] Raw source URLs require the expected repository and immutable commit SHA."

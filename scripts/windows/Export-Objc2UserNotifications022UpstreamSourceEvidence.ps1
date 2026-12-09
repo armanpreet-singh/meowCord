@@ -7,24 +7,24 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 if ([string]::IsNullOrWhiteSpace($ArchiveEvidenceDirectory)) {
-    $ArchiveEvidenceDirectory = Join-Path $RepoRoot "artifacts\objc2-symbols-0.2.2-crate-archive-evidence"
+    $ArchiveEvidenceDirectory = Join-Path $RepoRoot "artifacts\objc2-user-notifications-0.2.2-crate-archive-evidence"
 }
 if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {
-    $OutputDirectory = Join-Path ([System.IO.Path]::GetTempPath()) ("meowCord-objc2-symbols-0.2.2-source-evidence-" + (Get-Date -Format "yyyyMMdd-HHmmss"))
+    $OutputDirectory = Join-Path ([System.IO.Path]::GetTempPath()) ("meowCord-objc2-user-notifications-0.2.2-source-evidence-" + (Get-Date -Format "yyyyMMdd-HHmmss"))
 }
 $ArchiveEvidenceDirectory = [System.IO.Path]::GetFullPath($ArchiveEvidenceDirectory)
 $OutputDirectory = [System.IO.Path]::GetFullPath($OutputDirectory)
-$archiveCsv = Join-Path $ArchiveEvidenceDirectory "objc2-symbols-0.2.2-crate-archives.csv"
+$archiveCsv = Join-Path $ArchiveEvidenceDirectory "objc2-user-notifications-0.2.2-crate-archives.csv"
 if (-not (Test-Path -LiteralPath $archiveCsv -PathType Leaf)) {
-    throw "objc2-symbols 0.2.2 archive evidence CSV not found: $archiveCsv"
+    throw "objc2-user-notifications 0.2.2 archive evidence CSV not found: $archiveCsv"
 }
 $expectedRepository = "madsmtm/objc2"
 $expectedLicense = "MIT"
 $expectedVersion = "0.2.2"
-$expectedChecksum = "0a684efe3dec1b305badae1a28f6555f6ddd3bb2c2267896782858d5a78404dc"
+$expectedChecksum = "76cfcbf642358e8689af64cee815d139339f3ed8ad05103ed5eaf73db8d84cb3"
 $expectedCommit = "e282618be4c3a3b9542957e0c8540e9588472ce8"
-$expectedPath = "framework-crates/objc2-symbols"
-$expectedPackageManifestBlobSha1 = "f7ec0c1e734e9db6de488c8a8043eb7efd4703b8"
+$expectedPath = "framework-crates/objc2-user-notifications"
+$expectedPackageManifestBlobSha1 = "78c48933ebb37464dbf605e32027925dfc66d5cb"
 $expectedWorkspaceManifestBlobSha1 = "101da673b2274b0824e2225bc2333c86a0c7da12"
 $expectedLicenseBlobSha1 = "e9ab3babc0d8602b83dccde8a462f8f3dc1e52ad"
 
@@ -71,7 +71,7 @@ function Assert-SafeSourcePath {
     }
     return $normalized.Trim("/")
 }
-$script:GitObjectDirectory = Join-Path ([System.IO.Path]::GetTempPath()) ("meowCord-objc2-symbols-git-" + [guid]::NewGuid().ToString("N"))
+$script:GitObjectDirectory = Join-Path ([System.IO.Path]::GetTempPath()) ("meowCord-objc2-user-notifications-git-" + [guid]::NewGuid().ToString("N"))
 $script:GitObjectCommit = ""
 
 function Get-PinnedGitBlobSha1 {
@@ -127,19 +127,19 @@ function Get-SourceFile {
     }
 }
 $archives = @(Import-Csv -LiteralPath $archiveCsv)
-if ($archives.Count -ne 1) { throw "Expected exactly one unique objc2-symbols 0.2.2 archive row; found $($archives.Count)." }
+if ($archives.Count -ne 1) { throw "Expected exactly one unique objc2-user-notifications 0.2.2 archive row; found $($archives.Count)." }
 $archive = $archives[0]
-if ($archive.Package -cne "objc2-symbols" -or $archive.Version -cne $expectedVersion -or
+if ($archive.Package -cne "objc2-user-notifications" -or $archive.Version -cne $expectedVersion -or
     $archive.Projects -cne "slint-tokio" -or $archive.ProjectLockfileCount -ne "1" -or
     $archive.CargoLockChecksumSha256 -cne $expectedChecksum -or $archive.ArchiveSha256 -cne $expectedChecksum -or
     $archive.ArchiveChecksumMatchesCargoLock -cne "True" -or
     $archive.ExpectedLicenseExpression -cne $expectedLicense -or $archive.NormalizedManifestLicense -cne $expectedLicense -or
     $archive.SourceRepository -cne $expectedRepository -or $archive.VcsCommit -cne $expectedCommit -or
     $archive.VcsPathInRepository -cne $expectedPath -or $archive.NativeBuildSignal -cne "NO_P0_17_SIGNAL_RECORDED") {
-    throw "objc2-symbols archive row does not match the exact 0.2.2 Slint-only P0.17 scope."
+    throw "objc2-user-notifications archive row does not match the exact 0.2.2 Slint-only P0.17 scope."
 }
 
-$packageKey = "objc2-symbols-$expectedVersion"
+$packageKey = "objc2-user-notifications-$expectedVersion"
 $vcsFile = Join-Path $ArchiveEvidenceDirectory ("package-evidence/" + $packageKey + "/vcs-provenance/cargo-vcs-info.json")
 if (-not (Test-Path -LiteralPath $vcsFile -PathType Leaf)) { throw "Captured Cargo VCS provenance is missing for $packageKey." }
 $vcs = Get-Content -LiteralPath $vcsFile -Raw | ConvertFrom-Json
@@ -147,17 +147,17 @@ $vcsCommit = ([string]$vcs.git.sha1).ToLowerInvariant()
 $vcsPath = Assert-SafeSourcePath -Path ([string]$vcs.path_in_vcs)
 if ($vcsCommit -cne $expectedCommit -or $vcsPath -cne $expectedPath -or
     $vcsCommit -cne [string]$archive.VcsCommit.ToLowerInvariant() -or $vcsPath -cne [string]$archive.VcsPathInRepository) {
-    throw "objc2-symbols 0.2.2 archive VCS provenance does not match the pinned release commit/path. Commit '$vcsCommit', path '$vcsPath'."
+    throw "objc2-user-notifications 0.2.2 archive VCS provenance does not match the pinned release commit/path. Commit '$vcsCommit', path '$vcsPath'."
 }
 
-$sourceRoot = Join-Path $OutputDirectory "objc2-symbols-0.2.2-source-evidence"
-$safeGroup = "objc2-symbols-madsmtm-objc2-$vcsCommit"
+$sourceRoot = Join-Path $OutputDirectory "objc2-user-notifications-0.2.2-source-evidence"
+$safeGroup = "objc2-user-notifications-madsmtm-objc2-$vcsCommit"
 $records = New-Object System.Collections.Generic.List[object]
 
-$packageManifestPath = Join-Path (Join-Path $sourceRoot $safeGroup) "package-source/objc2-symbols-0.2.2/Cargo.toml"
-$packageResult = Get-SourceFile -Repository $expectedRepository -Commit $vcsCommit -Path "framework-crates/objc2-symbols/Cargo.toml" -Destination $packageManifestPath
+$packageManifestPath = Join-Path (Join-Path $sourceRoot $safeGroup) "package-source/objc2-user-notifications-0.2.2/Cargo.toml"
+$packageResult = Get-SourceFile -Repository $expectedRepository -Commit $vcsCommit -Path "framework-crates/objc2-user-notifications/Cargo.toml" -Destination $packageManifestPath
 if ($packageResult.ExpectedGitBlobSha1 -cne $expectedPackageManifestBlobSha1) {
-    throw "Pinned objc2-symbols Cargo.toml Git blob does not match the verified 0.2.2 release source."
+    throw "Pinned objc2-user-notifications Cargo.toml Git blob does not match the verified 0.2.2 release source."
 }
 $packageText = Get-Content -LiteralPath $packageManifestPath -Raw
 $packageName = Get-TomlString -Text $packageText -Section "package" -Key "name"
@@ -166,18 +166,18 @@ $packageLicense = Get-TomlString -Text $packageText -Section "package" -Key "lic
 $packageRepository = Get-TomlString -Text $packageText -Section "package" -Key "repository"
 $repositoryInherited = [regex]::IsMatch($packageText, '(?m)^\s*repository\.workspace\s*=\s*true\s*(?:#.*)?$')
 $licenseInherited = [regex]::IsMatch($packageText, '(?m)^\s*license\.workspace\s*=\s*true\s*(?:#.*)?$')
-if ($packageName -cne "objc2-symbols" -or $packageVersion -cne $expectedVersion -or
+if ($packageName -cne "objc2-user-notifications" -or $packageVersion -cne $expectedVersion -or
     $packageLicense -cne $expectedLicense -or $packageRepository -cne "https://github.com/madsmtm/objc2" -or
     $repositoryInherited -or $licenseInherited) {
-    throw "Pinned objc2-symbols 0.2.2 manifest must declare exact identity, MIT and repository directly without workspace inheritance."
+    throw "Pinned objc2-user-notifications 0.2.2 manifest must declare exact identity, MIT and repository directly without workspace inheritance."
 }
 $records.Add([pscustomobject]@{
     Projects = [string]$archive.Projects
-    Package = "objc2-symbols"
+    Package = "objc2-user-notifications"
     Version = $expectedVersion
     SourceRepository = $expectedRepository
     SourceCommit = $vcsCommit
-    SourcePath = "framework-crates/objc2-symbols/Cargo.toml"
+    SourcePath = "framework-crates/objc2-user-notifications/Cargo.toml"
     SourceUrl = $packageResult.RawUrl
     EvidenceType = "PACKAGE_MANIFEST"
     ExpectedLicenseExpression = $expectedLicense
@@ -188,7 +188,7 @@ $records.Add([pscustomobject]@{
     ActualGitBlobSha1 = $packageResult.ActualGitBlobSha1
     SizeBytes = $packageResult.SizeBytes
     Sha256 = $packageResult.Sha256
-    RelativePath = "objc2-symbols-0.2.2-source-evidence/$safeGroup/package-source/objc2-symbols-0.2.2/Cargo.toml"
+    RelativePath = "objc2-user-notifications-0.2.2-source-evidence/$safeGroup/package-source/objc2-user-notifications-0.2.2/Cargo.toml"
 })
 
 $workspaceManifestPath = Join-Path (Join-Path $sourceRoot $safeGroup) "workspace-source/Cargo.toml"
@@ -200,11 +200,11 @@ $workspaceText = Get-Content -LiteralPath $workspaceManifestPath -Raw
 $workspaceMembers = [regex]::IsMatch($workspaceText, '(?m)"framework-crates/\*"(?:\s*,|\s*$)')
 $workspacePackageSection = Get-TomlSection -Text $workspaceText -Section "workspace.package"
 if (-not $workspaceMembers -or -not [string]::IsNullOrWhiteSpace($workspacePackageSection)) {
-    throw "Pinned objc2-symbols 0.2.2 workspace must include framework-crates/* and must not supply inherited workspace package metadata."
+    throw "Pinned objc2-user-notifications 0.2.2 workspace must include framework-crates/* and must not supply inherited workspace package metadata."
 }
 $records.Add([pscustomobject]@{
     Projects = [string]$archive.Projects
-    Package = "objc2-symbols"
+    Package = "objc2-user-notifications"
     Version = $expectedVersion
     SourceRepository = $expectedRepository
     SourceCommit = $vcsCommit
@@ -219,7 +219,7 @@ $records.Add([pscustomobject]@{
     ActualGitBlobSha1 = $workspaceResult.ActualGitBlobSha1
     SizeBytes = $workspaceResult.SizeBytes
     Sha256 = $workspaceResult.Sha256
-    RelativePath = "objc2-symbols-0.2.2-source-evidence/$safeGroup/workspace-source/Cargo.toml"
+    RelativePath = "objc2-user-notifications-0.2.2-source-evidence/$safeGroup/workspace-source/Cargo.toml"
 })
 
 $licenseDestination = Join-Path (Join-Path $sourceRoot $safeGroup) "license-scope/LICENSE.txt"
@@ -231,11 +231,11 @@ $licenseText = Get-Content -LiteralPath $licenseDestination -Raw
 if ($licenseText -notmatch '(?m)^MIT License\s*$' -or
     $licenseText -notmatch '(?is)Permission is hereby granted, free of charge' -or
     $licenseText -notmatch '(?is)copyright notice and this permission notice shall be included') {
-    throw "Pinned objc2-symbols 0.2.2 LICENSE.txt does not contain the expected MIT grant and conditions."
+    throw "Pinned objc2-user-notifications 0.2.2 LICENSE.txt does not contain the expected MIT grant and conditions."
 }
 $records.Add([pscustomobject]@{
     Projects = [string]$archive.Projects
-    Package = "objc2-symbols"
+    Package = "objc2-user-notifications"
     Version = $expectedVersion
     SourceRepository = $expectedRepository
     SourceCommit = $vcsCommit
@@ -250,7 +250,7 @@ $records.Add([pscustomobject]@{
     ActualGitBlobSha1 = $licenseResult.ActualGitBlobSha1
     SizeBytes = $licenseResult.SizeBytes
     Sha256 = $licenseResult.Sha256
-    RelativePath = "objc2-symbols-0.2.2-source-evidence/$safeGroup/license-scope/LICENSE.txt"
+    RelativePath = "objc2-user-notifications-0.2.2-source-evidence/$safeGroup/license-scope/LICENSE.txt"
 })
 
 if ($records.Count -ne 3 -or
@@ -260,9 +260,9 @@ if ($records.Count -ne 3 -or
     throw "Expected one package manifest, one workspace membership manifest and one license scope source."
 }
 New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
-$recordsPath = Join-Path $OutputDirectory "objc2-symbols-0.2.2-upstream-source-evidence.csv"
-$manifestPath = Join-Path $OutputDirectory "objc2-symbols-0.2.2-upstream-source-sha256.csv"
-$summaryPath = Join-Path $OutputDirectory "objc2-symbols-0.2.2-upstream-source-summary.md"
+$recordsPath = Join-Path $OutputDirectory "objc2-user-notifications-0.2.2-upstream-source-evidence.csv"
+$manifestPath = Join-Path $OutputDirectory "objc2-user-notifications-0.2.2-upstream-source-sha256.csv"
+$summaryPath = Join-Path $OutputDirectory "objc2-user-notifications-0.2.2-upstream-source-summary.md"
 $records | Export-Csv -LiteralPath $recordsPath -NoTypeInformation -Encoding UTF8
 $manifestRows = New-Object System.Collections.Generic.List[object]
 foreach ($file in @(Get-ChildItem -LiteralPath $OutputDirectory -File -Recurse | Where-Object { $_.FullName -ne $manifestPath } | Sort-Object FullName)) {
@@ -275,9 +275,9 @@ foreach ($file in @(Get-ChildItem -LiteralPath $OutputDirectory -File -Recurse |
 }
 $manifestRows | Export-Csv -LiteralPath $manifestPath -NoTypeInformation -Encoding UTF8
 $verifiedBlobCount = @($records | Where-Object { $_.ExpectedGitBlobSha1 -eq $_.ActualGitBlobSha1 }).Count
-if ($verifiedBlobCount -ne 3) { throw "One or more objc2-symbols 0.2.2 source files failed Git blob identity verification." }
+if ($verifiedBlobCount -ne 3) { throw "One or more objc2-user-notifications 0.2.2 source files failed Git blob identity verification." }
 $summary = @(
-    "# P0.52 objc2-symbols 0.2.2 Pinned Source Evidence",
+    "# P0.55 objc2-user-notifications 0.2.2 Pinned Source Evidence",
     "",
     "- Package manifests: 1",
     "- Workspace membership manifests: 1",
@@ -290,15 +290,15 @@ $summary = @(
     "- Verified Git blob SHA-1 identities: $verifiedBlobCount",
     "- SHA-256/size manifest entries: $($manifestRows.Count)",
     "",
-    "The version-pinned LICENSE.txt contains the MIT grant and conditions. This source capture does not establish the full scope of generated/native materials or approve redistribution. The P0.17 slint-tokio objc2-symbols 0.2.2 record remains OPEN."
+    "The version-pinned LICENSE.txt contains the MIT grant and conditions. This source capture does not establish the full scope of generated/native materials or approve redistribution. The P0.17 slint-tokio objc2-user-notifications 0.2.2 record remains OPEN."
 )
 Set-Content -LiteralPath $summaryPath -Value $summary -Encoding UTF8
-Write-Host "[PASS] Captured objc2-symbols 0.2.2 package manifest at the archive-derived immutable commit."
+Write-Host "[PASS] Captured objc2-user-notifications 0.2.2 package manifest at the archive-derived immutable commit."
 Write-Host "[PASS] Verified package MIT and repository metadata are direct, not workspace-inherited."
 Write-Host "[PASS] Verified workspace membership and absence of inherited package license metadata."
 Write-Host "[PASS] Captured version-pinned LICENSE.txt with MIT grant and conditions."
 Write-Host "[PASS] Verified all three source files against Git blob SHA-1, byte size and SHA-256."
-Write-Host "[PASS] The P0.17 slint-tokio objc2-symbols 0.2.2 record remains OPEN."
+Write-Host "[PASS] The P0.17 slint-tokio objc2-user-notifications 0.2.2 record remains OPEN."
 
 if (Test-Path -LiteralPath $script:GitObjectDirectory) {
     Remove-Item -LiteralPath $script:GitObjectDirectory -Recurse -Force

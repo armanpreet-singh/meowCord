@@ -17,7 +17,7 @@ if ([string]::IsNullOrWhiteSpace($RegistryCacheRoot)) {
     $RegistryCacheRoot = Join-Path $cargoHome "registry\cache"
 }
 if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {
-    $OutputDirectory = Join-Path ([System.IO.Path]::GetTempPath()) ("meowCord-objc2-quartz-core-0.2.2-crate-evidence-" + (Get-Date -Format "yyyyMMdd-HHmmss"))
+    $OutputDirectory = Join-Path ([System.IO.Path]::GetTempPath()) ("meowCord-objc2-user-notifications-0.2.2-crate-evidence-" + (Get-Date -Format "yyyyMMdd-HHmmss"))
 }
 
 $SlintCargoLockPath = [System.IO.Path]::GetFullPath($SlintCargoLockPath)
@@ -33,7 +33,7 @@ if ($null -eq $tarCommand) { throw "tar.exe is required to inspect Cargo .crate 
 $expectedLicense = "MIT"
 $expectedRepository = "madsmtm/objc2"
 $expectedPackages = @(
-    [pscustomobject]@{ Name="objc2-quartz-core"; Version="0.2.2"; Projects=@("slint-tokio"); License=$expectedLicense; Repository=$expectedRepository; NativeBuildSignal="NO_P0_17_SIGNAL_RECORDED" }
+    [pscustomobject]@{ Name="objc2-user-notifications"; Version="0.2.2"; Projects=@("slint-tokio"); License=$expectedLicense; Repository=$expectedRepository; NativeBuildSignal="NO_P0_17_SIGNAL_RECORDED" }
 )
 
 function Get-Sha256 {
@@ -132,7 +132,7 @@ $lockRecords = @(Get-LockfilePackages -Path $SlintCargoLockPath -Project "slint-
 $archiveRows = New-Object System.Collections.Generic.List[object]
 $crosswalkRows = New-Object System.Collections.Generic.List[object]
 $evidenceRows = New-Object System.Collections.Generic.List[object]
-$tempRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("meowCord-objc2-quartz-core-0.2.2-inspect-" + [guid]::NewGuid().ToString("N"))
+$tempRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("meowCord-objc2-user-notifications-0.2.2-inspect-" + [guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $tempRoot -Force | Out-Null
 
 try {
@@ -273,15 +273,15 @@ finally {
 }
 
 if ($archiveRows.Count -ne 1) { throw "Expected one unique objc2 crate archive; got $($archiveRows.Count)." }
-if ($crosswalkRows.Count -ne 1) { throw "Expected one objc2-quartz-core 0.2.2 project/lockfile record; got $($crosswalkRows.Count)." }
+if ($crosswalkRows.Count -ne 1) { throw "Expected one objc2-user-notifications 0.2.2 project/lockfile record; got $($crosswalkRows.Count)." }
 
 New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
-$archiveRows | Export-Csv -LiteralPath (Join-Path $OutputDirectory "objc2-quartz-core-0.2.2-crate-archives.csv") -NoTypeInformation -Encoding UTF8
-$crosswalkRows | Export-Csv -LiteralPath (Join-Path $OutputDirectory "objc2-quartz-core-0.2.2-project-lock-crosswalk.csv") -NoTypeInformation -Encoding UTF8
-$evidenceRows | Export-Csv -LiteralPath (Join-Path $OutputDirectory "objc2-quartz-core-0.2.2-crate-evidence-files.csv") -NoTypeInformation -Encoding UTF8
+$archiveRows | Export-Csv -LiteralPath (Join-Path $OutputDirectory "objc2-user-notifications-0.2.2-crate-archives.csv") -NoTypeInformation -Encoding UTF8
+$crosswalkRows | Export-Csv -LiteralPath (Join-Path $OutputDirectory "objc2-user-notifications-0.2.2-project-lock-crosswalk.csv") -NoTypeInformation -Encoding UTF8
+$evidenceRows | Export-Csv -LiteralPath (Join-Path $OutputDirectory "objc2-user-notifications-0.2.2-crate-evidence-files.csv") -NoTypeInformation -Encoding UTF8
 
 $summary = @(
-    "# P0.51 objc2-quartz-core 0.2.2 Crate Archive Evidence",
+    "# P0.55 objc2-user-notifications 0.2.2 Crate Archive Evidence",
     "",
     "- Unique published crate archives: $($archiveRows.Count)",
     "- Project/lockfile records reconciled: $($crosswalkRows.Count)",
@@ -290,11 +290,11 @@ $summary = @(
     "- Archive-derived Cargo VCS records retained: $(@($evidenceRows | Where-Object EvidenceType -eq "PACKAGE_VCS_PROVENANCE").Count)",
     "- Package-contained license/notice candidates: $(($archiveRows | Measure-Object CandidateLicenseNoticeFileCount -Sum).Sum)",
     "",
-    "The SPDX expression is preserved verbatim as MIT. No license option is selected. The P0.17 slint-tokio objc2-quartz-core 0.2.2 record remains OPEN."
+    "The SPDX expression is preserved verbatim as MIT. No license option is selected. The P0.17 slint-tokio objc2-user-notifications 0.2.2 record remains OPEN."
 )
-Set-Content -LiteralPath (Join-Path $OutputDirectory "objc2-quartz-core-0.2.2-crate-archive-summary.md") -Value $summary -Encoding UTF8
+Set-Content -LiteralPath (Join-Path $OutputDirectory "objc2-user-notifications-0.2.2-crate-archive-summary.md") -Value $summary -Encoding UTF8
 
-$manifestPath = Join-Path $OutputDirectory "objc2-quartz-core-0.2.2-crate-evidence-sha256.csv"
+$manifestPath = Join-Path $OutputDirectory "objc2-user-notifications-0.2.2-crate-evidence-sha256.csv"
 $manifestRows = New-Object System.Collections.Generic.List[object]
 foreach ($file in @(Get-ChildItem -LiteralPath $OutputDirectory -File -Recurse | Where-Object { $_.FullName -ne $manifestPath } | Sort-Object FullName)) {
     $relative = $file.FullName.Substring($OutputDirectory.Length).TrimStart([char[]]@([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)).Replace("\", "/")
@@ -302,7 +302,7 @@ foreach ($file in @(Get-ChildItem -LiteralPath $OutputDirectory -File -Recurse |
 }
 $manifestRows | Export-Csv -LiteralPath $manifestPath -NoTypeInformation -Encoding UTF8
 
-Write-Host "[PASS] Captured the exact objc2-quartz-core 0.2.2 archive matching the Slint Cargo.lock row."
+Write-Host "[PASS] Captured the exact objc2-user-notifications 0.2.2 archive matching the Slint Cargo.lock row."
 Write-Host "[PASS] Reconciled the single Slint project/package/version row and Cargo.lock checksum."
 Write-Host "[PASS] Preserved the exact MIT SPDX expression and archive-derived VCS provenance."
-Write-Host "[PASS] The P0.17 slint-tokio objc2-quartz-core 0.2.2 record remains OPEN."
+Write-Host "[PASS] The P0.17 slint-tokio objc2-user-notifications 0.2.2 record remains OPEN."
