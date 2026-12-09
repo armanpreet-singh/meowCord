@@ -825,3 +825,11 @@ Proceed to P0.51 `slint-tokio / objc2-quartz-core 0.2.2`. Exclude the distinct 0
 - The workflow includes four PowerShell syntax validations and six archive/source capture, fixture and verification stages. Exact-head Windows CI and artifact inspection are pending.
 - Implementation changes are limited to audit scripts, workflow and documentation. No Cargo manifest/lockfile, dependency, feature, SPDX declaration, build configuration or application source changed.
 - P0.17 remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. Do not infer redistribution approval from upstream SPDX metadata.
+
+- P0.51 implementation commit: `db96e960eeb231bfb75a48368b0ab9fdd882bf47` on `audit/p0-51-objc2-quartz-core-0-2-2-evidence`. No PR has been opened and no merge has been performed.
+- Exact-head Windows dependency-inventory run [48263503465](https://github.com/armanpreet-singh/meowCord/actions/runs/48263503465) is running against the implementation commit. Last observed state: 42 steps completed, no failures, with Lyon archive-derived source capture active. No artifact was available at that observation.
+- The P0.51 archive/source evidence result remains pending until the exact-head run completes successfully and its artifact is independently inspected.
+
+### Exact next action
+
+Confirm exact-head run [48263503465](https://github.com/armanpreet-singh/meowCord/actions/runs/48263503465) completes successfully. Inspect all six P0.51 archive/source stages, download the artifact, verify the exact crate SHA-256 and embedded VCS commit/path, confirm all three source Git blob pins and compact-manifest hashes, and reconcile the P0.17 target plus the 839-row package-review queue. Update the evidence document, roadmap, changelog and handoff with verified results. Do not open or merge a PR without explicit owner authorization.
