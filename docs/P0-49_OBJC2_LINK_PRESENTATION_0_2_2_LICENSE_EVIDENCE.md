@@ -26,20 +26,24 @@ Verified Git tree blob identities:
 
 The package manifest at this immutable commit identifies `objc2-link-presentation` version `0.2.2`, repository `https://github.com/madsmtm/objc2`, and a direct `MIT` license declaration. The root workspace uses the `framework-crates/*` member pattern and has no `[workspace.package]` license inheritance block.
 
-## 3. Evidence still required
+## 3. Verified archive and source evidence
 
 The following work must be established from the exact published crate archive and Windows CI, not inferred from the source manifest:
 
-1. Download the exact crates.io archive and verify its SHA-256 against the selected Cargo.lock record.
-2. Validate archive paths, file types, package identity, and full SPDX metadata.
-3. Extract embedded Cargo VCS metadata from the archive and prove its commit and package path match the immutable source pin.
-4. Capture package manifest, workspace manifest, and root license from the archive-derived source commit, then compare Git blob IDs and byte hashes.
-5. Run positive and negative Windows PowerShell fixtures, including checksum mismatch, wrong package metadata, unsafe archive paths, mutable source refs, and altered source bytes.
-6. Independently inspect the CI artifact manifest and verify the original 92 Appendix A records and all 839 generated package-review records remain OPEN.
+Independent archive and source capture is complete. Exact-head Windows CI run [48254545768](https://github.com/armanpreet-singh/meowCord/actions/runs/48254545768) passed all 143 steps, including all six P0.49 archive/source capture, fixture, and verification gates.
+
+- Published crate archive: 4,440 bytes; SHA-256 `a1a1ae721c5e35be65f01a03b6d2ac13a54cb4fa70d8a5da293d7b0020261398`, exactly matching the selected `slint-tokio` Cargo.lock record.
+- Archive identity: `objc2-link-presentation 0.2.2`, MIT, repository `madsmtm/objc2`, immutable VCS commit `e282618be4c3a3b9542957e0c8540e9588472ce8`, path `framework-crates/objc2-link-presentation`.
+- Archive content: 12 regular files, zero non-regular members, and zero package-contained license/notice candidates.
+- Archive compact manifest: 8 entries. All file sizes and SHA-256 values independently verified.
+- Pinned source compact manifest: 4 entries. All file sizes and SHA-256 values independently verified; all three Git blob identities match the package manifest, workspace root manifest, and root `LICENSE.txt`.
+- The target's P0.17 record remains `P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN`, with zero collected candidates and no native-build signal. The 839-row review queue remains 839/839 `OPEN`; 92 rows remain P2.
+
+Artifact [16260731778](https://github.com/armanpreet-singh/meowCord/actions/runs/48254545768/artifacts/16260731778) is 9,043,625 bytes with digest `sha256:a1e4ab2f59046d18b18f65ab13d17d2272dfa3c212c662e179ab35ee950778aa`. The downloaded ZIP's SHA-256 independently matches the published artifact digest.
 
 ## 4. Current status
 
-<badge>In progress</badge> P0.49 is scoped and pinned. Archive-derived VCS provenance, archive candidate count, Windows capture/test results, and independent artifact verification are pending.
+<badge>Done</badge> P0.49 archive/source evidence and exact-head CI artifact verification are complete. The P0.17 package-review record remains OPEN.
 
 ## 5. Review boundary
 
@@ -47,4 +51,4 @@ The upstream MIT declaration is source evidence only. It does not establish comp
 
 ## 6. P0.49 capture implementation
 
-Four package-specific PowerShell scripts implement archive capture, source capture, and positive/negative fixtures. The Windows workflow includes four syntax checks and six archive/source capture, fixture, and verification stages. Exact-head CI and artifact inspection are pending.
+Four package-specific PowerShell scripts implement archive capture, source capture, and positive/negative fixtures. The Windows workflow includes four syntax checks and six archive/source capture, fixture, and verification stages. All six P0.49 gates passed in workflow run [48254545768](https://github.com/armanpreet-singh/meowCord/actions/runs/48254545768). The artifact and all compact manifests were independently inspected.

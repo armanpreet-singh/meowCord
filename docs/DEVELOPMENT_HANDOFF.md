@@ -2,10 +2,10 @@
 
 **Last reviewed:** 2026-12-09  
 **Current phase:** Phase 0, Windows technical validation  
-**Current task:** P0.49, capture exact `objc2-link-presentation 0.2.2` archive and pinned MIT source evidence; keep the P0.17 row OPEN
-**Last completed task:** P0.48 archive/source evidence verified on branch `audit/p0-48-objc2-core-location-0-2-2-evidence`; Windows run [48251258391](https://github.com/armanpreet-singh/meowCord/actions/runs/48251258391) passed 135/135 steps and artifact [16259345823](https://github.com/armanpreet-singh/meowCord/actions/runs/48251258391/artifacts/16259345823) passed independent manifest and Git-blob verification. All 839 package-review rows remain OPEN.
+**Current task:** P0.50, capture exact `slint-tokio / objc2-metal 0.2.2` archive and pinned MIT source evidence; exclude the separate 0.3.2 lock row and keep the P0.17 row OPEN
+**Last completed task:** P0.49 archive/source evidence verified on branch `audit/p0-49-objc2-link-presentation-0-2-2-evidence`; Windows run [48254545768](https://github.com/armanpreet-singh/meowCord/actions/runs/48254545768) passed 143/143 steps and artifact [16260731778](https://github.com/armanpreet-singh/meowCord/actions/runs/48254545768/artifacts/16260731778) passed independent archive/source manifest and Git-blob verification. All 839 package-review rows remain OPEN.
 **Active PR:** None. P0.48 scope PR [#65](https://github.com/armanpreet-singh/meowCord/pull/65) merged as `853497c6bfc9f6f029c85fce8b3f843ecf06bd70`; P0.48/P0.49 implementation work remains on feature branches. No PR is open.
-**Active branch:** `audit/p0-49-objc2-link-presentation-0-2-2-evidence`
+**Active branch:** `audit/p0-50-objc2-metal-0-2-2-evidence`
 **P0.26 integration commit:** `b25d7e8c8855fa2849e62d4b73986fac98e9b57e`; PR #41 merged as `5b6db826d0edce82723e06613050d7b7869aafc7` by MergeGuard after exact-head CI succeeded.  
 **P0.26 exact-head CI:** Passed. Run [47775363601](https://github.com/armanpreet-singh/meowCord/actions/runs/47775363601) and post-merge main run [47778834412](https://github.com/armanpreet-singh/meowCord/actions/runs/47778834412) both passed all 29 steps. Artifact [16040432925](https://github.com/armanpreet-singh/meowCord/actions/runs/47775363601/artifacts/16040432925) has 93 textual include records across five pinned sources; all 38 manifest file sizes and SHA-256 hashes were independently verified.  
 **P0.25 base:** `aaa6d3c4fdd36b49ebe0f80b6e18be6ba2eb26e7`  
@@ -780,9 +780,24 @@ Proceed to P0.49 `slint-tokio / objc2-link-presentation 0.2.2` on the new featur
 - Package manifest Git blob: `69544664383abf2c4d75cb3bdd1f0e58717797e8`; shared workspace manifest blob: `101da673b2274b0824e2225bc2333c86a0c7da12`; root license blob: `e9ab3babc0d8602b83dccde8a462f8f3dc1e52ad`.
 - Four package-specific archive/source exporter and fixture scripts are implemented. The workflow includes four syntax checks and six archive/source capture, fixture and verification stages.
 - Branch: `audit/p0-49-objc2-link-presentation-0-2-2-evidence`, based on validated P0.48 implementation commit `8d6886c89aefc711af0b06319eb3549c92db3c27`. No PR opened; no merge performed.
-- Exact archive-derived VCS capture, Windows execution, artifact inspection and queue reconciliation remain pending. Keep the P0.17 target P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN.
+- Implementation commit: `5ad07d371a835464b0a0972e5d17bb3657afb500` on `audit/p0-49-objc2-link-presentation-0-2-2-evidence`. No PR opened and no merge performed.
+- Exact-head Windows dependency-inventory run [48254545768](https://github.com/armanpreet-singh/meowCord/actions/runs/48254545768) completed successfully with all 143 workflow steps passing, including all six P0.49-specific archive/source capture, fixture and verification gates.
+- Artifact [16260731778](https://github.com/armanpreet-singh/meowCord/actions/runs/48254545768/artifacts/16260731778) is 9,043,625 bytes with digest `sha256:a1e4ab2f59046d18b18f65ab13d17d2272dfa3c212c662e179ab35ee950778aa`; the downloaded ZIP digest independently matched.
+- Exact crate archive: 4,440 bytes and SHA-256 `a1a1ae721c5e35be65f01a03b6d2ac13a54cb4fa70d8a5da293d7b0020261398`, matching the single selected `slint-tokio` Cargo.lock row. The archive has 12 regular members and no license/notice candidate files. Its VCS metadata matches commit `e282618be4c3a3b9542957e0c8540e9588472ce8` and path `framework-crates/objc2-link-presentation`.
+- All 8 archive manifest entries and 4 upstream-source manifest entries independently match size and SHA-256; all three upstream source Git blob identities match immutable pins.
+- The P0.17 row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN, with zero archive candidates and no native-build signal. The overall package queue remains 839/839 OPEN, including 92 P2 rows. Source MIT evidence does not grant redistribution approval.
 - No Cargo manifest or lockfile, dependency declaration, SPDX expression, build configuration or application source is changed.
 
 ### Exact next action
 
-Inspect the push-triggered dependency inventory workflow for the exact current P0.49 branch head. Fix only confirmed syntax, fixture, archive checksum, source-pin or workflow-validation failures. After the workflow succeeds, independently verify every P0.49 archive/source manifest entry, archive VCS commit/path, source Git blob identity, target P0.17 queue row and 839-record review queue. Do not open or merge a PR without explicit owner authorization.
+Proceed to P0.50 `slint-tokio / objc2-metal 0.2.2` on `audit/p0-50-objc2-metal-0-2-2-evidence`. Preserve the distinct `slint-tokio / objc2-metal 0.3.2` row as out of scope. Verify archive-derived VCS provenance, the four source evidence files, all Windows gates and the exact artifact before advancing. Do not open or merge a PR without explicit owner authorization.
+
+
+## 33. 2026-12-09 P0.50 objc2-metal 0.2.2 target scope
+
+- Target is the single `slint-tokio / objc2-metal 0.2.2` record. Cargo.lock SHA-256: `dd0cba1276f6023976a406a14ffa85e1fdd19df6b0f737b063b95f6c8c7aadd6`; Cargo SPDX: MIT; P0.17 native-build signal: none recorded.
+- The separate `slint-tokio / objc2-metal 0.3.2` record is a different dependency identity and must remain outside P0.50. Its checksum is `a0125f776a10d00af4152d74616409f0d4a2053a6f57fa5b7d6aa2854ac04794`.
+- The P0.17 review queue row is P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN, with zero collected archive candidates and no native-build signal.
+- Immutable source: `madsmtm/objc2`, commit `e282618be4c3a3b9542957e0c8540e9588472ce8`, path `framework-crates/objc2-metal`. Package manifest blob: `ae58d092be07fb06a02d86c040e8d68b77e36947`; workspace root blob: `101da673b2274b0824e2225bc2333c86a0c7da12`; root LICENSE blob: `e9ab3babc0d8602b83dccde8a462f8f3dc1e52ad`.
+- The source manifest directly declares version 0.2.2, repository `https://github.com/madsmtm/objc2`, and MIT. Workspace package metadata does not provide inherited licensing.
+- Scope is verified; archive capture, package-specific scripts, Windows gates, and artifact inspection are not yet implemented. Do not resolve the P0.17 queue row or approve redistribution based on source metadata alone.
