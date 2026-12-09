@@ -2,10 +2,10 @@
 
 **Last reviewed:** 2026-12-09  
 **Current phase:** Phase 0, Windows technical validation  
-**Current task:** P0.53, capture exact `slint-tokio / objc2-ui-kit 0.2.2` archive and pinned MIT source evidence; explicitly exclude the separate 0.3.2 lock row and keep the P0.17 row OPEN
+**Current task:** P0.53, implement exact `slint-tokio / objc2-ui-kit 0.2.2` archive and pinned MIT source evidence; explicitly exclude the separate 0.3.2 lock row and keep the P0.17 row OPEN
 **Last completed task:** P0.52 `objc2-symbols 0.2.2` archive/source evidence completed on `audit/p0-52-objc2-symbols-0-2-2-evidence`; Windows run [48265499304](https://github.com/armanpreet-singh/meowCord/actions/runs/48265499304) passed 161/161 steps and artifact [16265487869](https://github.com/armanpreet-singh/meowCord/actions/runs/48265499304/artifacts/16265487869) passed independent archive/source manifest and Git-blob verification. All 839 review rows remain OPEN.
-**Active PR:** None. P0.48 scope PR [#65](https://github.com/armanpreet-singh/meowCord/pull/65) merged as `853497c6bfc9f6f029c85fce8b3f843ecf06bd70`; P0.48/P0.49 implementation work remains on feature branches. No PR is open.
-**Active branch:** `audit/p0-53-objc2-ui-kit-0-2-2-evidence` (to be created from the completed P0.52 documentation checkpoint)
+**Active PR:** None. No PR is open for P0.53. P0.48 scope PR [#65](https://github.com/armanpreet-singh/meowCord/pull/65) merged as `853497c6bfc9f6f029c85fce8b3f843ecf06bd70`.
+**Active branch:** `audit/p0-53-objc2-ui-kit-0-2-2-evidence`, based on P0.52 scope commit `43734fcc5b4bd76afc8d9c59e73082795bcd7a38`
 **P0.26 integration commit:** `b25d7e8c8855fa2849e62d4b73986fac98e9b57e`; PR #41 merged as `5b6db826d0edce82723e06613050d7b7869aafc7` by MergeGuard after exact-head CI succeeded.  
 **P0.26 exact-head CI:** Passed. Run [47775363601](https://github.com/armanpreet-singh/meowCord/actions/runs/47775363601) and post-merge main run [47778834412](https://github.com/armanpreet-singh/meowCord/actions/runs/47778834412) both passed all 29 steps. Artifact [16040432925](https://github.com/armanpreet-singh/meowCord/actions/runs/47775363601/artifacts/16040432925) has 93 textual include records across five pinned sources; all 38 manifest file sizes and SHA-256 hashes were independently verified.  
 **P0.25 base:** `aaa6d3c4fdd36b49ebe0f80b6e18be6ba2eb26e7`  

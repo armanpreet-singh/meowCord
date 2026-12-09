@@ -31,6 +31,7 @@ on:
       - audit/p0-50-objc2-metal-0-2-2-evidence
       - audit/p0-51-objc2-quartz-core-0-2-2-evidence
       - audit/p0-52-objc2-symbols-0-2-2-evidence
+      - audit/p0-53-objc2-ui-kit-0-2-2-evidence
     paths:
       - "poc/slint-tokio-windows/Cargo.toml"
       - "poc/livekit-windows/Cargo.toml"
@@ -151,6 +152,11 @@ on:
       - "scripts/windows/Test-Objc2Symbols022CrateArchiveEvidence.ps1"
       - "scripts/windows/Test-Objc2Symbols022UpstreamSourceEvidence.ps1"
       - "docs/P0-52_OBJC2_SYMBOLS_0_2_2_LICENSE_EVIDENCE.md"
+      - "scripts/windows/Export-Objc2UIKit022CrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-Objc2UIKit022CrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-Objc2UIKit022UpstreamSourceEvidence.ps1"
+      - "scripts/windows/Test-Objc2UIKit022UpstreamSourceEvidence.ps1"
+      - "docs/P0-53_OBJC2_UI_KIT_0_2_2_LICENSE_EVIDENCE.md"
       - "scripts/windows/Export-Objc2AppKit032CrateArchiveEvidence.ps1"
       - "scripts/windows/Test-Objc2AppKit032CrateArchiveEvidence.ps1"
       - "scripts/windows/Export-Objc2AppKit032WorkspaceSourceEvidence.ps1"
@@ -213,6 +219,11 @@ on:
       - "scripts/windows/Test-Objc2Symbols022CrateArchiveEvidence.ps1"
       - "scripts/windows/Test-Objc2Symbols022UpstreamSourceEvidence.ps1"
       - "docs/P0-52_OBJC2_SYMBOLS_0_2_2_LICENSE_EVIDENCE.md"
+      - "scripts/windows/Export-Objc2UIKit022CrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-Objc2UIKit022CrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-Objc2UIKit022UpstreamSourceEvidence.ps1"
+      - "scripts/windows/Test-Objc2UIKit022UpstreamSourceEvidence.ps1"
+      - "docs/P0-53_OBJC2_UI_KIT_0_2_2_LICENSE_EVIDENCE.md"
       - "docs/P0-40_OBJC2_APP_KIT_0_2_2_CRATE_LICENSE_EVIDENCE.md"
       - "scripts/windows/Export-Objc2AppKit032CrateArchiveEvidence.ps1"
       - "scripts/windows/Test-Objc2AppKit032CrateArchiveEvidence.ps1"
@@ -250,6 +261,7 @@ on:
       - audit/p0-50-objc2-metal-0-2-2-evidence
       - audit/p0-51-objc2-quartz-core-0-2-2-evidence
       - audit/p0-52-objc2-symbols-0-2-2-evidence
+      - audit/p0-53-objc2-ui-kit-0-2-2-evidence
     paths:
       - "scripts/windows/Export-Objc2FrameworkCrateArchiveEvidence.ps1"
       - "scripts/windows/Test-Objc2FrameworkCrateArchiveEvidence.ps1"
@@ -325,6 +337,14 @@ jobs:
         run: |
           $scriptText = Get-Content -LiteralPath scripts/windows/Export-DependencyLicenseInventory.ps1 -Raw
           [void][scriptblock]::Create($scriptText)
+          $uiKit022ArchiveText = Get-Content -LiteralPath scripts/windows/Export-Objc2UIKit022CrateArchiveEvidence.ps1 -Raw
+          [void][scriptblock]::Create($uiKit022ArchiveText)
+          $uiKit022ArchiveTestText = Get-Content -LiteralPath scripts/windows/Test-Objc2UIKit022CrateArchiveEvidence.ps1 -Raw
+          [void][scriptblock]::Create($uiKit022ArchiveTestText)
+          $uiKit022SourceText = Get-Content -LiteralPath scripts/windows/Export-Objc2UIKit022UpstreamSourceEvidence.ps1 -Raw
+          [void][scriptblock]::Create($uiKit022SourceText)
+          $uiKit022SourceTestText = Get-Content -LiteralPath scripts/windows/Test-Objc2UIKit022UpstreamSourceEvidence.ps1 -Raw
+          [void][scriptblock]::Create($uiKit022SourceTestText)
           $spdxScriptText = Get-Content -LiteralPath scripts/windows/Validate-DependencyLicenseExpressions.ps1 -Raw
           [void][scriptblock]::Create($spdxScriptText)
           $queueScriptText = Get-Content -LiteralPath scripts/windows/New-PackageLicenseReviewQueue.ps1 -Raw
@@ -3645,6 +3665,81 @@ jobs:
 
 
 
+
+      - name: Capture exact objc2-ui-kit 0.2.2 crates.io archive evidence
+        shell: pwsh
+        run: ./scripts/windows/Export-Objc2UIKit022CrateArchiveEvidence.ps1 -SlintCargoLockPath "poc/slint-tokio-windows/Cargo.lock" -OutputDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/objc2-ui-kit-0.2.2-crate-archive-evidence"
+
+      - name: Test objc2-ui-kit 0.2.2 crate archive evidence exporter
+        shell: pwsh
+        run: ./scripts/windows/Test-Objc2UIKit022CrateArchiveEvidence.ps1
+
+      - name: Verify exact objc2-ui-kit 0.2.2 crate archive evidence
+        shell: pwsh
+        run: |
+          $root = "$env:RUNNER_TEMP/meowCord-license-inventory/objc2-ui-kit-0.2.2-crate-archive-evidence"
+          $required = @(
+            "objc2-ui-kit-0.2.2-crate-archives.csv",
+            "objc2-ui-kit-0.2.2-project-lock-crosswalk.csv",
+            "objc2-ui-kit-0.2.2-crate-evidence-files.csv",
+            "objc2-ui-kit-0.2.2-crate-evidence-sha256.csv"
+          )
+          foreach ($file in $required) {
+            if (-not (Test-Path -LiteralPath (Join-Path $root $file) -PathType Leaf)) { throw "Required objc2-ui-kit archive output missing: $file" }
+          }
+          $rows = @(Import-Csv -LiteralPath (Join-Path $root $required[0]))
+          if ($rows.Count -ne 1) { throw "Expected one exact objc2-ui-kit 0.2.2 archive row; found $($rows.Count)." }
+          if ($rows[0].ArchiveChecksumMatchesCargoLock -ne "True" -or $rows[0].CargoLockChecksumSha256 -ne "b8bb46798b20cd6b91cbd113524c490f1686f4c4e8f49502431415f3512e2b6f") { throw "objc2-ui-kit 0.2.2 archive checksum mismatch." }
+          if ($rows[0].VcsCommit -ne "e282618be4c3a3b9542957e0c8540e9588472ce8" -or $rows[0].VcsPathInRepository -ne "framework-crates/objc2-ui-kit") { throw "objc2-ui-kit archive VCS identity mismatch." }
+          $crosswalk = @(Import-Csv -LiteralPath (Join-Path $root $required[1]))
+          if ($crosswalk.Count -ne 1 -or $crosswalk[0].Package -ne "objc2-ui-kit" -or $crosswalk[0].Version -ne "0.2.2" -or $crosswalk[0].Project -ne "slint-tokio") { throw "objc2-ui-kit lockfile crosswalk mismatch." }
+          $manifest = @(Import-Csv -LiteralPath (Join-Path $root $required[3]))
+          if ($manifest.Count -lt 1) { throw "objc2-ui-kit archive compact manifest is empty." }
+          foreach ($item in $manifest) {
+            $path = Join-Path $root $item.RelativePath.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "objc2-ui-kit archive manifest entry missing: $path" }
+            if ((Get-Item -LiteralPath $path).Length -ne [int64]$item.SizeBytes -or (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -ne $item.Sha256.ToLowerInvariant()) { throw "objc2-ui-kit archive manifest size/hash mismatch: $path" }
+          }
+          Write-Host "[PASS] Verified exact objc2-ui-kit 0.2.2 archive, crosswalk, VCS provenance and compact manifest."
+
+      - name: Capture objc2-ui-kit 0.2.2 archive-derived pinned source and license evidence
+        shell: pwsh
+        run: ./scripts/windows/Export-Objc2UIKit022UpstreamSourceEvidence.ps1 -ArchiveEvidenceDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/objc2-ui-kit-0.2.2-crate-archive-evidence" -OutputDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/objc2-ui-kit-0.2.2-upstream-source"
+
+      - name: Test objc2-ui-kit 0.2.2 pinned source/license evidence exporter
+        shell: pwsh
+        run: ./scripts/windows/Test-Objc2UIKit022UpstreamSourceEvidence.ps1
+
+      - name: Verify objc2-ui-kit 0.2.2 archive-pinned source/license evidence
+        shell: pwsh
+        run: |
+          $root = "$env:RUNNER_TEMP/meowCord-license-inventory/objc2-ui-kit-0.2.2-upstream-source"
+          $required = @(
+            "objc2-ui-kit-0.2.2-pinned-source-files.csv",
+            "objc2-ui-kit-0.2.2-upstream-source-evidence.csv",
+            "objc2-ui-kit-0.2.2-upstream-source-evidence-sha256.csv"
+          )
+          foreach ($file in $required) {
+            if (-not (Test-Path -LiteralPath (Join-Path $root $file) -PathType Leaf)) { throw "Required objc2-ui-kit source output missing: $file" }
+          }
+          $rows = @(Import-Csv -LiteralPath (Join-Path $root $required[0]))
+          if ($rows.Count -ne 3) { throw "Expected exactly three pinned objc2-ui-kit package/workspace/license source files." }
+          $expected = @{
+            "framework-crates/objc2-ui-kit/Cargo.toml" = "714cd03a421ea80c45289e9149e8556a1eb733b9"
+            "Cargo.toml" = "101da673b2274b0824e2225bc2333c86a0c7da12"
+            "LICENSE.txt" = "e9ab3babc0d8602b83dccde8a462f8f3dc1e52ad"
+          }
+          foreach ($row in $rows) {
+            if (-not $expected.ContainsKey($row.SourcePath) -or $row.GitBlobSha1 -ne $expected[$row.SourcePath] -or $row.GitBlobSha1MatchesExpected -ne "True") { throw "objc2-ui-kit source blob mismatch: $($row.SourcePath)" }
+          }
+          $manifest = @(Import-Csv -LiteralPath (Join-Path $root $required[2]))
+          if ($manifest.Count -lt 3) { throw "objc2-ui-kit source compact manifest is incomplete." }
+          foreach ($item in $manifest) {
+            $path = Join-Path $root $item.RelativePath.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "objc2-ui-kit source manifest entry missing: $path" }
+            if ((Get-Item -LiteralPath $path).Length -ne [int64]$item.SizeBytes -or (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -ne $item.Sha256.ToLowerInvariant()) { throw "objc2-ui-kit source manifest size/hash mismatch: $path" }
+          }
+          Write-Host "[PASS] Verified exact pinned objc2-ui-kit source manifest and Git blob identities."
 
       - name: Validate SPDX license expressions
 

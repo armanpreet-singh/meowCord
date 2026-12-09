@@ -6,6 +6,8 @@ The format is based on Keep a Changelog. No versioned release has been published
 
 ## [Unreleased]
 
+- Started P0.53 `slint-tokio / objc2-ui-kit 0.2.2` archive/source evidence capture. The separate 0.3.2 lock identity is excluded; Windows CI and artifact verification are pending, and no P0.17 row is closed.
+
 - Corrected P0.47 completion state for merged PR #64 and recorded its passing dependency inventory, LiveKit Windows, MergeGuard, follow-up, and post-merge workflow runs.
 - Completed P0.48 for `slint-tokio / objc2-core-location 0.2.2` on feature branch `audit/p0-48-objc2-core-location-0-2-2-evidence`. Windows workflow [48251258391](https://github.com/armanpreet-singh/meowCord/actions/runs/48251258391) passed all 135 steps. Artifact [16259345823](https://github.com/armanpreet-singh/meowCord/actions/runs/48251258391/artifacts/16259345823), 9,025,619 bytes and SHA-256 `3d1b2a9832c7e777266c5bef0c88b92edf7d472b9fba69ac450aed1958d87b61`, was independently inspected: the 13,100-byte crate matched Cargo.lock; all 8 archive and 4 source manifest entries and all three pinned Git blob identities matched. The archive contains zero license/notice candidates. All 839 package-review records remain OPEN; the P0.17 target stays P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. No distribution license route or redistribution approval is implied.
 

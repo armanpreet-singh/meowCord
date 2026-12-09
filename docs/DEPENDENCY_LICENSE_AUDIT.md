@@ -385,3 +385,14 @@ Four package-specific PowerShell exporter/fixture scripts and six dependency-inv
 ## P0.47 completion and P0.48 target selection
 
 P0.47 merged as PR #64 at `aa0a9f0ee4a7ffadd6a2140604b38c5f99964373`; its exact-head inventory, LiveKit Windows, MergeGuard, follow-up and post-merge inventory runs succeeded. P0.48 scopes the exact `slint-tokio / objc2-core-location 0.2.2` record and excludes the different LiveKit 0.3.2 dependency. The target remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. This evidence work is not redistribution approval.
+
+
+## P0.53 objc2-ui-kit 0.2.2 evidence scope
+
+P0.53 captures the single `slint-tokio / objc2-ui-kit 0.2.2` lockfile identity. Cargo.lock SHA-256 is `b8bb46798b20cd6b91cbd113524c490f1686f4c4e8f49502431415f3512e2b6f`; Cargo SPDX is MIT; no P0.17 native-build signal is recorded.
+
+The separate `objc2-ui-kit 0.3.2` lock row has checksum `d87d638e33c06f577498cbcc50491496a3ed4246998a7fbba7ccb98b1e7eab22` and is excluded. The unrelated Quartz Core 0.2.2 identity is included only as a negative crosswalk fixture.
+
+Pinned source: `madsmtm/objc2`, commit `e282618be4c3a3b9542957e0c8540e9588472ce8`, path `framework-crates/objc2-ui-kit`. Expected Git blob IDs: `714cd03a421ea80c45289e9149e8556a1eb733b9` (package manifest), `101da673b2274b0824e2225bc2333c86a0c7da12` (workspace manifest), and `e9ab3babc0d8602b83dccde8a462f8f3dc1e52ad` (root LICENSE).
+
+Capture scripts, fixtures and workflow gates are committed. Their Windows execution and independent artifact verification remain pending. Keep P0.17 target P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. No redistribution approval is implied.
