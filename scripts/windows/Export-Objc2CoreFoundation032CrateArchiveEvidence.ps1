@@ -302,7 +302,7 @@ $summary = @(
     "- Archive-derived Cargo VCS records retained: $(@($evidenceRows | Where-Object EvidenceType -eq "PACKAGE_VCS_PROVENANCE").Count)",
     "- Package-contained license/notice candidates: $(($archiveRows | Measure-Object CandidateLicenseNoticeFileCount -Sum).Sum)",
     "",
-    "The package manifest inherits the root workspace SPDX expression Zlib OR Apache-2.0 OR MIT and license-file LICENSE.md. Both P0.17 objc2-core-foundation 0.3.2 records remain OPEN."
+    "The package manifest inherits the root workspace SPDX expression Zlib OR Apache-2.0 OR MIT. The workspace license-file default LICENSE.md is not inherited by this package. Both P0.17 objc2-core-foundation 0.3.2 records remain OPEN."
 )
 Set-Content -LiteralPath (Join-Path $OutputDirectory "objc2-core-foundation-0.3.2-crate-archive-summary.md") -Value $summary -Encoding UTF8
 
