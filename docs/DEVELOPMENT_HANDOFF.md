@@ -4,7 +4,7 @@
 **Current phase:** Phase 0, Windows technical validation  
 **Current task:** P0.47, capture exact `objc2-core-image 0.2.2` archive and pinned MIT source evidence; keep the P0.17 row OPEN
 **Last completed task:** P0.46 merged as `66403fec26dcfd531fa27460d8c103c1654bb2cc`; exact-head inventory 125/125, LiveKit Windows 31/31, post-merge inventory 125/125, and artifact verification 337/337 entries; all P0.17 package rows remain OPEN
-**Active PR:** None yet for P0.47. PR [#63](https://github.com/armanpreet-singh/meowCord/pull/63) merged as `66403fec26dcfd531fa27460d8c103c1654bb2cc`.
+**Active PR:** [#64](https://github.com/armanpreet-singh/meowCord/pull/64), OPEN and DRAFT. PR [#63](https://github.com/armanpreet-singh/meowCord/pull/63) merged as `66403fec26dcfd531fa27460d8c103c1654bb2cc`.
 **Active branch:** `audit/p0-47-objc2-core-image-0-2-2-evidence`
 **P0.26 integration commit:** `b25d7e8c8855fa2849e62d4b73986fac98e9b57e`; PR #41 merged as `5b6db826d0edce82723e06613050d7b7869aafc7` by MergeGuard after exact-head CI succeeded.  
 **P0.26 exact-head CI:** Passed. Run [47775363601](https://github.com/armanpreet-singh/meowCord/actions/runs/47775363601) and post-merge main run [47778834412](https://github.com/armanpreet-singh/meowCord/actions/runs/47778834412) both passed all 29 steps. Artifact [16040432925](https://github.com/armanpreet-singh/meowCord/actions/runs/47775363601/artifacts/16040432925) has 93 textual include records across five pinned sources; all 38 manifest file sizes and SHA-256 hashes were independently verified.  
