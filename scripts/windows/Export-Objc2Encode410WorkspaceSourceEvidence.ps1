@@ -155,7 +155,7 @@ $records.Add([pscustomobject]@{
 $workspaceManifestPath = Join-Path (Join-Path $sourceRoot $safeGroup) "workspace-source/Cargo.toml"
 $workspaceResult = Get-SourceFile -Repository $expectedRepository -Commit $vcsCommit -Path "Cargo.toml" -Destination $workspaceManifestPath
 $workspaceText = Get-Content -LiteralPath $workspaceManifestPath -Raw
-$workspaceMembers = [regex]::IsMatch($workspaceText, '(?m)"framework-crates/\*"')
+$workspaceMembers = [regex]::IsMatch($workspaceText, '(?m)"crates/\*"') -and [regex]::IsMatch($workspaceText, '(?m)"framework-crates/\*"')
 $workspacePackageSection = Get-TomlSection -Text $workspaceText -Section "workspace.package"
 $workspaceVersion = Get-TomlString -Text $workspaceText -Section "workspace.package" -Key "version"
 $workspaceRepository = Get-TomlString -Text $workspaceText -Section "workspace.package" -Key "repository"
