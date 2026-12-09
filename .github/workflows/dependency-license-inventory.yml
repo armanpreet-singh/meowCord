@@ -3959,8 +3959,26 @@ jobs:
           }
           $rows = @(Import-Csv -LiteralPath (Join-Path $root $required[0]))
           if ($rows.Count -ne 1) { throw "Expected one exact profiling 1.0.18 archive row; found $($rows.Count)." }
-          if ($rows[0].ArchiveChecksumMatchesCargoLock -ne "True" -or $rows[0].CargoLockChecksumSha256 -ne "3d595e54a326bc53c1c197b32d295e14b169e3cfeaa8dc82b529f947fba6bcf5") { throw "profiling 1.0.18 archive checksum mismatch." }
-          if ($rows[0].VcsCommit -ne "8271551172eb6fa4cba47369aedd93790c623df9" -or $rows[0].VcsPathInRepository -ne "profiling") { throw "profiling archive VCS identity mismatch." }
+          $archiveRow = $rows[0]
+          if ($archiveRow.Package -ne "profiling" -or $archiveRow.Version -ne "1.0.18" -or
+              $archiveRow.Projects -ne "slint-tokio" -or $archiveRow.ProjectLockfileCount -ne "1" -or
+              $archiveRow.ArchiveChecksumMatchesCargoLock -ne "True" -or
+              $archiveRow.CargoLockChecksumSha256 -ne "3d595e54a326bc53c1c197b32d295e14b169e3cfeaa8dc82b529f947fba6bcf5" -or
+              $archiveRow.ArchiveSha256 -ne "3d595e54a326bc53c1c197b32d295e14b169e3cfeaa8dc82b529f947fba6bcf5") {
+            throw "profiling 1.0.18 archive identity or Cargo.lock checksum mismatch."
+          }
+          if ($archiveRow.NormalizedManifestLicense -ne "MIT OR Apache-2.0" -or
+              $archiveRow.ExpectedLicenseExpression -ne "MIT OR Apache-2.0" -or
+              $archiveRow.NativeBuildSignal -ne "NO_P0_17_SIGNAL_RECORDED" -or
+              $archiveRow.SourceRepository -ne "aclysma/profiling") {
+            throw "profiling archive license expression, repository or native-build classification changed."
+          }
+          if ($archiveRow.VcsCommit -ne "8271551172eb6fa4cba47369aedd93790c623df9" -or
+              $archiveRow.VcsPathInRepository -ne "profiling") { throw "profiling archive VCS identity mismatch." }
+          if ($archiveRow.CandidateLicenseNoticeFileCount -ne "2" -or
+              $archiveRow.CandidatePaths -ne "LICENSE-APACHE; LICENSE-MIT") {
+            throw "profiling archive license/notice candidate inventory changed."
+          }
           $crosswalk = @(Import-Csv -LiteralPath (Join-Path $root $required[1]))
           if ($crosswalk.Count -ne 1 -or $crosswalk[0].Package -ne "profiling" -or $crosswalk[0].Version -ne "1.0.18" -or $crosswalk[0].Project -ne "slint-tokio") { throw "profiling lockfile crosswalk mismatch." }
           $manifest = @(Import-Csv -LiteralPath (Join-Path $root $required[3]))
@@ -3990,91 +4008,25 @@ jobs:
             if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Required profiling source output missing: $path" }
           }
           $rows = @(Import-Csv -LiteralPath $recordsPath)
-          if ($rows.Count -ne 4) { throw "Expected exactly three pinned profiling package/workspace/license source records." }
+          if ($rows.Count -ne 4) { throw "Expected exactly four pinned profiling package/workspace/license source records." }
           $expected = @{
             "profiling/Cargo.toml" = "f1a1a97cfa6e3b1bcafc6f53c91671cecf319f43"
             "Cargo.toml" = "8e089ad85fc2ed9a59bad17a08fc10ab762a5251"
             "LICENSE-MIT" = "6a84e059ad8b43e03c2b06bc2af4dc1d8442808d"
+            "LICENSE-APACHE" = "139dce95d473c201a8561ef17536314d8b8cda65"
           }
           foreach ($row in $rows) {
             if (-not $expected.ContainsKey($row.SourcePath)) { throw "Unexpected profiling source path: $($row.SourcePath)" }
             if ($row.ExpectedGitBlobSha1 -ne $expected[$row.SourcePath] -or $row.ActualGitBlobSha1 -ne $expected[$row.SourcePath]) { throw "profiling source Git blob identity mismatch: $($row.SourcePath)" }
           }
-          $manifest = @(Import-Csv -LiteralPath $manifestPath)
-          if ($manifest.Count -lt 4) { throw "profiling source compact manifest must include all three pinned files and its records CSV." }
-          foreach ($item in $manifest) {
-            $path = Join-Path $root $item.RelativePath.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
-            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "profiling source manifest entry missing: $path" }
-            if ((Get-Item -LiteralPath $path).Length -ne [int64]$item.SizeBytes -or (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -ne $item.Sha256.ToLowerInvariant()) { throw "profiling source manifest size/hash mismatch: $path" }
-          }
-          Write-Host "[PASS] Verified three pinned source Git blobs and the complete source evidence size/SHA-256 manifest."
-
-      - name: Capture exact profiling 1.0.18 crates.io archive evidence
-        shell: pwsh
-        run: ./scripts/windows/Export-Profiling118CrateArchiveEvidence.ps1 -SlintCargoLockPath "poc/slint-tokio-windows/Cargo.lock" -OutputDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/profiling-1.0.18-crate-archive-evidence"
-
-      - name: Test profiling 1.0.18 crate archive evidence exporter
-        shell: pwsh
-        run: ./scripts/windows/Test-Profiling118CrateArchiveEvidence.ps1
-
-      - name: Verify exact profiling 1.0.18 crate archive evidence
-        shell: pwsh
-        run: |
-          $root = "$env:RUNNER_TEMP/meowCord-license-inventory/profiling-1.0.18-crate-archive-evidence"
-          $required = @(
-            "profiling-1.0.18-crate-archives.csv",
-            "profiling-1.0.18-project-lock-crosswalk.csv",
-            "profiling-1.0.18-crate-evidence-files.csv",
-            "profiling-1.0.18-crate-evidence-sha256.csv"
-          )
-          foreach ($file in $required) {
-            if (-not (Test-Path -LiteralPath (Join-Path $root $file) -PathType Leaf)) { throw "Required profiling archive output missing: $file" }
-          }
-          $rows = @(Import-Csv -LiteralPath (Join-Path $root $required[0]))
-          if ($rows.Count -ne 1) { throw "Expected one exact profiling 1.0.18 archive row; found $($rows.Count)." }
-          if ($rows[0].ArchiveChecksumMatchesCargoLock -ne "True" -or $rows[0].CargoLockChecksumSha256 -ne "3d595e54a326bc53c1c197b32d295e14b169e3cfeaa8dc82b529f947fba6bcf5") { throw "profiling 1.0.18 archive checksum mismatch." }
-          if ($rows[0].VcsCommit -ne "8271551172eb6fa4cba47369aedd93790c623df9" -or $rows[0].VcsPathInRepository -ne "profiling") { throw "profiling archive VCS identity mismatch." }
-          $crosswalk = @(Import-Csv -LiteralPath (Join-Path $root $required[1]))
-          if ($crosswalk.Count -ne 1 -or $crosswalk[0].Package -ne "profiling" -or $crosswalk[0].Version -ne "1.0.18" -or $crosswalk[0].Project -ne "slint-tokio") { throw "profiling lockfile crosswalk mismatch." }
-          $manifest = @(Import-Csv -LiteralPath (Join-Path $root $required[3]))
-          if ($manifest.Count -lt 1) { throw "profiling archive compact manifest is empty." }
-          foreach ($item in $manifest) {
-            $path = Join-Path $root $item.RelativePath.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
-            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "profiling archive manifest entry missing: $path" }
-            if ((Get-Item -LiteralPath $path).Length -ne [int64]$item.SizeBytes -or (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -ne $item.Sha256.ToLowerInvariant()) { throw "profiling archive manifest size/hash mismatch: $path" }
-          }
-          Write-Host "[PASS] Verified exact profiling 1.0.18 archive, crosswalk, VCS provenance and compact manifest."
-
-      - name: Capture profiling 1.0.18 archive-derived pinned source and license evidence
-        shell: pwsh
-        run: ./scripts/windows/Export-Profiling118UpstreamSourceEvidence.ps1 -ArchiveEvidenceDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/profiling-1.0.18-crate-archive-evidence" -OutputDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/profiling-1.0.18-upstream-source"
-
-      - name: Test profiling 1.0.18 pinned source/license evidence exporter
-        shell: pwsh
-        run: ./scripts/windows/Test-Profiling118UpstreamSourceEvidence.ps1
-
-      - name: Verify profiling 1.0.18 archive-pinned source/license evidence
-        shell: pwsh
-        run: |
-          $root = "$env:RUNNER_TEMP/meowCord-license-inventory/profiling-1.0.18-upstream-source"
-          $recordsPath = Join-Path $root "profiling-1.0.18-upstream-source-evidence.csv"
-          $manifestPath = Join-Path $root "profiling-1.0.18-upstream-source-sha256.csv"
-          foreach ($path in @($recordsPath, $manifestPath)) {
-            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Required profiling source output missing: $path" }
-          }
-          $rows = @(Import-Csv -LiteralPath $recordsPath)
-          if ($rows.Count -ne 4) { throw "Expected exactly three pinned profiling package/workspace/license source records." }
-          $expected = @{
-            "profiling/Cargo.toml" = "f1a1a97cfa6e3b1bcafc6f53c91671cecf319f43"
-            "Cargo.toml" = "8e089ad85fc2ed9a59bad17a08fc10ab762a5251"
-            "LICENSE-MIT" = "6a84e059ad8b43e03c2b06bc2af4dc1d8442808d"
-          }
-          foreach ($row in $rows) {
-            if (-not $expected.ContainsKey($row.SourcePath)) { throw "Unexpected profiling source path: $($row.SourcePath)" }
-            if ($row.ExpectedGitBlobSha1 -ne $expected[$row.SourcePath] -or $row.ActualGitBlobSha1 -ne $expected[$row.SourcePath]) { throw "profiling source Git blob identity mismatch: $($row.SourcePath)" }
+          if (@($rows | Where-Object EvidenceType -eq "PACKAGE_MANIFEST").Count -ne 1 -or
+              @($rows | Where-Object EvidenceType -eq "WORKSPACE_MEMBERSHIP").Count -ne 1 -or
+              @($rows | Where-Object EvidenceType -eq "LICENSE_MIT_SOURCE").Count -ne 1 -or
+              @($rows | Where-Object EvidenceType -eq "LICENSE_APACHE_SOURCE").Count -ne 1) {
+            throw "profiling source evidence types do not cover package, workspace and both license files exactly once."
           }
           $manifest = @(Import-Csv -LiteralPath $manifestPath)
-          if ($manifest.Count -lt 4) { throw "profiling source compact manifest must include all three pinned files and its records CSV." }
+          if ($manifest.Count -lt 5) { throw "profiling source compact manifest must include four pinned files and the evidence CSV." }
           foreach ($item in $manifest) {
             $path = Join-Path $root $item.RelativePath.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
             if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "profiling source manifest entry missing: $path" }
@@ -4087,7 +4039,7 @@ jobs:
               $apacheRows[0].ExpectedLicenseExpression -ne "MIT OR Apache-2.0") {
             throw "profiling 1.0.18 LICENSE-APACHE source evidence does not match the pinned Apache 2.0 release blob."
           }
-          Write-Host "[PASS] Verified three pinned source Git blobs and the complete source evidence size/SHA-256 manifest."
+          Write-Host "[PASS] Verified four pinned source Git blobs and the complete source evidence size/SHA-256 manifest."
 
       - name: Validate SPDX license expressions
 

@@ -4,7 +4,7 @@ param()
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
-$exporter = Join-Path $PSScriptRoot "Export-Objc2UserNotifications022CrateArchiveEvidence.ps1"
+$exporter = Join-Path $PSScriptRoot "Export-Profiling118CrateArchiveEvidence.ps1"
 if (-not (Test-Path -LiteralPath $exporter -PathType Leaf)) {
     throw "profiling 1.0.18 archive exporter not found: $exporter"
 }

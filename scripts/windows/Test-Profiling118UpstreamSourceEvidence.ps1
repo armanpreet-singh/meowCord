@@ -205,13 +205,13 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "Could not commit local Git blob fixture." }
     $fixtureCommit = (& git -C $tempGit rev-parse HEAD | Out-String).Trim().ToLowerInvariant()
     if ($LASTEXITCODE -ne 0) { throw "Could not resolve local Git fixture commit." }
-    $treeBlob = & git -C $tempGit rev-parse --verify "$fixtureCommit:Cargo.toml"
+    $treeBlob = & git -C $tempGit rev-parse --verify "${fixtureCommit}:Cargo.toml"
     if ($LASTEXITCODE -ne 0 -or ($treeBlob | Out-String).Trim().ToLowerInvariant() -cne $blobA) {
         throw "Local Git tree blob does not match the canonical Git blob SHA-1."
     }
-    $rejected = $false
-    try { [void](& git -C $tempGit rev-parse --verify "$fixtureCommit:../outside") } catch { $rejected = $true }
-    if (-not $rejected) { throw "Local Git tree lookup did not reject path traversal." }
+    & git -C $tempGit rev-parse --verify "${fixtureCommit}:../outside" 2>$null | Out-Null
+    $outsideExitCode = $LASTEXITCODE
+    if ($outsideExitCode -eq 0) { throw "Local Git tree lookup did not reject path traversal." }
 }
 finally {
     if (Test-Path -LiteralPath $tempGit) { Remove-Item -LiteralPath $tempGit -Recurse -Force }
