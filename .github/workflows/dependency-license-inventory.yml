@@ -37,6 +37,7 @@ on:
       - audit/p0-57-objc2-core-foundation-0-3-2-evidence-p056
       - audit/p0-58-objc2-core-graphics-0-3-2-evidence
       - audit/p0-59-objc2-core-text-0-3-2-evidence
+      - audit/p0-60-objc2-encode-4-1-0-evidence
     paths:
       - "poc/slint-tokio-windows/Cargo.toml"
       - "poc/livekit-windows/Cargo.toml"
@@ -191,6 +192,15 @@ on:
       - "scripts/windows/Export-Objc2CoreText032WorkspaceSourceEvidence.ps1"
       - "scripts/windows/Test-Objc2CoreText032WorkspaceSourceEvidence.ps1"
       - "docs/P0-59_OBJC2_CORE_TEXT_0_3_2_LICENSE_EVIDENCE.md"
+      - "scripts/windows/Export-Objc2Encode410CrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-Objc2Encode410CrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-Objc2Encode410WorkspaceSourceEvidence.ps1"
+      - "scripts/windows/Test-Objc2Encode410WorkspaceSourceEvidence.ps1"
+      - "docs/P0-60_OBJC2_ENCODE_4_1_0_LICENSE_EVIDENCE.md"
+      - "docs/DEPENDENCY_LICENSE_AUDIT.md"
+      - "docs/DEVELOPMENT_HANDOFF.md"
+      - "ROADMAP.md"
+      - "CHANGELOG.md"
       - "docs/DEPENDENCY_LICENSE_AUDIT.md"
       - "docs/DEVELOPMENT_HANDOFF.md"
       - "ROADMAP.md"
@@ -300,6 +310,15 @@ on:
       - "scripts/windows/Export-Objc2CoreText032WorkspaceSourceEvidence.ps1"
       - "scripts/windows/Test-Objc2CoreText032WorkspaceSourceEvidence.ps1"
       - "docs/P0-59_OBJC2_CORE_TEXT_0_3_2_LICENSE_EVIDENCE.md"
+      - "scripts/windows/Export-Objc2Encode410CrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-Objc2Encode410CrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-Objc2Encode410WorkspaceSourceEvidence.ps1"
+      - "scripts/windows/Test-Objc2Encode410WorkspaceSourceEvidence.ps1"
+      - "docs/P0-60_OBJC2_ENCODE_4_1_0_LICENSE_EVIDENCE.md"
+      - "docs/DEPENDENCY_LICENSE_AUDIT.md"
+      - "docs/DEVELOPMENT_HANDOFF.md"
+      - "ROADMAP.md"
+      - "CHANGELOG.md"
       - "docs/DEPENDENCY_LICENSE_AUDIT.md"
       - "docs/DEVELOPMENT_HANDOFF.md"
       - "ROADMAP.md"
@@ -477,6 +496,14 @@ jobs:
           [void][scriptblock]::Create($coreText032SourceText)
           $coreText032SourceTestText = Get-Content -LiteralPath scripts/windows/Test-Objc2CoreText032WorkspaceSourceEvidence.ps1 -Raw
           [void][scriptblock]::Create($coreText032SourceTestText)
+          $encode410ArchiveText = Get-Content -LiteralPath scripts/windows/Export-Objc2Encode410CrateArchiveEvidence.ps1 -Raw
+          [void][scriptblock]::Create($encode410ArchiveText)
+          $encode410ArchiveTestText = Get-Content -LiteralPath scripts/windows/Test-Objc2Encode410CrateArchiveEvidence.ps1 -Raw
+          [void][scriptblock]::Create($encode410ArchiveTestText)
+          $encode410SourceText = Get-Content -LiteralPath scripts/windows/Export-Objc2Encode410WorkspaceSourceEvidence.ps1 -Raw
+          [void][scriptblock]::Create($encode410SourceText)
+          $encode410SourceTestText = Get-Content -LiteralPath scripts/windows/Test-Objc2Encode410WorkspaceSourceEvidence.ps1 -Raw
+          [void][scriptblock]::Create($encode410SourceTestText)
           $spdxScriptText = Get-Content -LiteralPath scripts/windows/Validate-DependencyLicenseExpressions.ps1 -Raw
           [void][scriptblock]::Create($spdxScriptText)
           $queueScriptText = Get-Content -LiteralPath scripts/windows/New-PackageLicenseReviewQueue.ps1 -Raw
@@ -4532,6 +4559,143 @@ jobs:
           Write-Host "[PASS] Verified workspace-inherited trio package license, version/repository metadata and package license-file boundary."
           Write-Host "[PASS] Verified workspace trio default and separate non-inherited license-file default."
           Write-Host "[PASS] Verified root LICENSE.md trio classification and Apple SDK/Xcode caveat."
+          Write-Host "[PASS] Independently verified pinned source sizes, SHA-256 and Git blob identities."
+
+      - name: Capture exact objc2-encode 4.1.0 crates.io archive evidence
+        shell: pwsh
+        run: |
+          ./scripts/windows/Export-Objc2Encode410CrateArchiveEvidence.ps1 -LiveKitCargoLockPath "poc/livekit-windows/Cargo.lock" -SlintCargoLockPath "poc/slint-tokio-windows/Cargo.lock" -OutputDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/objc2-encode-4.1.0-crate-archive-evidence"
+
+      - name: Test objc2-encode 4.1.0 crate archive evidence exporter
+        shell: pwsh
+        run: ./scripts/windows/Test-Objc2Encode410CrateArchiveEvidence.ps1
+
+      - name: Verify exact objc2-encode 4.1.0 crate archive evidence
+        shell: pwsh
+        run: |
+          $root = Join-Path "$env:RUNNER_TEMP/meowCord-license-inventory" "objc2-encode-4.1.0-crate-archive-evidence"
+          $archiveCsv = Join-Path $root "objc2-encode-4.1.0-crate-archives.csv"
+          $crosswalkCsv = Join-Path $root "objc2-encode-4.1.0-project-lock-crosswalk.csv"
+          $evidenceCsv = Join-Path $root "objc2-encode-4.1.0-crate-evidence-files.csv"
+          $manifestCsv = Join-Path $root "objc2-encode-4.1.0-crate-evidence-sha256.csv"
+          $required = @($archiveCsv, $crosswalkCsv, $evidenceCsv, $manifestCsv)
+          if (@($required | Where-Object { -not (Test-Path -LiteralPath $_ -PathType Leaf) }).Count -gt 0) { throw "Required objc2-encode 4.1.0 archive evidence output missing." }
+          $rows = @(Import-Csv -LiteralPath $archiveCsv)
+          $expectedChecksum = "ef25abbcd74fb2609453eb695bd2f860d389e457f67dc17cafc8b8cbc89d0c33"
+          if ($rows.Count -ne 1) { throw "Expected one published objc2-encode archive row." }
+          $row = $rows[0]
+          if ($row.Package -ne "objc2-encode" -or $row.Version -ne "4.1.0" -or
+              $row.Projects -ne "livekit-windows;slint-tokio" -or $row.ProjectLockfileCount -ne "2" -or
+              $row.ArchiveSha256 -ne $expectedChecksum -or $row.CargoLockChecksumSha256 -ne $expectedChecksum -or
+              $row.ArchiveChecksumMatchesCargoLock -ne "True" -or $row.NormalizedManifestLicense -ne "MIT" -or
+              $row.ExpectedLicenseExpression -ne "MIT" -or $row.SourceRepository -ne "madsmtm/objc2" -or
+              $row.VcsCommit -ne "8d214f5477365ffcbcbb7de058c86ed9a518efb7" -or
+              $row.VcsPathInRepository -ne "crates/objc2-encode" -or
+              $row.NativeBuildSignal -ne "NO_P0_17_SIGNAL_RECORDED" -or $row.ManifestIdentityStatus -ne "MATCH") {
+            throw "objc2-encode package identity, direct MIT expression, checksum, VCS or native-signal validation failed."
+          }
+          $crosswalk = @(Import-Csv -LiteralPath $crosswalkCsv)
+          $projects = @($crosswalk | Select-Object -ExpandProperty Project -Unique | Sort-Object)
+          if ($crosswalk.Count -ne 2 -or ($projects -join ";") -ne "livekit-windows;slint-tokio" -or
+              @($crosswalk | Where-Object { $_.Package -ne "objc2-encode" -or $_.Version -ne "4.1.0" -or
+                  $_.CargoLockChecksumSha256 -ne $expectedChecksum -or $_.LicenseExpression -ne "MIT" }).Count -gt 0) {
+            throw "The two project crosswalk rows do not share the exact package checksum and SPDX declaration."
+          }
+          $evidence = @(Import-Csv -LiteralPath $evidenceCsv)
+          if (@($evidence | Where-Object EvidenceType -eq "PUBLISHED_CRATE_ARCHIVE").Count -ne 1 -or
+              @($evidence | Where-Object EvidenceType -eq "PACKAGE_VCS_PROVENANCE").Count -ne 1 -or
+              @($evidence | Where-Object EvidenceType -eq "LICENSE_OR_NOTICE_FILE").Count -ne [int]$row.CandidateLicenseNoticeFileCount) {
+            throw "Archive evidence records do not match the actual candidate license/notice count."
+          }
+          $rootPrefix = [System.IO.Path]::GetFullPath($root) + [System.IO.Path]::DirectorySeparatorChar
+          foreach ($record in $evidence) {
+            $path = [System.IO.Path]::GetFullPath($record.ArtifactPath)
+            if (-not $path.StartsWith($rootPrefix, [System.StringComparison]::OrdinalIgnoreCase) -or
+                -not (Test-Path -LiteralPath $path -PathType Leaf) -or
+                (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -ne $record.Sha256.ToLowerInvariant() -or
+                (Get-Item -LiteralPath $path).Length -ne [int64]$record.SizeBytes) {
+              throw "Archive evidence path, size or SHA-256 mismatch: $path"
+            }
+          }
+          $manifest = @(Import-Csv -LiteralPath $manifestCsv)
+          foreach ($item in $manifest) {
+            $path = Join-Path $root $item.RelativePath.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf) -or
+                (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -ne $item.Sha256.ToLowerInvariant() -or
+                (Get-Item -LiteralPath $path).Length -ne [int64]$item.SizeBytes) {
+              throw "Archive compact manifest mismatch: $path"
+            }
+          }
+          Write-Host "[PASS] One exact objc2-encode 4.1.0 archive reconciles both PoC lockfiles."
+          Write-Host "[PASS] Both project rows share one archive checksum and direct MIT SPDX declaration."
+
+      - name: Capture objc2-encode 4.1.0 archive-derived pinned package/workspace/license evidence
+        shell: pwsh
+        run: |
+          ./scripts/windows/Export-Objc2Encode410WorkspaceSourceEvidence.ps1 -ArchiveEvidenceDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/objc2-encode-4.1.0-crate-archive-evidence" -OutputDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/objc2-encode-4.1.0-upstream-source"
+
+      - name: Test objc2-encode 4.1.0 upstream source evidence exporter
+        shell: pwsh
+        run: ./scripts/windows/Test-Objc2Encode410WorkspaceSourceEvidence.ps1
+
+      - name: Verify objc2-encode 4.1.0 archive-pinned package/workspace license evidence
+        shell: pwsh
+        run: |
+          $root = Join-Path "$env:RUNNER_TEMP/meowCord-license-inventory" "objc2-encode-4.1.0-upstream-source"
+          $recordsCsv = Join-Path $root "objc2-encode-4.1.0-upstream-source-evidence.csv"
+          $manifestCsv = Join-Path $root "objc2-encode-4.1.0-upstream-source-sha256.csv"
+          if (-not (Test-Path -LiteralPath $recordsCsv -PathType Leaf) -or -not (Test-Path -LiteralPath $manifestCsv -PathType Leaf)) {
+            throw "Required objc2-encode pinned source evidence output missing."
+          }
+          $rows = @(Import-Csv -LiteralPath $recordsCsv)
+          $packages = @($rows | Where-Object EvidenceType -eq "PACKAGE_MANIFEST")
+          $workspaces = @($rows | Where-Object EvidenceType -eq "WORKSPACE_LICENSE_SCOPE")
+          $licenses = @($rows | Where-Object EvidenceType -eq "LICENSE_SCOPE_SOURCE")
+          if ($rows.Count -ne 3 -or $packages.Count -ne 1 -or $workspaces.Count -ne 1 -or $licenses.Count -ne 1) {
+            throw "Expected package manifest, workspace license scope and root LICENSE.md evidence."
+          }
+          if (@($rows | Where-Object { $_.Package -ne "objc2-encode" -or $_.Version -ne "4.1.0" -or
+              $_.SourceRepository -ne "madsmtm/objc2" -or
+              $_.SourceCommit -ne "8d214f5477365ffcbcbb7de058c86ed9a518efb7" -or
+              $_.ExpectedGitBlobSha1 -ne $_.ActualGitBlobSha1 }).Count -gt 0) {
+            throw "Pinned source commit or Git blob identity mismatch."
+          }
+          if (@($packages | Where-Object { $_.SourcePath -ne "crates/objc2-encode/Cargo.toml" -or
+              $_.DeclaredLicenseExpression -ne 'version = "4.1.0" (direct); license = "MIT" (direct); repository.workspace = true' -or
+              $_.LicenseFileInheritedByPackage -ne "False" -or
+              $_.LicenseEvidenceKind -ne "PACKAGE_EXPLICIT_VERSION_AND_MIT_WITH_INHERITED_REPOSITORY" -or
+              $_.FutureContributionsLicenseComment -ne "Zlib OR Apache-2.0 OR MIT" }).Count -ne 0) {
+            throw "Package evidence does not preserve the explicit 4.1.0 version, direct MIT license, inherited repository and future-contributions comment."
+          }
+          if (@($workspaces | Where-Object { $_.SourcePath -ne "Cargo.toml" -or
+              $_.DeclaredLicenseExpression -ne "Zlib OR Apache-2.0 OR MIT" -or
+              $_.WorkspaceVersion -ne "0.3.0" -or $_.WorkspaceLicenseFileDefault -ne "LICENSE.md" -or
+              $_.WorkspaceLicenseFileInheritedByPackage -ne "False" -or
+              $_.LicenseEvidenceKind -ne "WORKSPACE_TRIO_DEFAULT_OVERRIDDEN_BY_PACKAGE_MIT" }).Count -ne 0) {
+            throw "Workspace triple-license or non-inherited license-file boundary mismatch."
+          }
+          if (@($licenses | Where-Object { $_.SourcePath -ne "LICENSE.md" -or
+              $_.LicenseEvidenceKind -ne "VERSIONED_ENCODE_MIT_SCOPE_AND_XCODE_CAVEAT" }).Count -ne 0) {
+            throw "Root LICENSE.md evidence is missing or misclassified."
+          }
+          $manifest = @(Import-Csv -LiteralPath $manifestCsv)
+          foreach ($item in $manifest) {
+            $path = Join-Path $root $item.RelativePath.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf) -or
+                (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -ne $item.Sha256.ToLowerInvariant() -or
+                (Get-Item -LiteralPath $path).Length -ne [int64]$item.SizeBytes) {
+              throw "Pinned source manifest mismatch: $path"
+            }
+          }
+          $licensePath = Join-Path $root $licenses[0].RelativePath.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
+          $licenseText = Get-Content -LiteralPath $licensePath -Raw
+          if ($licenseText -notmatch '(?is)objc2-encode(?![A-Za-z0-9_-]).*?currently.*?MIT license' -or
+              $licenseText -notmatch '(?is)unclear whether distributing derived works') {
+            throw "Root LICENSE.md does not retain Encode's current MIT family assignment and Apple SDK/Xcode caveat."
+          }
+          Write-Host "[PASS] Verified explicit package version/direct MIT license, inherited repository and future-contributions note."
+          Write-Host "[PASS] Verified workspace trio default and separate non-inherited license-file default."
+          Write-Host "[PASS] Verified root LICENSE.md objc2-encode MIT classification and Apple SDK/Xcode caveat."
           Write-Host "[PASS] Independently verified pinned source sizes, SHA-256 and Git blob identities."
 
       - name: Validate SPDX license expressions
