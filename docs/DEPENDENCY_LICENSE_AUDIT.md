@@ -428,3 +428,16 @@ P0.56 completed on `audit/p0-56-profiling-1-0-18-evidence`, implementation head 
 The 11,931-byte published crate matched the exact Cargo.lock checksum `3d595e54a326bc53c1c197b32d295e14b169e3cfeaa8dc82b529f947fba6bcf5`. Its 13 archive members were all regular files; none were non-regular. Embedded Cargo VCS metadata matched `aclysma/profiling` commit `8271551172eb6fa4cba47369aedd93790c623df9`, package path `profiling`. The archive contained zero package license/notice candidate files. The separate upstream package manifest, workspace manifest, `LICENSE-MIT` and `LICENSE-APACHE` all matched their four pinned Git blob IDs and their exported file size/SHA-256 records.
 
 The complete SPDX expression remains `MIT OR Apache-2.0`. Source license provenance does not substitute for license files in the published archive. All 839 package-review records remain OPEN; the P0.17 target remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN with zero candidates. No distribution license route, license clearance or redistribution approval is implied. This work is on the feature branch only and is not merged into `main`.
+
+
+## P0.57 objc2-core-foundation 0.3.2 archive and workspace-license evidence
+
+P0.57 scopes both standard-SPDX P0.17 records for `objc2-core-foundation 0.3.2`: one in `poc/livekit-windows/Cargo.lock` and one in `poc/slint-tokio-windows/Cargo.lock`. Both records share Cargo registry checksum `2a180dd8642fa45cdb7dd721cd4c11b1cadd4929ce112ebd8b9f5803cc79d536` and the SPDX expression `Zlib OR Apache-2.0 OR MIT`. No P0.17 native-build signal is recorded for these rows.
+
+The published package and pinned source identity are checked against `madsmtm/objc2`, immutable commit `7b1abfd750a2cacaea71d6a56ecfb83cb7de560b`, path `framework-crates/objc2-core-foundation`. The package manifest inherits version, repository and license through workspace keys. The workspace SPDX default is `Zlib OR Apache-2.0 OR MIT`; its `license-file = "LICENSE.md"` default is not inherited because the package has no `license-file.workspace = true` declaration. The pinned root `LICENSE.md` places Core Foundation in the all-other-crates trio-license group and preserves the Apple SDK/Xcode derived-works caveat. This evidence must not be collapsed into the direct-MIT classification of the separate `objc2-foundation` crate.
+
+P0.57 adds four package-specific PowerShell exporters/fixture tests and six Windows dependency-inventory gates for archive capture, archive fixture, archive verification, source capture, source fixture and source verification. The workflow also syntax-parses all four scripts. CI and artifact verification remain pending until the final branch head succeeds.
+
+The two P0.17 rows remain P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. All 839 package-review rows remain OPEN. No Cargo manifest or lockfile metadata has been changed; no license clearance, project license selection or redistribution approval is implied.
+
+Exact next action: run the final P0.57 Windows dependency-inventory workflow, fix any failing check, independently inspect the artifact ZIP and all file-manifest size/SHA-256 entries, then record the measured results in the evidence document and handoff. Do not merge a PR without owner authorization.
