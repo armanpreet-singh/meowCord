@@ -1,6 +1,6 @@
 # P0.62 objc2-cloud-kit 0.3.2 archive and source evidence
 
-**Status:** Implementation in progress on branch `audit/p0-62-objc2-cloud-kit-0-3-2-evidence`.
+**Status:** Archive/source capture, exact-head Windows validation and independent artifact audit complete on `audit/p0-62-objc2-cloud-kit-0-3-2-evidence`. Ready for PR review against `main`.
 
 ## Selected dependency identity
 
@@ -10,7 +10,7 @@ P0.62 captures the remaining `livekit-windows` P0.17 standard-SPDX row for `objc
 |---|---|---:|---|
 | `livekit-windows` | `poc/livekit-windows/Cargo.lock` | 0.3.2 | `73ad74d880bb43877038da939b7427bba67e9dd42004a18b809ba7d87cee241c` |
 
-The selected row declares `Zlib OR Apache-2.0 OR MIT` and has no P0.17 native-build signal recorded. The registry archive must match this exact checksum. The unrelated Slint 0.2.2 package must not be counted as a second 0.3.2 crosswalk row.
+The selected row declares `Zlib OR Apache-2.0 OR MIT` and has no P0.17 native-build signal recorded. The registry archive matches this exact checksum. The unrelated Slint 0.2.2 row is not counted as a second 0.3.2 crosswalk row.
 
 ## License and source provenance
 
@@ -20,7 +20,7 @@ The selected row declares `Zlib OR Apache-2.0 OR MIT` and has no P0.17 native-bu
 - Immutable upstream commit: `7b1abfd750a2cacaea71d6a56ecfb83cb7de560b`.
 - Package path: `framework-crates/objc2-cloud-kit`.
 - The package manifest inherits version, repository and license from workspace metadata.
-- The pinned root workspace provides version `0.3.2`, repository `https://github.com/madsmtm/objc2`, SPDX `Zlib OR Apache-2.0 OR MIT`, and workspace `license-file = LICENSE.md`.
+- The pinned root workspace provides version `0.3.2`, repository `https://github.com/madsmtm/objc2`, SPDX `Zlib OR Apache-2.0 OR MIT`, and workspace `license-file = "LICENSE.md"`.
 - The package does not inherit the workspace `license-file` default.
 - Root `LICENSE.md` places CloudKit in the all-other-crates trio-license group and preserves the Apple SDK/Xcode-derived-works caveat.
 
@@ -39,16 +39,20 @@ Four package-specific PowerShell scripts and six dependency-inventory CI stages 
 
 The archive exporter reads both committed lockfiles but selects only the exact 0.3.2 package row from `livekit-windows`. It ignores the distinct Slint 0.2.2 record and fails closed if the LiveKit checksum is different.
 
-## Verification state
+## Verification results
 
-- Exact-head Windows dependency inventory: pending.
-- PowerShell syntax and fixture validation: pending.
-- Exact archive checksum, embedded Cargo VCS metadata and archive entry-type inventory: pending Windows run.
-- Pinned upstream Git blob verification: pending Windows run.
-- The P0.17 `livekit-windows / objc2-cloud-kit 0.3.2` row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN.
-- All 839 package-review rows remain OPEN.
-- No Cargo manifest or lockfile was changed.
+- Exact-head Dependency license inventory run [48497375834](https://github.com/armanpreet-singh/meowCord/actions/runs/48497375834) completed successfully: **221/221 steps**, zero failures, on head `2f57c9ffa696e5f3d97b6640c7f7446500e49297`.
+- The four PowerShell scripts passed syntax parsing; all six P0.62 archive/source capture, fixture and verification stages passed.
+- SPDX validation, captured source-license verification, native-build footprint validation, queue generation and queue tests passed.
+- Artifact [16378481276](https://github.com/armanpreet-singh/meowCord/actions/runs/48497375834/artifacts/16378481276): 10,161,922 bytes; GitHub SHA-256 `b615a726c97f71a3f4e2947603561a1ba0200fa627de7eb10f70dcb005400edb`. The downloaded ZIP's SHA-256 independently matched this digest, and `unzip -t` passed.
+- Across the artifact, **68 manifests and 530 file entries** were checked. All 530 files existed, all sizes and SHA-256 hashes matched, with zero missing, unsafe-path or mismatched entries.
+- The `.crate` archive is 68,818 bytes and has SHA-256 `73ad74d880bb43877038da939b7427bba67e9dd42004a18b809ba7d87cee241c`, matching the LiveKit Cargo.lock row.
+- The archive contains 61 regular entries, zero non-regular entries and zero package license/notice candidates. Embedded Cargo VCS metadata matches commit `7b1abfd750a2cacaea71d6a56ecfb83cb7de560b`, path `framework-crates/objc2-cloud-kit`.
+- All three pinned upstream Git blob identities matched: package manifest `3050a2cce3d8a877ede29a6528457f7157285546`, workspace manifest `2ebd2c878fc38565ec58ee7593352319344d3c37`, and root license `540ae4c81adb5f64a9f61e222b688880da24300e`.
+- The resulting 839-row package review queue keeps the selected LiveKit package at **P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN**. All 839 review rows remain OPEN.
+- No Cargo manifest, Cargo.lock, dependency version, runtime code or product build configuration changed.
+- Evidence capture does not establish license clearance or redistribution approval; Apple SDK/Xcode-derived-work questions remain unresolved.
 
-## Exact next action
+## Next action
 
-Run the P0.62 Windows dependency-license inventory workflow. Fix any failed syntax, fixture or evidence gate. Independently inspect the resulting artifact ZIP and every size/SHA-256 manifest entry before recording measured archive/source metrics. Keep the P0.17 row OPEN unless a separate evidence review justifies a disposition change.
+Open the P0.62 evidence branch as a pull request against `main`, then validate the exact PR head. MergeGuard still requires repository-owner authorization for the exact current full head SHA.
