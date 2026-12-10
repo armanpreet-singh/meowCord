@@ -634,3 +634,16 @@ The published crates.io archive contains zero license/notice candidates and rema
 Clean-mainline Dependency License Inventory [48655487815](https://github.com/armanpreet-singh/meowCord/actions/runs/48655487815) passed 251/251 on implementation head `f8a98fa426842603934cf9b0df223c838bad16da`, including all six Metal gates. Artifact [16460652041](https://github.com/armanpreet-singh/meowCord/actions/runs/48655487815/artifacts/16460652041), 11,141,382 bytes, SHA-256 `e46f74c553d14d8416852f8dad93982e89d4adb084f596fc331c17ec07681095`, passed independent ZIP integrity across 2,056 entries and all 590 file entries across 78 compact manifests. The 226,999-byte published crate matched the Slint Cargo.lock checksum exactly; its tar contained 116 regular files, zero non-regular entries, zero unsafe paths and zero license/notice candidates. Package, workspace and root LICENSE Git blobs matched the pinned source identities. Commits after the tested implementation head are documentation-only; PR-head validation remains pending.
 
 The selected P0.17 row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. All 839 package-review rows remain OPEN. The archive candidate is preserved as evidence; it does not select a license option or authorize redistribution.
+
+
+P0.69 PR [#82](https://github.com/armanpreet-singh/meowCord/pull/82) is open against `main`. Exact PR-head Dependency License Inventory [48657406142](https://github.com/armanpreet-singh/meowCord/actions/runs/48657406142) passed 251/251; its LiveKit Windows validation [48657406154](https://github.com/armanpreet-singh/meowCord/actions/runs/48657406154) has reached the final WebRTC evidence upload steps without failure.
+
+## P0.70 clipboard-win 5.5.0 archive and repository-license evidence (in progress)
+
+P0.70 captures the single P0.17 standard-SPDX row for `slint-tokio / clipboard-win 5.5.0`, Cargo.lock checksum `9b76efc7832e7f5d7c01ab24ca5cd8041a47dd58e2f6054bfb53a815a2b4bf6f`, license BSL-1.0 and no P0.17 native-build signal.
+
+The pinned upstream is `DoumanAsh/clipboard-win`, immutable release commit `a71229f8eab05000491982a0e6b4b3e66b3e0c6c`, commit message `5.5.0`. Pinned Git blob IDs are package Cargo.toml `1838018b0357334a15971f3754f7209bc4beab23`, repository LICENSE `36b7cd93cdfbac762f5be4c6ce276df2ea6305c2`, and README `5d455b43274b7acaeb825ce599a75deb10c320cb`.
+
+The package manifest declares BSL-1.0 directly and its `include` allowlist is exactly `**/*.rs;Cargo.toml;README.md`, excluding the repository LICENSE from the packaged archive. The root BSL-1.0 text is captured separately from the upstream release source. The four package-specific PowerShell exporters/fixtures and six workflow gates are staged on the P0.70 branch. Exact archive contents and CI verification are pending; no archive candidate count is asserted before CI.
+
+The selected P0.17 row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. All 839 package-review rows remain OPEN. Capturing repository license text separately from the package archive is evidence only, not legal clearance or redistribution approval.
