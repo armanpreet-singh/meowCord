@@ -2,10 +2,10 @@
 
 **Last reviewed:** 2026-12-11
 **Last completed merged task:** P0.69 `slint-tokio / objc2-metal 0.3.2`, merged through PR [#82](https://github.com/armanpreet-singh/meowCord/pull/82) as `a95fdaad9c8ebcf7f62a40ece630bc48a469912a`. PR-head inventory [48657406142](https://github.com/armanpreet-singh/meowCord/actions/runs/48657406142) passed 251/251 and LiveKit Windows [48657406154](https://github.com/armanpreet-singh/meowCord/actions/runs/48657406154) passed 31/31.
-**Latest completed implementation task:** P0.70 `slint-tokio / clipboard-win 5.5.0` is underway on the clean mainline branch. P0.69's clean-mainline inventory [48655487815](https://github.com/armanpreet-singh/meowCord/actions/runs/48655487815) passed 251/251; artifact [16460652041](https://github.com/armanpreet-singh/meowCord/actions/runs/48655487815/artifacts/16460652041) passed independent ZIP, manifest, crate and source verification.
-**Active PR:** None for P0.69 yet; PR creation is next.
+**Latest completed implementation task:** P0.69 `slint-tokio / objc2-metal 0.3.2` completed with inventory [48655487815](https://github.com/armanpreet-singh/meowCord/actions/runs/48655487815) passing 251/251 and artifact [16460652041](https://github.com/armanpreet-singh/meowCord/actions/runs/48655487815/artifacts/16460652041) passing independent ZIP, manifest, crate and source verification. **Current active implementation task:** P0.70 `slint-tokio / clipboard-win 5.5.0`; its exact-head inventory is running.
+**Active PR:** None for P0.70 yet. P0.69 PR [#82](https://github.com/armanpreet-singh/meowCord/pull/82) merged to `main` as `a95fdaad9c8ebcf7f62a40ece630bc48a469912a`.
 **Current branch:** `audit/p0-70-clipboard-win-5-5-0-evidence-mainline`, based on merged P0.69 main head `a95fdaad9c8ebcf7f62a40ece630bc48a469912a`.
-**Status:** Working roadmap. Items marked planned are targets, not claims of implementation. Items marked planned are targets, not claims of implementation.
+**Status:** Working roadmap. Items marked planned are targets, not claims of implementation.
 
 ## Product direction
 
@@ -385,7 +385,8 @@ Cross-platform support is a future target, not a current implementation claim.
 - **Implementation:** four package-specific PowerShell archive/source exporters and fixtures, six Windows workflow gates and syntax parsing for all four scripts. No Cargo manifest, lockfile or runtime source changed.
 - **Queue:** selected P0.17 row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN; all 839 package-review rows remain OPEN.
 - **Evidence:** `docs/P0-68_OBJC2_USER_NOTIFICATIONS_0_3_2_LICENSE_EVIDENCE.md`.
-- **Next:** P0.69 `slint-tokio / objc2-metal 0.3.2` is staged on the clean mainline branch.
+- **Merge / validation:** PR #82 merged as `a95fdaad9c8ebcf7f62a40ece630bc48a469912a`; exact PR-head inventory passed 251/251 and LiveKit Windows passed 31/31.
+- **Next:** P0.70 `slint-tokio / clipboard-win 5.5.0` is active on the clean mainline branch.
 
 
 ## P0.69: objc2-metal 0.3.2 archive and source evidence
