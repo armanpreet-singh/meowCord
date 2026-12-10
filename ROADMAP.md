@@ -1,7 +1,7 @@
 # meowCord Roadmap
 
 **Last reviewed:** 2026-12-10  
-**Last completed audit task:** P0.62 `livekit-windows / objc2-cloud-kit 0.3.2` archive/source evidence completed on branch `audit/p0-62-objc2-cloud-kit-0-3-2-evidence`. Exact-head Dependency inventory [48497375834](https://github.com/armanpreet-singh/meowCord/actions/runs/48497375834) passed 221/221; artifact [16378481276](https://github.com/armanpreet-singress-singh/meowCord/actions/runs/48497375834/artifacts/16378481276) passed independent ZIP and 530/530 manifest checks. **Next:** open the completed P0.62 branch as a PR against `main`.
+**Last completed audit task:** P0.62 `livekit-windows / objc2-cloud-kit 0.3.2`, merged through PR [#73](https://github.com/armanpreet-singh/meowCord/pull/73) as `851bc3de1b515d510a8cedcb73b9b059a5a08161`. Exact PR-head Dependency inventory [48498848737](https://github.com/armanpreet-singh/meowCord/actions/runs/48498848737) passed 221/221; LiveKit Windows [48498848771](https://github.com/armanpreet-singh/meowCord/actions/runs/48498848771) passed 31/31; post-merge inventory [48506198827](https://github.com/armanpreet-singh/meowCord/actions/runs/48506198827) passed 221/221. **Current work:** P0.63 `livekit-windows / objc2-core-data 0.3.2` archive/source evidence on branch `audit/p0-63-objc2-core-data-0-3-2-evidence`.
 **Status:** Working roadmap. Items marked planned are targets, not claims of implementation.
 
 ## Product direction
@@ -286,7 +286,7 @@ Cross-platform support is a future target, not a current implementation claim.
 
 ## P0.62: objc2-cloud-kit 0.3.2 archive and source evidence
 
-- **Status:** Archive/source implementation and exact-head Windows CI complete on `audit/p0-62-objc2-cloud-kit-0-3-2-evidence`; ready for PR review.
+- **Status:** Complete and merged through PR #73 as `851bc3de1b515d510a8cedcb73b9b059a5a08161`.
 - **Selected row:** the single `livekit-windows` P0.17 record for `objc2-cloud-kit 0.3.2`; Cargo.lock SHA-256 `73ad74d880bb43877038da939b7427bba67e9dd42004a18b809ba7d87cee241c`. The separate `slint-tokio / objc2-cloud-kit 0.2.2` row is covered by P0.44 and excluded.
 - **SPDX / native signal:** `Zlib OR Apache-2.0 OR MIT`; no P0.17 native-build signal is recorded.
 - **Pinned upstream:** `madsmtm/objc2` commit `7b1abfd750a2cacaea71d6a56ecfb83cb7de560b`, path `framework-crates/objc2-cloud-kit`. The package inherits version, repository and trio SPDX license from the workspace; workspace license-file is not inherited.
@@ -295,5 +295,17 @@ Cross-platform support is a future target, not a current implementation claim.
 - **Artifact:** [16378481276](https://github.com/armanpreet-singh/meowCord/actions/runs/48497375834/artifacts/16378481276), 10,161,922 bytes, digest `sha256:b615a726c97f71a3f4e2947603561a1ba0200fa627de7eb10f70dcb005400edb`. ZIP integrity passed; 68 manifests / 530 entries all passed size and SHA-256 audit.
 - **Archive result:** 68,818 bytes, exact lock checksum, 61 regular entries, zero non-regular entries, zero package license/notice candidates. Embedded VCS commit/path and three pinned source Git blob identities matched.
 - **Queue:** selected P0.17 row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. All 839 package-review rows remain OPEN.
+- **Next:** proceed to P0.63, the single `livekit-windows / objc2-core-data 0.3.2` row.
 - **Evidence:** `docs/P0-62_OBJC2_CLOUD_KIT_0_3_2_LICENSE_EVIDENCE.md`.
-- **Next:** open PR against `main`, validate exact PR-head checks and require repository-owner authorization before merge.
+- **Merge / CI:** PR-head Dependency inventory [48498848737](https://github.com/armanpreet-singh/meowCord/actions/runs/48498848737) passed 221/221; LiveKit Windows [48498848771](https://github.com/armanpreet-singh/meowCord/actions/runs/48498848771) passed 31/31; post-merge main inventory [48506198827](https://github.com/armanpreet-singh/meowCord/actions/runs/48506198827) passed 221/221.
+
+## P0.63: objc2-core-data 0.3.2 archive and source evidence
+
+- **Status:** Implementation in progress on branch `audit/p0-63-objc2-core-data-0-3-2-evidence`, based on main `851bc3de1b515d510a8cedcb73b9b059a5a08161`.
+- **Selected row:** the single `livekit-windows` P0.17 record for `objc2-core-data 0.3.2`; Cargo.lock SHA-256 `0b402a653efbb5e82ce4df10683b6b28027616a2715e90009947d50b8dd298fa`. The separate `slint-tokio / objc2-core-data 0.2.2` row is covered by P0.46 and excluded.
+- **SPDX / native signal:** `Zlib OR Apache-2.0 OR MIT`; no P0.17 native-build signal is recorded.
+- **Pinned upstream:** `madsmtm/objc2` tag `frameworks-0.3.2` resolves to commit `7b1abfd750a2cacaea71d6a56ecfb83cb7de560b`, path `framework-crates/objc2-core-data`. The annotated tag is unsigned; the source capture pins the commit SHA without claiming signature validation.
+- **License scope:** package inherits the workspace trio SPDX license; workspace `license-file` is not inherited. Root `LICENSE.md` retains the trio-license group and Apple SDK/Xcode-derived-works caveat. This is source evidence, not redistribution approval.
+- **CI:** pending exact-head Windows run.
+- **Evidence:** `docs/P0-63_OBJC2_CORE_DATA_0_3_2_LICENSE_EVIDENCE.md`.
+- **Next:** pass syntax, archive/source fixtures, exact checksum/VCS/Git blob verification, SPDX, native-footprint and queue tests; independently audit the uploaded artifact before PR.

@@ -505,6 +505,19 @@ P0.62 adds four package-specific PowerShell archive/source exporters and fixture
 
 Exact-head Dependency license inventory [48497375834](https://github.com/armanpreet-singh/meowCord/actions/runs/48497375834) passed 221/221 on `2f57c9ffa696e5f3d97b6640c7f7446500e49297`. Artifact [16378481276](https://github.com/armanpreet-singh/meowCord/actions/runs/48497375834/artifacts/16378481276), 10,161,922 bytes, SHA-256 `b615a726c97f71a3f4e2947603561a1ba0200fa627de7eb10f70dcb005400edb`, was downloaded and independently checked. The ZIP digest matched GitHub and ZIP integrity passed; all 68 manifests and 530 file entries passed size/SHA-256 verification.
 
+Exact PR-head Dependency inventory [48498848737](https://github.com/armanpreet-singh/meowCord/actions/runs/48498848737) passed 221/221 on `3be520a9fe49e383c84e0b130cc176d3bda5fcd0`; LiveKit Windows [48498848771](https://github.com/armanpreet-singh/meowCord/actions/runs/48498848771) passed 31/31; PR #73 merged as `851bc3de1b515d510a8cedcb73b9b059a5a08161`. Post-merge main inventory [48506198827](https://github.com/armanpreet-singh/meowCord/actions/runs/48506198827) passed 221/221; artifact [16384565928](https://github.com/armanpreet-singh/meowCord/actions/runs/48506198827/artifacts/16384565928) was uploaded (10,161,922 bytes; digest `sha256:9fb037404c5440b79a6edc7ad8800fe3b751ad59ad5ca01b35d48f63cb450a6d`) but was not independently re-audited.
+
 The 68,818-byte crate archive matched the Cargo.lock checksum, contained 61 regular entries, zero non-regular entries and zero license/notice candidates. Embedded VCS provenance matched the pinned commit/path, and all three pinned source Git blob identities matched. The resulting 839-row queue retains the LiveKit `objc2-cloud-kit 0.3.2` record as P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN.
 
 Evidence capture is not license clearance or redistribution approval. Keep the target P0.17 row and all 839 review rows OPEN unless a separate evidence review justifies a disposition change.
+
+P0.62 is merged through PR #73. Proceed to P0.63, the single `livekit-windows / objc2-core-data 0.3.2` P0.17 row; the `slint-tokio / objc2-core-data 0.2.2` row was separately handled by P0.46.
+
+
+## P0.63 objc2-core-data 0.3.2 archive and workspace-license evidence
+
+P0.63 captures the single `livekit-windows / objc2-core-data 0.3.2` P0.17 standard-SPDX row with Cargo.lock SHA-256 `0b402a653efbb5e82ce4df10683b6b28027616a2715e90009947d50b8dd298fa`. The separate `slint-tokio / objc2-core-data 0.2.2` row was captured in P0.46 and is excluded. The P0.63 row declares `Zlib OR Apache-2.0 OR MIT` and has no P0.17 native-build signal recorded.
+
+The pinned upstream identity is `madsmtm/objc2`, annotated tag `frameworks-0.3.2` resolving to immutable commit `7b1abfd750a2cacaea71d6a56ecfb83cb7de560b`, package path `framework-crates/objc2-core-data`. GitHub reports that tag as unsigned; the capture pins the resolved commit SHA and does not claim signature verification. The package manifest inherits version, repository and SPDX license from workspace metadata. The root workspace declares version `0.3.2`, repository `https://github.com/madsmtm/objc2`, SPDX `Zlib OR Apache-2.0 OR MIT`, and `license-file = \"LICENSE.md\"`; the package does not inherit the license-file default. Root `LICENSE.md` places Core Data in the all-other-crates trio-license group and preserves the Apple SDK/Xcode-derived-works caveat. This is provenance evidence, not legal clearance.
+
+P0.63 adds four package-specific PowerShell archive/source exporters and fixture tests plus six Windows dependency-inventory gates. The archive exporter reconciles only the LiveKit 0.3.2 row and ignores the different Slint 0.2.2 row. Exact archive, embedded VCS identity, pinned-source Git blobs, artifact manifests and CI results remain pending. Keep the P0.17 row OPEN until exact evidence and a separate review justify a change.

@@ -1,6 +1,6 @@
 # P0.62 objc2-cloud-kit 0.3.2 archive and source evidence
 
-**Status:** Archive/source capture, exact-head Windows validation and independent artifact audit complete on `audit/p0-62-objc2-cloud-kit-0-3-2-evidence`. Ready for PR review against `main`.
+**Status:** Complete and merged through PR [#73](https://github.com/armanpreet-singh/meowCord/pull/73) as `851bc3de1b515d510a8cedcb73b9b059a5a08161`.
 
 ## Selected dependency identity
 
@@ -41,7 +41,10 @@ The archive exporter reads both committed lockfiles but selects only the exact 0
 
 ## Verification results
 
-- Exact-head Dependency license inventory run [48497375834](https://github.com/armanpreet-singh/meowCord/actions/runs/48497375834) completed successfully: **221/221 steps**, zero failures, on head `2f57c9ffa696e5f3d97b6640c7f7446500e49297`.
+- Implementation-head Dependency license inventory [48497375834](https://github.com/armanpreet-singh/meowCord/actions/runs/48497375834) passed **221/221 steps** on `2f57c9ffa696e5f3d97b6640c7f7446500e49297`.
+- Exact PR-head Dependency license inventory [48498848737](https://github.com/armanpreet-singh/meowCord/actions/runs/48498848737) passed **221/221 steps** on `3be520a9fe49e383c84e0b130cc176d3bda5fcd0`; LiveKit Windows Audio PoC [48498848771](https://github.com/armanpreet-singh/meowCord/actions/runs/48498848771) passed **31/31 steps**.
+- PR #73 merged on 2026-12-10 at 08:36:23 UTC as `851bc3de1b515d510a8cedcb73b9b059a5a08161`.
+- Post-merge `main` Dependency license inventory [48506198827](https://github.com/armanpreet-singh/meowCord/actions/runs/48506198827) passed **221/221 steps**. Its artifact [16384565928](https://github.com/armanpreet-singh/meowCord/actions/runs/48506198827/artifacts/16384565928) is 10,161,922 bytes, GitHub-reported digest `sha256:9fb037404c5440b79a6edc7ad8800fe3b751ad59ad5ca01b35d48f63cb450a6d`; that post-merge artifact was not independently re-audited.
 - The four PowerShell scripts passed syntax parsing; all six P0.62 archive/source capture, fixture and verification stages passed.
 - SPDX validation, captured source-license verification, native-build footprint validation, queue generation and queue tests passed.
 - Artifact [16378481276](https://github.com/armanpreet-singh/meowCord/actions/runs/48497375834/artifacts/16378481276): 10,161,922 bytes; GitHub SHA-256 `b615a726c97f71a3f4e2947603561a1ba0200fa627de7eb10f70dcb005400edb`. The downloaded ZIP's SHA-256 independently matched this digest, and `unzip -t` passed.
@@ -55,4 +58,4 @@ The archive exporter reads both committed lockfiles but selects only the exact 0
 
 ## Next action
 
-Open the P0.62 evidence branch as a pull request against `main`, then validate the exact PR head. MergeGuard still requires repository-owner authorization for the exact current full head SHA.
+P0.62 is integrated. Continue with P0.63, the separate `livekit-windows / objc2-core-data 0.3.2` P0.17 row. The `slint-tokio / objc2-core-data 0.2.2` row was separately captured by P0.46.
