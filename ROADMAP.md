@@ -385,7 +385,7 @@ Cross-platform support is a future target, not a current implementation claim.
 - **Implementation:** four package-specific PowerShell archive/source exporters and fixtures, six Windows workflow gates and syntax parsing for all four scripts. No Cargo manifest, lockfile or runtime source changed.
 - **Queue:** selected P0.17 row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN; all 839 package-review rows remain OPEN.
 - **Evidence:** `docs/P0-68_OBJC2_USER_NOTIFICATIONS_0_3_2_LICENSE_EVIDENCE.md`.
-- **Next:** open PR #81 against the P0.67 branch, validate its exact PR-head checks, then move to P0.69.
+- **Next:** P0.69 `slint-tokio / objc2-metal 0.3.2` is staged on the clean mainline branch.
 
 
 ## P0.69: objc2-metal 0.3.2 archive and source evidence
