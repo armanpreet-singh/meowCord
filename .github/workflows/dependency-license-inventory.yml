@@ -5775,7 +5775,7 @@ jobs:
               throw "Archive compact manifest mismatch: $path"
             }
           }
-          Write-Host "[PASS] One exact objc2-metal 0.3.2 archive reconciles the livekit-windows lockfile."
+          Write-Host "[PASS] One exact objc2-metal 0.3.2 archive reconciles the slint-tokio lockfile."
           Write-Host "[PASS] The Metal Slint package row matches the exact archive checksum and workspace-inherited trio SPDX declaration."
 
       - name: Capture objc2-metal 0.3.2 archive-derived pinned package/workspace/license evidence
