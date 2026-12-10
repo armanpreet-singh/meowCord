@@ -8,10 +8,10 @@ $ErrorActionPreference = "Stop"
 Import-Module (Join-Path $PSScriptRoot "PinnedGitSourceEvidence.psm1") -Force
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 if ([string]::IsNullOrWhiteSpace($ArchiveEvidenceDirectory)) {
-    $ArchiveEvidenceDirectory = Join-Path $RepoRoot "artifacts\objc2-core-location-0.3.2-crate-archive-evidence"
+    $ArchiveEvidenceDirectory = Join-Path $RepoRoot "artifacts\objc2-quartz-core-0.3.2-crate-archive-evidence"
 }
 if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {
-    $OutputDirectory = Join-Path ([System.IO.Path]::GetTempPath()) ("meowCord-objc2-core-location-0.3.2-source-evidence-" + (Get-Date -Format "yyyyMMdd-HHmmss"))
+    $OutputDirectory = Join-Path ([System.IO.Path]::GetTempPath()) ("meowCord-objc2-quartz-core-0.3.2-source-evidence-" + (Get-Date -Format "yyyyMMdd-HHmmss"))
 }
 $ArchiveEvidenceDirectory = [System.IO.Path]::GetFullPath($ArchiveEvidenceDirectory)
 $OutputDirectory = [System.IO.Path]::GetFullPath($OutputDirectory)
@@ -20,12 +20,12 @@ $expectedRepository = "madsmtm/objc2"
 $expectedLicense = "Zlib OR Apache-2.0 OR MIT"
 $expectedWorkspaceLicense = "Zlib OR Apache-2.0 OR MIT"
 $expectedVersion = "0.3.2"
-$expectedChecksum = "ca347214e24bc973fc025fd0d36ebb179ff30536ed1f80252706db19ee452009"
-$expectedPackageManifestBlobSha1 = "62ab78962816aeeeee8d8729846516c3330858f7"
+$expectedChecksum = "96c1358452b371bf9f104e21ec536d37a650eb10f7ee379fff67d2e08d537f1f"
+$expectedPackageManifestBlobSha1 = "b00cdfe2806d5ff8c2e4975544ee7da37747c869"
 $expectedWorkspaceManifestBlobSha1 = "2ebd2c878fc38565ec58ee7593352319344d3c37"
 $expectedLicenseBlobSha1 = "540ae4c81adb5f64a9f61e222b688880da24300e"
 $expectedCommit = "7b1abfd750a2cacaea71d6a56ecfb83cb7de560b"
-$expectedPath = "framework-crates/objc2-core-location"
+$expectedPath = "framework-crates/objc2-quartz-core"
 $expectedLicenseFileDefault = "LICENSE.md"
 
 function Get-Sha256 {
@@ -79,23 +79,23 @@ function Get-SourceFile {
     if ([string]::IsNullOrWhiteSpace($Path)) { throw "Cannot fetch an empty upstream source path." }
     return Get-PinnedGitSourceFile -Repository $Repository -Commit $Commit -Path $Path -Destination $Destination
 }
-$archiveCsv = Join-Path $ArchiveEvidenceDirectory "objc2-core-location-0.3.2-crate-archives.csv"
+$archiveCsv = Join-Path $ArchiveEvidenceDirectory "objc2-quartz-core-0.3.2-crate-archives.csv"
 if (-not (Test-Path -LiteralPath $archiveCsv -PathType Leaf)) {
-    throw "objc2-core-location 0.3.2 archive evidence CSV not found: $archiveCsv"
+    throw "objc2-quartz-core 0.3.2 archive evidence CSV not found: $archiveCsv"
 }
 $archives = @(Import-Csv -LiteralPath $archiveCsv)
-if ($archives.Count -ne 1) { throw "Expected exactly one unique objc2-core-location 0.3.2 archive row; found $($archives.Count)." }
+if ($archives.Count -ne 1) { throw "Expected exactly one unique objc2-quartz-core 0.3.2 archive row; found $($archives.Count)." }
 $archive = $archives[0]
-if ($archive.Package -cne "objc2-core-location" -or $archive.Version -cne $expectedVersion -or
-    $archive.Projects -cne "livekit-windows" -or $archive.ProjectLockfileCount -ne "1" -or
+if ($archive.Package -cne "objc2-quartz-core" -or $archive.Version -cne $expectedVersion -or
+    $archive.Projects -cne "livekit-windows;slint-tokio" -or $archive.ProjectLockfileCount -ne "2" -or
     $archive.CargoLockChecksumSha256 -cne $expectedChecksum -or $archive.ArchiveSha256 -cne $expectedChecksum -or
     $archive.ArchiveChecksumMatchesCargoLock -cne "True" -or
     $archive.ExpectedLicenseExpression -cne $expectedLicense -or $archive.NormalizedManifestLicense -cne $expectedLicense -or
     $archive.SourceRepository -cne $expectedRepository -or $archive.VcsCommit -cne $expectedCommit -or
     $archive.VcsPathInRepository -cne $expectedPath -or $archive.NativeBuildSignal -cne "NO_P0_17_SIGNAL_RECORDED") {
-    throw "objc2-core-location 0.3.2 archive row does not match the single-project P0.17 scope."
+    throw "objc2-quartz-core 0.3.2 archive row does not match the two-project P0.17 scope."
 }
-$packageKey = "objc2-core-location-$expectedVersion"
+$packageKey = "objc2-quartz-core-$expectedVersion"
 $vcsFile = Join-Path $ArchiveEvidenceDirectory ("package-evidence/" + $packageKey + "/vcs-provenance/cargo-vcs-info.json")
 if (-not (Test-Path -LiteralPath $vcsFile -PathType Leaf)) { throw "Captured Cargo VCS provenance is missing for $packageKey." }
 $vcs = Get-Content -LiteralPath $vcsFile -Raw | ConvertFrom-Json
@@ -103,16 +103,16 @@ $vcsCommit = ([string]$vcs.git.sha1).ToLowerInvariant()
 $vcsPath = Assert-SafeSourcePath -Path ([string]$vcs.path_in_vcs)
 if ($vcsCommit -cne $expectedCommit -or $vcsPath -cne $expectedPath -or
     $vcsCommit -cne [string]$archive.VcsCommit.ToLowerInvariant() -or $vcsPath -cne $archive.VcsPathInRepository) {
-    throw "objc2-core-location 0.3.2 archive VCS provenance does not match the pinned release commit/path."
+    throw "objc2-quartz-core 0.3.2 archive VCS provenance does not match the pinned release commit/path."
 }
 
-$sourceRoot = Join-Path $OutputDirectory "objc2-core-location-0.3.2-source-evidence"
-$safeGroup = "objc2-core-location-madsmtm-objc2-$vcsCommit"
+$sourceRoot = Join-Path $OutputDirectory "objc2-quartz-core-0.3.2-source-evidence"
+$safeGroup = "objc2-quartz-core-madsmtm-objc2-$vcsCommit"
 $records = New-Object System.Collections.Generic.List[object]
 
-$packageManifestPath = Join-Path (Join-Path $sourceRoot $safeGroup) "package-source/objc2-core-location-0.3.2/Cargo.toml"
-$packageResult = Get-SourceFile -Repository $expectedRepository -Commit $vcsCommit -Path "framework-crates/objc2-core-location/Cargo.toml" -Destination $packageManifestPath
-if ($packageResult.ExpectedGitBlobSha1 -cne $expectedPackageManifestBlobSha1) { throw "Pinned objc2-core-location package manifest Git blob changed." }
+$packageManifestPath = Join-Path (Join-Path $sourceRoot $safeGroup) "package-source/objc2-quartz-core-0.3.2/Cargo.toml"
+$packageResult = Get-SourceFile -Repository $expectedRepository -Commit $vcsCommit -Path "framework-crates/objc2-quartz-core/Cargo.toml" -Destination $packageManifestPath
+if ($packageResult.ExpectedGitBlobSha1 -cne $expectedPackageManifestBlobSha1) { throw "Pinned objc2-quartz-core package manifest Git blob changed." }
 $packageText = Get-Content -LiteralPath $packageManifestPath -Raw
 $packageName = Get-TomlString -Text $packageText -Section "package" -Key "name"
 $packageVersion = Get-TomlString -Text $packageText -Section "package" -Key "version"
@@ -123,19 +123,19 @@ $versionInherited = [regex]::IsMatch($packageText, '(?m)^\s*version\.workspace\s
 $repositoryInherited = [regex]::IsMatch($packageText, '(?m)^\s*repository\.workspace\s*=\s*true\s*(?:#.*)?$')
 $licenseInherited = [regex]::IsMatch($packageText, '(?m)^\s*license\.workspace\s*=\s*true\s*(?:#.*)?$')
 $licenseFileInherited = [regex]::IsMatch($packageText, '(?m)^\s*license-file\.workspace\s*=\s*true\s*(?:#.*)?$')
-if ($packageName -cne "objc2-core-location" -or -not $versionInherited -or -not $repositoryInherited -or
+if ($packageName -cne "objc2-quartz-core" -or -not $versionInherited -or -not $repositoryInherited -or
     -not $licenseInherited -or -not [string]::IsNullOrWhiteSpace($packageVersion) -or
     -not [string]::IsNullOrWhiteSpace($packageRepository) -or -not [string]::IsNullOrWhiteSpace($packageLicense) -or
     $licenseFileInherited -or -not [string]::IsNullOrWhiteSpace($packageLicenseFile)) {
-    throw "Pinned objc2-core-location 0.3.2 manifest must inherit version, repository and workspace SPDX license, without inheriting license-file."
+    throw "Pinned objc2-quartz-core 0.3.2 manifest must inherit version, repository and workspace SPDX license, without inheriting license-file."
 }
 $records.Add([pscustomobject]@{
     Projects = [string]$archive.Projects
-    Package = "objc2-core-location"
+    Package = "objc2-quartz-core"
     Version = $expectedVersion
     SourceRepository = $expectedRepository
     SourceCommit = $vcsCommit
-    SourcePath = "framework-crates/objc2-core-location/Cargo.toml"
+    SourcePath = "framework-crates/objc2-quartz-core/Cargo.toml"
     SourceUrl = $packageResult.RawUrl
     EvidenceType = "PACKAGE_MANIFEST"
     ExpectedLicenseExpression = $expectedLicense
@@ -151,7 +151,7 @@ $records.Add([pscustomobject]@{
     ActualGitBlobSha1 = $packageResult.ActualGitBlobSha1
     SizeBytes = $packageResult.SizeBytes
     Sha256 = $packageResult.Sha256
-    RelativePath = "objc2-core-location-0.3.2-source-evidence/$safeGroup/package-source/objc2-core-location-0.3.2/Cargo.toml"
+    RelativePath = "objc2-quartz-core-0.3.2-source-evidence/$safeGroup/package-source/objc2-quartz-core-0.3.2/Cargo.toml"
 })
 
 $workspaceManifestPath = Join-Path (Join-Path $sourceRoot $safeGroup) "workspace-source/Cargo.toml"
@@ -167,11 +167,11 @@ $workspaceLicenseFile = Get-TomlString -Text $workspaceText -Section "workspace.
 if (-not $workspaceMembers -or [string]::IsNullOrWhiteSpace($workspacePackageSection) -or
     $workspaceVersion -cne $expectedVersion -or $workspaceRepository -cne "https://github.com/madsmtm/objc2" -or
     $workspaceLicense -cne $expectedWorkspaceLicense -or $workspaceLicenseFile -cne $expectedLicenseFileDefault) {
-    throw "Pinned objc2-core-location 0.3.2 workspace membership or package defaults mismatch."
+    throw "Pinned objc2-quartz-core 0.3.2 workspace membership or package defaults mismatch."
 }
 $records.Add([pscustomobject]@{
     Projects = [string]$archive.Projects
-    Package = "objc2-core-location"
+    Package = "objc2-quartz-core"
     Version = $expectedVersion
     SourceRepository = $expectedRepository
     SourceCommit = $vcsCommit
@@ -189,7 +189,7 @@ $records.Add([pscustomobject]@{
     ActualGitBlobSha1 = $workspaceResult.ActualGitBlobSha1
     SizeBytes = $workspaceResult.SizeBytes
     Sha256 = $workspaceResult.Sha256
-    RelativePath = "objc2-core-location-0.3.2-source-evidence/$safeGroup/workspace-source/Cargo.toml"
+    RelativePath = "objc2-quartz-core-0.3.2-source-evidence/$safeGroup/workspace-source/Cargo.toml"
 })
 
 $licenseDestination = Join-Path (Join-Path $sourceRoot $safeGroup) "license-scope/LICENSE.md"
@@ -198,11 +198,11 @@ if ($licenseResult.ExpectedGitBlobSha1 -cne $expectedLicenseBlobSha1) { throw "P
 $licenseText = Get-Content -LiteralPath $licenseDestination -Raw
 if ($licenseText -notmatch '(?im)^- All other crates are trio-licensed under the \[Zlib\], \[Apache-2\.0\] or \[MIT\]' -or
     $licenseText -notmatch '(?is)unclear whether distributing derived works') {
-    throw "Pinned objc2-core-location 0.3.2 LICENSE.md must preserve the all-other-crates trio license and Apple SDK/Xcode caveat."
+    throw "Pinned objc2-quartz-core 0.3.2 LICENSE.md must preserve the all-other-crates trio license and Apple SDK/Xcode caveat."
 }
 $records.Add([pscustomobject]@{
     Projects = [string]$archive.Projects
-    Package = "objc2-core-location"
+    Package = "objc2-quartz-core"
     Version = $expectedVersion
     SourceRepository = $expectedRepository
     SourceCommit = $vcsCommit
@@ -210,19 +210,19 @@ $records.Add([pscustomobject]@{
     SourceUrl = $licenseResult.RawUrl
     EvidenceType = "LICENSE_SCOPE_SOURCE"
     ExpectedLicenseExpression = $expectedLicense
-    DeclaredLicenseExpression = "Root LICENSE.md places objc2-core-location in the all-other-crates Zlib OR Apache-2.0 OR MIT group"
+    DeclaredLicenseExpression = "Root LICENSE.md places objc2-quartz-core in the all-other-crates Zlib OR Apache-2.0 OR MIT group"
     RepositoryDeclaration = ""
     WorkspaceVersion = ""
     LicenseFileInheritedByPackage = "False"
     WorkspaceLicenseFileDefault = ""
     WorkspaceLicenseFileInheritedByPackage = "False"
-    LicenseEvidenceKind = "VERSIONED_CORE_LOCATION_TRIO_SCOPE_AND_XCODE_CAVEAT"
+    LicenseEvidenceKind = "VERSIONED_QUARTZ_CORE_TRIO_SCOPE_AND_XCODE_CAVEAT"
     FutureContributionsLicenseComment = "Zlib OR Apache-2.0 OR MIT"
     ExpectedGitBlobSha1 = $licenseResult.ExpectedGitBlobSha1
     ActualGitBlobSha1 = $licenseResult.ActualGitBlobSha1
     SizeBytes = $licenseResult.SizeBytes
     Sha256 = $licenseResult.Sha256
-    RelativePath = "objc2-core-location-0.3.2-source-evidence/$safeGroup/license-scope/LICENSE.md"
+    RelativePath = "objc2-quartz-core-0.3.2-source-evidence/$safeGroup/license-scope/LICENSE.md"
 })
 
 if ($records.Count -ne 3 -or
@@ -232,9 +232,9 @@ if ($records.Count -ne 3 -or
     throw "Expected one package manifest, one workspace license-scope manifest and one license scope source."
 }
 New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
-$recordsPath = Join-Path $OutputDirectory "objc2-core-location-0.3.2-upstream-source-evidence.csv"
-$manifestPath = Join-Path $OutputDirectory "objc2-core-location-0.3.2-upstream-source-sha256.csv"
-$summaryPath = Join-Path $OutputDirectory "objc2-core-location-0.3.2-upstream-source-summary.md"
+$recordsPath = Join-Path $OutputDirectory "objc2-quartz-core-0.3.2-upstream-source-evidence.csv"
+$manifestPath = Join-Path $OutputDirectory "objc2-quartz-core-0.3.2-upstream-source-sha256.csv"
+$summaryPath = Join-Path $OutputDirectory "objc2-quartz-core-0.3.2-upstream-source-summary.md"
 $records | Export-Csv -LiteralPath $recordsPath -NoTypeInformation -Encoding UTF8
 $manifestRows = New-Object System.Collections.Generic.List[object]
 foreach ($file in @(Get-ChildItem -LiteralPath $OutputDirectory -File -Recurse | Where-Object { $_.FullName -ne $manifestPath } | Sort-Object FullName)) {
@@ -247,9 +247,9 @@ foreach ($file in @(Get-ChildItem -LiteralPath $OutputDirectory -File -Recurse |
 }
 $manifestRows | Export-Csv -LiteralPath $manifestPath -NoTypeInformation -Encoding UTF8
 $verifiedBlobCount = @($records | Where-Object { $_.ExpectedGitBlobSha1 -eq $_.ActualGitBlobSha1 }).Count
-if ($verifiedBlobCount -ne 3) { throw "One or more objc2-core-location 0.3.2 source files failed Git blob identity verification." }
+if ($verifiedBlobCount -ne 3) { throw "One or more objc2-quartz-core 0.3.2 source files failed Git blob identity verification." }
 $summary = @(
-    "# P0.65 objc2-core-location 0.3.2 Pinned Source Evidence",
+    "# P0.66 objc2-quartz-core 0.3.2 Pinned Source Evidence",
     "",
     "- Package manifests: 1",
     "- Workspace license-scope manifests: 1",
@@ -262,14 +262,14 @@ $summary = @(
     "- Verified Git blob SHA-1 identities: $verifiedBlobCount",
     "- SHA-256/size manifest entries: $($manifestRows.Count)",
     "",
-    "The version-pinned LICENSE.md places objc2-core-location in the all-other-crates Zlib OR Apache-2.0 OR MIT group and preserves the Apple SDK/Xcode caveat. This source capture does not establish the full scope of generated/native materials or approve redistribution. The livekit-windows P0.17 objc2-core-location 0.3.2 record remains OPEN."
+    "The version-pinned LICENSE.md places objc2-quartz-core in the all-other-crates Zlib OR Apache-2.0 OR MIT group and preserves the Apple SDK/Xcode caveat. This source capture does not establish the full scope of generated/native materials or approve redistribution. Both P0.17 objc2-quartz-core 0.3.2 records remain OPEN."
 )
 Set-Content -LiteralPath $summaryPath -Value $summary -Encoding UTF8
-Write-Host "[PASS] Captured objc2-core-location 0.3.2 package manifest at the archive-derived immutable commit."
+Write-Host "[PASS] Captured objc2-quartz-core 0.3.2 package manifest at the archive-derived immutable commit."
 Write-Host "[PASS] Verified inherited package version, repository and workspace trio SPDX license."
 Write-Host "[PASS] Verified the root workspace trio-license default and separate, non-inherited license-file default."
 Write-Host "[PASS] Captured LICENSE.md's all-other-crates trio classification and Apple SDK/Xcode caveat."
 Write-Host "[PASS] Verified all three source files against Git blob SHA-1, byte size and SHA-256."
-Write-Host "[PASS] The livekit-windows P0.17 objc2-core-location 0.3.2 record remains OPEN."
+Write-Host "[PASS] Both P0.17 objc2-quartz-core 0.3.2 records remain OPEN."
 
 Clear-PinnedGitSourceStores
