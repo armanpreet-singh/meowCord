@@ -5807,7 +5807,7 @@ jobs:
             }
           }
           Write-Host "[PASS] One exact clipboard-win 5.5.0 archive reconciles the slint-tokio lockfile."
-          Write-Host "[PASS] The Metal Slint package row matches the exact archive checksum and workspace-inherited trio SPDX declaration."
+          Write-Host "[PASS] The clipboard-win Slint package row matches the exact archive checksum and direct BSL-1.0 declaration."
 
       - name: Capture clipboard-win 5.5.0 pinned package manifest, repository license and README evidence
         shell: pwsh
