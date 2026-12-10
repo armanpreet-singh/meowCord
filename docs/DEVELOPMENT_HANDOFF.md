@@ -2,15 +2,15 @@
 
 **Last reviewed:** 2026-12-11
 **Current phase:** Phase 0, Windows technical validation
-**Current task:** P0.66 `objc2-quartz-core 0.3.2` archive/source evidence is complete and independently audited. P0.65 merged through PR #78. P0.66 PR preparation is next; P0.67 is the next selected package.
+**Current task:** P0.67 `objc2-ui-kit 0.3.2` archive/source evidence is implemented on `audit/p0-67-objc2-ui-kit-0-3-2-evidence`; exact-head dependency inventory [48640521434](https://github.com/armanpreet-singh/meowCord/actions/runs/48640521434) is in progress.
 **Last completed merged task:** P0.65 `livekit-windows / objc2-core-location 0.3.2`, merged through PR #78 as `647605f89937c776058518b0b1731583bce2bd0b`.
-**Active PR:** P0.66 is not opened yet. Do not merge without the required repository-owner authorization.
-**Active branch:** `audit/p0-66-objc2-quartz-core-0-3-2-evidence-mainline`. P0.66 tested implementation head: `488edd8322db170f7d5f96bd65ba92fdbb2e9357`; branch has been recreated on latest main after P0.65 merged.
-**Exact-head CI:** Dependency License Inventory [48584413910](https://github.com/armanpreet-singh/meowCord/actions/runs/48584413910) completed successfully with all 231 inventory steps passing, including all six P0.66 gates and inherited P0.65 gates.
-**Artifact:** [16422713636](https://github.com/armanpreet-singh/meowCord/actions/runs/48584413910/artifacts/16422713636), 10,273,458 bytes, SHA-256 `df64d5e407f5349f68ea494bbe13e7e4d6f3fed0fe3d77127e43655a8723b9e2`; independent ZIP integrity and all 554/554 file entries passed across 72 manifests.
+**Active PR:** P0.66 PR [#79](https://github.com/armanpreet-singh/meowCord/pull/79) is open against `main`; dependency inventory and LiveKit Windows checks are running.
+**Active branch:** `audit/p0-67-objc2-ui-kit-0-3-2-evidence`. Tested implementation head: `b367ccf4603736c05ad286ab6f85c54f2015265c`, based on P0.66 PR branch `audit/p0-66-objc2-quartz-core-0-3-2-evidence-mainline`.
+**P0.66 exact-head inventory:** [48584413910](https://github.com/armanpreet-singh/meowCord/actions/runs/48584413910) passed 231/231; artifact [16422713636](https://github.com/armanpreet-singh/meowCord/actions/runs/48584413910/artifacts/16422713636), 10,273,458 bytes, SHA-256 `df64d5e407f5349f68ea494bbe13e7e4d6f3fed0fe3d77127e43655a8723b9e2`, passed ZIP integrity and 554/554 file checks across 72 manifests.
+**P0.67 exact-head inventory:** [48640521434](https://github.com/armanpreet-singh/meowCord/actions/runs/48640521434) is running; do not record a pass until the run completes.
 **Latest verified main head:** `9bc0bea4488310741894569918680052640bdc61`; post-merge P0.65 dependency inventory [48585374442](https://github.com/armanpreet-singh/meowCord/actions/runs/48585374442) passed.
 **Known issues / gates:** Both selected P0.17 rows and all 839 package-review rows remain OPEN. Apple SDK/Xcode-derived-work licensing and Slint distribution licensing remain unresolved. Physical Windows GUI, microphone/speaker, two-client voice and performance acceptance remain outstanding.
-**Exact next action:** open P0.66 PR against `main`, validate exact PR-head inventory and LiveKit Windows checks, then start P0.67 `objc2-ui-kit 0.3.2` from the validated P0.66 branch.
+**Exact next action:** finish P0.67 inventory and artifact verification, open its PR targeting the P0.66 branch, and validate exact PR-head checks. No merge requested.
 
 **P0.26 integration commit:** `b25d7e8c8855fa2849e62d4b73986fac98e9b57e`; PR #41 merged as `5b6db826d0edce82723e06613050d7b7869aafc7` by MergeGuard after exact-head CI succeeded.  
 **P0.26 exact-head CI:** Passed. Run [47775363601](https://github.com/armanpreet-singh/meowCord/actions/runs/47775363601) and post-merge main run [47778834412](https://github.com/armanpreet-singh/meowCord/actions/runs/47778834412) both passed all 29 steps. Artifact [16040432925](https://github.com/armanpreet-singh/meowCord/actions/runs/47775363601/artifacts/16040432925) has 93 textual include records across five pinned sources; all 38 manifest file sizes and SHA-256 hashes were independently verified.  
