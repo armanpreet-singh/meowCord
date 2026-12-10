@@ -1,6 +1,6 @@
 # P0.67 objc2-ui-kit 0.3.2 archive and workspace-license evidence
 
-**Status:** Implementation staged on `audit/p0-67-objc2-ui-kit-0-3-2-evidence`. The exact-head Windows Dependency License Inventory run is pending; no validation result or artifact audit is claimed yet.
+**Status:** Implementation and exact PR-head dependency inventory are complete on `audit/p0-67-objc2-ui-kit-0-3-2-evidence`. The inventory passed 239/239 and its artifact passed independent integrity verification. PR [#80](https://github.com/armanpreet-singh/meowCord/pull/80) is open stacked on PR #79. The LiveKit Windows MSVC check remains in progress at Release link.
 
 ## Selected dependency identity
 
@@ -38,6 +38,21 @@ Added six Windows Dependency License Inventory gates covering archive capture, a
 
 No Cargo manifest, Cargo.lock, runtime source, package version or dependency selection changed.
 
+## Verified CI and artifact audit
+
+Exact PR-head Dependency License Inventory [48641061729](https://github.com/armanpreet-singh/meowCord/actions/runs/48641061729) passed all 239 workflow steps. All six P0.67 archive/source gates passed, as did the inherited P0.65/P0.66 gates, SPDX validation, source-license integrity, native build-footprint validation and the 839-row review-queue tests.
+
+Artifact [16452883414](https://github.com/armanpreet-singh/meowCord/actions/runs/48641061729/artifacts/16452883414) is 10,862,879 bytes with SHA-256 `d2060b5d9668425bef3312d4304c88ecf7d47f80cdbd272e95fc1e67ed1eb91a`. Independent inspection confirmed:
+- Downloaded artifact digest matched GitHub.
+- ZIP integrity passed across 2,026 entries.
+- All 74 embedded manifests and all 566 file entries passed size and SHA-256 checks.
+- No missing, unsafe or mismatched manifest paths were found.
+- The published 551,453-byte crate archive matched both Cargo.lock checksums exactly and contained 459 regular files, zero non-regular entries, zero unsafe paths and zero license/notice candidates.
+- The exact two-project crosswalk contains one `livekit-windows` row and one `slint-tokio` row with the same package checksum.
+- All three pinned source Git blob IDs match the upstream identities.
+
+PR-head LiveKit Windows run [48641062160](https://github.com/armanpreet-singh/meowCord/actions/runs/48641062160) has passed format, check, test, environment smoke preflight and Clippy. Its Release link step remains in progress; the job has reported no failures. MergeGuard [48641061989](https://github.com/armanpreet-singh/meowCord/actions/runs/48641061989) completed successfully. PR #80 remains open and unmerged.
+
 ## Disposition
 
 - Both selected P0.17 target rows remain `P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN`.
@@ -47,4 +62,4 @@ No Cargo manifest, Cargo.lock, runtime source, package version or dependency sel
 
 ## Next action
 
-Run exact-head Windows validation, independently inspect the uploaded archive, then open a PR stacked on P0.66 PR #79. Do not merge without the required repository-owner authorization.
+Finish the PR-head LiveKit Windows release-link and WebRTC evidence stages. Keep PR #80 stacked on PR #79, and do not merge without the required repository-owner authorization.
