@@ -1,6 +1,6 @@
 # P0.68 objc2-user-notifications 0.3.2 archive and workspace-license evidence
 
-**Status:** Exact-head Windows Dependency License Inventory passed 245/245 on `audit/p0-68-objc2-user-notifications-0-3-2-evidence`. The uploaded artifact passed independent ZIP, manifest and crate verification. PR preparation is next; no merge is implied.
+**Status:** Merged through PR [#81](https://github.com/armanpreet-singh/meowCord/pull/81) as `eccf0bf7139df15b7ed89320d52628543a5d10c9`. Exact-head inventory, PR-head inventory, LiveKit Windows and post-merge main inventory all passed.
 
 ## Selected dependency identity
 
@@ -62,4 +62,15 @@ Independent inspection confirmed:
 
 ## Next action
 
-Open PR #81 against the P0.67 branch, validate its exact PR-head checks, and keep the PRs stacked in order. Do not merge without the required repository-owner authorization.
+P0.69 `objc2-metal 0.3.2` is the next selected package on the new mainline branch.
+
+
+## PR and post-merge validation
+
+P0.68 PR [#81](https://github.com/armanpreet-singh/meowCord/pull/81) merged to `main` as `eccf0bf7139df15b7ed89320d52628543a5d10c9`.
+
+- PR-head Dependency License Inventory [48645053141](https://github.com/armanpreet-singh/meowCord/actions/runs/48645053141) passed 245/245.
+- PR-head LiveKit Windows [48645053221](https://github.com/armanpreet-singh/meowCord/actions/runs/48645053221) passed 31/31.
+- MergeGuard [48645053061](https://github.com/armanpreet-singh/meowCord/actions/runs/48645053061) succeeded.
+- Post-merge main Dependency License Inventory [48647464241](https://github.com/armanpreet-singh/meowCord/actions/runs/48647464241) passed 245/245.
+
