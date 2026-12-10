@@ -552,30 +552,12 @@ The selected P0.17 record remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. All 
 
 ## P0.65 objc2-core-location 0.3.2 archive and workspace-license evidence
 
-# P0.65 objc2-core-location 0.3.2 archive and workspace-license evidence
+Exact-head Dependency License Inventory [48580234341](https://github.com/armanpreet-singh/meowCord/actions/runs/48580234341) completed successfully with 225/225 inventory steps passing, including all six P0.65-specific gates, PowerShell syntax, SPDX, source-license, native-footprint and package-review queue checks.
 
-**Status:** Implementation is in progress on `audit/p0-65-objc2-core-location-0-3-2-evidence`. Windows CI and archive-derived evidence verification have not yet run.
+Artifact [16422233110](https://github.com/armanpreet-singh/meowCord/actions/runs/48580234341/artifacts/16422233110) is 10,224,275 bytes, SHA-256 `4a1b4ec8656f3d3610148f94579c838db71b2b8868baa54a0b4c99bd54e2db1b`. The downloaded ZIP digest matched GitHub and ZIP integrity passed. All 70 manifests / 542 file entries passed independent file-size and SHA-256 checks.
 
-## Selected dependency identity
+The 17,032-byte `objc2-core-location 0.3.2` archive matched the sole `livekit-windows` Cargo.lock checksum `ca347214e24bc973fc025fd0d36ebb179ff30536ed1f80252706db19ee452009`. It contained 37 regular members, zero non-regular members, zero unsafe paths and zero license/notice candidates. Its VCS commit/path matched the pinned upstream. The crosswalk contains exactly one LiveKit row with SPDX `Zlib OR Apache-2.0 OR MIT`.
 
-P0.65 selects the single `livekit-windows` P0.17 standard-SPDX row for `objc2-core-location 0.3.2`. The distinct `slint-tokio / objc2-core-location 0.2.2` identity was previously captured by P0.48 and is deliberately excluded.
+Three pinned source records were captured from `madsmtm/objc2` commit `7b1abfd750a2cacaea71d6a56ecfb83cb7de560b`: package manifest, root workspace manifest and root `LICENSE.md`. Their expected/actual Git blob IDs all matched (`62ab78962816aeeeee8d8729846516c3330858f7`, `2ebd2c878fc38565ec58ee7593352319344d3c37`, `540ae4c81adb5f64a9f61e222b688880da24300e`). The package inherits the workspace version, repository and trio SPDX license but not the workspace `license-file` default. The Apple SDK/Xcode-derived-works caveat remains unresolved.
 
-| Project | Lockfile | Version | Cargo.lock SHA-256 |
-|---|---|---:|---|
-| `livekit-windows` | `poc/livekit-windows/Cargo.lock` | 0.3.2 | `ca347214e24bc973fc025fd0d36ebb179ff30536ed1f80252706db19ee452009` |
-
-The selected row declares `Zlib OR Apache-2.0 OR MIT` through upstream workspace inheritance. P0.17 records no native-build signal for this row. The separate Slint 0.2.2 row is not a second 0.3.2 lockfile record.
-
-## Pinned upstream and license scope
-
-- Upstream repository: `madsmtm/objc2`.
-- Immutable upstream commit: `7b1abfd750a2cacaea71d6a56ecfb83cb7de560b` (the `frameworks-0.3.2` release source).
-- Package path: `framework-crates/objc2-core-location`.
-- Package manifest Git blob: `62ab78962816aeeeee8d8729846516c3330858f7`.
-- Root workspace manifest Git blob: `2ebd2c878fc38565ec58ee7593352319344d3c37`.
-- Root `LICENSE.md` Git blob: `540ae4c81adb5f64a9f61e222b688880da24300e`.
-- The package manifest declares `version.workspace = true`, `repository.workspace = true`, and `license.workspace = true`.
-- The root workspace defaults are version `0.3.2`, repository `https://github.com/madsmtm/objc2`, and SPDX `Zlib OR Apache-2.0 OR MIT`.
-- The root workspace also sets `license-file = "LICENSE.md"`, but the package does not inherit `license-file`.
-- Root `LICENSE.md` places this framework crate in the all-other-crates trio-license group and preserves the Apple SDK/Xcode-derived-works caveat.
-
+The selected P0.17 row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. All 839 package-review rows remain OPEN. No license clearance or redistribution approval is implied. No Cargo manifest, Cargo.lock or runtime source changed.

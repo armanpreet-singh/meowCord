@@ -2,15 +2,15 @@
 
 **Last reviewed:** 2026-12-10
 **Current phase:** Phase 0, Windows technical validation
-**Current task:** P0.65 `livekit-windows / objc2-core-location 0.3.2` archive/source evidence on `audit/p0-65-objc2-core-location-0-3-2-evidence`. Implementation and six workflow gates are committed; exact-head Windows validation is pending.
-**Last completed task:** P0.64 `livekit-windows / objc2-core-image 0.3.2`, merged through PR #77 as `be8ec03eecf55f3bf25cd2ace4ec929f6727c3d4`. Exact PR-head Dependency Inventory [48555927055](https://github.com/armanpreet-singh/meowCord/actions/runs/48555927055) passed 221/221; artifact [16409314477](https://github.com/armanpreet-singh/meowCord/actions/runs/48555927055/artifacts/16409314477) passed independent ZIP integrity and 530/530 manifest entries.
-**Active PR:** None. P0.65 has not yet been opened as a PR; no PR is to be merged without explicit authorization.
-**Active branch:** `audit/p0-65-objc2-core-location-0-3-2-evidence`, based on main `be8ec03eecf55f3bf25cd2ace4ec929f6727c3d4`.
-**Latest relevant implementation commit:** `b92d97584a1642957de93f9d123ddee0283f9d8e` added the P0.65 Dependency License Inventory workflow gates; four package-specific scripts precede it on the same branch.
+**Current task:** P0.65 `livekit-windows / objc2-core-location 0.3.2` evidence is complete on `audit/p0-65-objc2-core-location-0-3-2-evidence`. Exact-head CI and independent artifact audit passed; next action is opening a PR against `main`.
+**Last completed merged task:** P0.64 `livekit-windows / objc2-core-image 0.3.2`, merged through PR #77 as `be8ec03eecf55f3bf25cd2ace4ec929f6727c3d4`.
+**Active PR:** None yet. P0.65 is ready for PR creation; do not merge without explicit owner authorization.
+**Active branch:** `audit/p0-65-objc2-core-location-0-3-2-evidence`. Tested implementation head: `9be0def6fc4086d7c1598862cb08541289039804`. Documentation status update follows that tested head.
+**Exact-head CI:** Dependency License Inventory [48580234341](https://github.com/armanpreet-singh/meowCord/actions/runs/48580234341) completed successfully with all 225 steps passing, including all six P0.65 gates.
+**Artifact:** [16422233110](https://github.com/armanpreet-singh/meowCord/actions/runs/48580234341/artifacts/16422233110), 10,224,275 bytes, SHA-256 `4a1b4ec8656f3d3610148f94579c838db71b2b8868baa54a0b4c99bd54e2db1b`; independent ZIP integrity and 542/542 manifest file hashes passed across 70 manifests.
 **Latest verified main head:** `be8ec03eecf55f3bf25cd2ace4ec929f6727c3d4` (P0.64 PR #77 merged).
-**Testing status:** P0.65 Windows syntax, positive/negative fixtures, archive capture, source provenance and artifact checks are pending the branch workflow run.
-**Known issues / gates:** P0.17 and all 839 package-review rows remain OPEN; Apple SDK/Xcode-derived-work licensing remains unresolved; evidence capture is not redistribution approval. Physical GUI, microphone/speaker, two-client voice and performance acceptance remain outstanding.
-**Exact next action:** run the P0.65 Dependency License Inventory workflow on the active branch, fix failures, verify the uploaded artifact, and update this handoff with exact results before opening a PR.
+**Known issues / gates:** P0.17 and all 839 package-review rows remain OPEN; Apple SDK/Xcode-derived-work licensing and Slint distribution licensing remain unresolved. Physical Windows GUI, microphone/speaker, two-client voice and performance acceptance remain outstanding.
+**Exact next action:** create the P0.65 pull request, validate the exact PR head and wait for owner authorization before any merge.
 
 **P0.26 integration commit:** `b25d7e8c8855fa2849e62d4b73986fac98e9b57e`; PR #41 merged as `5b6db826d0edce82723e06613050d7b7869aafc7` by MergeGuard after exact-head CI succeeded.  
 **P0.26 exact-head CI:** Passed. Run [47775363601](https://github.com/armanpreet-singh/meowCord/actions/runs/47775363601) and post-merge main run [47778834412](https://github.com/armanpreet-singh/meowCord/actions/runs/47778834412) both passed all 29 steps. Artifact [16040432925](https://github.com/armanpreet-singh/meowCord/actions/runs/47775363601/artifacts/16040432925) has 93 textual include records across five pinned sources; all 38 manifest file sizes and SHA-256 hashes were independently verified.  
@@ -1039,16 +1039,19 @@ Proceed to P0.55 `slint-tokio / objc2-user-notifications 0.2.2`. Its lockfile SH
 - **Next:** P0.65 `livekit-windows / objc2-core-location 0.3.2`; Slint 0.2.2 was separately captured by P0.48.
 
 
-## 47. 2026-12-10 P0.65 objc2-core-location 0.3.2 implementation checkpoint
+## 47. 2026-12-10 P0.65 objc2-core-location 0.3.2 evidence completion checkpoint
 
-- **Task:** capture the exact `livekit-windows / objc2-core-location 0.3.2` P0.17 standard-SPDX row. The Slint 0.2.2 identity was separately handled by P0.48 and is excluded.
-- **Branch / base:** `audit/p0-65-objc2-core-location-0-3-2-evidence`, based on main `be8ec03eecf55f3bf25cd2ace4ec929f6727c3d4`.
-- **Cargo.lock identity:** `poc/livekit-windows/Cargo.lock`, checksum `ca347214e24bc973fc025fd0d36ebb179ff30536ed1f80252706db19ee452009`; no matching 0.3.2 record exists in the Slint lockfile.
+- **Task:** exact archive and pinned upstream source/license evidence for the single `livekit-windows / objc2-core-location 0.3.2` P0.17 row. The separate Slint 0.2.2 identity was already captured by P0.48 and excluded.
+- **Branch:** `audit/p0-65-objc2-core-location-0-3-2-evidence`; tested implementation head `9be0def6fc4086d7c1598862cb08541289039804`, based on main `be8ec03eecf55f3bf25cd2ace4ec929f6727c3d4`.
+- **Cargo.lock:** `poc/livekit-windows/Cargo.lock`, SHA-256 `ca347214e24bc973fc025fd0d36ebb179ff30536ed1f80252706db19ee452009`; no matching 0.3.2 row exists in the Slint lockfile.
 - **Upstream source:** `madsmtm/objc2` commit `7b1abfd750a2cacaea71d6a56ecfb83cb7de560b`, package path `framework-crates/objc2-core-location`.
-- **Pinned source Git blobs:** package `62ab78962816aeeeee8d8729846516c3330858f7`; workspace `2ebd2c878fc38565ec58ee7593352319344d3c37`; LICENSE.md `540ae4c81adb5f64a9f61e222b688880da24300e`.
-- **Implementation files:** four new Core Location PowerShell archive/source exporters and positive/negative fixtures. The Dependency License Inventory workflow now includes branch/path filters, script syntax parsing and six P0.65 capture/test/verification stages.
-- **Changed files:** `scripts/windows/Export-Objc2CoreLocation032CrateArchiveEvidence.ps1`; `scripts/windows/Test-Objc2CoreLocation032CrateArchiveEvidence.ps1`; `scripts/windows/Export-Objc2CoreLocation032WorkspaceSourceEvidence.ps1`; `scripts/windows/Test-Objc2CoreLocation032WorkspaceSourceEvidence.ps1`; `.github/workflows/dependency-license-inventory.yml`; `docs/P0-65_OBJC2_CORE_LOCATION_0_3_2_LICENSE_EVIDENCE.md`; `ROADMAP.md`; `CHANGELOG.md`; `docs/DEPENDENCY_LICENSE_AUDIT.md`; this handoff.
-- **Validation:** exact-head Windows workflow, archive/source artifact capture and independent manifest audit are pending. No test result is claimed at this checkpoint.
-- **Performance:** no runtime performance measurements are applicable to this documentation/evidence-capture task.
-- **Queue:** target remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN; all 839 generated package-review rows remain OPEN. No license clearance or redistribution approval is implied.
-- **Next action:** inspect the exact-head Windows Dependency License Inventory run; fix any failed syntax, fixture, archive or source-provenance stage; independently audit the uploaded artifact; then prepare a PR. Do not merge without owner authorization.
+- **Pinned Git blobs:** package `62ab78962816aeeeee8d8729846516c3330858f7`; workspace `2ebd2c878fc38565ec58ee7593352319344d3c37`; root LICENSE `540ae4c81adb5f64a9f61e222b688880da24300e`; all expected and actual blob IDs matched.
+- **Implementation files:** four package-specific PowerShell archive/source exporters and fixture scripts; six Windows workflow gates; syntax parsing for all four files. No Cargo manifest/lockfile or runtime source changed.
+- **Other changed files:** `.github/workflows/dependency-license-inventory.yml`; `docs/P0-65_OBJC2_CORE_LOCATION_0_3_2_LICENSE_EVIDENCE.md`; `ROADMAP.md`; `CHANGELOG.md`; `docs/DEPENDENCY_LICENSE_AUDIT.md`; this handoff.
+- **Validation:** Dependency License Inventory [48580234341](https://github.com/armanpreet-singh/meowCord/actions/runs/48580234341) completed `success`; all 225 inventory steps passed. All six P0.65 archive/source stages passed, followed by SPDX validation, source-license integrity, native-build-footprint validation and package-review queue tests.
+- **Artifact:** [16422233110](https://github.com/armanpreet-singh/meowCord/actions/runs/48580234341/artifacts/16422233110), 10,224,275 bytes, SHA-256 `4a1b4ec8656f3d3610148f94579c838db71b2b8868baa54a0b4c99bd54e2db1b`. Downloaded ZIP digest matched GitHub. ZIP integrity passed; 70 manifests / 542 file entries all passed independent size and SHA-256 checks.
+- **Archive:** 17,032 bytes, exact Cargo.lock checksum, 37 regular entries, zero non-regular entries, zero unsafe paths and zero license/notice candidates. The project crosswalk contains exactly one LiveKit row. VCS identity matched.
+- **Source:** three source records (package manifest, workspace license scope, root LICENSE); all three immutable Git blob IDs matched. Four pinned source manifest files passed size/SHA-256 validation.
+- **Performance:** no runtime performance measurements apply to this evidence/documentation task.
+- **Queue:** target remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. All 839 generated package-review rows remain OPEN. No legal clearance or redistribution approval is implied.
+- **Next action:** open a PR against `main`, validate exact PR-head checks, then wait for explicit owner authorization before merging.
