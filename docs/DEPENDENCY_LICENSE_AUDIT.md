@@ -576,3 +576,12 @@ Exact-head Dependency License Inventory [48584413910](https://github.com/armanpr
 Artifact [16422713636](https://github.com/armanpreet-singh/meowCord/actions/runs/48584413910/artifacts/16422713636) is 10,273,458 bytes with SHA-256 `df64d5e407f5349f68ea494bbe13e7e4d6f3fed0fe3d77127e43655a8723b9e2`. Independent ZIP integrity passed; all 72 manifests and 554 entries passed size and SHA-256 checks. The 30,036-byte crate archive matched both lockfiles exactly, contained 38 regular entries, zero non-regular entries, zero unsafe paths and zero license/notice candidates. Both project crosswalk rows share one package checksum.
 
 Both selected P0.17 rows remain P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. All 839 package-review rows remain OPEN. Evidence capture is not license clearance or redistribution approval.
+
+
+## P0.67 objc2-ui-kit 0.3.2 archive and workspace-license evidence (in progress)
+
+P0.67 is scoped to both P0.17 standard-SPDX rows for `objc2-ui-kit 0.3.2`, one in each Windows PoC Cargo.lock. Both rows share SHA-256 `d87d638e33c06f577498cbcc50491496a3ed4246998a7fbba7ccb98b1e7eab22`, SPDX `Zlib OR Apache-2.0 OR MIT`, and no recorded P0.17 native-build signal. The separate Slint `objc2-ui-kit 0.2.2` identity was captured in P0.53.
+
+The pinned upstream is `madsmtm/objc2`, immutable commit `7b1abfd750a2cacaea71d6a56ecfb83cb7de560b`, package path `framework-crates/objc2-ui-kit`. The package inherits version, repository and license through workspace metadata and does not inherit the workspace `license-file = "LICENSE.md"` default. The package manifest Git blob is `a6551788374a9e98cb23df1b9b9f7862d49ff4a3`; workspace manifest and root LICENSE Git blobs remain `2ebd2c878fc38565ec58ee7593352319344d3c37` and `540ae4c81adb5f64a9f61e222b688880da24300e`.
+
+Four package-specific PowerShell exporters/fixtures and six Windows inventory gates have been added. The exact-head inventory [48640521434](https://github.com/armanpreet-singh/meowCord/actions/runs/48640521434) is running. The selected P0.17 rows and all 839 package-review rows remain OPEN; no license clearance or redistribution approval is implied. No Cargo manifest, lockfile or runtime source changed.
