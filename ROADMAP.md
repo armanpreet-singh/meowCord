@@ -1,7 +1,7 @@
 # meowCord Roadmap
 
 **Last reviewed:** 2026-12-11  
-**Last completed merged task:** P0.65 `livekit-windows / objc2-core-location 0.3.2`, merged through PR [#78](https://github.com/armanpreet-singh/meowCord/pull/78) as `647605f89937c776058518b0b1731583bce2bd0b`. **Latest completed branch task:** P0.67 `objc2-ui-kit 0.3.2` in both Windows PoC lockfiles; exact PR-head inventory [48641061729](https://github.com/armanpreet-singh/meowCord/actions/runs/48641061729) passed 239/239 and artifact [16452883414](https://github.com/armanpreet-singh/meowCord/actions/runs/48641061729/artifacts/16452883414) passed independent integrity checks. **Current remaining validation:** P0.66 PR #79 and P0.67 PR #80 each have a LiveKit Windows release-link step in progress; their earlier stages have passed.
+**Last completed merged task:** P0.65 `livekit-windows / objc2-core-location 0.3.2`, merged through PR [#78](https://github.com/armanpreet-singh/meowCord/pull/78) as `647605f89937c776058518b0b1731583bce2bd0b`. **Latest completed branch task:** P0.67 `objc2-ui-kit 0.3.2` in both Windows PoC lockfiles; exact PR-head inventory [48641061729](https://github.com/armanpreet-singh/meowCord/actions/runs/48641061729) passed 239/239 and artifact [16452883414](https://github.com/armanpreet-singh/meowCord/actions/runs/48641061729/artifacts/16452883414) passed independent integrity checks. **Current task:** P0.68 `livekit-windows / objc2-user-notifications 0.3.2` on `audit/p0-68-objc2-user-notifications-0-3-2-evidence`; the six archive/source gates are staged, CI pending. **Remaining PR validation:** P0.66 #79 and P0.67 #80 LiveKit Windows release-link stages are still in progress.
 **Status:** Working roadmap. Items marked planned are targets, not claims of implementation.
 
 ## Product direction
@@ -369,4 +369,17 @@ Cross-platform support is a future target, not a current implementation claim.
 - **Implementation:** four package-specific PowerShell archive/source exporters and fixtures, six Windows workflow gates and syntax parsing for all four scripts. No Cargo manifest, lockfile or runtime source changed.
 - **Queue:** both selected rows remain P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN; all 839 package-review rows remain OPEN.
 - **Evidence:** `docs/P0-67_OBJC2_UI_KIT_0_3_2_LICENSE_EVIDENCE.md`.
-- **Next:** finish exact-head LiveKit Windows validation and WebRTC evidence stages; do not merge while PR #79 remains the base.
+- **Next:** complete the two existing LiveKit Windows PR validations while P0.68 archive/source CI runs; keep PRs stacked and unmerged.
+
+
+## P0.68: objc2-user-notifications 0.3.2 archive and source evidence
+
+- **Status:** Implementation staged on `audit/p0-68-objc2-user-notifications-0-3-2-evidence`, based on P0.67 branch head `ecdf13eee7e2124c299ce1ddc0a419ad67138d6b`; exact-head CI is pending.
+- **Selected row:** the single `livekit-windows` P0.17 record for `objc2-user-notifications 0.3.2`, Cargo.lock SHA-256 `9df9128cbbfef73cda168416ccf7f837b62737d748333bfe9ab71c245d76613e`. The distinct Slint `objc2-user-notifications 0.2.2` record was handled by P0.55 and is excluded.
+- **SPDX / native signal:** `Zlib OR Apache-2.0 OR MIT`, inherited through workspace metadata; no P0.17 native-build signal is recorded.
+- **Pinned upstream:** `madsmtm/objc2` commit `7b1abfd750a2cacaea71d6a56ecfb83cb7de560b`, package path `framework-crates/objc2-user-notifications`.
+- **Source Git blobs:** package `2b511a77a5a411ed2bb57ffbad60f27c893aad7f`; workspace `2ebd2c878fc38565ec58ee7593352319344d3c37`; root LICENSE `540ae4c81adb5f64a9f61e222b688880da24300e`.
+- **Implementation:** four package-specific PowerShell archive/source exporters and fixtures, six Windows workflow gates and syntax parsing for all four scripts. No Cargo manifest, lockfile or runtime source changed.
+- **Queue:** selected P0.17 row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN; all 839 package-review rows remain OPEN.
+- **Evidence:** `docs/P0-68_OBJC2_USER_NOTIFICATIONS_0_3_2_LICENSE_EVIDENCE.md`.
+- **Next:** run exact-head Windows inventory, inspect artifact and open a PR stacked on P0.67 PR #80.
