@@ -1,6 +1,6 @@
 # P0.63 objc2-core-data 0.3.2 archive and source evidence
 
-**Status:** Implementation in progress on branch `audit/p0-63-objc2-core-data-0-3-2-evidence`.
+**Status:** Implementation in progress on branch `audit/p0-63-objc2-core-data-0-3-2-evidence`. The initial 221/221 CI pass was followed by an independent artifact audit that caught a stale CloudKit-specific classification enum in the Core Data source record. The enum and workflow assertion have been corrected; the full Windows run is being repeated on the corrected head.
 
 ## Selected dependency identity
 
@@ -45,10 +45,10 @@ The archive exporter reads both committed lockfiles but selects only the exact 0
 
 ## Verification state
 
-- Exact-head Windows dependency inventory: pending.
-- PowerShell syntax and fixture validation: pending.
-- Exact archive checksum, embedded Cargo VCS metadata and archive entry-type inventory: pending Windows run.
-- Pinned upstream Git blob verification: pending Windows run.
+- Initial Windows dependency inventory [48546315535](https://github.com/armanpreet-singh/meowCord/actions/runs/48546315535) passed 221/221 on `1e6c3dbf0e88e7d56027ef8fadf658907f8bea4b`; independent artifact review found and isolated the stale `VERSIONED_CLOUD_KIT` evidence-kind label, now corrected in source exporter, fixture and workflow assertion. Corrected-head CI is pending.
+- Initial PowerShell syntax and fixture validation passed; the corrected source-enum assertion must pass on the rerun.
+- Initial artifact audit: ZIP SHA-256 matched GitHub (`0389a1b84d8ef1e99e85232c58e7d54fa883b49307745c34fe02ffd0ef9119b5`), ZIP integrity passed, and all 68 manifests / 530 file entries matched. The 39,186-byte crate matched the lockfile checksum; 65 regular members, zero non-regular members and zero license/notice candidates. Re-audit the corrected-run artifact after rerun.
+- Initial pinned source checks matched all three source Git blob IDs; verify them again against the corrected-run artifact.
 - The P0.17 `livekit-windows / objc2-core-data 0.3.2` row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN.
 - All 839 package-review rows remain OPEN.
 - No Cargo manifest or lockfile was changed.

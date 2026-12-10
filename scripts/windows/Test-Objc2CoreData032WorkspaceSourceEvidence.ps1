@@ -175,6 +175,11 @@ $rejected = $false
 try { Assert-LicenseScope -Text $badLicense } catch { $rejected = $true }
 if (-not $rejected) { throw "Negative fixture did not reject removal of the Apple SDK/Xcode caveat." }
 
+$sourceExporter = Get-Content -LiteralPath (Join-Path $PSScriptRoot "Export-Objc2CoreData032WorkspaceSourceEvidence.ps1") -Raw
+if ($sourceExporter -notmatch 'LicenseEvidenceKind\s*=\s*"VERSIONED_CORE_DATA_TRIO_SCOPE_AND_XCODE_CAVEAT"') {
+    throw "Core Data source exporter must use the package-specific Core Data license-scope evidence kind."
+}
+
 $validPath = Assert-SafeVcsPath -Path "framework-crates/objc2-core-data"
 if ($validPath -cne "framework-crates/objc2-core-data") { throw "Valid VCS source path fixture failed." }
 $rejected = $false
@@ -189,6 +194,6 @@ Write-Host "[PASS] Git blob SHA-1 is stable and detects source mutation."
 Write-Host "[PASS] objc2-core-data 0.3.2 inherits version, repository and trio SPDX license."
 Write-Host "[PASS] The package does not inherit the workspace license-file default."
 Write-Host "[PASS] Workspace defaults retain Zlib OR Apache-2.0 OR MIT and LICENSE.md."
-Write-Host "[PASS] Root LICENSE.md places CoreData in the all-other-crates trio group and preserves the Xcode caveat."
+Write-Host "[PASS] Root LICENSE.md places Core Data in the all-other-crates trio group and preserves the Xcode caveat."
 Write-Host "[PASS] Negative fixtures reject altered package metadata, workspace defaults and license scope."
 Write-Host "[PASS] Valid source path is accepted and VCS path traversal is rejected."

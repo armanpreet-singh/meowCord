@@ -306,6 +306,6 @@ Cross-platform support is a future target, not a current implementation claim.
 - **SPDX / native signal:** `Zlib OR Apache-2.0 OR MIT`; no P0.17 native-build signal is recorded.
 - **Pinned upstream:** `madsmtm/objc2` tag `frameworks-0.3.2` resolves to commit `7b1abfd750a2cacaea71d6a56ecfb83cb7de560b`, path `framework-crates/objc2-core-data`. The annotated tag is unsigned; the source capture pins the commit SHA without claiming signature validation.
 - **License scope:** package inherits the workspace trio SPDX license; workspace `license-file` is not inherited. Root `LICENSE.md` retains the trio-license group and Apple SDK/Xcode-derived-works caveat. This is source evidence, not redistribution approval.
-- **CI:** pending exact-head Windows run.
+- **CI:** initial run [48546315535](https://github.com/armanpreet-singh/meowCord/actions/runs/48546315535) passed 221/221, but independent artifact review caught a stale CloudKit-specific source classification enum. The source exporter, fixture assertion and workflow assertion are corrected; corrected-head CI and artifact audit are pending.
 - **Evidence:** `docs/P0-63_OBJC2_CORE_DATA_0_3_2_LICENSE_EVIDENCE.md`.
 - **Next:** pass syntax, archive/source fixtures, exact checksum/VCS/Git blob verification, SPDX, native-footprint and queue tests; independently audit the uploaded artifact before PR.
