@@ -5770,9 +5770,9 @@ jobs:
               $row.ExpectedLicenseExpression -ne "BSL-1.0" -or $row.NormalizedManifestLicenseFile -ne "" -or $row.SourceRepository -ne "DoumanAsh/clipboard-win" -or
               $row.CandidateLicenseNoticeFileCount -ne "0" -or $row.CandidatePaths -ne "" -or
               $row.VcsCommit -ne "a71229f8eab05000491982a0e6b4b3e66b3e0c6c" -or
-              $row.VcsPathInRepository -ne "framework-crates/clipboard-win" -or
+              $row.VcsPathInRepository -ne "" -or
               $row.NativeBuildSignal -ne "NO_P0_17_SIGNAL_RECORDED" -or $row.ManifestIdentityStatus -ne "MATCH") {
-            throw "clipboard-win package identity, workspace-inherited trio SPDX expression, checksum, VCS or native-signal validation failed."
+            throw "clipboard-win package identity, direct BSL-1.0 SPDX expression, checksum, root VCS path or native-signal validation failed."
           }
           $crosswalk = @(Import-Csv -LiteralPath $crosswalkCsv)
           $projects = @($crosswalk | Select-Object -ExpandProperty Project -Unique | Sort-Object)
