@@ -13,7 +13,7 @@
 - **Status:** Implementation staged on `audit/p0-69-objc2-metal-0-3-2-evidence-mainline`, based on merged main head `eccf0bf7139df15b7ed89320d52628543a5d10c9`; exact-head CI pending.
 - **Selected row:** the single `slint-tokio` P0.17 record for `objc2-metal 0.3.2`, Cargo.lock SHA-256 `a0125f776a10d00af4152d74616409f0d4a2053a6f57fa5b7d6aa2854ac04794`. The distinct Slint `objc2-metal 0.2.2` identity was captured by P0.50 and is excluded.
 - **SPDX / native signal:** `Zlib OR Apache-2.0 OR MIT`, inherited through workspace metadata; no P0.17 native-build signal is recorded.
-- **Archive candidate:** the published crate contains one `LICENSE-APACHE` candidate. Rust source files such as `copying.rs` must not be counted as license candidates.
+- **Archive candidate:** the published crate contains zero license/notice candidates. The positive fixture contains a synthetic `LICENSE-APACHE` candidate to test detection and verifies Rust source files such as `copying.rs` are not misclassified.
 - **Pinned upstream:** `madsmtm/objc2` commit `7b1abfd750a2cacaea71d6a56ecfb83cb7de560b`, package path `framework-crates/objc2-metal`.
 - **Source Git blobs:** package `595142580c7bb7712a196bf45e55ec456a52454d`; workspace `2ebd2c878fc38565ec58ee7593352319344d3c37`; root LICENSE `540ae4c81adb5f64a9f61e222b688880da24300e`.
 - **Implementation:** four package-specific PowerShell archive/source exporters and fixtures, six Windows workflow gates and syntax parsing for all four scripts. No Cargo manifest, lockfile or runtime source changed.
