@@ -1,7 +1,7 @@
 # meowCord Roadmap
 
 **Last reviewed:** 2026-12-10  
-**Last completed audit task:** P0.61 `livekit-windows + slint-tokio / objc2-io-surface 0.3.2`; dependency inventory run [48362250338](https://github.com/armanpreet-singh/meowCord/actions/runs/48362250338) passed 213/213 on tested head `b509e12a1a560fcc91ac06799db63bf92d66849f`. **Current work:** integrate P0.61 through [PR #72](https://github.com/armanpreet-singh/meowCord/pull/72), which targets `main`; PRs #67-#71 are merged. Complete exact-head CI and owner authorization before starting P0.62.
+**Last completed audit task:** P0.62 `livekit-windows / objc2-cloud-kit 0.3.2` archive/source evidence completed on branch `audit/p0-62-objc2-cloud-kit-0-3-2-evidence`. Exact-head Dependency inventory [48497375834](https://github.com/armanpreet-singh/meowCord/actions/runs/48497375834) passed 221/221; artifact [16378481276](https://github.com/armanpreet-singress-singh/meowCord/actions/runs/48497375834/artifacts/16378481276) passed independent ZIP and 530/530 manifest checks. **Next:** open the completed P0.62 branch as a PR against `main`.
 **Status:** Working roadmap. Items marked planned are targets, not claims of implementation.
 
 ## Product direction
@@ -272,13 +272,28 @@ Cross-platform support is a future target, not a current implementation claim.
 
 ## P0.61: objc2-io-surface 0.3.2 archive and source evidence target
 
-- **Status:** Evidence capture and pre-integration Windows validation complete. The P0.61-specific archive/source exporters, fixtures and six Windows CI evidence stages are committed; the branch is synchronized with `main`.
+- **Status:** Complete and merged through PR #72 as `f4799c265ae5caf1e469b3c99ba5ce384c7cfa8a`.
 - **Selected rows:** both `livekit-windows` and `slint-tokio` lockfiles contain `objc2-io-surface 0.3.2` with shared SHA-256 `180788110936d59bab6bd83b6060ffdfffb3b922ba1396b312ae795e1de9d81d`.
 - **SPDX / native signal:** `Zlib OR Apache-2.0 OR MIT), inherited via `license.workspace = true`; no P0.17 native-build signal is recorded.
 - **Pinned upstream:** `madsmtm/objc2` commit `7b1abfd750a2cacaea71d6a56ecfb83cb7de560b`, package path `framework-crates/objc2-io-surface`.
 - **Manifest boundary:** package inherits version, repository and trio SPDX license from workspace metadata. Workspace `license-file = "LICENSE.md"` is not inherited by the package.
 - **License scope:** root `LICENSE.md` groups IO Surface under the all-other-crates trio-license alternatives and retains the Apple SDK/Xcode-derived-works caveat. This evidence is not redistribution approval.
 - **Queue:** both P0.17 target rows remain P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN.
-- **CI:** Pre-integration Dependency inventory run [48362250338](https://github.com/armanpreet-singh/meowCord/actions/runs/48362250338) passed all 213 steps on tested head `b509e12a1a560fcc91ac06799db63bf92d66849f`. Artifact [16315055092](https://github.com/armanpreet-singh/meowCord/actions/runs/48362250338/artifacts/16315055092) was uploaded (10,073,295 bytes; SHA-256 `0bfcf1357ee631320e97e56f81584e41ab1acabe168a7b0ba5368b27f70cc98c`). The docs-only commits after that tested head did not change P0.61 scripts or workflow. Re-run exact-head CI on the synchronized PR #72 head; artifact contents have not been independently re-audited in this handoff.
+- **CI:** PR-head Dependency inventory [48493848059](https://github.com/armanpreet-singh/meowCord/actions/runs/48493848059) passed 215/215, LiveKit Windows [48493847979](https://github.com/armanpreet-singh/meowCord/actions/runs/48493847979) passed 31/31, MergeGuard [48493871550](https://github.com/armanpreet-singh/meowCord/actions/runs/48493871550) succeeded, and post-merge main inventory [48495611612](https://github.com/armanpreet-singh/meowCord/actions/runs/48495611612) passed 215/215. Artifacts were uploaded (PR digest `sha256:8705636d78320e5653d04dee040d17581b962c5f6f83bbea3fb515ce3f6751bb`; post-merge digest `sha256:e591f4fbcb6ac64122ac70cf4b258b285a1027b06e74a2634b0e9c68e258816e`). ZIP contents were not independently re-audited.
 - **Evidence:** `docs/P0-61_OBJC2_IO_SURFACE_0_3_2_LICENSE_EVIDENCE.md`.
-- **Active branch:** `audit/p0-61-objc2-io-surface-0-3-2-evidence`; PR #72 is OPEN and targets `main`. The branch includes main commit `4af3c346ff4c7b4e8d5fa8376b3e1f17e3dcd6a2` as the second parent of integration commit `41094287cecec754dc41d085401a6a11cdf8727a`. Exact-head CI and repository-owner authorization are required before merge.
+- **Active branch:** P0.61 is integrated into `main`; no P0.61 PR remains open. Both P0.17 rows remain OPEN.
+
+
+## P0.62: objc2-cloud-kit 0.3.2 archive and source evidence
+
+- **Status:** Archive/source implementation and exact-head Windows CI complete on `audit/p0-62-objc2-cloud-kit-0-3-2-evidence`; ready for PR review.
+- **Selected row:** the single `livekit-windows` P0.17 record for `objc2-cloud-kit 0.3.2`; Cargo.lock SHA-256 `73ad74d880bb43877038da939b7427bba67e9dd42004a18b809ba7d87cee241c`. The separate `slint-tokio / objc2-cloud-kit 0.2.2` row is covered by P0.44 and excluded.
+- **SPDX / native signal:** `Zlib OR Apache-2.0 OR MIT`; no P0.17 native-build signal is recorded.
+- **Pinned upstream:** `madsmtm/objc2` commit `7b1abfd750a2cacaea71d6a56ecfb83cb7de560b`, path `framework-crates/objc2-cloud-kit`. The package inherits version, repository and trio SPDX license from the workspace; workspace license-file is not inherited.
+- **License scope:** root `LICENSE.md` places CloudKit in the all-other-crates trio-license group and preserves the Apple SDK/Xcode-derived-works caveat. This is provenance evidence, not redistribution approval.
+- **CI:** Dependency inventory run [48497375834](https://github.com/armanpreet-singh/meowCord/actions/runs/48497375834) passed 221/221, including all six P0.62 archive/source stages, SPDX, native-footprint and package-review queue tests.
+- **Artifact:** [16378481276](https://github.com/armanpreet-singh/meowCord/actions/runs/48497375834/artifacts/16378481276), 10,161,922 bytes, digest `sha256:b615a726c97f71a3f4e2947603561a1ba0200fa627de7eb10f70dcb005400edb`. ZIP integrity passed; 68 manifests / 530 entries all passed size and SHA-256 audit.
+- **Archive result:** 68,818 bytes, exact lock checksum, 61 regular entries, zero non-regular entries, zero package license/notice candidates. Embedded VCS commit/path and three pinned source Git blob identities matched.
+- **Queue:** selected P0.17 row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. All 839 package-review rows remain OPEN.
+- **Evidence:** `docs/P0-62_OBJC2_CLOUD_KIT_0_3_2_LICENSE_EVIDENCE.md`.
+- **Next:** open PR against `main`, validate exact PR-head checks and require repository-owner authorization before merge.
