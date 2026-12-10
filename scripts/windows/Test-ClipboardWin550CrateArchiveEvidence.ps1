@@ -72,7 +72,7 @@ try {
     New-Item -ItemType Directory -Path $testSourceDir -Force | Out-Null
     Write-Utf8NoBom -Path (Join-Path $sourceDir "copying.rs") -Text ("pub fn copy_fixture() {}" + [Environment]::NewLine)
     Write-Utf8NoBom -Path (Join-Path $testSourceDir "copying.rs") -Text ("#[test]" + [Environment]::NewLine + "fn copy_fixture() {}" + [Environment]::NewLine)
-    Write-Utf8NoBom -Path (Join-Path $packageDir "LICENSE") -Text ("SPDX-License-Identifier: Apache-2.0" + [Environment]::NewLine + "Permission is hereby granted, free of charge." + [Environment]::NewLine)
+    Write-Utf8NoBom -Path (Join-Path $packageDir "LICENSE") -Text ("Boost Software License - Version 1.0" + [Environment]::NewLine + "Permission is hereby granted, free of charge." + [Environment]::NewLine)
 
     $archivePath = Join-Path $cache "$packageRoot.crate"
     & $tarCommand.Source -czf $archivePath -C $sourceRoot $packageRoot | Out-Null
