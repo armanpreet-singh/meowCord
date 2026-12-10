@@ -561,3 +561,18 @@ The 17,032-byte `objc2-core-location 0.3.2` archive matched the sole `livekit-wi
 Three pinned source records were captured from `madsmtm/objc2` commit `7b1abfd750a2cacaea71d6a56ecfb83cb7de560b`: package manifest, root workspace manifest and root `LICENSE.md`. Their expected/actual Git blob IDs all matched (`62ab78962816aeeeee8d8729846516c3330858f7`, `2ebd2c878fc38565ec58ee7593352319344d3c37`, `540ae4c81adb5f64a9f61e222b688880da24300e`). The package inherits the workspace version, repository and trio SPDX license but not the workspace `license-file` default. The Apple SDK/Xcode-derived-works caveat remains unresolved.
 
 The selected P0.17 row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. All 839 package-review rows remain OPEN. No license clearance or redistribution approval is implied. No Cargo manifest, Cargo.lock or runtime source changed.
+
+
+## P0.66 objc2-quartz-core 0.3.2 archive and workspace-license evidence
+
+P0.66 captures both P0.17 standard-SPDX rows for `objc2-quartz-core 0.3.2`, one in `poc/livekit-windows/Cargo.lock` and one in `poc/slint-tokio-windows/Cargo.lock`. Both rows share Cargo.lock checksum `96c1358452b371bf9f104e21ec536d37a650eb10f7ee379fff67d2e08d537f1f` and SPDX `Zlib OR Apache-2.0 OR MIT`. No P0.17 native-build signal is recorded. The Slint `objc2-quartz-core 0.2.2` identity was separately captured by P0.51.
+
+The pinned source is `madsmtm/objc2`, commit `7b1abfd750a2cacaea71d6a56ecfb83cb7de560b`, package path `framework-crates/objc2-quartz-core`. The package inherits version, repository and license via workspace metadata; it does not inherit the workspace `license-file = "LICENSE.md"` default. The root license groups this framework crate under Zlib / Apache-2.0 / MIT and retains the Apple SDK/Xcode-derived-works caveat. Package manifest, workspace manifest and root LICENSE Git blob IDs are respectively `b00cdfe2806d5ff8c2e4975544ee7da37747c869`, `2ebd2c878fc38565ec58ee7593352319344d3c37` and `540ae4c81adb5f64a9f61e222b688880da24300e`; all three matched.
+
+Four package-specific PowerShell archive/source exporters and fixture scripts were added with six Windows dependency-inventory gates. No Cargo manifest, lockfile, runtime source, package version or dependency selection changed.
+
+Exact-head Dependency License Inventory [48584413910](https://github.com/armanpreet-singh/meowCord/actions/runs/48584413910) passed all 231 inventory steps on `488edd8322db170f7d5f96bd65ba92fdbb2e9357`. All six P0.66 gates, the inherited P0.65 gates, SPDX, source-license integrity, native-footprint and package-review queue checks passed.
+
+Artifact [16422713636](https://github.com/armanpreet-singh/meowCord/actions/runs/48584413910/artifacts/16422713636) is 10,273,458 bytes with SHA-256 `df64d5e407f5349f68ea494bbe13e7e4d6f3fed0fe3d77127e43655a8723b9e2`. Independent ZIP integrity passed; all 72 manifests and 554 entries passed size and SHA-256 checks. The 30,036-byte crate archive matched both lockfiles exactly, contained 38 regular entries, zero non-regular entries, zero unsafe paths and zero license/notice candidates. Both project crosswalk rows share one package checksum.
+
+Both selected P0.17 rows remain P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. All 839 package-review rows remain OPEN. Evidence capture is not license clearance or redistribution approval.

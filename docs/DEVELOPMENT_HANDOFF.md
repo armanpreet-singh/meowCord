@@ -1,16 +1,16 @@
 # meowCord Development Handoff
 
-**Last reviewed:** 2026-12-10
+**Last reviewed:** 2026-12-11
 **Current phase:** Phase 0, Windows technical validation
-**Current task:** P0.65 `livekit-windows / objc2-core-location 0.3.2` evidence is complete on `audit/p0-65-objc2-core-location-0-3-2-evidence`. Exact-head CI and independent artifact audit passed; next action is opening a PR against `main`.
-**Last completed merged task:** P0.64 `livekit-windows / objc2-core-image 0.3.2`, merged through PR #77 as `be8ec03eecf55f3bf25cd2ace4ec929f6727c3d4`.
-**Active PR:** None yet. P0.65 is ready for PR creation; do not merge without explicit owner authorization.
-**Active branch:** `audit/p0-65-objc2-core-location-0-3-2-evidence`. Tested implementation head: `9be0def6fc4086d7c1598862cb08541289039804`. Documentation status update follows that tested head.
-**Exact-head CI:** Dependency License Inventory [48580234341](https://github.com/armanpreet-singh/meowCord/actions/runs/48580234341) completed successfully with all 225 steps passing, including all six P0.65 gates.
-**Artifact:** [16422233110](https://github.com/armanpreet-singh/meowCord/actions/runs/48580234341/artifacts/16422233110), 10,224,275 bytes, SHA-256 `4a1b4ec8656f3d3610148f94579c838db71b2b8868baa54a0b4c99bd54e2db1b`; independent ZIP integrity and 542/542 manifest file hashes passed across 70 manifests.
-**Latest verified main head:** `be8ec03eecf55f3bf25cd2ace4ec929f6727c3d4` (P0.64 PR #77 merged).
-**Known issues / gates:** P0.17 and all 839 package-review rows remain OPEN; Apple SDK/Xcode-derived-work licensing and Slint distribution licensing remain unresolved. Physical Windows GUI, microphone/speaker, two-client voice and performance acceptance remain outstanding.
-**Exact next action:** create the P0.65 pull request, validate the exact PR head and wait for owner authorization before any merge.
+**Current task:** P0.66 `objc2-quartz-core 0.3.2` archive/source evidence is complete and independently audited. P0.65 merged through PR #78. P0.66 PR preparation is next; P0.67 is the next selected package.
+**Last completed merged task:** P0.65 `livekit-windows / objc2-core-location 0.3.2`, merged through PR #78 as `647605f89937c776058518b0b1731583bce2bd0b`.
+**Active PR:** P0.66 is not opened yet. Do not merge without the required repository-owner authorization.
+**Active branch:** `audit/p0-66-objc2-quartz-core-0-3-2-evidence-mainline`. P0.66 tested implementation head: `488edd8322db170f7d5f96bd65ba92fdbb2e9357`; branch has been recreated on latest main after P0.65 merged.
+**Exact-head CI:** Dependency License Inventory [48584413910](https://github.com/armanpreet-singh/meowCord/actions/runs/48584413910) completed successfully with all 231 inventory steps passing, including all six P0.66 gates and inherited P0.65 gates.
+**Artifact:** [16422713636](https://github.com/armanpreet-singh/meowCord/actions/runs/48584413910/artifacts/16422713636), 10,273,458 bytes, SHA-256 `df64d5e407f5349f68ea494bbe13e7e4d6f3fed0fe3d77127e43655a8723b9e2`; independent ZIP integrity and all 554/554 file entries passed across 72 manifests.
+**Latest verified main head:** `9bc0bea4488310741894569918680052640bdc61`; post-merge P0.65 dependency inventory [48585374442](https://github.com/armanpreet-singh/meowCord/actions/runs/48585374442) passed.
+**Known issues / gates:** Both selected P0.17 rows and all 839 package-review rows remain OPEN. Apple SDK/Xcode-derived-work licensing and Slint distribution licensing remain unresolved. Physical Windows GUI, microphone/speaker, two-client voice and performance acceptance remain outstanding.
+**Exact next action:** open P0.66 PR against `main`, validate exact PR-head inventory and LiveKit Windows checks, then start P0.67 `objc2-ui-kit 0.3.2` from the validated P0.66 branch.
 
 **P0.26 integration commit:** `b25d7e8c8855fa2849e62d4b73986fac98e9b57e`; PR #41 merged as `5b6db826d0edce82723e06613050d7b7869aafc7` by MergeGuard after exact-head CI succeeded.  
 **P0.26 exact-head CI:** Passed. Run [47775363601](https://github.com/armanpreet-singh/meowCord/actions/runs/47775363601) and post-merge main run [47778834412](https://github.com/armanpreet-singh/meowCord/actions/runs/47778834412) both passed all 29 steps. Artifact [16040432925](https://github.com/armanpreet-singh/meowCord/actions/runs/47775363601/artifacts/16040432925) has 93 textual include records across five pinned sources; all 38 manifest file sizes and SHA-256 hashes were independently verified.  

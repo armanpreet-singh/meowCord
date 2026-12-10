@@ -1,6 +1,6 @@
 # P0.65 objc2-core-location 0.3.2 archive and workspace-license evidence
 
-**Status:** Implementation complete on `audit/p0-65-objc2-core-location-0-3-2-evidence`. Exact-head Windows CI and independent artifact audit passed. PR not yet opened.
+**Status:** Merged through PR [#78](https://github.com/armanpreet-singh/meowCord/pull/78) as `647605f89937c776058518b0b1731583bce2bd0b`. Exact PR-head Dependency License Inventory, LiveKit Windows validation and MergeGuard all passed; post-merge main inventory also passed.
 
 ## Selected dependency identity
 
@@ -61,6 +61,10 @@ Independent inspection confirmed:
 - Archive/source capture does not clear any license or authorize redistribution.
 - Slint distribution licensing and the Apple SDK/Xcode-derived-works question remain unresolved.
 
+## Merge and validation
+
+PR [#78](https://github.com/armanpreet-singh/meowCord/pull/78) merged as `647605f89937c776058518b0b1731583bce2bd0b`. Exact PR-head Dependency License Inventory [48582535147](https://github.com/armanpreet-singh/meowCord/actions/runs/48582535147), LiveKit Windows [48582535041](https://github.com/armanpreet-singh/meowCord/actions/runs/48582535041) and MergeGuard [48582535057](https://github.com/armanpreet-singh/meowCord/actions/runs/48582535057) all passed. Post-merge main inventory [48585374442](https://github.com/armanpreet-singh/meowCord/actions/runs/48585374442) passed.
+
 ## Next action
 
-Open a pull request against `main`, run the exact PR-head checks, then wait for repository-owner authorization before any merge.
+Proceed to P0.66, `objc2-quartz-core 0.3.2`, covering the two matching project lockfile rows. The review rows remain OPEN.
