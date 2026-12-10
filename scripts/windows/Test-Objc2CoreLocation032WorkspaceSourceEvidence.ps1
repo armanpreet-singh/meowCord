@@ -179,7 +179,7 @@ $sourceExporter = Get-Content -LiteralPath (Join-Path $PSScriptRoot "Export-Objc
 foreach ($expectedPin in @("62ab78962816aeeeee8d8729846516c3330858f7", "2ebd2c878fc38565ec58ee7593352319344d3c37", "540ae4c81adb5f64a9f61e222b688880da24300e", "ca347214e24bc973fc025fd0d36ebb179ff30536ed1f80252706db19ee452009")) {
     if (-not $sourceExporter.Contains($expectedPin)) { throw "Core Location source exporter is missing an immutable Cargo/archive/Git blob pin: $expectedPin" }
 }
-if ($sourceExporter -notmatch 'LicenseEvidenceKind\s*=\s*"VERSIONED_CORE_IMAGE_TRIO_SCOPE_AND_XCODE_CAVEAT"') {
+if ($sourceExporter -notmatch 'LicenseEvidenceKind\s*=\s*"VERSIONED_CORE_LOCATION_TRIO_SCOPE_AND_XCODE_CAVEAT"') {
     throw "Core Location source exporter must use the package-specific Core Location license-scope evidence kind."
 }
 
