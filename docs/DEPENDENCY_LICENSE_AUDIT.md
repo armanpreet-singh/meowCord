@@ -548,3 +548,34 @@ Artifact [16409314477](https://github.com/armanpreet-singh/meowCord/actions/runs
 The 95,862-byte `.crate` archive matched the lock checksum `e5d563b38d2b97209f8e861173de434bd0214cf020e3423a52624cd1d989f006`, contained 33 regular entries, zero non-regular entries, zero unsafe paths and zero license/notice candidates. Its embedded VCS commit/path matched the pinned source. The exact archive and crosswalk CSV each contain one `livekit-windows / objc2-core-image / 0.3.2` row. Three pinned source records were captured and all three canonical Git blob IDs matched. The package and root license source use the expected Core Image-specific evidence kinds.
 
 The selected P0.17 record remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. All 839 package-review rows remain OPEN. The evidence does not establish license clearance or redistribution approval; the Apple SDK/Xcode-derived-works question remains unresolved.
+
+
+## P0.65 objc2-core-location 0.3.2 archive and workspace-license evidence
+
+# P0.65 objc2-core-location 0.3.2 archive and workspace-license evidence
+
+**Status:** Implementation is in progress on `audit/p0-65-objc2-core-location-0-3-2-evidence`. Windows CI and archive-derived evidence verification have not yet run.
+
+## Selected dependency identity
+
+P0.65 selects the single `livekit-windows` P0.17 standard-SPDX row for `objc2-core-location 0.3.2`. The distinct `slint-tokio / objc2-core-location 0.2.2` identity was previously captured by P0.48 and is deliberately excluded.
+
+| Project | Lockfile | Version | Cargo.lock SHA-256 |
+|---|---|---:|---|
+| `livekit-windows` | `poc/livekit-windows/Cargo.lock` | 0.3.2 | `ca347214e24bc973fc025fd0d36ebb179ff30536ed1f80252706db19ee452009` |
+
+The selected row declares `Zlib OR Apache-2.0 OR MIT` through upstream workspace inheritance. P0.17 records no native-build signal for this row. The separate Slint 0.2.2 row is not a second 0.3.2 lockfile record.
+
+## Pinned upstream and license scope
+
+- Upstream repository: `madsmtm/objc2`.
+- Immutable upstream commit: `7b1abfd750a2cacaea71d6a56ecfb83cb7de560b` (the `frameworks-0.3.2` release source).
+- Package path: `framework-crates/objc2-core-location`.
+- Package manifest Git blob: `62ab78962816aeeeee8d8729846516c3330858f7`.
+- Root workspace manifest Git blob: `2ebd2c878fc38565ec58ee7593352319344d3c37`.
+- Root `LICENSE.md` Git blob: `540ae4c81adb5f64a9f61e222b688880da24300e`.
+- The package manifest declares `version.workspace = true`, `repository.workspace = true`, and `license.workspace = true`.
+- The root workspace defaults are version `0.3.2`, repository `https://github.com/madsmtm/objc2`, and SPDX `Zlib OR Apache-2.0 OR MIT`.
+- The root workspace also sets `license-file = "LICENSE.md"`, but the package does not inherit `license-file`.
+- Root `LICENSE.md` places this framework crate in the all-other-crates trio-license group and preserves the Apple SDK/Xcode-derived-works caveat.
+

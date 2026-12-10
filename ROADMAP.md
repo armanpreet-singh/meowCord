@@ -1,7 +1,7 @@
 # meowCord Roadmap
 
 **Last reviewed:** 2026-12-10  
-**Last completed audit task:** P0.64 `livekit-windows / objc2-core-image 0.3.2` archive/source evidence completed on `audit/p0-64-objc2-core-image-0-3-2-evidence`. Exact-head Dependency Inventory [48555927055](https://github.com/armanpreet-singh/meowCord/actions/runs/48555927055) passed 221/221; artifact [16409314477](https://github.com/armanpreet-singh/meowCord/actions/runs/48555927055/artifacts/16409314477) passed ZIP integrity and all 530/530 file-manifest entries across 68 manifests. **Next:** open the completed P0.64 branch as a PR against `main`.
+**Last completed audit task:** P0.64 `livekit-windows / objc2-core-image 0.3.2` merged through PR [#77](https://github.com/armanpreet-singh/meowCord/pull/77) as `be8ec03eecf55f3bf25cd2ace4ec929f6727c3d4`. Exact-head Dependency Inventory [48555927055](https://github.com/armanpreet-singh/meowCord/actions/runs/48555927055) passed 221/221 and its artifact passed ZIP integrity and all 530/530 manifest checks. **Current task:** P0.65 `livekit-windows / objc2-core-location 0.3.2` on `audit/p0-65-objc2-core-location-0-3-2-evidence`.
 **Status:** Working roadmap. Items marked planned are targets, not claims of implementation.
 
 ## Product direction
@@ -327,3 +327,17 @@ Cross-platform support is a future target, not a current implementation claim.
 - **Queue:** selected P0.17 row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. All 839 package-review rows remain OPEN.
 - **Evidence:** `docs/P0-64_OBJC2_CORE_IMAGE_0_3_2_LICENSE_EVIDENCE.md`.
 - **Next:** open PR against `main`, validate exact PR-head checks and require owner authorization before merge.
+
+## P0.65: objc2-core-location 0.3.2 archive and source evidence
+
+- **Status:** Implementation in progress on `audit/p0-65-objc2-core-location-0-3-2-evidence`, based on verified main `be8ec03eecf55f3bf25cd2ace4ec929f6727c3d4`.
+- **Selected row:** the single `livekit-windows` P0.17 record for `objc2-core-location 0.3.2`, Cargo.lock SHA-256 `ca347214e24bc973fc025fd0d36ebb179ff30536ed1f80252706db19ee452009`. The distinct `slint-tokio / objc2-core-location 0.2.2` identity was captured by P0.48 and is excluded.
+- **SPDX / native signal:** `Zlib OR Apache-2.0 OR MIT`, inherited via `license.workspace = true`; no P0.17 native-build signal is recorded.
+- **Pinned upstream:** `madsmtm/objc2`, resolved immutable commit `7b1abfd750a2cacaea71d6a56ecfb83cb7de560b`, package path `framework-crates/objc2-core-location`.
+- **Expected source Git blobs:** package manifest `62ab78962816aeeeee8d8729846516c3330858f7`, workspace `2ebd2c878fc38565ec58ee7593352319344d3c37`, root `LICENSE.md` `540ae4c81adb5f64a9f61e222b688880da24300e`.
+- **License boundary:** workspace defaults version `0.3.2`, repository `https://github.com/madsmtm/objc2`, SPDX `Zlib OR Apache-2.0 OR MIT`, and `license-file = LICENSE.md`; package inherits version/repository/license but not `license-file`. Root license retains the Apple SDK/Xcode-derived-works caveat.
+- **Implementation:** four package-specific PowerShell exporters/fixtures and six Windows workflow gates; no Cargo manifests/lockfiles or runtime source changed.
+- **CI/artifact:** pending; do not report a test result or archive contents until exact-head workflow evidence is available.
+- **Queue:** selected P0.17 row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. All 839 generated package-review rows remain OPEN. Evidence is not license clearance or redistribution approval.
+- **Evidence:** `docs/P0-65_OBJC2_CORE_LOCATION_0_3_2_LICENSE_EVIDENCE.md`.
+- **Next:** run and inspect exact-head Windows CI, independently audit its artifact, then prepare a PR. Do not merge without explicit repository-owner authorization.
