@@ -48,6 +48,7 @@ on:
       - audit/p0-67-objc2-ui-kit-0-3-2-evidence
       - audit/p0-68-objc2-user-notifications-0-3-2-evidence-mainline
       - audit/p0-69-objc2-metal-0-3-2-evidence-mainline
+      - audit/p0-70-clipboard-win-5-5-0-evidence-mainline
     paths:
       - "poc/slint-tokio-windows/Cargo.toml"
       - "poc/livekit-windows/Cargo.toml"
@@ -252,6 +253,11 @@ on:
       - "scripts/windows/Export-Objc2Metal032WorkspaceSourceEvidence.ps1"
       - "scripts/windows/Test-Objc2Metal032WorkspaceSourceEvidence.ps1"
       - "docs/P0-69_OBJC2_METAL_0_3_2_LICENSE_EVIDENCE.md"
+      - "scripts/windows/Export-ClipboardWin550CrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-ClipboardWin550CrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-ClipboardWin550WorkspaceSourceEvidence.ps1"
+      - "scripts/windows/Test-ClipboardWin550WorkspaceSourceEvidence.ps1"
+      - "docs/P0-70_CLIPBOARD_WIN_5_5_0_LICENSE_EVIDENCE.md"
       - "docs/DEPENDENCY_LICENSE_AUDIT.md"
       - "docs/DEVELOPMENT_HANDOFF.md"
       - "ROADMAP.md"
@@ -419,6 +425,11 @@ on:
       - "scripts/windows/Export-Objc2Metal032WorkspaceSourceEvidence.ps1"
       - "scripts/windows/Test-Objc2Metal032WorkspaceSourceEvidence.ps1"
       - "docs/P0-69_OBJC2_METAL_0_3_2_LICENSE_EVIDENCE.md"
+      - "scripts/windows/Export-ClipboardWin550CrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-ClipboardWin550CrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-ClipboardWin550WorkspaceSourceEvidence.ps1"
+      - "scripts/windows/Test-ClipboardWin550WorkspaceSourceEvidence.ps1"
+      - "docs/P0-70_CLIPBOARD_WIN_5_5_0_LICENSE_EVIDENCE.md"
       - "docs/DEPENDENCY_LICENSE_AUDIT.md"
       - "docs/DEVELOPMENT_HANDOFF.md"
       - "ROADMAP.md"
@@ -469,6 +480,11 @@ on:
       - "scripts/windows/data/spdx-license-list-3.29.0.json"
       - "docs/DEPENDENCY_LICENSE_AUDIT.md"
       - ".github/workflows/dependency-license-inventory.yml"
+      - "scripts/windows/Export-ClipboardWin550CrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-ClipboardWin550CrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-ClipboardWin550WorkspaceSourceEvidence.ps1"
+      - "scripts/windows/Test-ClipboardWin550WorkspaceSourceEvidence.ps1"
+      - "docs/P0-70_CLIPBOARD_WIN_5_5_0_LICENSE_EVIDENCE.md"
   pull_request:
     branches:
       - main
@@ -476,6 +492,7 @@ on:
       - audit/p0-67-objc2-ui-kit-0-3-2-evidence
       - audit/p0-68-objc2-user-notifications-0-3-2-evidence-mainline
       - audit/p0-69-objc2-metal-0-3-2-evidence-mainline
+      - audit/p0-70-clipboard-win-5-5-0-evidence-mainline
       - audit/p0-48-objc2-core-location-0-2-2-evidence
       - audit/p0-49-objc2-link-presentation-0-2-2-evidence
       - audit/p0-50-objc2-metal-0-2-2-evidence
@@ -538,6 +555,11 @@ on:
       - "docs/P0-36_BLOCK2_CRATE_LICENSE_EVIDENCE.md"
       - "docs/DEPENDENCY_LICENSE_AUDIT.md"
       - ".github/workflows/dependency-license-inventory.yml"
+      - "scripts/windows/Export-ClipboardWin550CrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-ClipboardWin550CrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-ClipboardWin550WorkspaceSourceEvidence.ps1"
+      - "scripts/windows/Test-ClipboardWin550WorkspaceSourceEvidence.ps1"
+      - "docs/P0-70_CLIPBOARD_WIN_5_5_0_LICENSE_EVIDENCE.md"
   workflow_dispatch:
 
 permissions:
@@ -688,6 +710,14 @@ jobs:
           [void][scriptblock]::Create($metal032SourceText)
           $metal032SourceTestText = Get-Content -LiteralPath scripts/windows/Test-Objc2Metal032WorkspaceSourceEvidence.ps1 -Raw
           [void][scriptblock]::Create($metal032SourceTestText)
+          $clipboardWin550ArchiveText = Get-Content -LiteralPath scripts/windows/Export-ClipboardWin550CrateArchiveEvidence.ps1 -Raw
+          [void][scriptblock]::Create($clipboardWin550ArchiveText)
+          $clipboardWin550ArchiveTestText = Get-Content -LiteralPath scripts/windows/Test-ClipboardWin550CrateArchiveEvidence.ps1 -Raw
+          [void][scriptblock]::Create($clipboardWin550ArchiveTestText)
+          $clipboardWin550SourceText = Get-Content -LiteralPath scripts/windows/Export-ClipboardWin550WorkspaceSourceEvidence.ps1 -Raw
+          [void][scriptblock]::Create($clipboardWin550SourceText)
+          $clipboardWin550SourceTestText = Get-Content -LiteralPath scripts/windows/Test-ClipboardWin550WorkspaceSourceEvidence.ps1 -Raw
+          [void][scriptblock]::Create($clipboardWin550SourceTestText)
           $spdxScriptText = Get-Content -LiteralPath scripts/windows/Validate-DependencyLicenseExpressions.ps1 -Raw
           [void][scriptblock]::Create($spdxScriptText)
           $queueScriptText = Get-Content -LiteralPath scripts/windows/New-PackageLicenseReviewQueue.ps1 -Raw
@@ -5846,6 +5876,140 @@ jobs:
           Write-Host "[PASS] Verified workspace trio default and separate non-inherited license-file default."
           Write-Host "[PASS] Verified root LICENSE.md trio classification and Apple SDK/Xcode caveat."
           Write-Host "[PASS] Independently verified pinned source sizes, SHA-256 and Git blob identities."
+
+      - name: Capture exact clipboard-win 5.5.0 crates.io archive evidence
+        shell: pwsh
+        run: |
+          ./scripts/windows/Export-ClipboardWin550CrateArchiveEvidence.ps1 -LiveKitCargoLockPath "poc/livekit-windows/Cargo.lock" -SlintCargoLockPath "poc/slint-tokio-windows/Cargo.lock" -OutputDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/clipboard-win-5.5.0-crate-archive-evidence"
+
+      - name: Test clipboard-win 5.5.0 crate archive evidence exporter
+        shell: pwsh
+        run: ./scripts/windows/Test-ClipboardWin550CrateArchiveEvidence.ps1
+
+      - name: Verify exact clipboard-win 5.5.0 crate archive evidence
+        shell: pwsh
+        run: |
+          $root = Join-Path "$env:RUNNER_TEMP/meowCord-license-inventory" "clipboard-win-5.5.0-crate-archive-evidence"
+          $archiveCsv = Join-Path $root "clipboard-win-5.5.0-crate-archives.csv"
+          $crosswalkCsv = Join-Path $root "clipboard-win-5.5.0-project-lock-crosswalk.csv"
+          $evidenceCsv = Join-Path $root "clipboard-win-5.5.0-crate-evidence-files.csv"
+          $manifestCsv = Join-Path $root "clipboard-win-5.5.0-crate-evidence-sha256.csv"
+          $required = @($archiveCsv, $crosswalkCsv, $evidenceCsv, $manifestCsv)
+          if (@($required | Where-Object { -not (Test-Path -LiteralPath $_ -PathType Leaf) }).Count -gt 0) { throw "Required clipboard-win 5.5.0 archive evidence output missing." }
+          $rows = @(Import-Csv -LiteralPath $archiveCsv)
+          $expectedChecksum = "9b76efc7832e7f5d7c01ab24ca5cd8041a47dd58e2f6054bfb53a815a2b4bf6f"
+          if ($rows.Count -ne 1) { throw "Expected one published clipboard-win archive row." }
+          $row = $rows[0]
+          if ($row.Package -ne "clipboard-win" -or $row.Version -ne "5.5.0" -or
+              $row.Projects -ne "slint-tokio" -or $row.ProjectLockfileCount -ne "1" -or
+              $row.ArchiveSha256 -ne $expectedChecksum -or $row.CargoLockChecksumSha256 -ne $expectedChecksum -or
+              $row.ArchiveChecksumMatchesCargoLock -ne "True" -or $row.NormalizedManifestLicense -ne "BSL-1.0" -or
+              $row.ExpectedLicenseExpression -ne "BSL-1.0" -or $row.NormalizedManifestLicenseFile -ne "" -or $row.SourceRepository -ne "DoumanAsh/clipboard-win" -or
+              $row.CandidateLicenseNoticeFileCount -ne "0" -or $row.CandidatePaths -ne "" -or
+              $row.VcsCommit -ne "a71229f8eab05000491982a0e6b4b3e66b3e0c6c" -or
+              $row.VcsPathInRepository -ne "" -or
+              $row.NativeBuildSignal -ne "NO_P0_17_SIGNAL_RECORDED" -or $row.ManifestIdentityStatus -ne "MATCH") {
+            throw "clipboard-win package identity, direct BSL-1.0 SPDX expression, checksum, root VCS path or native-signal validation failed."
+          }
+          $crosswalk = @(Import-Csv -LiteralPath $crosswalkCsv)
+          $projects = @($crosswalk | Select-Object -ExpandProperty Project -Unique | Sort-Object)
+          if ($crosswalk.Count -ne 1 -or ($projects -join ";") -ne "slint-tokio" -or
+              @($crosswalk | Where-Object { $_.Package -ne "clipboard-win" -or $_.Version -ne "5.5.0" -or
+                  $_.CargoLockChecksumSha256 -ne $expectedChecksum -or $_.LicenseExpression -ne "BSL-1.0" }).Count -gt 0) {
+            throw "The single Slint project crosswalk row does not match the exact package checksum and SPDX declaration."
+          }
+          $evidence = @(Import-Csv -LiteralPath $evidenceCsv)
+          if (@($evidence | Where-Object EvidenceType -eq "PUBLISHED_CRATE_ARCHIVE").Count -ne 1 -or
+              @($evidence | Where-Object EvidenceType -eq "PACKAGE_VCS_PROVENANCE").Count -ne 1 -or
+              @($evidence | Where-Object EvidenceType -eq "LICENSE_OR_NOTICE_FILE").Count -ne [int]$row.CandidateLicenseNoticeFileCount) {
+            throw "Archive evidence records do not match the actual candidate license/notice count."
+          }
+          $rootPrefix = [System.IO.Path]::GetFullPath($root) + [System.IO.Path]::DirectorySeparatorChar
+          foreach ($record in $evidence) {
+            $path = [System.IO.Path]::GetFullPath($record.ArtifactPath)
+            if (-not $path.StartsWith($rootPrefix, [System.StringComparison]::OrdinalIgnoreCase) -or
+                -not (Test-Path -LiteralPath $path -PathType Leaf) -or
+                (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -ne $record.Sha256.ToLowerInvariant() -or
+                (Get-Item -LiteralPath $path).Length -ne [int64]$record.SizeBytes) {
+              throw "Archive evidence path, size or SHA-256 mismatch: $path"
+            }
+          }
+          $manifest = @(Import-Csv -LiteralPath $manifestCsv)
+          foreach ($item in $manifest) {
+            $path = Join-Path $root $item.RelativePath.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf) -or
+                (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -ne $item.Sha256.ToLowerInvariant() -or
+                (Get-Item -LiteralPath $path).Length -ne [int64]$item.SizeBytes) {
+              throw "Archive compact manifest mismatch: $path"
+            }
+          }
+          Write-Host "[PASS] One exact clipboard-win 5.5.0 archive reconciles the slint-tokio lockfile."
+          Write-Host "[PASS] The clipboard-win Slint package row matches the exact archive checksum and direct BSL-1.0 declaration."
+
+      - name: Capture clipboard-win 5.5.0 pinned package manifest, repository license and README evidence
+        shell: pwsh
+        run: |
+          ./scripts/windows/Export-ClipboardWin550WorkspaceSourceEvidence.ps1 -ArchiveEvidenceDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/clipboard-win-5.5.0-crate-archive-evidence" -OutputDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/clipboard-win-5.5.0-source-evidence"
+
+      - name: Test clipboard-win 5.5.0 pinned source evidence exporter
+        shell: pwsh
+        run: ./scripts/windows/Test-ClipboardWin550WorkspaceSourceEvidence.ps1
+
+      - name: Verify clipboard-win 5.5.0 pinned manifest and repository BSL-1.0 source evidence
+        shell: pwsh
+        run: |
+          $root = Join-Path "$env:RUNNER_TEMP/meowCord-license-inventory" "clipboard-win-5.5.0-source-evidence"
+          $recordsPath = Join-Path $root "clipboard-win-5.5.0-source-evidence.csv"
+          $manifestPath = Join-Path $root "clipboard-win-5.5.0-source-sha256.csv"
+          if (-not (Test-Path -LiteralPath $recordsPath -PathType Leaf) -or -not (Test-Path -LiteralPath $manifestPath -PathType Leaf)) {
+            throw "Required clipboard-win pinned source evidence outputs are missing."
+          }
+          $rows = @(Import-Csv -LiteralPath $recordsPath)
+          $packages = @($rows | Where-Object EvidenceType -eq "PACKAGE_MANIFEST")
+          $licenses = @($rows | Where-Object EvidenceType -eq "REPOSITORY_LICENSE_SOURCE")
+          $readmes = @($rows | Where-Object EvidenceType -eq "README_CONTEXT")
+          if ($rows.Count -ne 3 -or $packages.Count -ne 1 -or $licenses.Count -ne 1 -or $readmes.Count -ne 1) {
+            throw "Expected package manifest, repository license and README source evidence."
+          }
+          if (@($rows | Where-Object {
+              $_.Package -ne "clipboard-win" -or $_.Version -ne "5.5.0" -or
+              $_.SourceRepository -ne "DoumanAsh/clipboard-win" -or
+              $_.SourceCommit -ne "a71229f8eab05000491982a0e6b4b3e66b3e0c6c" -or
+              $_.ExpectedGitBlobSha1 -ne $_.ActualGitBlobSha1
+            }).Count -gt 0) {
+            throw "Clipboard-win source records do not match the pinned release commit and all expected Git blob IDs."
+          }
+          if (@($packages | Where-Object {
+              $_.SourcePath -ne "Cargo.toml" -or $_.DeclaredLicenseExpression -ne "BSL-1.0" -or
+              $_.RepositoryDeclaration -ne "https://github.com/DoumanAsh/clipboard-win" -or
+              $_.IncludeAllowlist -ne "**/*.rs;Cargo.toml;README.md" -or
+              $_.LicenseFileIncludedByPackage -ne "False"
+            }).Count -ne 0) {
+            throw "Published package manifest must state BSL-1.0 and exclude repository LICENSE from its include allowlist."
+          }
+          if (@($licenses | Where-Object {
+              $_.SourcePath -ne "LICENSE" -or $_.DeclaredLicenseExpression -ne "BSL-1.0" -or
+              $_.PackageArchiveDisposition -ne "LICENSE_EXCLUDED_BY_CARGO_INCLUDE_ALLOWLIST"
+            }).Count -ne 0 -or $readmes[0].SourcePath -ne "README.md") {
+            throw "Repository BSL-1.0 license and README context rows are incorrect."
+          }
+          $licensePath = Join-Path (Join-Path (Join-Path $root "clipboard-win-5.5.0-source-evidence") "clipboard-win-DoumanAsh-clipboard-win-a71229f8eab05000491982a0e6b4b3e66b3e0c6c") "repository-license/LICENSE"
+          $licenseText = Get-Content -LiteralPath $licensePath -Raw
+          if ($licenseText -notmatch '(?is)^Boost Software License\s*-\s*Version 1\.0') {
+            throw "Pinned repository LICENSE source is not Boost Software License 1.0."
+          }
+          $manifest = @(Import-Csv -LiteralPath $manifestPath)
+          foreach ($item in $manifest) {
+            $file = Join-Path $root $item.RelativePath.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
+            if (-not (Test-Path -LiteralPath $file -PathType Leaf) -or
+                (Get-Item -LiteralPath $file).Length -ne [int64]$item.SizeBytes -or
+                (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant() -ne $item.Sha256.ToLowerInvariant()) {
+              throw "Clipboard-win pinned source manifest size/hash mismatch: $file"
+            }
+          }
+          Write-Host "[PASS] Clipboard-win direct BSL-1.0 package declaration and Cargo include allowlist exclude LICENSE."
+          Write-Host "[PASS] Repository LICENSE independently verified as Boost Software License 1.0."
+          Write-Host "[PASS] Manifest, README and license Git blobs and compact SHA-256 inventory match."
 
       - name: Validate SPDX license expressions
 
