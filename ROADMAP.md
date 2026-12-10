@@ -1,7 +1,7 @@
 # meowCord Roadmap
 
 **Last reviewed:** 2026-12-10  
-**Last completed merged task:** P0.64 `livekit-windows / objc2-core-image 0.3.2` merged through PR [#77](https://github.com/armanpreet-singh/meowCord/pull/77) as `be8ec03eecf55f3bf25cd2ace4ec929f6727c3d4`. **Latest completed branch task:** P0.65 `livekit-windows / objc2-core-location 0.3.2`; exact-head CI [48580234341](https://github.com/armanpreet-singh/meowCord/actions/runs/48580234341) passed 225/225 and artifact [16422233110](https://github.com/armanpreet-singh/meowCord/actions/runs/48580234341/artifacts/16422233110) passed independent integrity checks.
+**Last completed merged task:** P0.65 `livekit-windows / objc2-core-location 0.3.2`, merged through PR [#78](https://github.com/armanpreet-singh/meowCord/pull/78) as `647605f89937c776058518b0b1731583bce2bd0b`. **Latest completed branch task:** P0.66 `objc2-quartz-core 0.3.2` in both Windows PoC lockfiles; exact-head inventory [48584413910](https://github.com/armanpreet-singh/meowCord/actions/runs/48584413910) passed 231/231 and artifact [16422713636](https://github.com/armanpreet-singh/meowCord/actions/runs/48584413910/artifacts/16422713636) passed independent integrity checks.
 **Status:** Working roadmap. Items marked planned are targets, not claims of implementation.
 
 ## Product direction
@@ -330,7 +330,7 @@ Cross-platform support is a future target, not a current implementation claim.
 
 ## P0.65: objc2-core-location 0.3.2 archive and source evidence
 
-- **Status:** Completed and exact-head validated on `audit/p0-65-objc2-core-location-0-3-2-evidence`; PR preparation is next.
+- **Status:** Merged through PR [#78](https://github.com/armanpreet-singh/meowCord/pull/78) as `647605f89937c776058518b0b1731583bce2bd0b`.
 - **Selected row:** one `livekit-windows` P0.17 record for `objc2-core-location 0.3.2`, Cargo.lock SHA-256 `ca347214e24bc973fc025fd0d36ebb179ff30536ed1f80252706db19ee452009`. The distinct Slint 0.2.2 row was handled by P0.48 and is excluded.
 - **SPDX / native signal:** `Zlib OR Apache-2.0 OR MIT`, inherited through `license.workspace = true`; no P0.17 native-build signal is recorded.
 - **Pinned upstream:** `madsmtm/objc2`, commit `7b1abfd750a2cacaea71d6a56ecfb83cb7de560b`, package path `framework-crates/objc2-core-location`.
@@ -340,4 +340,20 @@ Cross-platform support is a future target, not a current implementation claim.
 - **Crate:** 17,032 bytes, exact lock checksum, 37 regular files, zero non-regular entries, zero unsafe paths and zero license/notice candidates. One exact LiveKit project row; VCS identity and all three upstream Git blob IDs matched.
 - **Queue:** selected P0.17 row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. All 839 package-review rows remain OPEN. Evidence is not license clearance or redistribution approval.
 - **Evidence:** `docs/P0-65_OBJC2_CORE_LOCATION_0_3_2_LICENSE_EVIDENCE.md`.
-- **Next:** open a PR against `main`, validate exact PR-head checks and require owner authorization before merge.
+- **Merge / CI:** PR-head Dependency License Inventory [48582535147](https://github.com/armanpreet-singh/meowCord/actions/runs/48582535147), LiveKit Windows [48582535041](https://github.com/armanpreet-singh/meowCord/actions/runs/48582535041) and MergeGuard [48582535057](https://github.com/armanpreet-singh/meowCord/actions/runs/48582535057) all succeeded; post-merge main inventory [48585374442](https://github.com/armanpreet-singh/meowCord/actions/runs/48585374442) passed.
+
+
+## P0.66: objc2-quartz-core 0.3.2 archive and source evidence
+
+- **Status:** Exact-head inventory passed on `audit/p0-66-objc2-quartz-core-0-3-2-evidence-mainline`; PR preparation is next.
+- **Selected rows:** both `livekit-windows` and `slint-tokio` lockfiles contain `objc2-quartz-core 0.3.2` with shared Cargo.lock SHA-256 `96c1358452b371bf9f104e21ec536d37a650eb10f7ee379fff67d2e08d537f1f`. The separate Slint `objc2-quartz-core 0.2.2` row is covered by P0.51 and excluded.
+- **SPDX / native signal:** `Zlib OR Apache-2.0 OR MIT`, inherited through workspace metadata; no P0.17 native-build signal is recorded.
+- **Pinned upstream:** `madsmtm/objc2` commit `7b1abfd750a2cacaea71d6a56ecfb83cb7de560b`, path `framework-crates/objc2-quartz-core`.
+- **Source Git blobs:** package `b00cdfe2806d5ff8c2e4975544ee7da37747c869`; workspace `2ebd2c878fc38565ec58ee7593352319344d3c37`; root LICENSE `540ae4c81adb5f64a9f61e222b688880da24300e`; all three expected/actual IDs matched.
+- **Implementation:** four package-specific PowerShell archive/source exporters and fixture scripts; six Windows workflow gates; syntax parsing for all four. No Cargo manifest, Cargo.lock or runtime source changed.
+- **CI:** Dependency License Inventory [48584413910](https://github.com/armanpreet-singh/meowCord/actions/runs/48584413910) passed 231/231, including all six P0.66 gates, inherited P0.65 gates, SPDX, source-license integrity, native-footprint and review-queue tests.
+- **Artifact:** [16422713636](https://github.com/armanpreet-singh/meowCord/actions/runs/48584413910/artifacts/16422713636), 10,273,458 bytes, SHA-256 `df64d5e407f5349f68ea494bbe13e7e4d6f3fed0fe3d77127e43655a8723b9e2`. ZIP integrity passed; 72 manifests / 554 file entries passed independent size and SHA-256 verification.
+- **Archive:** 30,036 bytes, exact shared lock checksum, 38 regular entries, zero non-regular entries, zero unsafe paths and zero license/notice candidates. Both project crosswalk rows share the same checksum and SPDX expression.
+- **Queue:** both P0.17 rows remain P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. All 839 package-review rows remain OPEN. No license clearance or redistribution approval is implied.
+- **Evidence:** `docs/P0-66_OBJC2_QUARTZ_CORE_0_3_2_LICENSE_EVIDENCE.md`.
+- **Next:** P0.67 `objc2-ui-kit 0.3.2`, verify both lockfile rows and the same checksum before implementing.
