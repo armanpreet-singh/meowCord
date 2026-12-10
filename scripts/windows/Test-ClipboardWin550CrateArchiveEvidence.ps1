@@ -53,12 +53,17 @@ try {
         'name = "clipboard-win"',
         'version = "5.5.0"',
         'license = "BSL-1.0"',
-        'repository = "https://github.com/DoumanAsh/clipboard-win"'
+        'repository = "https://github.com/DoumanAsh/clipboard-win"',
+        "include = [",
+        '    "**/*.rs",',
+        '    "Cargo.toml",',
+        '    "README.md",',
+        "]"
     ) -join [Environment]::NewLine
     Write-Utf8NoBom -Path (Join-Path $packageDir "Cargo.toml") -Text ($manifest + [Environment]::NewLine)
     $vcs = [ordered]@{
         git = [ordered]@{ sha1 = $commit }
-        path_in_vcs = "framework-crates/clipboard-win"
+        path_in_vcs = ""
     } | ConvertTo-Json -Depth 4
     Write-Utf8NoBom -Path (Join-Path $packageDir ".cargo_vcs_info.json") -Text ($vcs + [Environment]::NewLine)
 
@@ -91,8 +96,8 @@ try {
         $row.NativeBuildSignal -cne "NO_P0_17_SIGNAL_RECORDED" -or
         $row.ManifestIdentityStatus -cne "MATCH" -or
         $row.SourceRepository -cne "DoumanAsh/clipboard-win" -or
-        $row.VcsCommit -cne $commit -or $row.VcsPathInRepository -cne "framework-crates/clipboard-win") {
-        throw "clipboard-win 5.5.0 archive identity, workspace-inherited trio license, VCS or single-project mapping mismatch."
+        $row.VcsCommit -cne $commit -or $row.VcsPathInRepository -cne "") {
+        throw "clipboard-win 5.5.0 archive identity, direct BSL-1.0 license and package include allowlist, VCS or single-project mapping mismatch."
     }
 
     $crosswalk = @(Import-Csv -LiteralPath (Join-Path $output "clipboard-win-5.5.0-project-lock-crosswalk.csv"))
@@ -109,7 +114,7 @@ try {
         @($evidence | Where-Object EvidenceType -eq "LICENSE_OR_NOTICE_FILE").Count -ne 1 -or
         @($evidence | Where-Object { $_.EvidenceType -eq "LICENSE_OR_NOTICE_FILE" -and $_.RelativePath -eq "LICENSE" }).Count -ne 1 -or
         @($evidence | Where-Object { $_.RelativePath -match '(^|/)copying\.rs$' }).Count -ne 0) {
-        throw "Expected one actual LICENSE candidate and no false-positive Rust copying.rs source candidates."
+        throw "Expected one synthetic LICENSE candidate and no false-positive Rust copying.rs source candidates."
     }
 
     $manifestRows = @(Import-Csv -LiteralPath (Join-Path $output "clipboard-win-5.5.0-crate-evidence-sha256.csv"))
