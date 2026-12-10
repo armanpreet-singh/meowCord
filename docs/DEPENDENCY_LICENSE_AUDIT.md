@@ -623,7 +623,7 @@ P0.68 PR [#81](https://github.com/armanpreet-singh/meowCord/pull/81) merged as `
 The selected P0.17 row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. All 839 package-review rows remain OPEN. Evidence capture is not license clearance or redistribution approval.
 
 
-## P0.69 objc2-metal 0.3.2 archive and workspace-license evidence (in progress)
+## P0.69 objc2-metal 0.3.2 archive and workspace-license evidence
 
 P0.69 captures the single P0.17 standard-SPDX row for `slint-tokio / objc2-metal 0.3.2`, Cargo.lock checksum `a0125f776a10d00af4152d74616409f0d4a2053a6f57fa5b7d6aa2854ac04794`, SPDX `Zlib OR Apache-2.0 OR MIT`, and no recorded P0.17 native-build signal. The distinct Slint `objc2-metal 0.2.2` identity was captured by P0.50 and is excluded.
 
@@ -631,6 +631,17 @@ The pinned upstream is `madsmtm/objc2`, commit `7b1abfd750a2cacaea71d6a56ecfb83c
 
 The published crates.io archive contains zero license/notice candidates and remains `OPEN_NO_LICENSE_FILE_IN_PUBLISHED_ARCHIVE`. The synthetic positive test fixture includes a `LICENSE-APACHE` candidate to verify that real license files are retained, while Rust source files such as `copying.rs` are not misclassified. Archive/source exporters, four fixtures and six workflow gates are staged on the clean P0.69 mainline branch. No Cargo manifest, Cargo.lock, runtime source, package version or dependency selection changed.
 
-Clean-mainline Dependency License Inventory [48655487815](https://github.com/armanpreet-singh/meowCord/actions/runs/48655487815) passed 251/251 on implementation head `f8a98fa426842603934cf9b0df223c838bad16da`, including all six Metal gates. Artifact [16460652041](https://github.com/armanpreet-singh/meowCord/actions/runs/48655487815/artifacts/16460652041), 11,141,382 bytes, SHA-256 `e46f74c553d14d8416852f8dad93982e89d4adb084f596fc331c17ec07681095`, passed independent ZIP integrity across 2,056 entries and all 590 file entries across 78 compact manifests. The 226,999-byte published crate matched the Slint Cargo.lock checksum exactly; its tar contained 116 regular files, zero non-regular entries, zero unsafe paths and zero license/notice candidates. Package, workspace and root LICENSE Git blobs matched the pinned source identities. Commits after the tested implementation head are documentation-only; PR-head validation remains pending.
+Clean-mainline Dependency License Inventory [48655487815](https://github.com/armanpreet-singh/meowCord/actions/runs/48655487815) passed 251/251 on implementation head `f8a98fa426842603934cf9b0df223c838bad16da`, including all six Metal gates. Artifact [16460652041](https://github.com/armanpreet-singh/meowCord/actions/runs/48655487815/artifacts/16460652041), 11,141,382 bytes, SHA-256 `e46f74c553d14d8416852f8dad93982e89d4adb084f596fc331c17ec07681095`, passed independent ZIP integrity across 2,056 entries and all 590 file entries across 78 compact manifests. The 226,999-byte published crate matched the Slint Cargo.lock checksum exactly; its tar contained 116 regular files, zero non-regular entries, zero unsafe paths and zero license/notice candidates. Package, workspace and root LICENSE Git blobs matched the pinned source identities. Commits after the tested implementation head are documentation-only; PR-head validation remains pending. P0.69 PR [#82](https://github.com/armanpreet-singh/meowCord/pull/82) has merged as `a95fdaad9c8ebcf7f62a40ece630bc48a469912a`; PR-head Dependency License Inventory [48657406142](https://github.com/armanpreet-singh/meowCord/actions/runs/48657406142) passed 251/251 and LiveKit Windows [48657406154](https://github.com/armanpreet-singh/meowCord/actions/runs/48657406154) passed 31/31.
 
 The selected P0.17 row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. All 839 package-review rows remain OPEN. The archive candidate is preserved as evidence; it does not select a license option or authorize redistribution.
+
+
+## P0.70 clipboard-win 5.5.0 archive and repository-license evidence (in progress)
+
+P0.70 captures the single P0.17 standard-SPDX row for `slint-tokio / clipboard-win 5.5.0`, Cargo.lock SHA-256 `9b76efc7832e7f5d7c01ab24ca5cd8041a47dd58e2f6054bfb53a815a2b4bf6f`, declared BSL-1.0 and no P0.17 native-build signal.
+
+The pinned upstream is `DoumanAsh/clipboard-win`, release commit `a71229f8eab05000491982a0e6b4b3e66b3e0c6c`. Pinned source Git blobs are Cargo.toml `1838018b0357334a15971f3754f7209bc4beab23`, repository LICENSE `36b7cd93cdfbac762f5be4c6ce276df2ea6305c2`, and README.md `5d455b43274b7acaeb825ce599a75deb10c320cb`.
+
+The Cargo.toml directly declares `license = "BSL-1.0"` and an include allowlist of `**/*.rs`, `Cargo.toml`, `README.md`. The root repository LICENSE is therefore intentionally captured separately as source evidence and must not be assumed to exist in the published crate. The four package-specific archive/source exporters and fixtures and six Windows inventory gates are staged on the clean branch. Exact-head CI and archive inspection are pending; no package archive candidate count is yet asserted.
+
+The selected P0.17 row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN; all 839 package-review rows remain OPEN. Capturing repository license text is evidence only, not legal clearance or redistribution approval.
