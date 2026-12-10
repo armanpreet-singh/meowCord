@@ -2,10 +2,10 @@
 
 **Last reviewed:** 2026-12-11
 **Last completed merged task:** P0.68 `livekit-windows / objc2-user-notifications 0.3.2`, merged through PR [#81](https://github.com/armanpreet-singh/meowCord/pull/81) as `eccf0bf7139df15b7ed89320d52628543a5d10c9`. PR-head inventory [48645053141](https://github.com/armanpreet-singh/meowCord/actions/runs/48645053141) passed 245/245, LiveKit Windows [48645053221](https://github.com/armanpreet-singh/meowCord/actions/runs/48645053221) passed 31/31, and post-merge main inventory [48647464241](https://github.com/armanpreet-singh/meowCord/actions/runs/48647464241) passed 245/245.
-**Latest completed implementation task:** P0.69 `slint-tokio / objc2-metal 0.3.2`. Dependency License Inventory [48655487815](https://github.com/armanpreet-singh/meowCord/actions/runs/48655487815) passed 251/251 on tested head `f8a98fa426842603934cf9b0df223c838bad16da`; artifact [16460652041](https://github.com/armanpreet-singh/meowCord/actions/runs/48655487815/artifacts/16460652041) passed independent ZIP, manifest, crate and source verification. Subsequent commits are documentation-only.
-**Active PR:** None for P0.69 yet; PR creation is next.
-**Current branch:** `audit/p0-69-objc2-metal-0-3-2-evidence-mainline`, based on `main` at `eccf0bf7139df15b7ed89320d52628543a5d10c9`.
-**Status:** Working roadmap. Items marked planned are targets, not claims of implementation. Items marked planned are targets, not claims of implementation.
+P0.69 implementation is complete and its clean-mainline Dependency License Inventory [48655487815](https://github.com/armanpreet-singh/meowCord/actions/runs/48655487815) passed 251/251 on tested head `f8a98fa426842603934cf9b0df223c838bad16da`; artifact [16460652041](https://github.com/armanpreet-singh/meowCord/actions/runs/48655487815/artifacts/16460652041) passed independent ZIP, manifest, crate and source verification. PR [#82](https://github.com/armanpreet-singh/meowCord/pull/82) is open; its PR-head inventory passed 251/251 and its LiveKit Windows check is at Release link.
+**Active PR:** P0.69 PR [#82](https://github.com/armanpreet-singh/meowCord/pull/82) is open against `main`; exact PR-head inventory is green and LiveKit Windows remains in progress.
+**Current branch:** P0.70 `audit/p0-70-clipboard-win-5-5-0-evidence`, stacked on P0.69 PR #82. Exact-head CI is pending.
+**Status:** Working roadmap. Items marked planned are targets, not claims of implementation.
 
 ## Product direction
 
@@ -400,3 +400,16 @@ Cross-platform support is a future target, not a current implementation claim.
 - **Queue:** selected P0.17 row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN; all 839 package-review rows remain OPEN.
 - **Evidence:** `docs/P0-69_OBJC2_METAL_0_3_2_LICENSE_EVIDENCE.md`.
 - **Next:** open PR #82 against `main`, validate exact PR-head checks, then proceed to P0.70.
+
+
+## P0.70: clipboard-win 5.5.0 archive and repository-license evidence
+
+- **Status:** Implementation staged on `audit/p0-70-clipboard-win-5-5-0-evidence`, stacked on P0.69 PR #82; exact-head Windows inventory pending.
+- **Selected row:** the single `slint-tokio` P0.17 record for `clipboard-win 5.5.0`, Cargo.lock SHA-256 `9b76efc7832e7f5d7c01ab24ca5cd8041a47dd58e2f6054bfb53a815a2b4bf6f`; SPDX BSL-1.0; no P0.17 native-build signal.
+- **Pinned upstream:** `DoumanAsh/clipboard-win` commit `a71229f8eab05000491982a0e6b4b3e66b3e0c6c`, commit message `5.5.0`.
+- **Source Git blobs:** Cargo.toml `1838018b0357334a15971f3754f7209bc4beab23`; repository LICENSE `36b7cd93cdfbac762f5be4c6ce276df2ea6305c2`; README.md `5d455b43274b7acaeb825ce599a75deb10c320cb`.
+- **Package include boundary:** Cargo.toml restricts packaged files to `**/*.rs`, `Cargo.toml` and `README.md`; the repository LICENSE is separately pinned and must not be assumed to be in the crate archive.
+- **Implementation:** four package-specific PowerShell exporters/fixtures and six Windows inventory gates. No Cargo manifest, Cargo.lock, runtime source or dependency selection changed.
+- **Queue:** selected P0.17 row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN; all 839 package-review rows remain OPEN.
+- **Evidence:** `docs/P0-70_CLIPBOARD_WIN_5_5_0_LICENSE_EVIDENCE.md`.
+- **Next:** finish exact-head inventory and independent archive audit, then open a PR stacked on P0.69 PR #82.
