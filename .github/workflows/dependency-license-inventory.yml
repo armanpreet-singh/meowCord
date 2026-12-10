@@ -44,6 +44,8 @@ on:
       - audit/p0-64-objc2-core-image-0-3-2-evidence
       - audit/p0-65-objc2-core-location-0-3-2-evidence
       - audit/p0-66-objc2-quartz-core-0-3-2-evidence
+      - audit/p0-66-objc2-quartz-core-0-3-2-evidence-mainline
+      - audit/p0-67-objc2-ui-kit-0-3-2-evidence
     paths:
       - "poc/slint-tokio-windows/Cargo.toml"
       - "poc/livekit-windows/Cargo.toml"
