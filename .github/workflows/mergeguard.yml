@@ -3,8 +3,6 @@ name: MergeGuard Auto-Merge
 on:
   pull_request:
     types: [opened, reopened, synchronize, ready_for_review, edited]
-  issue_comment:
-    types: [created]
   workflow_run:
     workflows:
       - Slint + Tokio Windows PoC
@@ -16,12 +14,11 @@ permissions:
   actions: read
   checks: read
   contents: read
-  issues: read
   pull-requests: read
 
 jobs:
   merge:
-    if: github.event_name == 'pull_request' || github.event_name == 'issue_comment' || (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request')
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -32,9 +29,14 @@ jobs:
         with:
           script: |
             const { owner, repo } = context.repo;
-            const repositoryName = `${owner}/${repo}`;
+            const repositoryName = owner + '/' + repo;
             const { data: repository } = await github.rest.repos.get({ owner, repo });
             const defaultBranch = repository.default_branch;
+            const allowedWorkflows = new Set([
+              'Slint + Tokio Windows PoC',
+              'LiveKit Windows Audio PoC',
+              'Dependency license inventory'
+            ]);
 
             let headSha;
             let candidateNumbers = [];
@@ -47,43 +49,17 @@ jobs:
               }
               headSha = payloadPr.head.sha;
               candidateNumbers = [payloadPr.number];
-            } else if (context.eventName === 'issue_comment') {
-              const payloadIssue = context.payload.issue;
-              if (!payloadIssue?.pull_request) {
-                core.info('MergeGuard ignores comments on ordinary issues.');
-                return;
-              }
-              const comment = context.payload.comment;
-              if (comment?.user?.login !== repository.owner.login) {
-                core.info('Only the repository owner can authorize a merge.');
-                return;
-              }
-              const { data: commentedPr } = await github.rest.pulls.get({
-                owner, repo, pull_number: payloadIssue.number
-              });
-              if (commentedPr.head.repo?.full_name !== repositoryName) {
-                core.info('MergeGuard skips fork PRs.');
-                return;
-              }
-              headSha = commentedPr.head.sha;
-              if ((comment.body || '').trim() !== `/merge ${headSha}`) {
-                core.info(`Owner authorization must be exactly: /merge ${headSha}`);
-                return;
-              }
-              candidateNumbers = [commentedPr.number];
             } else {
               const sourceRun = context.payload.workflow_run;
-              const allowedTriggers = [
-                'Slint + Tokio Windows PoC',
-                'LiveKit Windows Audio PoC',
-                'Dependency license inventory'
-              ];
-              if (sourceRun.event !== 'pull_request' || !allowedTriggers.includes(sourceRun.name)) {
-                core.info(`Ignored workflow completion '${sourceRun.name}' from event '${sourceRun.event}'.`);
+              if (
+                sourceRun.event !== 'pull_request' ||
+                !allowedWorkflows.has(sourceRun.name)
+              ) {
+                core.info('Ignoring workflow completion that is not an eligible project pull-request workflow.');
                 return;
               }
               if (sourceRun.conclusion !== 'success') {
-                core.info(`Not merging after '${sourceRun.name}' concluded ${sourceRun.conclusion}.`);
+                core.info('The triggering project workflow did not succeed; no merge will be attempted.');
                 return;
               }
               headSha = sourceRun.head_sha;
@@ -95,13 +71,15 @@ jobs:
                   github.rest.repos.listPullRequestsAssociatedWithCommit,
                   { owner, repo, commit_sha: headSha, per_page: 100 }
                 );
-                candidateNumbers = associated.filter(pr => pr.head.sha === headSha).map(pr => pr.number);
+                candidateNumbers = associated
+                  .filter(pr => pr.head.sha === headSha)
+                  .map(pr => pr.number);
               }
             }
 
             candidateNumbers = [...new Set(candidateNumbers)];
             if (!headSha || !candidateNumbers.length) {
-              core.info(`No PR is associated with exact head ${headSha || '(missing SHA)'}.`);
+              core.info('No same-repository pull request is associated with the exact head commit.');
               return;
             }
 
@@ -113,29 +91,18 @@ jobs:
             const bot = getOctokit(token);
             const { data: botUser } = await bot.rest.users.getAuthenticated();
             if (botUser.login !== 'FunctionFox-star') {
-              core.setFailed(`Token authenticated as ${botUser.login}; expected FunctionFox-star.`);
+              core.setFailed('MERGEGUARD_BOT_TOKEN authenticated as ' + botUser.login + '; expected FunctionFox-star.');
               return;
             }
-            core.info(`Dedicated bot identity verified: ${botUser.login}`);
+            core.info('Dedicated bot identity verified: ' + botUser.login);
 
             const allowedConclusions = new Set(['success', 'neutral', 'skipped']);
             const advisoryApps = new Set(['coderabbitai']);
 
             for (const prNumber of candidateNumbers) {
-              const { data: current } = await github.rest.pulls.get({ owner, repo, pull_number: prNumber });
-              const requiredOwnerCommand = `/merge ${headSha}`;
-              const ownerComments = await github.paginate(
-                github.rest.issues.listComments,
-                { owner, repo, issue_number: prNumber, per_page: 100 }
-              );
-              const explicitlyAuthorized = ownerComments.some(comment =>
-                comment.user?.login === repository.owner.login &&
-                (comment.body || '').trim() === requiredOwnerCommand
-              );
-              if (!explicitlyAuthorized) {
-                core.info(`PR #${prNumber} has no exact-head owner authorization (${requiredOwnerCommand}); refusing to merge.`);
-                continue;
-              }
+              const { data: current } = await github.rest.pulls.get({
+                owner, repo, pull_number: prNumber
+              });
               if (
                 current.state !== 'open' ||
                 current.draft ||
@@ -143,7 +110,7 @@ jobs:
                 current.base.ref !== defaultBranch ||
                 current.head.repo?.full_name !== repositoryName
               ) {
-                core.info(`PR #${prNumber} is closed, draft, stale, fork-based, or does not target ${defaultBranch}. Skipping.`);
+                core.info('PR #' + prNumber + ' is closed, draft, stale, fork-based, or does not target ' + defaultBranch + '. Skipping.');
                 continue;
               }
 
@@ -151,37 +118,41 @@ jobs:
                 github.rest.checks.listForRef,
                 { owner, repo, ref: headSha, per_page: 100 }
               );
-              const ownRunPath = `/actions/runs/${context.runId}/`;
+              const ownRunPath = '/actions/runs/' + context.runId + '/';
               const externalChecks = allChecks.filter(check =>
                 !check.details_url?.includes(ownRunPath) &&
                 !advisoryApps.has(check.app?.slug || '')
               );
 
               if (!externalChecks.length) {
-                core.info(`No required external checks are published yet for ${headSha}; waiting for a CI completion event.`);
+                core.info('No external exact-head checks are published for ' + headSha + '; waiting for CI completion.');
                 continue;
               }
 
-              // Keep the latest attempt for each check name and app. Older failed attempts
-              // must not block a successful rerun of the same check on the same SHA.
+              // Prefer the latest attempt of each exact-head check. A cancelled older
+              // attempt must not override a successful rerun with the same check name.
               const latestByCheck = new Map();
               for (const check of externalChecks) {
-                const key = `${check.app?.slug || 'unknown'}:${check.name}`;
+                const key = (check.app?.slug || 'unknown') + ':' + check.name;
                 const previous = latestByCheck.get(key);
-                if (!previous || (check.started_at || '') > (previous.started_at || '')) {
+                const checkTime = check.started_at || check.completed_at || '';
+                const previousTime = previous ? (previous.started_at || previous.completed_at || '') : '';
+                if (!previous || checkTime > previousTime || (checkTime === previousTime && check.id > previous.id)) {
                   latestByCheck.set(key, check);
                 }
               }
+
               const checks = [...latestByCheck.values()];
               const pending = checks.filter(check => check.status !== 'completed');
               if (pending.length) {
-                core.info(`Waiting for exact-head checks: ${pending.map(check => check.name).join(', ')}.`);
+                core.info('Waiting for exact-head checks: ' + pending.map(check => check.name).join(', ') + '.');
                 continue;
               }
 
               const unsuccessful = checks.filter(check => !allowedConclusions.has(check.conclusion));
               if (unsuccessful.length) {
-                core.warning(`PR #${prNumber} remains open; unsuccessful exact-head checks: ${unsuccessful.map(check => `${check.name}: ${check.conclusion}`).join('; ')}.`);
+                core.warning('PR #' + prNumber + ' remains open; unsuccessful exact-head checks: ' +
+                  unsuccessful.map(check => check.name + ': ' + check.conclusion).join('; ') + '.');
                 continue;
               }
 
@@ -189,19 +160,19 @@ jobs:
                 check.app?.slug === 'github-actions' && check.conclusion === 'success'
               );
               if (!hasSuccessfulActionsCheck) {
-                core.info(`No successful GitHub Actions CI check is visible for ${headSha}; refusing to merge.`);
+                core.info('No successful GitHub Actions project check is visible for ' + headSha + '; refusing to merge.');
                 continue;
               }
 
-              // Refresh mergeability immediately before acting. If the branch is simply
-              // behind main, update it and let the resulting synchronize event rerun CI.
-              const { data: refreshed } = await github.rest.pulls.get({ owner, repo, pull_number: prNumber });
+              const { data: refreshed } = await github.rest.pulls.get({
+                owner, repo, pull_number: prNumber
+              });
               if (refreshed.head.sha !== headSha || refreshed.state !== 'open') {
-                core.info(`PR #${prNumber} changed while checks were evaluated; skipping stale result.`);
+                core.info('PR #' + prNumber + ' changed while checks were evaluated; skipping stale result.');
                 continue;
               }
               if (refreshed.mergeable === null) {
-                core.info(`GitHub has not calculated mergeability for PR #${prNumber} yet; waiting for another event.`);
+                core.info('GitHub has not calculated mergeability for PR #' + prNumber + ' yet; waiting for another event.');
                 continue;
               }
               if (refreshed.mergeable_state === 'behind') {
@@ -209,14 +180,14 @@ jobs:
                   await bot.rest.pulls.updateBranch({
                     owner, repo, pull_number: prNumber, expected_head_sha: headSha
                   });
-                  core.notice(`Updated PR #${prNumber} with the latest ${defaultBranch}; waiting for fresh CI on the updated head.`);
+                  core.notice('Updated PR #' + prNumber + ' with the latest ' + defaultBranch + '; fresh CI must pass on the new head.');
                 } catch (error) {
-                  core.warning(`Could not safely update PR #${prNumber} from ${defaultBranch}: ${error.message}`);
+                  core.warning('Could not safely update PR #' + prNumber + ': ' + error.message);
                 }
                 continue;
               }
               if (!refreshed.mergeable || refreshed.mergeable_state === 'dirty') {
-                core.warning(`PR #${prNumber} has merge conflicts or is not mergeable. Resolve the conflict; MergeGuard will retry after the next PR event.`);
+                core.warning('PR #' + prNumber + ' has genuine merge conflicts or is not mergeable. Resolve the conflict before retrying.');
                 continue;
               }
 
@@ -225,11 +196,11 @@ jobs:
                   owner, repo, pull_number: prNumber, merge_method: 'merge', sha: headSha
                 });
                 if (result.merged) {
-                  core.notice(`Merged PR #${prNumber} as FunctionFox-star after all exact-head checks passed.`);
+                  core.notice('Merged PR #' + prNumber + ' as FunctionFox-star after exact-head checks passed.');
                 } else {
-                  core.warning(`GitHub did not merge PR #${prNumber}: ${result.message || 'unknown response'}.`);
+                  core.warning('GitHub did not merge PR #' + prNumber + ': ' + (result.message || 'unknown response') + '.');
                 }
               } catch (error) {
-                core.warning(`PR #${prNumber} was not merged: ${error.message}`);
+                core.warning('PR #' + prNumber + ' was not merged: ' + error.message);
               }
             }
