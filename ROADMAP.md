@@ -1,7 +1,7 @@
 # meowCord Roadmap
 
-**Last reviewed:** 2026-12-10  
-**Last completed merged task:** P0.65 `livekit-windows / objc2-core-location 0.3.2`, merged through PR [#78](https://github.com/armanpreet-singh/meowCord/pull/78) as `647605f89937c776058518b0b1731583bce2bd0b`. **Latest completed branch task:** P0.66 `objc2-quartz-core 0.3.2` in both Windows PoC lockfiles; exact-head inventory [48584413910](https://github.com/armanpreet-singh/meowCord/actions/runs/48584413910) passed 231/231 and artifact [16422713636](https://github.com/armanpreet-singh/meowCord/actions/runs/48584413910/artifacts/16422713636) passed independent integrity checks.
+**Last reviewed:** 2026-12-11  
+**Last completed merged task:** P0.65 `livekit-windows / objc2-core-location 0.3.2`, merged through PR [#78](https://github.com/armanpreet-singh/meowCord/pull/78) as `647605f89937c776058518b0b1731583bce2bd0b`. **Latest completed branch task:** P0.67 `objc2-ui-kit 0.3.2` in both Windows PoC lockfiles; exact PR-head inventory [48641061729](https://github.com/armanpreet-singh/meowCord/actions/runs/48641061729) passed 239/239 and artifact [16452883414](https://github.com/armanpreet-singh/meowCord/actions/runs/48641061729/artifacts/16452883414) passed independent integrity checks. **Current remaining validation:** P0.66 PR #79 and P0.67 PR #80 each have a LiveKit Windows release-link step in progress; their earlier stages have passed.
 **Status:** Working roadmap. Items marked planned are targets, not claims of implementation.
 
 ## Product direction
@@ -345,7 +345,7 @@ Cross-platform support is a future target, not a current implementation claim.
 
 ## P0.66: objc2-quartz-core 0.3.2 archive and source evidence
 
-- **Status:** Exact-head inventory passed on `audit/p0-66-objc2-quartz-core-0-3-2-evidence-mainline`; PR preparation is next.
+- **Status:** PR [#79](https://github.com/armanpreet-singh/meowCord/pull/79) is open against `main`; exact PR-head checks are running.
 - **Selected rows:** both `livekit-windows` and `slint-tokio` lockfiles contain `objc2-quartz-core 0.3.2` with shared Cargo.lock SHA-256 `96c1358452b371bf9f104e21ec536d37a650eb10f7ee379fff67d2e08d537f1f`. The separate Slint `objc2-quartz-core 0.2.2` row is covered by P0.51 and excluded.
 - **SPDX / native signal:** `Zlib OR Apache-2.0 OR MIT`, inherited through workspace metadata; no P0.17 native-build signal is recorded.
 - **Pinned upstream:** `madsmtm/objc2` commit `7b1abfd750a2cacaea71d6a56ecfb83cb7de560b`, path `framework-crates/objc2-quartz-core`.
@@ -356,4 +356,17 @@ Cross-platform support is a future target, not a current implementation claim.
 - **Archive:** 30,036 bytes, exact shared lock checksum, 38 regular entries, zero non-regular entries, zero unsafe paths and zero license/notice candidates. Both project crosswalk rows share the same checksum and SPDX expression.
 - **Queue:** both P0.17 rows remain P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. All 839 package-review rows remain OPEN. No license clearance or redistribution approval is implied.
 - **Evidence:** `docs/P0-66_OBJC2_QUARTZ_CORE_0_3_2_LICENSE_EVIDENCE.md`.
-- **Next:** P0.67 `objc2-ui-kit 0.3.2`, verify both lockfile rows and the same checksum before implementing.
+- **Next:** P0.67 `objc2-ui-kit 0.3.2`, currently implemented on `audit/p0-67-objc2-ui-kit-0-3-2-evidence`; final inventory and artifact audit are pending.
+
+
+## P0.67: objc2-ui-kit 0.3.2 archive and source evidence
+
+- **Status:** PR [#80](https://github.com/armanpreet-singh/meowCord/pull/80) is open stacked on PR #79. Exact PR-head Dependency License Inventory [48641061729](https://github.com/armanpreet-singh/meowCord/actions/runs/48641061729) passed 239/239. Artifact [16452883414](https://github.com/armanpreet-singh/meowCord/actions/runs/48641061729/artifacts/16452883414), 10,862,879 bytes, SHA-256 `d2060b5d9668425bef3312d4304c88ecf7d47f80cdbd272e95fc1e67ed1eb91a`, passed independent ZIP integrity and 566/566 manifest entries across 74 manifests. LiveKit Windows [48641062160](https://github.com/armanpreet-singh/meowCord/actions/runs/48641062160) remains at Release link, with no failures.
+- **Selected rows:** both `livekit-windows` and `slint-tokio` lockfiles contain `objc2-ui-kit 0.3.2` with shared SHA-256 `d87d638e33c06f577498cbcc50491496a3ed4246998a7fbba7ccb98b1e7eab22`. The distinct `objc2-ui-kit 0.2.2` Slint row was captured by P0.53 and is excluded.
+- **SPDX / native signal:** `Zlib OR Apache-2.0 OR MIT`, inherited through workspace metadata; no P0.17 native-build signal is recorded.
+- **Pinned upstream:** `madsmtm/objc2` commit `7b1abfd750a2cacaea71d6a56ecfb83cb7de560b`, package path `framework-crates/objc2-ui-kit`.
+- **Source Git blobs:** package `a6551788374a9e98cb23df1b9b9f7862d49ff4a3`; workspace `2ebd2c878fc38565ec58ee7593352319344d3c37`; root LICENSE `540ae4c81adb5f64a9f61e222b688880da24300e`.
+- **Implementation:** four package-specific PowerShell archive/source exporters and fixtures, six Windows workflow gates and syntax parsing for all four scripts. No Cargo manifest, lockfile or runtime source changed.
+- **Queue:** both selected rows remain P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN; all 839 package-review rows remain OPEN.
+- **Evidence:** `docs/P0-67_OBJC2_UI_KIT_0_3_2_LICENSE_EVIDENCE.md`.
+- **Next:** finish exact-head LiveKit Windows validation and WebRTC evidence stages; do not merge while PR #79 remains the base.
