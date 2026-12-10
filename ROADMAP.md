@@ -1,10 +1,10 @@
 # meowCord Roadmap
 
 **Last reviewed:** 2026-12-11
-**Last completed merged task:** P0.68 `livekit-windows / objc2-user-notifications 0.3.2`, merged through PR [#81](https://github.com/armanpreet-singh/meowCord/pull/81) as `eccf0bf7139df15b7ed89320d52628543a5d10c9`. PR-head inventory [48645053141](https://github.com/armanpreet-singh/meowCord/actions/runs/48645053141) passed 245/245, LiveKit Windows [48645053221](https://github.com/armanpreet-singh/meowCord/actions/runs/48645053221) passed 31/31, and post-merge main inventory [48647464241](https://github.com/armanpreet-singh/meowCord/actions/runs/48647464241) passed 245/245.
-**Latest completed implementation task:** P0.69 `slint-tokio / objc2-metal 0.3.2`. Dependency License Inventory [48655487815](https://github.com/armanpreet-singh/meowCord/actions/runs/48655487815) passed 251/251 on tested head `f8a98fa426842603934cf9b0df223c838bad16da`; artifact [16460652041](https://github.com/armanpreet-singh/meowCord/actions/runs/48655487815/artifacts/16460652041) passed independent ZIP, manifest, crate and source verification. Subsequent commits are documentation-only.
+**Last completed merged task:** P0.69 `slint-tokio / objc2-metal 0.3.2`, merged through PR [#82](https://github.com/armanpreet-singh/meowCord/pull/82) as `a95fdaad9c8ebcf7f62a40ece630bc48a469912a`. PR-head inventory [48657406142](https://github.com/armanpreet-singh/meowCord/actions/runs/48657406142) passed 251/251 and LiveKit Windows [48657406154](https://github.com/armanpreet-singh/meowCord/actions/runs/48657406154) passed 31/31.
+**Latest completed implementation task:** P0.70 `slint-tokio / clipboard-win 5.5.0` is underway on the clean mainline branch. P0.69's clean-mainline inventory [48655487815](https://github.com/armanpreet-singh/meowCord/actions/runs/48655487815) passed 251/251; artifact [16460652041](https://github.com/armanpreet-singh/meowCord/actions/runs/48655487815/artifacts/16460652041) passed independent ZIP, manifest, crate and source verification.
 **Active PR:** None for P0.69 yet; PR creation is next.
-**Current branch:** `audit/p0-69-objc2-metal-0-3-2-evidence-mainline`, based on `main` at `eccf0bf7139df15b7ed89320d52628543a5d10c9`.
+**Current branch:** `audit/p0-70-clipboard-win-5-5-0-evidence-mainline`, based on merged P0.69 main head `a95fdaad9c8ebcf7f62a40ece630bc48a469912a`.
 **Status:** Working roadmap. Items marked planned are targets, not claims of implementation. Items marked planned are targets, not claims of implementation.
 
 ## Product direction
@@ -399,4 +399,16 @@ Cross-platform support is a future target, not a current implementation claim.
 - **Implementation:** four package-specific PowerShell archive/source exporters and fixtures, six Windows workflow gates and syntax parsing. No Cargo manifest, lockfile or runtime source changed.
 - **Queue:** selected P0.17 row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN; all 839 package-review rows remain OPEN.
 - **Evidence:** `docs/P0-69_OBJC2_METAL_0_3_2_LICENSE_EVIDENCE.md`.
-- **Next:** open PR #82 against `main`, validate exact PR-head checks, then proceed to P0.70.
+- **Merge / validation:** PR #82 merged as `a95fdaad9c8ebcf7f62a40ece630bc48a469912a`; PR-head inventory passed 251/251 and LiveKit Windows passed 31/31.
+- **Next:** P0.70 `clipboard-win 5.5.0` is active on the clean mainline branch.
+
+
+## P0.70: clipboard-win 5.5.0 archive and repository-license evidence
+
+- **Status:** Four package-specific scripts and six Windows inventory gates are implemented on `audit/p0-70-clipboard-win-5-5-0-evidence-mainline`, based on P0.69 merge `a95fdaad9c8ebcf7f62a40ece630bc48a469912a`. Exact-head inventory is pending.
+- **Selected row:** one `slint-tokio` P0.17 row for `clipboard-win 5.5.0`, Cargo.lock checksum `9b76efc7832e7f5d7c01ab24ca5cd8041a47dd58e2f6054bfb53a815a2b4bf6f`; license BSL-1.0; native-build signal No.
+- **Pinned upstream:** `DoumanAsh/clipboard-win` commit `a71229f8eab05000491982a0e6b4b3e66b3e0c6c`.
+- **Source Git blobs:** Cargo.toml `1838018b0357334a15971f3754f7209bc4beab23`; repository LICENSE `36b7cd93cdfbac762f5be4c6ce276df2ea6305c2`; README `5d455b43274b7acaeb825ce599a75deb10c320cb`.
+- **Package include boundary:** manifest includes only `**/*.rs`, `Cargo.toml` and `README.md`; root LICENSE is pinned separately and excluded from the declared crate include list.
+- **Evidence:** `docs/P0-70_CLIPBOARD_WIN_5_5_0_LICENSE_EVIDENCE.md`.
+- **Next:** finish exact-head inventory and independent artifact audit, then open a PR stacked on the P0.69 merge.
