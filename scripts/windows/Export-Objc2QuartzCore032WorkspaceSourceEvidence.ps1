@@ -21,6 +21,9 @@ $expectedLicense = "Zlib OR Apache-2.0 OR MIT"
 $expectedWorkspaceLicense = "Zlib OR Apache-2.0 OR MIT"
 $expectedVersion = "0.3.2"
 $expectedChecksum = "96c1358452b371bf9f104e21ec536d37a650eb10f7ee379fff67d2e08d537f1f"
+$expectedPackageManifestBlobSha1 = "b00cdfe2806d5ff8c2e4975544ee7da37747c869"
+$expectedWorkspaceManifestBlobSha1 = "2ebd2c878fc38565ec58ee7593352319344d3c37"
+$expectedLicenseBlobSha1 = "540ae4c81adb5f64a9f61e222b688880da24300e"
 $expectedCommit = "7b1abfd750a2cacaea71d6a56ecfb83cb7de560b"
 $expectedPath = "framework-crates/objc2-quartz-core"
 $expectedLicenseFileDefault = "LICENSE.md"
@@ -109,6 +112,7 @@ $records = New-Object System.Collections.Generic.List[object]
 
 $packageManifestPath = Join-Path (Join-Path $sourceRoot $safeGroup) "package-source/objc2-quartz-core-0.3.2/Cargo.toml"
 $packageResult = Get-SourceFile -Repository $expectedRepository -Commit $vcsCommit -Path "framework-crates/objc2-quartz-core/Cargo.toml" -Destination $packageManifestPath
+if ($packageResult.ExpectedGitBlobSha1 -cne $expectedPackageManifestBlobSha1) { throw "Pinned objc2-quartz-core package manifest Git blob changed." }
 $packageText = Get-Content -LiteralPath $packageManifestPath -Raw
 $packageName = Get-TomlString -Text $packageText -Section "package" -Key "name"
 $packageVersion = Get-TomlString -Text $packageText -Section "package" -Key "version"
@@ -152,6 +156,7 @@ $records.Add([pscustomobject]@{
 
 $workspaceManifestPath = Join-Path (Join-Path $sourceRoot $safeGroup) "workspace-source/Cargo.toml"
 $workspaceResult = Get-SourceFile -Repository $expectedRepository -Commit $vcsCommit -Path "Cargo.toml" -Destination $workspaceManifestPath
+if ($workspaceResult.ExpectedGitBlobSha1 -cne $expectedWorkspaceManifestBlobSha1) { throw "Pinned objc2 workspace manifest Git blob changed." }
 $workspaceText = Get-Content -LiteralPath $workspaceManifestPath -Raw
 $workspaceMembers = [regex]::IsMatch($workspaceText, '(?m)"framework-crates/\*"')
 $workspacePackageSection = Get-TomlSection -Text $workspaceText -Section "workspace.package"
@@ -189,6 +194,7 @@ $records.Add([pscustomobject]@{
 
 $licenseDestination = Join-Path (Join-Path $sourceRoot $safeGroup) "license-scope/LICENSE.md"
 $licenseResult = Get-SourceFile -Repository $expectedRepository -Commit $vcsCommit -Path "LICENSE.md" -Destination $licenseDestination
+if ($licenseResult.ExpectedGitBlobSha1 -cne $expectedLicenseBlobSha1) { throw "Pinned objc2 root LICENSE.md Git blob changed." }
 $licenseText = Get-Content -LiteralPath $licenseDestination -Raw
 if ($licenseText -notmatch '(?im)^- All other crates are trio-licensed under the \[Zlib\], \[Apache-2\.0\] or \[MIT\]' -or
     $licenseText -notmatch '(?is)unclear whether distributing derived works') {
