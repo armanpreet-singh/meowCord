@@ -619,3 +619,14 @@ Artifact [16454336796](https://github.com/armanpreet-singh/meowCord/actions/runs
 P0.66 PR #79 merged as `405d6fe7911367cc89b0592a7d9fa6d8ca233f8c`; its PR-head inventory passed 233/233, LiveKit Windows passed 31/31, and post-merge main inventory [48642805295](https://github.com/armanpreet-singh/meowCord/actions/runs/48642805295) passed 233/233. P0.67 PR #80 is open against `main`; its latest PR-head inventory [48642423780](https://github.com/armanpreet-singh/meowCord/actions/runs/48642423780) passed 239/239 and artifact [16453963857](https://github.com/armanpreet-singh/meowCord/actions/runs/48642423780/artifacts/16453963857) passed independent ZIP/hash checks. Its LiveKit Windows validation [48642423678](https://github.com/armanpreet-singh/meowCord/actions/runs/48642423678) is at Release link after prior format/check/test/smoke/Clippy stages passed.
 
 The selected P0.17 row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. All 839 package-review rows remain OPEN. Evidence capture is not license clearance or redistribution approval.
+
+
+## P0.69 objc2-metal 0.3.2 archive and workspace-license evidence (in progress)
+
+P0.69 captures the single P0.17 standard-SPDX row for `slint-tokio / objc2-metal 0.3.2`, Cargo.lock checksum `a0125f776a10d00af4152d74616409f0d4a2053a6f57fa5b7d6aa2854ac04794`, SPDX `Zlib OR Apache-2.0 OR MIT`, and no recorded P0.17 native-build signal. The distinct Slint `objc2-metal 0.2.2` identity was captured by P0.50 and is excluded.
+
+The pinned upstream is `madsmtm/objc2`, commit `7b1abfd750a2cacaea71d6a56ecfb83cb7de560b`, package path `framework-crates/objc2-metal`. The package inherits version, repository and license through workspace metadata, but not the workspace `license-file = "LICENSE.md"` default. Package manifest, workspace manifest and root LICENSE Git blob IDs are `595142580c7bb7712a196bf45e55ec456a52454d`, `2ebd2c878fc38565ec58ee7593352319344d3c37`, and `540ae4c81adb5f64a9f61e222b688880da24300e`.
+
+The exact crates.io archive is expected to contain one `LICENSE-APACHE` candidate. The test also checks that Rust source files such as `copying.rs` are not misclassified as license candidates. Archive/source exporters, four fixtures and six workflow gates have been staged on the clean P0.69 mainline branch. Exact-head CI and artifact audit are pending. No Cargo manifest, Cargo.lock, runtime source, package version or dependency selection changed.
+
+The selected P0.17 row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. All 839 package-review rows remain OPEN. The archive candidate is preserved as evidence; it does not select a license option or authorize redistribution.
