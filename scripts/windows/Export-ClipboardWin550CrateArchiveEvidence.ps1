@@ -322,5 +322,5 @@ $manifestRows | Export-Csv -LiteralPath $manifestPath -NoTypeInformation -Encodi
 
 Write-Host "[PASS] Captured the exact clipboard-win 5.5.0 archive matching the slint-tokio Cargo.lock row."
 Write-Host "[PASS] Reconciled the slint-tokio package/version row to one shared Cargo.lock checksum."
-Write-Host "[PASS] Preserved workspace-inherited SPDX package metadata and archive-derived VCS provenance."
+Write-Host "[PASS] Preserved direct BSL-1.0 package metadata, package include allowlist and archive-derived VCS provenance."
 Write-Host "[PASS] The slint-tokio P0.17 clipboard-win 5.5.0 record remains OPEN."
