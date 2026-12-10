@@ -1,6 +1,6 @@
 # P0.70 clipboard-win 5.5.0 archive and repository-license evidence
 
-**Status:** Implementation staged on `audit/p0-70-clipboard-win-5-5-0-evidence`. Exact-head Windows Dependency License Inventory validation is pending; no successful run or artifact audit is claimed yet.
+**Status:** Implementation staged on `audit/p0-70-clipboard-win-5-5-0-evidence-mainline`, based on P0.69 PR #82 merge `a95fdaad9c8ebcf7f62a40ece630bc48a469912a`. Exact-head Windows Dependency License Inventory validation is pending; no successful run or artifact audit is claimed yet.
 
 ## Selected dependency identity
 
