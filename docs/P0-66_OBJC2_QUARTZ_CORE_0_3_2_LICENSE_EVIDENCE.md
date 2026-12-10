@@ -1,0 +1,67 @@
+# P0.66 objc2-quartz-core 0.3.2 archive and workspace-license evidence
+
+**Status:** Complete and exact-head validated on `audit/p0-66-objc2-quartz-core-0-3-2-evidence-mainline`. The inventory passed and the uploaded artifact was independently audited. PR preparation is complete; no merge is implied.
+
+## Selected dependency identity
+
+P0.66 captures both P0.17 standard-SPDX rows for `objc2-quartz-core 0.3.2`, one in each Windows PoC lockfile. The two rows share the same Cargo registry checksum.
+
+| Project | Lockfile | Version | Cargo.lock SHA-256 |
+|---|---|---:|---|
+| `livekit-windows` | `poc/livekit-windows/Cargo.lock` | 0.3.2 | `96c1358452b371bf9f104e21ec536d37a650eb10f7ee379fff67d2e08d537f1f` |
+| `slint-tokio` | `poc/slint-tokio-windows/Cargo.lock` | 0.3.2 | `96c1358452b371bf9f104e21ec536d37a650eb10f7ee379fff67d2e08d537f1f` |
+
+The license expression is `Zlib OR Apache-2.0 OR MIT`, inherited through workspace metadata. P0.17 records no native-build signal for this row. The separate `objc2-quartz-core 0.2.2` Slint row was covered by P0.51 and is not conflated with this 0.3.2 identity.
+
+## Pinned upstream and license scope
+
+- Repository: `madsmtm/objc2`.
+- Immutable source commit: `7b1abfd750a2cacaea71d6a56ecfb83cb7de560b`, resolved from the `frameworks-0.3.2` release source. The annotated tag is not claimed to be cryptographically signed.
+- Package path: `framework-crates/objc2-quartz-core`.
+- Package manifest Git blob: `b00cdfe2806d5ff8c2e4975544ee7da37747c869`.
+- Workspace manifest Git blob: `2ebd2c878fc38565ec58ee7593352319344d3c37`.
+- Root `LICENSE.md` Git blob: `540ae4c81adb5f64a9f61e222b688880da24300e`.
+- The package inherits version, repository and SPDX license through `version.workspace = true`, `repository.workspace = true` and `license.workspace = true`. It does not inherit the workspace `license-file = "LICENSE.md"` default.
+- Root `LICENSE.md` places Quartz Core in the all-other-crates Zlib/Apache-2.0/MIT group and retains the Apple SDK/Xcode-derived-works caveat.
+
+These are provenance facts, not legal advice, license compatibility clearance or redistribution approval.
+
+## Implementation
+
+Added four package-specific PowerShell scripts:
+- `Export-Objc2QuartzCore032CrateArchiveEvidence.ps1`
+- `Test-Objc2QuartzCore032CrateArchiveEvidence.ps1`
+- `Export-Objc2QuartzCore032WorkspaceSourceEvidence.ps1`
+- `Test-Objc2QuartzCore032WorkspaceSourceEvidence.ps1`
+
+Added six Windows Dependency License Inventory gates covering archive capture, archive fixture, archive/lockfile verification, pinned source capture, source fixture and pinned source/license verification. The workflow syntax-parses all four scripts.
+
+No Cargo manifest, Cargo.lock, runtime source, package version or dependency selection changed.
+
+## Verified CI
+
+Exact-head Dependency License Inventory [run 48584413910](https://github.com/armanpreet-singh/meowCord/actions/runs/48584413910) passed all 231 inventory steps on `488edd8322db170f7d5f96bd65ba92fdbb2e9357`. All six P0.66-specific gates passed, as did the inherited P0.65 gates, SPDX validation, source-license integrity, native build-footprint validation and the 839-row package-review queue test.
+
+## Artifact audit
+
+GitHub artifact [16422713636](https://github.com/armanpreet-singh/meowCord/actions/runs/48584413910/artifacts/16422713636) is 10,273,458 bytes with SHA-256 `df64d5e407f5349f68ea494bbe13e7e4d6f3fed0fe3d77127e43655a8723b9e2`.
+
+Independent inspection confirmed:
+- Downloaded artifact digest matched GitHub.
+- ZIP integrity passed.
+- All 72 embedded manifests and all 554 file entries passed independent size and SHA-256 checks.
+- The published `.crate` archive is 30,036 bytes and matches both Cargo.lock checksums exactly.
+- The crate contains 38 regular files, zero non-regular entries, zero unsafe paths and zero license/notice candidates.
+- The project crosswalk contains exactly one row per project, with one shared package checksum.
+- All three source Git blob IDs match their pinned upstream identities.
+
+## Disposition
+
+- Both selected P0.17 target rows remain `P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN`.
+- All 839 package-review rows remain OPEN.
+- Archive/source capture does not clear any license or authorize redistribution.
+- Slint distribution licensing and the Apple SDK/Xcode-derived-works question remain unresolved.
+
+## Next action
+
+Proceed to P0.67, `objc2-ui-kit 0.3.2`, after confirming the same package identity and checksum in both lockfiles. Keep PRs stacked in order; do not merge without the required repository-owner authorization.
