@@ -1,6 +1,6 @@
 # P0.63 objc2-core-data 0.3.2 archive and source evidence
 
-**Status:** Archive/source evidence and independent artifact audit complete on `audit/p0-63-objc2-core-data-0-3-2-evidence`. PR [#75](https://github.com/armanpreet-singh/meowCord/pull/75) is open against `main`; exact PR-head Dependency Inventory passed, and LiveKit Windows release-link validation is still running.
+**Status:** Complete and merged through PR [#75](https://github.com/armanpreet-singh/meowCord/pull/75) as `fcd35ed0d87a3ed33eee19aff288ee8fd9c24c12`. Final documentation PR [#76](https://github.com/armanpreet-singh/meowCord/pull/76) merged as `b5ddc261b02bc57dbb3d01731ff70dd14491c12`.
 
 ## Selected dependency identity
 
@@ -49,9 +49,10 @@ The archive exporter reads both committed lockfiles but selects only the exact 0
 - The exporter, fixture test and workflow assertion were corrected to require `VERSIONED_CORE_DATA_TRIO_SCOPE_AND_XCODE_CAVEAT`.
 - Corrected implementation-head Dependency Inventory [48547558671](https://github.com/armanpreet-singh/meowCord/actions/runs/48547558671) passed 221/221 on `6ddddc2c320afe0fcecd6aade19e376597bed507`.
 - Final branch-head push Dependency Inventory [48548990042](https://github.com/armanpreet-singh/meowCord/actions/runs/48548990042) passed 221/221 on `b595d3c0eb674f1b4405df1b32a5a13d08185f79`.
-- Exact PR-head Dependency Inventory [48549294748](https://github.com/armanpreet-singh/meowCord/actions/runs/48549294748) passed 221/221 on `b595d3c0eb674f1b4405df1b32a5a13d08185f79`. Exact PR-head LiveKit Windows [48549294718](https://github.com/armanpreet-singh/meowCord/actions/runs/48549294718) is still running its Release link stage; all previous steps passed, including Format, Check, Test, smoke build, environment preflight and Clippy.
+- Exact PR-head Dependency Inventory [48549294748](https://github.com/armanpreet-singh/meowCord/actions/runs/48549294748) passed 221/221 on `b595d3c0eb674f1b4405df1b32a5a13d08185f79`. Exact PR-head LiveKit Windows [48549294718](https://github.com/armanpreet-singh/meowCord/actions/runs/48549294718) passed 31/31 steps, including Release link. MergeGuard [48549294701](https://github.com/armanpreet-singh/meowCord/actions/runs/48549294701) succeeded. PR #75 merged on 2026-12-10 at 12:58:51 UTC as `fcd35ed0d87a3ed33eee19aff288ee8fd9c24c12`; documentation PR #76 merged at 13:12:44 UTC as `b5ddc261b02bc57dbb3d01731ff70dd14491c12`.
 - Corrected implementation artifact [16407771673](https://github.com/armanpreet-singh/meowCord/actions/runs/48547558671/artifacts/16407771673), final push artifact [16408038162](https://github.com/armanpreet-singh/meowCord/actions/runs/48548990042/artifacts/16408038162), and exact PR-head artifact [16408163122](https://github.com/armanpreet-singh/meowCord/actions/runs/48549294748/artifacts/16408163122) were downloaded and independently audited. The exact PR-head artifact is 10,133,119 bytes with GitHub SHA-256 `0bf2400bab4cb754800f127b398843edeca992467b7205a445a71ecefab51df9`; its downloaded ZIP matched this digest and `unzip -t` passed.
 - Across the exact PR-head artifact, **68 manifests and 530 file entries** were checked. Every file existed and every byte count and SHA-256 matched; there were zero missing, unsafe or mismatched entries.
+- Post-merge main Dependency License Inventory [48553764609](https://github.com/armanpreet-singh/meowCord/actions/runs/48553764609) passed 221/221. Artifact [16408754530](https://github.com/armanpreet-singh/meowCord/actions/runs/48553764609/artifacts/16408754530), 10,133,119 bytes, GitHub-reported SHA-256 `cea1733ad372fb32405335869696cea35f86196525dc9b75d7f294298a8b87bd`, was uploaded; it was not independently re-audited.
 - The `objc2-core-data-0.3.2.crate` archive is **39,186 bytes**, SHA-256 `0b402a653efbb5e82ce4df10683b6b28027616a2715e90009947d50b8dd298fa`, matching the single `livekit-windows` Cargo.lock row. It contains 65 regular entries, zero non-regular entries, zero unsafe paths and zero license/notice candidates.
 - Embedded Cargo VCS metadata identifies commit `7b1abfd750a2cacaea71d6a56ecfb83cb7de560b` and path `framework-crates/objc2-core-data`. Archive and project-lock crosswalk each contain exactly one `livekit-windows / objc2-core-data / 0.3.2` record.
 - All three pinned upstream Git blob SHA-1 values were independently recomputed and matched: package manifest `5339dcdb3fea8eb2d540ddae2bbc8a2690a87ee5`, workspace `Cargo.toml` `2ebd2c878fc38565ec58ee7593352319344d3c37`, and root `LICENSE.md` `540ae4c81adb5f64a9f61e222b688880da24300e`.
@@ -62,4 +63,4 @@ The archive exporter reads both committed lockfiles but selects only the exact 0
 
 ## Next action
 
-Finish the exact PR-head LiveKit Windows Release link and remaining steps. PR [#75](https://github.com/armanpreet-singh/meowCord/pull/75) is open against `main`; MergeGuard still requires repository-owner authorization for the exact current full head SHA.
+P0.63 is integrated. Continue to P0.64, the separate `livekit-windows / objc2-core-image 0.3.2` row. The `slint-tokio / objc2-core-image 0.2.2` row was separately captured in P0.47.

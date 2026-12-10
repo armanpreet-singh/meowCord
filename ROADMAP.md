@@ -1,7 +1,7 @@
 # meowCord Roadmap
 
 **Last reviewed:** 2026-12-10  
-**Last completed audit task:** P0.62 `livekit-windows / objc2-cloud-kit 0.3.2`, merged through PR [#73](https://github.com/armanpreet-singh/meowCord/pull/73) as `851bc3de1b515d510a8cedcb73b9b059a5a08161`. Exact PR-head Dependency inventory [48498848737](https://github.com/armanpreet-singh/meowCord/actions/runs/48498848737) passed 221/221; LiveKit Windows [48498848771](https://github.com/armanpreet-singh/meowCord/actions/runs/48498848771) passed 31/31; post-merge inventory [48506198827](https://github.com/armanpreet-singh/meowCord/actions/runs/48506198827) passed 221/221. **Current work:** P0.63 `livekit-windows / objc2-core-data 0.3.2` evidence is complete on branch `audit/p0-63-objc2-core-data-0-3-2-evidence`; PR [#75](https://github.com/armanpreet-singh/meowCord/pull/75) is open, with exact PR-head Dependency Inventory green and LiveKit Windows Release link in progress.
+**Last completed audit task:** P0.64 `livekit-windows / objc2-core-image 0.3.2` archive/source evidence completed on `audit/p0-64-objc2-core-image-0-3-2-evidence`. Exact-head Dependency Inventory [48555927055](https://github.com/armanpreet-singh/meowCord/actions/runs/48555927055) passed 221/221; artifact [16409314477](https://github.com/armanpreet-singh/meowCord/actions/runs/48555927055/artifacts/16409314477) passed ZIP integrity and all 530/530 file-manifest entries across 68 manifests. **Next:** open the completed P0.64 branch as a PR against `main`.
 **Status:** Working roadmap. Items marked planned are targets, not claims of implementation.
 
 ## Product direction
@@ -301,17 +301,29 @@ Cross-platform support is a future target, not a current implementation claim.
 
 ## P0.63: objc2-core-data 0.3.2 archive and source evidence
 
-- **Status:** Archive/source evidence and independent artifact audit complete on `audit/p0-63-objc2-core-data-0-3-2-evidence`; PR #75 is open against `main`.
-- **Selected row:** one `livekit-windows` P0.17 record for `objc2-core-data 0.3.2`, Cargo.lock SHA-256 `0b402a653efbb5e82ce4df10683b6b28027616a2715e90009947d50b8dd298fa`. The separate `slint-tokio / objc2-core-data 0.2.2` row is covered by P0.46 and excluded.
-- **SPDX / native signal:** `Zlib OR Apache-2.0 OR MIT`; no P0.17 native-build signal is recorded.
-- **Pinned upstream:** `madsmtm/objc2`, tag `frameworks-0.3.2` resolves to commit `7b1abfd750a2cacaea71d6a56ecfb83cb7de560b`, path `framework-crates/objc2-core-data`. The annotated tag is unsigned; the commit SHA is pinned without claiming signature verification.
-- **License scope:** package inherits the workspace trio SPDX license; workspace `license-file` is not inherited. Root `LICENSE.md` places Core Data in the trio-license group and retains the Apple SDK/Xcode-derived-works caveat.
-- **Correction:** independent review of the first passing artifact caught a stale CloudKit source classification. The exporter, source fixture and workflow gate were corrected to require `VERSIONED_CORE_DATA_TRIO_SCOPE_AND_XCODE_CAVEAT`, then rerun.
-- **Corrected CI:** implementation run [48547558671](https://github.com/armanpreet-singh/meowCord/actions/runs/48547558671) and final branch-head push run [48548990042](https://github.com/armanpreet-singh/meowCord/actions/runs/48548990042) passed 221/221; exact PR-head Dependency Inventory [48549294748](https://github.com/armanpreet-singh/meowCord/actions/runs/48549294748) passed 221/221.
-- **PR-head artifact:** [16408163122](https://github.com/armanpreet-singh/meowCord/actions/runs/48549294748/artifacts/16408163122), 10,133,119 bytes, digest `sha256:0bf2400bab4cb754800f127b398843edeca992467b7205a445a71ecefab51df9`. ZIP integrity and all 68 manifests / 530 file entries passed.
-- **Archive:** 39,186 bytes, exact lock checksum, 65 regular entries, zero non-regular entries, zero unsafe paths and zero license/notice candidates. Embedded VCS identity matched.
-- **Pinned source:** all three package/workspace/LICENSE Git blob IDs independently matched; exact PR-head source CSV carries the Core Data-specific evidence kind.
-- **LiveKit PR check:** [48549294718](https://github.com/armanpreet-singh/meowCord/actions/runs/48549294718) has passed all prior steps and is at Release link.
-- **Queue:** selected P0.17 row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. All 839 package-review rows remain OPEN.
+- **Status:** Complete and merged through PR #75 as `fcd35ed0d87a3ed33eee19aff288ee8fd9c24c12`; final documentation PR #76 merged as `b5ddc261b02bc57dbb3d01731ff70dd14491c12`.
+- **Selected row:** one `livekit-windows` P0.17 record for `objc2-core-data 0.3.2`, Cargo.lock SHA-256 `0b402a653efbb5e82ce4df10683b6b28027616a2715e90009947d50b8dd298fa`; the Slint 0.2.2 row was captured by P0.46 and excluded.
+- **SPDX / native signal:** `Zlib OR Apache-2.0 OR MIT`; no P0.17 native-build signal recorded.
+- **Pinned upstream:** `madsmtm/objc2`, tag `frameworks-0.3.2` resolves to `7b1abfd750a2cacaea71d6a56ecfb83cb7de560b`, path `framework-crates/objc2-core-data`; tag is unsigned.
+- **Correction:** first artifact review caught a stale CloudKit-specific source label; exporter, source fixture and workflow assertion were corrected to `VERSIONED_CORE_DATA_TRIO_SCOPE_AND_XCODE_CAVEAT` and rerun.
+- **CI:** exact PR-head Dependency Inventory [48549294748](https://github.com/armanpreet-singh/meowCord/actions/runs/48549294748) passed 221/221; LiveKit Windows [48549294718](https://github.com/armanpreet-singh/meowCord/actions/runs/48549294718) passed 31/31; MergeGuard [48549294701](https://github.com/armanpreet-singh/meowCord/actions/runs/48549294701) succeeded; post-merge main inventory [48553764609](https://github.com/armanpreet-singh/meowCord/actions/runs/48553764609) passed 221/221.
+- **Artifact:** exact PR-head artifact [16408163122](https://github.com/armanpreet-singh/meowCord/actions/runs/48549294748/artifacts/16408163122), 10,133,119 bytes, SHA-256 `0bf2400bab4cb754800f127b398843edeca992467b7205a445a71ecefab51df9`; ZIP integrity and 68 manifests / 530 file entries passed independent verification.
+- **Archive:** 39,186 bytes, exact lock checksum, 65 regular entries, zero non-regular entries, zero unsafe paths, zero license/notice candidates; all three pinned source Git blob identities matched.
+- **Queue:** selected P0.17 row and all 839 package-review rows remain OPEN. Evidence does not establish license clearance or redistribution approval.
 - **Evidence:** `docs/P0-63_OBJC2_CORE_DATA_0_3_2_LICENSE_EVIDENCE.md`.
-- **Next:** finish the exact PR-head LiveKit Windows checks, then require owner authorization before merge.
+- **Next:** P0.64, the single `livekit-windows / objc2-core-image 0.3.2` row.
+
+## P0.64: objc2-core-image 0.3.2 archive and source evidence
+
+- **Status:** Archive/source evidence, exact-head Windows validation and independent artifact audit complete on `audit/p0-64-objc2-core-image-0-3-2-evidence`; ready for PR review.
+- **Selected row:** one `livekit-windows` P0.17 record for `objc2-core-image 0.3.2`, Cargo.lock SHA-256 `e5d563b38d2b97209f8e861173de434bd0214cf020e3423a52624cd1d989f006`. The separate Slint 0.2.2 row is covered by P0.47 and excluded.
+- **SPDX / native signal:** `Zlib OR Apache-2.0 OR MIT`; no P0.17 native-build signal recorded.
+- **Pinned upstream:** `madsmtm/objc2`, tag `frameworks-0.3.2` resolves to `7b1abfd750a2cacaea71d6a56ecfb83cb7de560b`, path `framework-crates/objc2-core-image`; annotated tag unsigned.
+- **Source Git blobs:** package manifest `f49f6045df2419758e1ff6bdddeaa4b13d0d3f63`; workspace `Cargo.toml` `2ebd2c878fc38565ec58ee7593352319344d3c37`; root `LICENSE.md` `540ae4c81adb5f64a9f61e222b688880da24300e`; all three expected/actual IDs matched.
+- **License scope:** package inherits workspace version, repository and trio SPDX license; workspace `license-file` is not inherited. Root LICENSE retains the Apple SDK/Xcode-derived-works caveat.
+- **CI:** Dependency License Inventory [48555927055](https://github.com/armanpreet-singh/meowCord/actions/runs/48555927055) passed 221/221, including all six P0.64 stages, syntax parsing, SPDX, source-license, native-footprint and review-queue tests.
+- **Artifact:** [16409314477](https://github.com/armanpreet-singh/meowCord/actions/runs/48555927055/artifacts/16409314477), 10,188,554 bytes, SHA-256 `0e3d372a40af80c3462ad7bf05b723ff38ae1c02c1a1893abaea08cd7836ad42`. ZIP integrity passed; 68 manifests / 530 file entries all passed size and SHA-256 checks.
+- **Archive:** 95,862 bytes, exact lock checksum, 33 regular entries, zero non-regular entries, zero unsafe paths and zero license/notice candidates. Archive metadata and crosswalk each contain one LiveKit row.
+- **Queue:** selected P0.17 row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. All 839 package-review rows remain OPEN.
+- **Evidence:** `docs/P0-64_OBJC2_CORE_IMAGE_0_3_2_LICENSE_EVIDENCE.md`.
+- **Next:** open PR against `main`, validate exact PR-head checks and require owner authorization before merge.
