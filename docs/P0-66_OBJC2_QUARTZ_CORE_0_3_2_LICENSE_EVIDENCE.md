@@ -1,6 +1,6 @@
 # P0.66 objc2-quartz-core 0.3.2 archive and workspace-license evidence
 
-**Status:** PR [#79](https://github.com/armanpreet-singh/meowCord/pull/79) is open against `main`. Exact PR-head dependency inventory passed 233/233 and its artifact was independently audited. The LiveKit Windows MSVC check is still in progress at Release link; no merge is implied.
+**Status:** Merged through PR [#79](https://github.com/armanpreet-singh/meowCord/pull/79) as `405d6fe7911367cc89b0592a7d9fa6d8ca233f8c`. Exact PR-head Dependency License Inventory and LiveKit Windows validation both passed.
 
 ## Selected dependency identity
 
@@ -62,9 +62,13 @@ Independent inspection confirmed:
 - Archive/source capture does not clear any license or authorize redistribution.
 - Slint distribution licensing and the Apple SDK/Xcode-derived-works question remain unresolved.
 
+## Merge and validation
+
+PR [#79](https://github.com/armanpreet-singh/meowCord/pull/79) merged as `405d6fe7911367cc89b0592a7d9fa6d8ca233f8c`. Post-merge main inventory [48642805295](https://github.com/armanpreet-singh/meowCord/actions/runs/48642805295) passed 233/233.
+
 ## Next action
 
-Proceed to P0.67, `objc2-ui-kit 0.3.2`, after confirming the same package identity and checksum in both lockfiles. Keep PRs stacked in order; do not merge without the required repository-owner authorization.
+P0.67 `objc2-ui-kit 0.3.2` is proposed separately in PR #80 against main.
 
 
 ## Exact PR-head validation
@@ -78,4 +82,4 @@ Artifact [16452573610](https://github.com/armanpreet-singh/meowCord/actions/runs
 - No missing, unsafe or mismatched manifest paths were found.
 - The 30,036-byte crate matched both Cargo.lock rows, contained 38 regular entries, zero non-regular entries, zero unsafe paths and zero license/notice candidates.
 
-PR-head LiveKit Windows run [48640302153](https://github.com/armanpreet-singh/meowCord/actions/runs/48640302153) has passed format, check, test, environment smoke preflight and Clippy. Its Release link step remains in progress; the job has reported no failures. MergeGuard [48640302087](https://github.com/armanpreet-singh/meowCord/actions/runs/48640302087) completed successfully. PR #79 remains open and unmerged.
+PR-head LiveKit Windows run [48640302153](https://github.com/armanpreet-singh/meowCord/actions/runs/48640302153) passed all 31/31 steps, including release link and WebRTC provenance evidence. MergeGuard [48640302087](https://github.com/armanpreet-singh/meowCord/actions/runs/48640302087) succeeded. PR #79 merged to main as `405d6fe7911367cc89b0592a7d9fa6d8ca233f8c`; post-merge main Dependency License Inventory [48642805295](https://github.com/armanpreet-singh/meowCord/actions/runs/48642805295) passed 233/233.
