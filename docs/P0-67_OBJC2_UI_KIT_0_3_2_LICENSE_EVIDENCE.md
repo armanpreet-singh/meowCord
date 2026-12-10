@@ -1,6 +1,6 @@
 # P0.67 objc2-ui-kit 0.3.2 archive and workspace-license evidence
 
-**Status:** Implementation and exact PR-head dependency inventory are complete on `audit/p0-67-objc2-ui-kit-0-3-2-evidence`. The inventory passed 239/239 and its artifact passed independent integrity verification. PR [#80](https://github.com/armanpreet-singh/meowCord/pull/80) is open against `main` after P0.66 PR #79 merged. The LiveKit Windows MSVC check remains in progress at Release link.
+**Status:** Implementation and exact PR-head dependency inventory are complete on `audit/p0-67-objc2-ui-kit-0-3-2-evidence`. The inventory passed 239/239 and its artifact passed independent integrity verification. PR [#80](https://github.com/armanpreet-singh/meowCord/pull/80) merged to `main` as `9bea627de38b8c0eab963398f39540f0c0183deb` after P0.66 PR #79 merged. LiveKit Windows [48642423678](https://github.com/armanpreet-singh/meowCord/actions/runs/48642423678) passed 31/31 including release linking and WebRTC provenance evidence.
 
 ## Selected dependency identity
 
@@ -62,4 +62,4 @@ PR-head LiveKit Windows run [48642423678](https://github.com/armanpreet-singh/me
 
 ## Next action
 
-Finish the PR-head LiveKit Windows release-link and WebRTC evidence stages. PR #80 now targets main after P0.66 merged; do not merge without the required repository-owner authorization.
+PR #80 merged as `9bea627de38b8c0eab963398f39540f0c0183deb`; P0.68 PR #81 followed on main.
