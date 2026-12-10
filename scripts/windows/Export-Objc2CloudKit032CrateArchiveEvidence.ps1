@@ -302,7 +302,7 @@ $summary = @(
     "- Archive-derived Cargo VCS records retained: $(@($evidenceRows | Where-Object EvidenceType -eq "PACKAGE_VCS_PROVENANCE").Count)",
     "- Package-contained license/notice candidates: $(($archiveRows | Measure-Object CandidateLicenseNoticeFileCount -Sum).Sum)",
     "",
-    "The package manifest inherits the root workspace SPDX expression Zlib OR Apache-2.0 OR MIT. The workspace license-file default LICENSE.md is not inherited by this package. Both P0.17 objc2-cloud-kit 0.3.2 records remain OPEN."
+    "The package manifest inherits the root workspace SPDX expression Zlib OR Apache-2.0 OR MIT. The workspace license-file default LICENSE.md is not inherited by this package. The livekit-windows P0.17 objc2-cloud-kit 0.3.2 record remains OPEN."
 )
 Set-Content -LiteralPath (Join-Path $OutputDirectory "objc2-cloud-kit-0.3.2-crate-archive-summary.md") -Value $summary -Encoding UTF8
 
@@ -317,4 +317,4 @@ $manifestRows | Export-Csv -LiteralPath $manifestPath -NoTypeInformation -Encodi
 Write-Host "[PASS] Captured the exact objc2-cloud-kit 0.3.2 archive matching the livekit-windows Cargo.lock row."
 Write-Host "[PASS] Reconciled the livekit-windows package/version row to one shared Cargo.lock checksum."
 Write-Host "[PASS] Preserved workspace-inherited SPDX package metadata and archive-derived VCS provenance."
-Write-Host "[PASS] Both P0.17 objc2-cloud-kit 0.3.2 records remain OPEN."
+Write-Host "[PASS] The livekit-windows P0.17 objc2-cloud-kit 0.3.2 record remains OPEN."

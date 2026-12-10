@@ -210,7 +210,7 @@ $records.Add([pscustomobject]@{
     LicenseFileInheritedByPackage = "False"
     WorkspaceLicenseFileDefault = ""
     WorkspaceLicenseFileInheritedByPackage = "False"
-    LicenseEvidenceKind = "VERSIONED_IO_SURFACE_TRIO_SCOPE_AND_XCODE_CAVEAT"
+    LicenseEvidenceKind = "VERSIONED_CLOUD_KIT_TRIO_SCOPE_AND_XCODE_CAVEAT"
     FutureContributionsLicenseComment = "Zlib OR Apache-2.0 OR MIT"
     ExpectedGitBlobSha1 = $licenseResult.ExpectedGitBlobSha1
     ActualGitBlobSha1 = $licenseResult.ActualGitBlobSha1

@@ -1,6 +1,6 @@
 # P0.61 objc2-io-surface 0.3.2 archive and source evidence
 
-**Status:** In progress. Four package-specific PowerShell archive/source exporters and fixture tests are committed, with six Windows dependency-inventory stages and syntax parsing wired into the workflow. Final Windows execution and artifact verification are pending.
+**Status:** Complete and merged through PR [#72](https://github.com/armanpreet-singh/meowCord/pull/72) as commit `f4799c265ae5caf1e469b3c99ba5ce384c7cfa8a`.
 
 ## Selected dependency identity
 
@@ -44,14 +44,19 @@ Fixture tests cover shared-checksum reconciliation, archive safety, inherited ve
 
 ## Verification state
 
-- GitHub Actions: pending.
-- Windows PowerShell syntax and fixture execution: pending.
-- Exact archive checksum, embedded Cargo VCS metadata and archive entry-type inventory: pending Windows run.
-- Pinned upstream Git blob verification: pending Windows run.
-- Both P0.17 target rows remain P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN.
+- Exact-head Dependency license inventory [48493848059](https://github.com/armanpreet-singh/meowCord/actions/runs/48493848059) passed all 215/215 steps on `792462d92e473f8107b28aa4dfb1dbd050087f40`.
+- Exact-head LiveKit Windows Audio PoC [48493847979](https://github.com/armanpreet-singh/meowCord/actions/runs/48493847979) passed all 31/31 steps.
+- MergeGuard [48493871550](https://github.com/armanpreet-singh/meowCord/actions/runs/48493871550) completed successfully; PR #72 merged into `main` as `f4799c265ae5caf1e469b3c99ba5ce384c7cfa8a`.
+- Post-merge main Dependency inventory [48495611612](https://github.com/armanpreet-singh/meowCord/actions/runs/48495611612) passed all 215/215 steps.
+- Exact-head PR artifact [16376506297](https://github.com/armanpreet-singh/meowCord/actions/runs/48493848059/artifacts/16376506297): 10,073,295 bytes; GitHub-reported SHA-256 `8705636d78320e5653d04dee040d17581b962c5f6f83bbea3fb515ce3f6751bb`.
+- Post-merge main artifact [16376393394](https://github.com/armanpreet-singh/meowCord/actions/runs/48495611612/artifacts/16376393394): 10,073,295 bytes; GitHub-reported SHA-256 `e591f4fbcb6ac64122ac70cf4b258b285a1027b06e74a2634b0e9c68e258816e`.
+- Artifacts were uploaded, but their ZIP contents and internal manifests were not independently downloaded and re-audited in this record.
+- Both P0.17 target rows remain P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. All 839 package-review rows remain OPEN.
+- No Cargo manifest, Cargo.lock, dependency version, runtime code or product build configuration changed.
+- Evidence capture does not establish license clearance or redistribution approval; Apple SDK/Xcode-derived-work questions remain unresolved.
 
 This evidence task does not grant license clearance, redistribution approval or a project license decision.
 
 ## Exact next action
 
-Run the P0.61 Windows dependency-license inventory workflow. Fix any failing script or gate, independently inspect the resulting artifact ZIP and every file-manifest size/SHA-256 entry, then record measured archive/source metrics and the queue result here and in `docs/DEVELOPMENT_HANDOFF.md`. Do not open or merge a pull request without explicit owner authorization.
+P0.61 is integrated. Proceed to P0.62 by capturing the single `livekit-windows / objc2-cloud-kit 0.3.2` row. Keep its P0.17 review record OPEN unless evidence and a separate review justify a disposition change.

@@ -126,8 +126,8 @@ try {
     Invoke-ExpectedFailure -Description "a mismatched LiveKit checksum while ignoring the distinct Slint 0.2.2 row" -Action {
         & $exporter -LiveKitCargoLockPath $badLiveLock -SlintCargoLockPath $slintLock -RegistryCacheRoot $cache -OutputDirectory (Join-Path $temp "negative-output")
     }
-    Write-Host "[PASS] One exact objc2-cloud-kit 0.3.2 archive matches both PoC lockfile rows."
-    Write-Host "[PASS] Both project crosswalk rows share the same SHA-256 and workspace-inherited trio SPDX expression."
+    Write-Host "[PASS] One exact objc2-cloud-kit 0.3.2 archive matches the livekit-windows Cargo.lock row."
+    Write-Host "[PASS] The single LiveKit project crosswalk row matches the archive SHA-256 and inherited trio SPDX expression."
     Write-Host "[PASS] LICENSE-APACHE is detected while src/copying.rs implementation/test files are not false positives."
     Write-Host "[PASS] Compact archive manifest sizes and SHA-256 hashes match."
     Write-Host "[PASS] Negative fixture rejects a mismatched LiveKit checksum and ignores the distinct Slint 0.2.2 row."

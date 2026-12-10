@@ -204,6 +204,11 @@ on:
       - "scripts/windows/Export-Objc2IoSurface032WorkspaceSourceEvidence.ps1"
       - "scripts/windows/Test-Objc2IoSurface032WorkspaceSourceEvidence.ps1"
       - "docs/P0-61_OBJC2_IO_SURFACE_0_3_2_LICENSE_EVIDENCE.md"
+      - "scripts/windows/Export-Objc2CloudKit032CrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-Objc2CloudKit032CrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-Objc2CloudKit032WorkspaceSourceEvidence.ps1"
+      - "scripts/windows/Test-Objc2CloudKit032WorkspaceSourceEvidence.ps1"
+      - "docs/P0-62_OBJC2_CLOUD_KIT_0_3_2_LICENSE_EVIDENCE.md"
       - "docs/DEPENDENCY_LICENSE_AUDIT.md"
       - "docs/DEVELOPMENT_HANDOFF.md"
       - "ROADMAP.md"
@@ -331,6 +336,11 @@ on:
       - "scripts/windows/Export-Objc2IoSurface032WorkspaceSourceEvidence.ps1"
       - "scripts/windows/Test-Objc2IoSurface032WorkspaceSourceEvidence.ps1"
       - "docs/P0-61_OBJC2_IO_SURFACE_0_3_2_LICENSE_EVIDENCE.md"
+      - "scripts/windows/Export-Objc2CloudKit032CrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-Objc2CloudKit032CrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-Objc2CloudKit032WorkspaceSourceEvidence.ps1"
+      - "scripts/windows/Test-Objc2CloudKit032WorkspaceSourceEvidence.ps1"
+      - "docs/P0-62_OBJC2_CLOUD_KIT_0_3_2_LICENSE_EVIDENCE.md"
       - "docs/DEPENDENCY_LICENSE_AUDIT.md"
       - "docs/DEVELOPMENT_HANDOFF.md"
       - "ROADMAP.md"
@@ -4909,7 +4919,7 @@ jobs:
           if ($crosswalk.Count -ne 1 -or ($projects -join ";") -ne "livekit-windows" -or
               @($crosswalk | Where-Object { $_.Package -ne "objc2-cloud-kit" -or $_.Version -ne "0.3.2" -or
                   $_.CargoLockChecksumSha256 -ne $expectedChecksum -or $_.LicenseExpression -ne "Zlib OR Apache-2.0 OR MIT" }).Count -gt 0) {
-            throw "The single LiveKit project crosswalk row do not share the exact package checksum and SPDX declaration."
+            throw "The single LiveKit project crosswalk row does not match the exact package checksum and SPDX declaration."
           }
           $evidence = @(Import-Csv -LiteralPath $evidenceCsv)
           if (@($evidence | Where-Object EvidenceType -eq "PUBLISHED_CRATE_ARCHIVE").Count -ne 1 -or
@@ -4937,7 +4947,7 @@ jobs:
             }
           }
           Write-Host "[PASS] One exact objc2-cloud-kit 0.3.2 archive reconciles the livekit-windows lockfile."
-          Write-Host "[PASS] Both project rows share one archive checksum and workspace-inherited trio SPDX declaration."
+          Write-Host "[PASS] The LiveKit package row matches the exact archive checksum and workspace-inherited trio SPDX declaration."
 
       - name: Capture objc2-cloud-kit 0.3.2 archive-derived pinned package/workspace/license evidence
         shell: pwsh
@@ -4985,7 +4995,7 @@ jobs:
             throw "Workspace triple-license or non-inherited license-file boundary mismatch."
           }
           if (@($licenses | Where-Object { $_.SourcePath -ne "LICENSE.md" -or
-              $_.LicenseEvidenceKind -ne "VERSIONED_IO_SURFACE_TRIO_SCOPE_AND_XCODE_CAVEAT" }).Count -ne 0) {
+              $_.LicenseEvidenceKind -ne "VERSIONED_CLOUD_KIT_TRIO_SCOPE_AND_XCODE_CAVEAT" }).Count -ne 0) {
             throw "Root LICENSE.md evidence is missing or misclassified."
           }
           $manifest = @(Import-Csv -LiteralPath $manifestCsv)
