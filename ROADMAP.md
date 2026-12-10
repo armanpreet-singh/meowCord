@@ -1,8 +1,11 @@
 # meowCord Roadmap
 
-**Last reviewed:** 2026-12-11  
-**Last completed merged task:** P0.65 `livekit-windows / objc2-core-location 0.3.2`, merged through PR [#78](https://github.com/armanpreet-singh/meowCord/pull/78) as `647605f89937c776058518b0b1731583bce2bd0b`. **Latest completed branch task:** P0.67 `objc2-ui-kit 0.3.2` in both Windows PoC lockfiles; exact PR-head inventory [48641061729](https://github.com/armanpreet-singh/meowCord/actions/runs/48641061729) passed 239/239 and artifact [16452883414](https://github.com/armanpreet-singh/meowCord/actions/runs/48641061729/artifacts/16452883414) passed independent integrity checks. **Current remaining validation:** P0.66 PR #79 and P0.67 PR #80 each have a LiveKit Windows release-link step in progress; their earlier stages have passed.
-**Status:** Working roadmap. Items marked planned are targets, not claims of implementation.
+**Last reviewed:** 2026-12-11
+**Last completed merged task:** P0.66 `objc2-quartz-core 0.3.2`, merged through PR [#79](https://github.com/armanpreet-singh/meowCord/pull/79) as `405d6fe7911367cc89b0592a7d9fa6d8ca233f8c`. Its PR-head inventory passed 233/233, LiveKit Windows passed 31/31, and post-merge main inventory [48642805295](https://github.com/armanpreet-singh/meowCord/actions/runs/48642805295) passed 233/233.
+**Latest completed branch task:** P0.68 `livekit-windows / objc2-user-notifications 0.3.2`; exact-head Dependency License Inventory [48643123729](https://github.com/armanpreet-singh/meowCord/actions/runs/48643123729) passed 245/245 and artifact [16454336796](https://github.com/armanpreet-singh/meowCord/actions/runs/48643123729/artifacts/16454336796) passed independent integrity checks.
+**Active PR:** P0.67 PR [#80](https://github.com/armanpreet-singh/meowCord/pull/80) is open against `main`; dependency inventory passed 239/239 and artifact [16453963857](https://github.com/armanpreet-singh/meowCord/actions/runs/48642423780/artifacts/16453963857) passed independent integrity checks. LiveKit Windows [48642423678](https://github.com/armanpreet-singh/meowCord/actions/runs/48642423678) is still at Release link.
+**Current branch:** P0.68 `audit/p0-68-objc2-user-notifications-0-3-2-evidence`, based on the P0.67 branch head. Exact-head inventory passed; PR preparation is next.
+**Status:** Working roadmap. Items marked planned are targets, not claims of implementation. Items marked planned are targets, not claims of implementation.
 
 ## Product direction
 
@@ -361,7 +364,7 @@ Cross-platform support is a future target, not a current implementation claim.
 
 ## P0.67: objc2-ui-kit 0.3.2 archive and source evidence
 
-- **Status:** PR [#80](https://github.com/armanpreet-singh/meowCord/pull/80) is open stacked on PR #79. Exact PR-head Dependency License Inventory [48641061729](https://github.com/armanpreet-singh/meowCord/actions/runs/48641061729) passed 239/239. Artifact [16452883414](https://github.com/armanpreet-singh/meowCord/actions/runs/48641061729/artifacts/16452883414), 10,862,879 bytes, SHA-256 `d2060b5d9668425bef3312d4304c88ecf7d47f80cdbd272e95fc1e67ed1eb91a`, passed independent ZIP integrity and 566/566 manifest entries across 74 manifests. LiveKit Windows [48641062160](https://github.com/armanpreet-singh/meowCord/actions/runs/48641062160) remains at Release link, with no failures.
+- **Status:** PR [#80](https://github.com/armanpreet-singh/meowCord/pull/80) is open against `main` after P0.66 merged. Latest PR-head Dependency License Inventory [48642423780](https://github.com/armanpreet-singh/meowCord/actions/runs/48642423780) passed 239/239. Artifact [16453963857](https://github.com/armanpreet-singh/meowCord/actions/runs/48642423780/artifacts/16453963857), 10,862,879 bytes, SHA-256 `1fba3db529b55653d36d2f898a2f129e3dd95d8ea91d375dca651f435d4c700c`, passed ZIP integrity and 566/566 checks across 74 manifests. LiveKit Windows [48642423678](https://github.com/armanpreet-singh/meowCord/actions/runs/48642423678) is still at Release link, no failures reported.
 - **Selected rows:** both `livekit-windows` and `slint-tokio` lockfiles contain `objc2-ui-kit 0.3.2` with shared SHA-256 `d87d638e33c06f577498cbcc50491496a3ed4246998a7fbba7ccb98b1e7eab22`. The distinct `objc2-ui-kit 0.2.2` Slint row was captured by P0.53 and is excluded.
 - **SPDX / native signal:** `Zlib OR Apache-2.0 OR MIT`, inherited through workspace metadata; no P0.17 native-build signal is recorded.
 - **Pinned upstream:** `madsmtm/objc2` commit `7b1abfd750a2cacaea71d6a56ecfb83cb7de560b`, package path `framework-crates/objc2-ui-kit`.
@@ -369,4 +372,17 @@ Cross-platform support is a future target, not a current implementation claim.
 - **Implementation:** four package-specific PowerShell archive/source exporters and fixtures, six Windows workflow gates and syntax parsing for all four scripts. No Cargo manifest, lockfile or runtime source changed.
 - **Queue:** both selected rows remain P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN; all 839 package-review rows remain OPEN.
 - **Evidence:** `docs/P0-67_OBJC2_UI_KIT_0_3_2_LICENSE_EVIDENCE.md`.
-- **Next:** finish exact-head LiveKit Windows validation and WebRTC evidence stages; do not merge while PR #79 remains the base.
+- **Next:** complete the two existing LiveKit Windows PR validations while P0.68 archive/source CI runs; keep PRs stacked and unmerged.
+
+
+## P0.68: objc2-user-notifications 0.3.2 archive and source evidence
+
+- **Status:** Exact-head Dependency License Inventory [48643123729](https://github.com/armanpreet-singh/meowCord/actions/runs/48643123729) passed 245/245; artifact [16454336796](https://github.com/armanpreet-singh/meowCord/actions/runs/48643123729/artifacts/16454336796), 10,893,565 bytes, SHA-256 `4c95d9aacfc0c339ec224152c152d4f9008a124e14263acaa5a47fb721dad831`, passed independent ZIP, manifest and crate verification. PR creation is next.
+- **Selected row:** the single `livekit-windows` P0.17 record for `objc2-user-notifications 0.3.2`, Cargo.lock SHA-256 `9df9128cbbfef73cda168416ccf7f837b62737d748333bfe9ab71c245d76613e`. The distinct Slint `objc2-user-notifications 0.2.2` record was handled by P0.55 and is excluded.
+- **SPDX / native signal:** `Zlib OR Apache-2.0 OR MIT`, inherited through workspace metadata; no P0.17 native-build signal is recorded.
+- **Pinned upstream:** `madsmtm/objc2` commit `7b1abfd750a2cacaea71d6a56ecfb83cb7de560b`, package path `framework-crates/objc2-user-notifications`.
+- **Source Git blobs:** package `2b511a77a5a411ed2bb57ffbad60f27c893aad7f`; workspace `2ebd2c878fc38565ec58ee7593352319344d3c37`; root LICENSE `540ae4c81adb5f64a9f61e222b688880da24300e`.
+- **Implementation:** four package-specific PowerShell archive/source exporters and fixtures, six Windows workflow gates and syntax parsing for all four scripts. No Cargo manifest, lockfile or runtime source changed.
+- **Queue:** selected P0.17 row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN; all 839 package-review rows remain OPEN.
+- **Evidence:** `docs/P0-68_OBJC2_USER_NOTIFICATIONS_0_3_2_LICENSE_EVIDENCE.md`.
+- **Next:** open PR #81 against the P0.67 branch, validate its exact PR-head checks, then move to P0.69.
