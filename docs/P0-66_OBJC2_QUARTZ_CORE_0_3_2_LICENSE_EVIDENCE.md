@@ -1,6 +1,6 @@
 # P0.66 objc2-quartz-core 0.3.2 archive and workspace-license evidence
 
-**Status:** Complete and exact-head validated on `audit/p0-66-objc2-quartz-core-0-3-2-evidence-mainline`. The inventory passed and the uploaded artifact was independently audited. PR preparation is complete; no merge is implied.
+**Status:** PR [#79](https://github.com/armanpreet-singh/meowCord/pull/79) is open against `main`. Exact PR-head dependency inventory passed 233/233 and its artifact was independently audited. The LiveKit Windows MSVC check is still in progress at Release link; no merge is implied.
 
 ## Selected dependency identity
 
@@ -65,3 +65,17 @@ Independent inspection confirmed:
 ## Next action
 
 Proceed to P0.67, `objc2-ui-kit 0.3.2`, after confirming the same package identity and checksum in both lockfiles. Keep PRs stacked in order; do not merge without the required repository-owner authorization.
+
+
+## Exact PR-head validation
+
+PR-head Dependency License Inventory [48640302122](https://github.com/armanpreet-singh/meowCord/actions/runs/48640302122) completed successfully with 233/233 workflow steps passing. All six P0.66 gates and the inherited P0.65 gates passed, as did SPDX, source-license integrity, native-build-footprint validation and the 839-row package-review queue test.
+
+Artifact [16452573610](https://github.com/armanpreet-singh/meowCord/actions/runs/48640302122/artifacts/16452573610) is 10,273,458 bytes with SHA-256 `791129d36df3a44d425d0f7e10a60d455ef68c755d41618060cabe43d685d34f`. Independent inspection confirmed:
+- Downloaded artifact digest matched GitHub.
+- ZIP integrity passed across 2,011 entries.
+- All 72 embedded manifests and all 554 file entries passed size and SHA-256 checks.
+- No missing, unsafe or mismatched manifest paths were found.
+- The 30,036-byte crate matched both Cargo.lock rows, contained 38 regular entries, zero non-regular entries, zero unsafe paths and zero license/notice candidates.
+
+PR-head LiveKit Windows run [48640302153](https://github.com/armanpreet-singh/meowCord/actions/runs/48640302153) has passed format, check, test, environment smoke preflight and Clippy. Its Release link step remains in progress; the job has reported no failures. MergeGuard [48640302087](https://github.com/armanpreet-singh/meowCord/actions/runs/48640302087) completed successfully. PR #79 remains open and unmerged.
