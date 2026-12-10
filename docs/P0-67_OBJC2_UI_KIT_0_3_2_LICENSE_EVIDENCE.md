@@ -1,6 +1,6 @@
 # P0.67 objc2-ui-kit 0.3.2 archive and workspace-license evidence
 
-**Status:** Implementation and exact PR-head dependency inventory are complete on `audit/p0-67-objc2-ui-kit-0-3-2-evidence`. The inventory passed 239/239 and its artifact passed independent integrity verification. PR [#80](https://github.com/armanpreet-singh/meowCord/pull/80) is open stacked on PR #79. The LiveKit Windows MSVC check remains in progress at Release link.
+**Status:** Implementation and exact PR-head dependency inventory are complete on `audit/p0-67-objc2-ui-kit-0-3-2-evidence`. The inventory passed 239/239 and its artifact passed independent integrity verification. PR [#80](https://github.com/armanpreet-singh/meowCord/pull/80) is open against `main` after P0.66 PR #79 merged. The LiveKit Windows MSVC check remains in progress at Release link.
 
 ## Selected dependency identity
 
@@ -40,9 +40,9 @@ No Cargo manifest, Cargo.lock, runtime source, package version or dependency sel
 
 ## Verified CI and artifact audit
 
-Exact PR-head Dependency License Inventory [48641061729](https://github.com/armanpreet-singh/meowCord/actions/runs/48641061729) passed all 239 workflow steps. All six P0.67 archive/source gates passed, as did the inherited P0.65/P0.66 gates, SPDX validation, source-license integrity, native build-footprint validation and the 839-row review-queue tests.
+Exact Latest exact PR-head Dependency License Inventory [48642423780](https://github.com/armanpreet-singh/meowCord/actions/runs/48642423780) passed all 239 workflow steps. All six P0.67 archive/source gates passed, as did the inherited P0.65/P0.66 gates, SPDX validation, source-license integrity, native build-footprint validation and the 839-row review-queue tests.
 
-Artifact [16452883414](https://github.com/armanpreet-singh/meowCord/actions/runs/48641061729/artifacts/16452883414) is 10,862,879 bytes with SHA-256 `d2060b5d9668425bef3312d4304c88ecf7d47f80cdbd272e95fc1e67ed1eb91a`. Independent inspection confirmed:
+Latest PR-head artifact [16453963857](https://github.com/armanpreet-singh/meowCord/actions/runs/48642423780/artifacts/16453963857) is 10,862,879 bytes with SHA-256 `1fba3db529b55653d36d2f898a2f129e3dd95d8ea91d375dca651f435d4c700c`. Independent inspection confirmed:
 - Downloaded artifact digest matched GitHub.
 - ZIP integrity passed across 2,026 entries.
 - All 74 embedded manifests and all 566 file entries passed size and SHA-256 checks.
@@ -51,7 +51,7 @@ Artifact [16452883414](https://github.com/armanpreet-singh/meowCord/actions/runs
 - The exact two-project crosswalk contains one `livekit-windows` row and one `slint-tokio` row with the same package checksum.
 - All three pinned source Git blob IDs match the upstream identities.
 
-PR-head LiveKit Windows run [48641062160](https://github.com/armanpreet-singh/meowCord/actions/runs/48641062160) has passed format, check, test, environment smoke preflight and Clippy. Its Release link step remains in progress; the job has reported no failures. MergeGuard [48641061989](https://github.com/armanpreet-singh/meowCord/actions/runs/48641061989) completed successfully. PR #80 remains open and unmerged.
+PR-head LiveKit Windows run [48642423678](https://github.com/armanpreet-singh/meowCord/actions/runs/48642423678) has passed format, check, test, environment smoke preflight and Clippy. Its Release link and subsequent WebRTC provenance stages remain in progress; no failures have been reported. MergeGuard [48643863495](https://github.com/armanpreet-singh/meowCord/actions/runs/48643863495) succeeded after PR #80 was retargeted to main. PR #80 remains open and unmerged.
 
 ## Disposition
 
@@ -62,4 +62,4 @@ PR-head LiveKit Windows run [48641062160](https://github.com/armanpreet-singh/me
 
 ## Next action
 
-Finish the PR-head LiveKit Windows release-link and WebRTC evidence stages. Keep PR #80 stacked on PR #79, and do not merge without the required repository-owner authorization.
+Finish the PR-head LiveKit Windows release-link and WebRTC evidence stages. PR #80 now targets main after P0.66 merged; do not merge without the required repository-owner authorization.
