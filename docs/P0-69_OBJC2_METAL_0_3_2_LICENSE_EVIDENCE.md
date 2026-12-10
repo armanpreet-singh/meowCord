@@ -1,6 +1,6 @@
 # P0.69 objc2-metal 0.3.2 archive and workspace-license evidence
 
-**Status:** The implementation and package-specific gates are staged on `audit/p0-69-objc2-metal-0-3-2-evidence-mainline`. A baseline branch-head inventory passed 251/251 and its artifact was independently audited. The clean-mainline exact-head rerun [48655487815](https://github.com/armanpreet-singh/meowCord/actions/runs/48655487815) is in progress; no clean-mainline CI pass is claimed yet.
+**Status:** The implementation and package-specific gates are staged on `audit/p0-69-objc2-metal-0-3-2-evidence-mainline`. A baseline branch-head inventory passed 251/251 and its artifact was independently audited. The clean-mainline exact-head rerun has been requested again on the latest documentation-updated commit; no clean-mainline CI pass is claimed until that run completes.
 
 ## Selected dependency identity
 
