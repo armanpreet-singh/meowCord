@@ -450,6 +450,8 @@ on:
   pull_request:
     branches:
       - main
+      - audit/p0-66-objc2-quartz-core-0-3-2-evidence-mainline
+      - audit/p0-67-objc2-ui-kit-0-3-2-evidence
       - audit/p0-48-objc2-core-location-0-2-2-evidence
       - audit/p0-49-objc2-link-presentation-0-2-2-evidence
       - audit/p0-50-objc2-metal-0-2-2-evidence
