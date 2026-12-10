@@ -43,11 +43,11 @@ function Assert-PackageManifest {
     $repository = Get-TomlString -Text $Text -Section "package" -Key "repository"
     $license = Get-TomlString -Text $Text -Section "package" -Key "license"
     $licenseFile = Get-TomlString -Text $Text -Section "package" -Key "license-file"
-    if ($name -cne "objc2-core-location" -or -not $versionInherited -or -not $repositoryInherited -or
+    if ($name -cne "objc2-quartz-core" -or -not $versionInherited -or -not $repositoryInherited -or
         -not $licenseInherited -or -not [string]::IsNullOrWhiteSpace($version) -or
         -not [string]::IsNullOrWhiteSpace($repository) -or -not [string]::IsNullOrWhiteSpace($license) -or
         $licenseFileInherited -or -not [string]::IsNullOrWhiteSpace($licenseFile)) {
-        throw "objc2-core-location 0.3.2 must inherit version, repository and license from the workspace, without inheriting license-file."
+        throw "objc2-quartz-core 0.3.2 must inherit version, repository and license from the workspace, without inheriting license-file."
     }
 }
 
@@ -86,7 +86,7 @@ function Assert-SafeVcsPath {
 
 $manifestText = @'
 [package]
-name = "objc2-core-location"
+name = "objc2-quartz-core"
 version.workspace = true
 repository.workspace = true
 license.workspace = true
@@ -165,7 +165,7 @@ such as these crates are allowed?
 '@
 Assert-LicenseScope -Text $license
 
-$badLicense = $license.Replace('- All other crates are trio-licensed', '- objc2-core-location is currently MIT-licensed; all other crates are trio-licensed')
+$badLicense = $license.Replace('- All other crates are trio-licensed', '- objc2-quartz-core is currently MIT-licensed; all other crates are trio-licensed')
 $rejected = $false
 try { Assert-LicenseScope -Text $badLicense } catch { $rejected = $true }
 if (-not $rejected) { throw "Negative fixture did not reject an altered all-other-crates trio classification." }
@@ -175,28 +175,28 @@ $rejected = $false
 try { Assert-LicenseScope -Text $badLicense } catch { $rejected = $true }
 if (-not $rejected) { throw "Negative fixture did not reject removal of the Apple SDK/Xcode caveat." }
 
-$sourceExporter = Get-Content -LiteralPath (Join-Path $PSScriptRoot "Export-Objc2CoreLocation032WorkspaceSourceEvidence.ps1") -Raw
-foreach ($expectedPin in @("62ab78962816aeeeee8d8729846516c3330858f7", "2ebd2c878fc38565ec58ee7593352319344d3c37", "540ae4c81adb5f64a9f61e222b688880da24300e", "ca347214e24bc973fc025fd0d36ebb179ff30536ed1f80252706db19ee452009")) {
-    if (-not $sourceExporter.Contains($expectedPin)) { throw "Core Location source exporter is missing an immutable Cargo/archive/Git blob pin: $expectedPin" }
+$sourceExporter = Get-Content -LiteralPath (Join-Path $PSScriptRoot "Export-Objc2QuartzCore032WorkspaceSourceEvidence.ps1") -Raw
+foreach ($expectedPin in @("b00cdfe2806d5ff8c2e4975544ee7da37747c869", "2ebd2c878fc38565ec58ee7593352319344d3c37", "540ae4c81adb5f64a9f61e222b688880da24300e", "96c1358452b371bf9f104e21ec536d37a650eb10f7ee379fff67d2e08d537f1f")) {
+    if (-not $sourceExporter.Contains($expectedPin)) { throw "Quartz Core source exporter is missing an immutable Cargo/archive/Git blob pin: $expectedPin" }
 }
-if ($sourceExporter -notmatch 'LicenseEvidenceKind\s*=\s*"VERSIONED_CORE_LOCATION_TRIO_SCOPE_AND_XCODE_CAVEAT"') {
-    throw "Core Location source exporter must use the package-specific Core Location license-scope evidence kind."
+if ($sourceExporter -notmatch 'LicenseEvidenceKind\s*=\s*"VERSIONED_QUARTZ_CORE_TRIO_SCOPE_AND_XCODE_CAVEAT"') {
+    throw "Quartz Core source exporter must use the package-specific Quartz Core license-scope evidence kind."
 }
 
-$validPath = Assert-SafeVcsPath -Path "framework-crates/objc2-core-location"
-if ($validPath -cne "framework-crates/objc2-core-location") { throw "Valid VCS source path fixture failed." }
+$validPath = Assert-SafeVcsPath -Path "framework-crates/objc2-quartz-core"
+if ($validPath -cne "framework-crates/objc2-quartz-core") { throw "Valid VCS source path fixture failed." }
 $rejected = $false
 try { [void](Assert-SafeVcsPath -Path "../outside") } catch { $rejected = $true }
 if (-not $rejected) { throw "Negative fixture did not reject VCS path traversal." }
 
 if ("7b1abfd750a2cacaea71d6a56ecfb83cb7de560b" -notmatch '^[0-9a-f]{40}$') {
-    throw "Pinned objc2-core-location 0.3.2 immutable source commit fixture is malformed."
+    throw "Pinned objc2-quartz-core 0.3.2 immutable source commit fixture is malformed."
 }
 
 Write-Host "[PASS] Git blob SHA-1 is stable and detects source mutation."
-Write-Host "[PASS] objc2-core-location 0.3.2 inherits version, repository and trio SPDX license."
+Write-Host "[PASS] objc2-quartz-core 0.3.2 inherits version, repository and trio SPDX license."
 Write-Host "[PASS] The package does not inherit the workspace license-file default."
 Write-Host "[PASS] Workspace defaults retain Zlib OR Apache-2.0 OR MIT and LICENSE.md."
-Write-Host "[PASS] Root LICENSE.md places Core Location in the all-other-crates trio group and preserves the Xcode caveat."
+Write-Host "[PASS] Root LICENSE.md places Quartz Core in the all-other-crates trio group and preserves the Xcode caveat."
 Write-Host "[PASS] Negative fixtures reject altered package metadata, workspace defaults and license scope."
 Write-Host "[PASS] Valid source path is accepted and VCS path traversal is rejected."
