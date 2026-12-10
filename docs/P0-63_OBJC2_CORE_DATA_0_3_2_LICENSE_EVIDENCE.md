@@ -1,6 +1,6 @@
 # P0.63 objc2-core-data 0.3.2 archive and source evidence
 
-**Status:** Implementation in progress on branch `audit/p0-63-objc2-core-data-0-3-2-evidence`. The initial 221/221 CI pass was followed by an independent artifact audit that caught a stale CloudKit-specific classification enum in the Core Data source record. The enum and workflow assertion have been corrected; the full Windows run is being repeated on the corrected head.
+**Status:** Archive/source evidence, corrected-head Windows validation and independent artifact audit complete on `audit/p0-63-objc2-core-data-0-3-2-evidence`. Ready for PR #74 against `main`.
 
 ## Selected dependency identity
 
