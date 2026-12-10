@@ -1,6 +1,6 @@
 # P0.68 objc2-user-notifications 0.3.2 archive and workspace-license evidence
 
-**Status:** Implementation staged on `audit/p0-68-objc2-user-notifications-0-3-2-evidence`. Exact-head Windows Dependency License Inventory validation is pending; no successful run or artifact audit is claimed yet.
+**Status:** Exact-head Windows Dependency License Inventory passed 245/245 on `audit/p0-68-objc2-user-notifications-0-3-2-evidence`. The uploaded artifact passed independent ZIP, manifest and crate verification. PR preparation is next; no merge is implied.
 
 ## Selected dependency identity
 
@@ -10,7 +10,7 @@ P0.68 captures the single P0.17 standard-SPDX row for `livekit-windows / objc2-u
 |---|---|---:|---|
 | `livekit-windows` | `poc/livekit-windows/Cargo.lock` | 0.3.2 | `9df9128cbbfef73cda168416ccf7f837b62737d748333bfe9ab71c245d76613e` |
 
-The license expression is `Zlib OR Apache-2.0 OR MIT`, inherited through workspace metadata. P0.17 records no native-build signal for this row. The separate `slint-tokio / objc2-user-notifications 0.2.2` identity was captured by P0.55 and is not conflated with the 0.3.2 LiveKit record.
+The SPDX expression is `Zlib OR Apache-2.0 OR MIT`, inherited through workspace metadata. P0.17 records no native-build signal for this row. The distinct `slint-tokio / objc2-user-notifications 0.2.2` identity was handled by P0.55 and is not conflated with the 0.3.2 LiveKit record.
 
 ## Pinned upstream and license scope
 
@@ -37,6 +37,22 @@ Added six Windows Dependency License Inventory gates covering archive capture, a
 
 No Cargo manifest, Cargo.lock, runtime source, package version or dependency selection changed.
 
+## Verified CI
+
+Exact-head Dependency License Inventory [run 48643123729](https://github.com/armanpreet-singh/meowCord/actions/runs/48643123729) passed all 245 workflow steps. All six P0.68 gates passed, as did inherited P0.65, P0.66 and P0.67 gates, SPDX validation, source-license integrity, native build-footprint validation and the 839-row package-review queue test.
+
+## Artifact audit
+
+GitHub artifact [16454336796](https://github.com/armanpreet-singh/meowCord/actions/runs/48643123729/artifacts/16454336796) is 10,893,565 bytes with SHA-256 `4c95d9aacfc0c339ec224152c152d4f9008a124e14263acaa5a47fb721dad831`.
+
+Independent inspection confirmed:
+- Downloaded artifact digest matched GitHub.
+- ZIP integrity passed across 2,041 entries.
+- All 76 embedded manifests and all 578 file entries passed independent size and SHA-256 checks.
+- The published `.crate` archive is 12,257 bytes and matches the LiveKit Cargo.lock checksum exactly.
+- The crate contains 24 regular files, zero non-regular entries, zero unsafe paths and zero license/notice candidates.
+- The archive VCS commit/path and all three pinned source Git blob IDs matched.
+
 ## Disposition
 
 - The selected P0.17 target row remains `P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN`.
@@ -46,4 +62,4 @@ No Cargo manifest, Cargo.lock, runtime source, package version or dependency sel
 
 ## Next action
 
-Run exact-head Windows inventory checks and independently inspect the uploaded archive. Then open a PR stacked on P0.67 PR #80. Do not merge without the required repository-owner authorization.
+Open PR #81 against the P0.67 branch, validate its exact PR-head checks, and keep the PRs stacked in order. Do not merge without the required repository-owner authorization.
