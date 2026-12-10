@@ -35,7 +35,7 @@ $temp = Join-Path ([System.IO.Path]::GetTempPath()) ("meowCord-objc2-metal-0.3.2
 $cache = Join-Path $temp "registry-cache"
 $sourceRoot = Join-Path $temp "source"
 $output = Join-Path $temp "output"
-$liveLock = Join-Path $temp "slint-Cargo.lock"
+$liveLock = Join-Path $temp "livekit-Cargo.lock"
 $slintLock = Join-Path $temp "slint-Cargo.lock"
 $badSlintLock = Join-Path $temp "slint-Cargo-negative.lock"
 New-Item -ItemType Directory -Path $cache -Force | Out-Null
@@ -76,7 +76,7 @@ try {
     Write-Utf8NoBom -Path $liveLock -Text "# No objc2-metal 0.3.2 row exists in livekit-windows."
     Write-Utf8NoBom -Path $slintLock -Text (New-LockRecord -Checksum $checksum -Version "0.3.2")
 
-    & $exporter -SlintCargoLockPath $liveLock -SlintCargoLockPath $slintLock -RegistryCacheRoot $cache -OutputDirectory $output
+    & $exporter -LiveKitCargoLockPath $liveLock -SlintCargoLockPath $slintLock -RegistryCacheRoot $cache -OutputDirectory $output
     if ($LASTEXITCODE -ne 0) { throw "objc2-metal 0.3.2 archive exporter returned a non-zero exit code." }
 
     $archiveRows = @(Import-Csv -LiteralPath (Join-Path $output "objc2-metal-0.3.2-crate-archives.csv"))
@@ -122,15 +122,15 @@ try {
         }
     }
 
-    Write-Utf8NoBom -Path $badLiveLock -Text (New-LockRecord -Checksum ("0" * 64) -Version "0.3.2")
-    Invoke-ExpectedFailure -Description "a mismatched Slint checksum while ignoring the distinct Slint 0.2.2 row" -Action {
-        & $exporter -SlintCargoLockPath $badLiveLock -SlintCargoLockPath $slintLock -RegistryCacheRoot $cache -OutputDirectory (Join-Path $temp "negative-output")
+    Write-Utf8NoBom -Path $badSlintLock -Text (New-LockRecord -Checksum ("0" * 64) -Version "0.3.2")
+    Invoke-ExpectedFailure -Description "a mismatched Slint checksum while the LiveKit lockfile has no objc2-metal 0.3.2 row" -Action {
+        & $exporter -LiveKitCargoLockPath $liveLock -SlintCargoLockPath $badSlintLock -RegistryCacheRoot $cache -OutputDirectory (Join-Path $temp "negative-output")
     }
-    Write-Host "[PASS] One exact objc2-metal 0.3.2 archive matches the slint-windows Cargo.lock row."
+    Write-Host "[PASS] One exact objc2-metal 0.3.2 archive matches the slint-tokio Cargo.lock row."
     Write-Host "[PASS] The single Slint project crosswalk row matches the archive SHA-256 and inherited trio SPDX expression."
     Write-Host "[PASS] LICENSE-APACHE is detected while src/copying.rs implementation/test files are not false positives."
     Write-Host "[PASS] Compact archive manifest sizes and SHA-256 hashes match."
-    Write-Host "[PASS] Negative fixture rejects a mismatched Slint checksum and ignores the distinct Slint 0.2.2 row."
+    Write-Host "[PASS] Negative fixture rejects a mismatched Slint checksum and ignores the LiveKit lockfile with no 0.3.2 row."
 }
 finally {
     if (Test-Path -LiteralPath $temp) { Remove-Item -LiteralPath $temp -Recurse -Force }
