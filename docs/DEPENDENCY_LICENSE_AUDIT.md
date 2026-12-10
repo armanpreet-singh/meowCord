@@ -602,3 +602,20 @@ Artifact [16452883414](https://github.com/armanpreet-singh/meowCord/actions/runs
 P0.67 PR [#80](https://github.com/armanpreet-singh/meowCord/pull/80) remains open, stacked on P0.66 PR #79. Its LiveKit Windows validation [48641062160](https://github.com/armanpreet-singh/meowCord/actions/runs/48641062160) remains at Release link after earlier format/check/test/smoke/Clippy stages succeeded. P0.66 PR-head inventory [48640302122](https://github.com/armanpreet-singh/meowCord/actions/runs/48640302122) passed 233/233 with independently audited artifact [16452573610](https://github.com/armanpreet-singh/meowCord/actions/runs/48640302122/artifacts/16452573610); its LiveKit Windows run [48640302153](https://github.com/armanpreet-singh/meowCord/actions/runs/48640302153) is also at Release link without reported failure.
 
 Both target P0.17 rows remain P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. All 839 package-review rows remain OPEN. Evidence capture is not license clearance or redistribution approval.
+
+
+## P0.68 objc2-user-notifications 0.3.2 archive and workspace-license evidence
+
+P0.68 captures the single P0.17 standard-SPDX row for `livekit-windows / objc2-user-notifications 0.3.2`, Cargo.lock checksum `9df9128cbbfef73cda168416ccf7f837b62737d748333bfe9ab71c245d76613e`, SPDX `Zlib OR Apache-2.0 OR MIT`, with no P0.17 native-build signal. The separate Slint `objc2-user-notifications 0.2.2` identity was captured by P0.55.
+
+The pinned upstream is `madsmtm/objc2`, commit `7b1abfd750a2cacaea71d6a56ecfb83cb7de560b`, package path `framework-crates/objc2-user-notifications`. The package inherits version, repository and license through workspace metadata, but not the workspace `license-file = "LICENSE.md"` default. Package manifest, workspace manifest and root LICENSE Git blob IDs are `2b511a77a5a411ed2bb57ffbad60f27c893aad7f`, `2ebd2c878fc38565ec58ee7593352319344d3c37`, and `540ae4c81adb5f64a9f61e222b688880da24300e`; all three expected/actual IDs matched.
+
+Four package-specific PowerShell archive/source exporters and fixture scripts plus six Windows workflow gates were added. No Cargo manifest, Cargo.lock, runtime source, package version or dependency selection changed.
+
+Exact-head Dependency License Inventory [48643123729](https://github.com/armanpreet-singh/meowCord/actions/runs/48643123729) passed 245/245, including all six P0.68 gates and inherited P0.65/P0.66/P0.67 gates, SPDX validation, source-license integrity, native-footprint validation and package-review queue tests.
+
+Artifact [16454336796](https://github.com/armanpreet-singh/meowCord/actions/runs/48643123729/artifacts/16454336796) is 10,893,565 bytes with SHA-256 `4c95d9aacfc0c339ec224152c152d4f9008a124e14263acaa5a47fb721dad831`. Independent ZIP integrity passed across 2,041 entries; all 76 manifests and 578 file entries passed size and SHA-256 verification. The 12,257-byte published crate matched the LiveKit Cargo.lock checksum, contained 24 regular entries, zero non-regular entries, zero unsafe paths and zero license/notice candidates.
+
+P0.66 PR #79 merged as `405d6fe7911367cc89b0592a7d9fa6d8ca233f8c`; its PR-head inventory passed 233/233, LiveKit Windows passed 31/31, and post-merge main inventory [48642805295](https://github.com/armanpreet-singh/meowCord/actions/runs/48642805295) passed 233/233. P0.67 PR #80 is open against `main`; its latest PR-head inventory [48642423780](https://github.com/armanpreet-singh/meowCord/actions/runs/48642423780) passed 239/239 and artifact [16453963857](https://github.com/armanpreet-singh/meowCord/actions/runs/48642423780/artifacts/16453963857) passed independent ZIP/hash checks. Its LiveKit Windows validation [48642423678](https://github.com/armanpreet-singh/meowCord/actions/runs/48642423678) is at Release link after prior format/check/test/smoke/Clippy stages passed.
+
+The selected P0.17 row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. All 839 package-review rows remain OPEN. Evidence capture is not license clearance or redistribution approval.
