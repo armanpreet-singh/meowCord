@@ -548,3 +548,16 @@ Artifact [16409314477](https://github.com/armanpreet-singh/meowCord/actions/runs
 The 95,862-byte `.crate` archive matched the lock checksum `e5d563b38d2b97209f8e861173de434bd0214cf020e3423a52624cd1d989f006`, contained 33 regular entries, zero non-regular entries, zero unsafe paths and zero license/notice candidates. Its embedded VCS commit/path matched the pinned source. The exact archive and crosswalk CSV each contain one `livekit-windows / objc2-core-image / 0.3.2` row. Three pinned source records were captured and all three canonical Git blob IDs matched. The package and root license source use the expected Core Image-specific evidence kinds.
 
 The selected P0.17 record remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. All 839 package-review rows remain OPEN. The evidence does not establish license clearance or redistribution approval; the Apple SDK/Xcode-derived-works question remains unresolved.
+
+
+## P0.65 objc2-core-location 0.3.2 archive and workspace-license evidence
+
+Exact-head Dependency License Inventory [48580234341](https://github.com/armanpreet-singh/meowCord/actions/runs/48580234341) completed successfully with 225/225 inventory steps passing, including all six P0.65-specific gates, PowerShell syntax, SPDX, source-license, native-footprint and package-review queue checks.
+
+Artifact [16422233110](https://github.com/armanpreet-singh/meowCord/actions/runs/48580234341/artifacts/16422233110) is 10,224,275 bytes, SHA-256 `4a1b4ec8656f3d3610148f94579c838db71b2b8868baa54a0b4c99bd54e2db1b`. The downloaded ZIP digest matched GitHub and ZIP integrity passed. All 70 manifests / 542 file entries passed independent file-size and SHA-256 checks.
+
+The 17,032-byte `objc2-core-location 0.3.2` archive matched the sole `livekit-windows` Cargo.lock checksum `ca347214e24bc973fc025fd0d36ebb179ff30536ed1f80252706db19ee452009`. It contained 37 regular members, zero non-regular members, zero unsafe paths and zero license/notice candidates. Its VCS commit/path matched the pinned upstream. The crosswalk contains exactly one LiveKit row with SPDX `Zlib OR Apache-2.0 OR MIT`.
+
+Three pinned source records were captured from `madsmtm/objc2` commit `7b1abfd750a2cacaea71d6a56ecfb83cb7de560b`: package manifest, root workspace manifest and root `LICENSE.md`. Their expected/actual Git blob IDs all matched (`62ab78962816aeeeee8d8729846516c3330858f7`, `2ebd2c878fc38565ec58ee7593352319344d3c37`, `540ae4c81adb5f64a9f61e222b688880da24300e`). The package inherits the workspace version, repository and trio SPDX license but not the workspace `license-file` default. The Apple SDK/Xcode-derived-works caveat remains unresolved.
+
+The selected P0.17 row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. All 839 package-review rows remain OPEN. No license clearance or redistribution approval is implied. No Cargo manifest, Cargo.lock or runtime source changed.
