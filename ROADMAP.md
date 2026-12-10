@@ -1,7 +1,7 @@
 # meowCord Roadmap
 
-**Last reviewed:** 2026-12-09  
-**Last completed audit task:** P0.61 `livekit-windows + slint-tokio / objc2-io-surface 0.3.2`, completed on `audit/p0-61-objc2-io-surface-0-3-2-evidence`; exact-head Dependency license inventory run [48362250338](https://github.com/armanpreet-singh/meowCord/actions/runs/48362250338) passed on `b509e12a1a560fcc91ac06799db63bf92d66849f`. **Current work:** sequential integration review of P0.49-P0.61 through stacked PRs [#67](https://github.com/armanpreet-singh/meowCord/pull/67) to [#72](https://github.com/armanpreet-singh/meowCord/pull/72). #67 targets `main`; #68-#72 are based on their immediate predecessor branches. All remain unmerged pending exact-head validation and repository-owner authorization.
+**Last reviewed:** 2026-12-10  
+**Last completed audit task:** P0.61 `livekit-windows + slint-tokio / objc2-io-surface 0.3.2`; dependency inventory run [48362250338](https://github.com/armanpreet-singh/meowCord/actions/runs/48362250338) passed 213/213 on tested head `b509e12a1a560fcc91ac06799db63bf92d66849f`. **Current work:** integrate P0.61 through [PR #72](https://github.com/armanpreet-singh/meowCord/pull/72), which targets `main`; PRs #67-#71 are merged. Complete exact-head CI and owner authorization before starting P0.62.
 **Status:** Working roadmap. Items marked planned are targets, not claims of implementation.
 
 ## Product direction
@@ -227,7 +227,7 @@ Cross-platform support is a future target, not a current implementation claim.
 - **Queue:** all 839 package-review rows remain OPEN. Both P0.17 target rows remain P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN.
 - **CI/artifact:** artifact [16304107116](https://github.com/armanpreet-singh/meowCord/actions/runs/48342892939/artifacts/16304107116), 9,791,306 bytes, SHA-256 `d52db2ffba45ba3d6adf5d77ce12484b8be5ed0210dff179c2df05a1b6a59053`. ZIP integrity passed; 58 manifests and 470/470 size/SHA-256 entries matched. The 180,804-byte crate matched both Cargo.lock checksums, had 76 regular/zero non-regular archive entries and zero license/notice candidates. All three pinned source Git blob IDs matched.
 - **Evidence:** `docs/P0-57_OBJC2_CORE_FOUNDATION_0_3_2_LICENSE_EVIDENCE.md`.
-- **Active branch:** `audit/p0-57-objc2-core-foundation-0-3-2-evidence-p056`, created from P0.56 verified head `2a3a0c98ba785bb82045f390ae42f5f78de17868`. No PR is open; nothing has been merged.
+- **Active branch:** `audit/p0-61-objc2-io-surface-0-3-2-evidence`; PR #72 is OPEN and targets `main` after PR #71 merged. The P0.61 branch must include main commit `4af3c346ff4c7b4e8d5fa8376b3e1f17e3dcd6a2` before exact-head CI and owner authorization. Nothing in P0.61 closes either target P0.17 row or any of the 839 OPEN package-review rows.
 
 
 ## P0.58: objc2-core-graphics 0.3.2 archive and source evidence target
@@ -272,13 +272,13 @@ Cross-platform support is a future target, not a current implementation claim.
 
 ## P0.61: objc2-io-surface 0.3.2 archive and source evidence target
 
-- **Status:** In progress. Four package-specific PowerShell archive/source exporters and fixture tests are committed, with six Windows CI evidence stages and PowerShell syntax parsing wired into the dependency inventory workflow. Exact-head Windows validation is pending.
+- **Status:** Evidence capture and pre-integration Windows validation complete. The P0.61-specific archive/source exporters, fixtures and six Windows CI evidence stages are committed.
 - **Selected rows:** both `livekit-windows` and `slint-tokio` lockfiles contain `objc2-io-surface 0.3.2` with shared SHA-256 `180788110936d59bab6bd83b6060ffdfffb3b922ba1396b312ae795e1de9d81d`.
 - **SPDX / native signal:** `Zlib OR Apache-2.0 OR MIT), inherited via `license.workspace = true`; no P0.17 native-build signal is recorded.
 - **Pinned upstream:** `madsmtm/objc2` commit `7b1abfd750a2cacaea71d6a56ecfb83cb7de560b`, package path `framework-crates/objc2-io-surface`.
 - **Manifest boundary:** package inherits version, repository and trio SPDX license from workspace metadata. Workspace `license-file = "LICENSE.md"` is not inherited by the package.
 - **License scope:** root `LICENSE.md` groups IO Surface under the all-other-crates trio-license alternatives and retains the Apple SDK/Xcode-derived-works caveat. This evidence is not redistribution approval.
 - **Queue:** both P0.17 target rows remain P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN.
-- **CI:** pending for P0.61. Archive size, candidate count, VCS details, pinned Git blob IDs and artifact digest will be recorded after final-head Windows execution and independent artifact verification.
+- **CI:** Dependency inventory run [48362250338](https://github.com/armanpreet-singh/meowCord/actions/runs/48362250338) passed all 213 steps on tested implementation head `b509e12a1a560fcc91ac06799db63bf92d66849f`. Artifact [16315055092](https://github.com/armanpreet-singh/meowCord/actions/runs/48362250338/artifacts/16315055092) was uploaded (10,073,295 bytes; SHA-256 `0bfcf1357ee631320e97e56f81584e41ab1acabe168a7b0ba5368b27f70cc98c`). The docs-only handoff/roadmap commits after that tested head did not change the P0.61 scripts or workflow. Re-run exact-head CI on the synchronized PR #72 head before merge; artifact contents have not been independently re-audited in this handoff.
 - **Evidence:** `docs/P0-61_OBJC2_IO_SURFACE_0_3_2_LICENSE_EVIDENCE.md`.
 - **Active branch:** `audit/p0-61-objc2-io-surface-0-3-2-evidence`, created from completed P0.60 tested head `9176ae7e1ddc928a9c5f3b2bb99807fe86058314`. No PR is open; nothing has been merged.
