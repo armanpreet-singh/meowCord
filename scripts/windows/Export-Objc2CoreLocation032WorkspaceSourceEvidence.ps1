@@ -216,7 +216,7 @@ $records.Add([pscustomobject]@{
     LicenseFileInheritedByPackage = "False"
     WorkspaceLicenseFileDefault = ""
     WorkspaceLicenseFileInheritedByPackage = "False"
-    LicenseEvidenceKind = "VERSIONED_CORE_IMAGE_TRIO_SCOPE_AND_XCODE_CAVEAT"
+    LicenseEvidenceKind = "VERSIONED_CORE_LOCATION_TRIO_SCOPE_AND_XCODE_CAVEAT"
     FutureContributionsLicenseComment = "Zlib OR Apache-2.0 OR MIT"
     ExpectedGitBlobSha1 = $licenseResult.ExpectedGitBlobSha1
     ActualGitBlobSha1 = $licenseResult.ActualGitBlobSha1
@@ -249,7 +249,7 @@ $manifestRows | Export-Csv -LiteralPath $manifestPath -NoTypeInformation -Encodi
 $verifiedBlobCount = @($records | Where-Object { $_.ExpectedGitBlobSha1 -eq $_.ActualGitBlobSha1 }).Count
 if ($verifiedBlobCount -ne 3) { throw "One or more objc2-core-location 0.3.2 source files failed Git blob identity verification." }
 $summary = @(
-    "# P0.64 objc2-core-location 0.3.2 Pinned Source Evidence",
+    "# P0.65 objc2-core-location 0.3.2 Pinned Source Evidence",
     "",
     "- Package manifests: 1",
     "- Workspace license-scope manifests: 1",
