@@ -175,6 +175,14 @@ $rejected = $false
 try { Assert-LicenseScope -Text $badLicense } catch { $rejected = $true }
 if (-not $rejected) { throw "Negative fixture did not reject removal of the Apple SDK/Xcode caveat." }
 
+$sourceExporter = Get-Content -LiteralPath (Join-Path $PSScriptRoot "Export-Objc2QuartzCore032WorkspaceSourceEvidence.ps1") -Raw
+foreach ($expectedPin in @("b00cdfe2806d5ff8c2e4975544ee7da37747c869", "2ebd2c878fc38565ec58ee7593352319344d3c37", "540ae4c81adb5f64a9f61e222b688880da24300e", "96c1358452b371bf9f104e21ec536d37a650eb10f7ee379fff67d2e08d537f1f")) {
+    if (-not $sourceExporter.Contains($expectedPin)) { throw "Quartz Core source exporter is missing an immutable Cargo/archive/Git blob pin: $expectedPin" }
+}
+if ($sourceExporter -notmatch 'LicenseEvidenceKind\s*=\s*"VERSIONED_QUARTZ_CORE_TRIO_SCOPE_AND_XCODE_CAVEAT"') {
+    throw "Quartz Core source exporter must use the package-specific Quartz Core license-scope evidence kind."
+}
+
 $validPath = Assert-SafeVcsPath -Path "framework-crates/objc2-quartz-core"
 if ($validPath -cne "framework-crates/objc2-quartz-core") { throw "Valid VCS source path fixture failed." }
 $rejected = $false
