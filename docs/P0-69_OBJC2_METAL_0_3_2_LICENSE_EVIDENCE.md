@@ -1,6 +1,6 @@
 # P0.69 objc2-metal 0.3.2 archive and workspace-license evidence
 
-**Status:** The implementation and package-specific gates are staged on `audit/p0-69-objc2-metal-0-3-2-evidence-mainline`. A baseline branch-head inventory passed 251/251 and its artifact was independently audited. The clean-mainline exact-head rerun has been requested again on the latest documentation-updated commit; no clean-mainline CI pass is claimed until that run completes.
+**Status:** Clean-mainline implementation and package-specific gates passed Dependency License Inventory [48655487815](https://github.com/armanpreet-singh/meowCord/actions/runs/48655487815), 251/251, on tested head `f8a98fa426842603934cf9b0df223c838bad16da`. Its artifact passed independent ZIP, manifest, crate and source verification. The subsequent commits through current branch head `2b935752c3066a103c5cebec136e929c1f8313cd` are documentation-only; no scripts, workflow gates, Cargo files or dependency selections changed. PR-head checks will validate the final documentation head.
 
 ## Selected dependency identity
 
@@ -43,11 +43,17 @@ Added six Windows Dependency License Inventory gates covering archive capture, a
 
 No Cargo manifest, Cargo.lock, runtime source, package version or dependency selection changed.
 
-## Baseline CI and artifact audit
+## Clean-mainline CI and artifact audit
 
-The earlier P0.69 implementation branch run [48645954266](https://github.com/armanpreet-singh/meowCord/actions/runs/48645954266) passed all 251 workflow steps, including all six Metal gates. This is baseline evidence only; the clean-mainline rerun must complete before PR creation.
+Dependency License Inventory [48655487815](https://github.com/armanpreet-singh/meowCord/actions/runs/48655487815) passed all 251 workflow steps on tested head `f8a98fa426842603934cf9b0df223c838bad16da`, including all six P0.69 archive/source gates, inherited package gates, SPDX validation, native-footprint validation and the 839-row package-review queue test.
 
-Artifact [16456002566](https://github.com/armanpreet-singh/meowCord/actions/runs/48645954266/artifacts/16456002566) is 11,141,380 bytes with SHA-256 `3d651a04710aebf1b446ac065908cc6fa200740d306f11205232b2adda161683`. Independent inspection confirmed ZIP integrity across 2,056 entries, zero unsafe paths, and all 590 file entries across 78 compact manifests passed size and SHA-256 checks. The 226,999-byte crate matched the selected Cargo.lock checksum. Package, workspace and root LICENSE Git blob identities matched their pinned values.
+Artifact [16460652041](https://github.com/armanpreet-singh/meowCord/actions/runs/48655487815/artifacts/16460652041) is 11,141,382 bytes with SHA-256 `e46f74c553d14d8416852f8dad93982e89d4adb084f596fc331c17ec07681095`. Independent inspection confirmed ZIP integrity across 2,056 entries, zero unsafe paths, and all 590 file entries across 78 compact manifests passed size and SHA-256 checks.
+
+The published 226,999-byte `.crate` archive matches the single Slint Cargo.lock checksum exactly. Its tar contains 116 regular files, zero directories, zero non-regular entries, zero unsafe paths, and zero license/notice candidates. Archive disposition remains `OPEN_NO_LICENSE_FILE_IN_PUBLISHED_ARCHIVE`. The positive fixture's synthetic `LICENSE-APACHE` candidate is not part of the published crate.
+
+The archive-derived package VCS identity and all three pinned source Git blob IDs match: package manifest `595142580c7bb7712a196bf45e55ec456a52454d`, workspace `2ebd2c878fc38565ec58ee7593352319344d3c37`, and root LICENSE `540ae4c81adb5f64a9f61e222b688880da24300e`.
+
+The only changes after the tested implementation head are documentation updates, including this evidence report; the package scripts, workflow gates and dependency identity are unchanged.
 
 ## Disposition
 
@@ -58,4 +64,4 @@ Artifact [16456002566](https://github.com/armanpreet-singh/meowCord/actions/runs
 
 ## Next action
 
-Finish the clean-mainline exact-head inventory and independently audit its uploaded artifact. Then open a PR against `main`; do not merge without the required repository-owner authorization.
+Open PR #82 against `main` and validate exact PR-head dependency inventory and LiveKit Windows checks. Do not merge without the required repository-owner authorization.
