@@ -85,6 +85,15 @@ if ((Get-LicenseSignal "SPDX-License-Identifier: Apache-2.0") -cne "SPDX_APACHE_
     (Get-LicenseSignal "Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met") -cne "BSD_STYLE_LICENSE_TERMS") {
     throw "Source notice classifier fixture results changed."
 }
+
+$commentPrefixedAngleLicense = @(
+    "// Redistribution and use in source and binary forms, with or without",
+    "// modification, are permitted provided that the following conditions",
+    "// are met:"
+) -join "`n"
+if ((Get-LicenseSignal $commentPrefixedAngleLicense) -cne "BSD_STYLE_LICENSE_TERMS") {
+    throw "Source notice classifier must recognize BSD-style terms in line-comment-prefixed license text."
+}
 Write-Host "[PASS] Parent source and all four gitlink commit identities are immutable and tested."
 Write-Host "[PASS] Archive inputs are cross-checked against exact submodule Git blob bytes."
 Write-Host "[PASS] Apache, inline permission and BSD-style source-notice signals are distinct."
