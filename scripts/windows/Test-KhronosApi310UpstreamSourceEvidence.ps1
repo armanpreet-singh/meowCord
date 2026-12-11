@@ -41,9 +41,9 @@ if ($source -notmatch 'SourceSha256\s*=\s*\$source\.Result\.Sha256' -or
     $source -notmatch 'ArchiveMatchesPinnedSource\s*=\s*"True"') {
     throw "Source exporter must record the archive-to-upstream byte equality result."
 }
-if ($source -notmatch 'ext_name\s*!=\s*"template"' -or
-    $source -notmatch 'webgl\.Count\s*-ne\s*39' -or
-    $source -notmatch 'angle\.Count\s*-ne\s*5') {
+if (-not $source.Contains('ext_name != "template"') -or
+    -not $source.Contains('"KhronosGroup/WebGL" = 39') -or
+    -not $source.Contains('"google/angle" = 5')) {
     throw "Pinned source exporter must preserve the exact build-discovery and payload partition invariants."
 }
 
