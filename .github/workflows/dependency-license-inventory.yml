@@ -6954,8 +6954,9 @@ jobs:
           $source = @(Import-Csv -LiteralPath $sourceCsv)
           $gitlinks = @($source | Where-Object EvidenceType -eq "PINNED_GIT_SUBMODULE_LINK")
           $payloadRecords = @($source | Where-Object EvidenceType -eq "PINNED_PACKAGE_SPEC_OR_REGISTRY_INPUT")
-          if ($source.Count -ne 59 -or $gitlinks.Count -ne 4 -or $payloadRecords.Count -ne 48) {
-            throw "khronos_api source evidence must include 7 parent files, 4 gitlinks and 48 payload source files."
+          if ($source.Count -ne 64 -or $gitlinks.Count -ne 4 -or $payloadRecords.Count -ne 48 -or
+              @($source | Where-Object EvidenceType -eq "SUBMODULE_README_OR_LICENSE_CONTEXT").Count -ne 5) {
+            throw "khronos_api source evidence must include 7 parent files, 4 gitlinks, 48 payload source files and 5 pinned context files."
           }
           $crosswalk = @(Import-Csv -LiteralPath $crosswalkCsv)
           $openGl = @($crosswalk | Where-Object SourceRepository -eq "KhronosGroup/OpenGL-Registry")
