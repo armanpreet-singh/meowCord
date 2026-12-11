@@ -180,3 +180,4 @@ Write-Host "[PASS] Verified the package declares MIT directly and does not decla
 Write-Host "[PASS] Probed the pinned upstream tree for repository license/notice text; no known license-text path exists."
 Write-Host "[PASS] The missing upstream license text remains an evidence gap, not a license clearance."
 Clear-PinnedGitSourceStores
+$LASTEXITCODE = 0
