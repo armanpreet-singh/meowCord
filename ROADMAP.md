@@ -1,11 +1,11 @@
 # meowCord Roadmap
 
 **Last reviewed:** 2026-12-11
-**Last completed merged task:** P0.69 `slint-tokio / objc2-metal 0.3.2`, merged through PR [#82](https://github.com/armanpreet-singh/meowCord/pull/82) as `a95fdaad9c8ebcf7f62a40ece630bc48a469912a`. PR-head inventory [48657406142](https://github.com/armanpreet-singh/meowCord/actions/runs/48657406142) passed 251/251 and LiveKit Windows [48657406154](https://github.com/armanpreet-singh/meowCord/actions/runs/48657406154) passed 31/31.
-**Latest completed implementation task:** P0.70 `slint-tokio / clipboard-win 5.5.0`; exact-head Dependency License Inventory [48743437170](https://github.com/armanpreet-singh/meowCord/actions/runs/48743437170) passed 256/256 and artifact [16500436984](https://github.com/armanpreet-singh/meowCord/actions/runs/48743437170/artifacts/16500436984) passed independent ZIP, manifest and crate verification.
-**Current PR:** P0.70 PR #83 is being prepared against the P0.69 mainline; exact PR-head checks will follow.
-**Current branch:** `audit/p0-70-clipboard-win-5-5-0-evidence-mainline`, based on P0.69 main head `a95fdaad9c8ebcf7f62a40ece630bc48a469912a`.
-**Status:** Working roadmap. Items marked planned are targets, not claims of implementation.
+**Last completed merged task:** P0.70 `slint-tokio / clipboard-win 5.5.0`, merged through PR [#83](https://github.com/armanpreet-singh/meowCord/pull/83) as `f38dfdb5268486401dc987b30f5b40badc67797c`. Post-merge Dependency License Inventory [48746155742](https://github.com/armanpreet-singh/meowCord/actions/runs/48746155742) passed 257/257.
+**Latest completed implementation task:** P0.71 `slint-tokio / dispatch 0.2.0` is implemented on `audit/p0-71-dispatch-0-2-0-evidence-mainline`; exact-head inventory is running as [48749454264](https://github.com/armanpreet-singh/meowCord/actions/runs/48749454264).
+**Current PR:** None for P0.71 yet. PR #84 preparation follows successful exact-head CI and artifact audit.
+**Current branch:** `audit/p0-71-dispatch-0-2-0-evidence-mainline`, based on merged main head `f38dfdb5268486401dc987b30f5b40badc67797c`.
+**Status:** Working roadmap. Items marked planned are targets, not claims of implementation. Items marked planned are targets, not claims of implementation.
 
 ## Product direction
 
@@ -412,4 +412,18 @@ Cross-platform support is a future target, not a current implementation claim.
 - **Source Git blobs:** Cargo.toml `1838018b0357334a15971f3754f7209bc4beab23`; repository LICENSE `36b7cd93cdfbac762f5be4c6ce276df2ea6305c2`; README `5d455b43274b7acaeb825ce599a75deb10c320cb`.
 - **Package include boundary:** manifest includes only `**/*.rs`, `Cargo.toml` and `README.md`; root LICENSE is pinned separately and excluded from the declared crate include list.
 - **Evidence:** `docs/P0-70_CLIPBOARD_WIN_5_5_0_LICENSE_EVIDENCE.md`.
-- **Next:** validate exact PR-head checks for PR #83, then proceed to P0.71 `dispatch 0.2.0`.
+- **Merge / validation:** PR [#83](https://github.com/armanpreet-singh/meowCord/pull/83) merged as `f38dfdb5268486401dc987b30f5b40badc67797c`; post-merge Dependency License Inventory [48746155742](https://github.com/armanpreet-singh/meowCord/actions/runs/48746155742) passed 257/257.
+- **Next:** P0.71 `slint-tokio / dispatch 0.2.0` is active on `audit/p0-71-dispatch-0-2-0-evidence-mainline`.
+
+
+## P0.71: dispatch 0.2.0 archive and upstream-license evidence
+
+- **Status:** Archive/source tooling and six workflow gates are staged on `audit/p0-71-dispatch-0-2-0-evidence-mainline`. Exact-head Dependency License Inventory [48749454264](https://github.com/armanpreet-singh/meowCord/actions/runs/48749454264) is running.
+- **Selected row:** one `slint-tokio` P0.17 record for `dispatch 0.2.0`, Cargo.lock SHA-256 `bd0c93bb4b0c6d9b77f4435b0ae98c24d17f1c45b2ff844c6151a07256ca923b`, SPDX MIT, no P0.17 native-build signal. This is distinct from `dispatch2 0.3.1` (P0.37).
+- **Pinned upstream:** `SSheldon/rust-dispatch`, release tag `0.2.0`, commit `82d6c7a5b75dc0c71c3f46f87bb6c16a476f7748`; tag commit is unsigned.
+- **Pinned source:** Cargo.toml blob `8cc82a81526484217820b15c59af4bae8fb924fd`; README blob `2a6d1a4bb64a4014061265b2337f164bbe7799a0`. The manifest declares MIT directly and has no `license-file` field.
+- **License-text finding:** the pinned Git tree has no root LICENSE/COPYING/NOTICE file among the checked names; the source exporter probes each path at the immutable commit. Published-archive candidate count remains pending CI. Missing upstream license text is an evidence gap, not license clearance.
+- **Implementation:** four package-specific PowerShell archive/source exporters and fixtures, six Windows inventory gates and syntax parsing for all four scripts. No Cargo manifest, lockfile or runtime source changed.
+- **Queue:** selected P0.17 row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN; all 839 package-review rows remain OPEN.
+- **Evidence:** `docs/P0-71_DISPATCH_0_2_0_LICENSE_EVIDENCE.md`.
+- **Next:** finish exact-head inventory and artifact verification, then open PR #84 against `main`.
