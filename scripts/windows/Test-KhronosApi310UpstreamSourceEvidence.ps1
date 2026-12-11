@@ -94,11 +94,7 @@ $commentPrefixedAngleLicense = @(
 if ((Get-LicenseSignal $commentPrefixedAngleLicense) -cne "BSD_STYLE_LICENSE_TERMS") {
     throw "Source notice classifier must recognize BSD-style terms in line-comment-prefixed license text."
 }
-if ($source -notmatch '(?m)^\$global:LASTEXITCODE\s*=\s*0\s*$') {
-Write-Host "[PASS] Archive inputs are cross-checked against exact submodule Git blob bytes."
-Write-Host "[PASS] Apache, inline permission and BSD-style source-notice signals are distinct."
-Write-Host "[PASS] Build-script discovery, package manifest globs and root license probes are guarded."
-) {
+if (-not $source.Contains('$global:LASTEXITCODE = 0')) {
     throw "Successful source export must clear exit code 128 left by validated expected-absent Git path probes."
 }
 Write-Host "[PASS] Parent source and all four gitlink commit identities are immutable and tested."
