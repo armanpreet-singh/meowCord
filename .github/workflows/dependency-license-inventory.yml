@@ -49,6 +49,7 @@ on:
       - audit/p0-68-objc2-user-notifications-0-3-2-evidence-mainline
       - audit/p0-69-objc2-metal-0-3-2-evidence-mainline
       - audit/p0-70-clipboard-win-5-5-0-evidence-mainline
+      - audit/p0-71-dispatch-0-2-0-evidence
     paths:
       - "poc/slint-tokio-windows/Cargo.toml"
       - "poc/livekit-windows/Cargo.toml"
@@ -485,6 +486,11 @@ on:
       - "scripts/windows/Export-ClipboardWin550WorkspaceSourceEvidence.ps1"
       - "scripts/windows/Test-ClipboardWin550WorkspaceSourceEvidence.ps1"
       - "docs/P0-70_CLIPBOARD_WIN_5_5_0_LICENSE_EVIDENCE.md"
+      - "scripts/windows/Export-Dispatch020CrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-Dispatch020CrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-Dispatch020UpstreamSourceEvidence.ps1"
+      - "scripts/windows/Test-Dispatch020UpstreamSourceEvidence.ps1"
+      - "docs/P0-71_DISPATCH_0_2_0_LICENSE_EVIDENCE.md"
   pull_request:
     branches:
       - main
@@ -560,6 +566,11 @@ on:
       - "scripts/windows/Export-ClipboardWin550WorkspaceSourceEvidence.ps1"
       - "scripts/windows/Test-ClipboardWin550WorkspaceSourceEvidence.ps1"
       - "docs/P0-70_CLIPBOARD_WIN_5_5_0_LICENSE_EVIDENCE.md"
+      - "scripts/windows/Export-Dispatch020CrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-Dispatch020CrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-Dispatch020UpstreamSourceEvidence.ps1"
+      - "scripts/windows/Test-Dispatch020UpstreamSourceEvidence.ps1"
+      - "docs/P0-71_DISPATCH_0_2_0_LICENSE_EVIDENCE.md"
   workflow_dispatch:
 
 permissions:
@@ -718,6 +729,14 @@ jobs:
           [void][scriptblock]::Create($clipboardWin550SourceText)
           $clipboardWin550SourceTestText = Get-Content -LiteralPath scripts/windows/Test-ClipboardWin550WorkspaceSourceEvidence.ps1 -Raw
           [void][scriptblock]::Create($clipboardWin550SourceTestText)
+          $dispatch020ArchiveText = Get-Content -LiteralPath scripts/windows/Export-Dispatch020CrateArchiveEvidence.ps1 -Raw
+          [void][scriptblock]::Create($dispatch020ArchiveText)
+          $dispatch020ArchiveTestText = Get-Content -LiteralPath scripts/windows/Test-Dispatch020CrateArchiveEvidence.ps1 -Raw
+          [void][scriptblock]::Create($dispatch020ArchiveTestText)
+          $dispatch020SourceText = Get-Content -LiteralPath scripts/windows/Export-Dispatch020UpstreamSourceEvidence.ps1 -Raw
+          [void][scriptblock]::Create($dispatch020SourceText)
+          $dispatch020SourceTestText = Get-Content -LiteralPath scripts/windows/Test-Dispatch020UpstreamSourceEvidence.ps1 -Raw
+          [void][scriptblock]::Create($dispatch020SourceTestText)
           $spdxScriptText = Get-Content -LiteralPath scripts/windows/Validate-DependencyLicenseExpressions.ps1 -Raw
           [void][scriptblock]::Create($spdxScriptText)
           $queueScriptText = Get-Content -LiteralPath scripts/windows/New-PackageLicenseReviewQueue.ps1 -Raw
@@ -6010,6 +6029,142 @@ jobs:
           Write-Host "[PASS] Clipboard-win direct BSL-1.0 package declaration and Cargo include allowlist exclude LICENSE."
           Write-Host "[PASS] Repository LICENSE independently verified as Boost Software License 1.0."
           Write-Host "[PASS] Manifest, README and license Git blobs and compact SHA-256 inventory match."
+
+      - name: Capture exact dispatch 0.2.0 crates.io archive evidence
+        shell: pwsh
+        run: |
+          ./scripts/windows/Export-Dispatch020CrateArchiveEvidence.ps1 -SlintCargoLockPath "poc/slint-tokio-windows/Cargo.lock" -OutputDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/dispatch-0.2.0-crate-archive-evidence"
+
+      - name: Test dispatch 0.2.0 crate archive evidence exporter
+        shell: pwsh
+        run: ./scripts/windows/Test-Dispatch020CrateArchiveEvidence.ps1
+
+      - name: Verify exact dispatch 0.2.0 crate archive evidence
+        shell: pwsh
+        run: |
+          $root = Join-Path "$env:RUNNER_TEMP/meowCord-license-inventory" "dispatch-0.2.0-crate-archive-evidence"
+          $archiveCsv = Join-Path $root "dispatch-0.2.0-crate-archives.csv"
+          $crosswalkCsv = Join-Path $root "dispatch-0.2.0-project-lock-crosswalk.csv"
+          $evidenceCsv = Join-Path $root "dispatch-0.2.0-crate-evidence-files.csv"
+          $manifestCsv = Join-Path $root "dispatch-0.2.0-crate-evidence-sha256.csv"
+          $required = @($archiveCsv, $crosswalkCsv, $evidenceCsv, $manifestCsv)
+          if (@($required | Where-Object { -not (Test-Path -LiteralPath $_ -PathType Leaf) }).Count -gt 0) { throw "Required dispatch 0.2.0 archive evidence output missing." }
+          $expectedChecksum = "bd0c93bb4b0c6d9b77f4435b0ae98c24d17f1c45b2ff844c6151a07256ca923b"
+          $rows = @(Import-Csv -LiteralPath $archiveCsv)
+          if ($rows.Count -ne 1) { throw "Expected one published dispatch archive row." }
+          $row = $rows[0]
+          if ($row.Package -ne "dispatch" -or $row.Version -ne "0.2.0" -or
+              $row.Projects -ne "slint-tokio" -or $row.ProjectLockfileCount -ne "1" -or
+              $row.ArchiveSha256 -ne $expectedChecksum -or $row.CargoLockChecksumSha256 -ne $expectedChecksum -or
+              $row.ArchiveChecksumMatchesCargoLock -ne "True" -or $row.NormalizedManifestLicense -ne "MIT" -or
+              $row.ExpectedLicenseExpression -ne "MIT" -or $row.SourceRepository -ne "SSheldon/rust-dispatch" -or
+              $row.VcsCommit -ne "f540a2d8ccaebf0e87f5805033b9e287e8d01ba5" -or
+              $row.VcsPathInRepository -ne "" -or $row.NativeBuildSignal -ne "NO_P0_17_SIGNAL_RECORDED" -or
+              $row.ManifestIdentityStatus -ne "MATCH") {
+            throw "dispatch package identity, MIT expression, checksum, root VCS provenance or native-signal validation failed."
+          }
+          $crosswalk = @(Import-Csv -LiteralPath $crosswalkCsv)
+          if ($crosswalk.Count -ne 1 -or $crosswalk[0].Project -ne "slint-tokio" -or
+              $crosswalk[0].Package -ne "dispatch" -or $crosswalk[0].Version -ne "0.2.0" -or
+              $crosswalk[0].CargoLockChecksumSha256 -ne $expectedChecksum -or $crosswalk[0].LicenseExpression -ne "MIT") {
+            throw "dispatch project/lockfile crosswalk does not match the exact Slint-only package row."
+          }
+          $evidence = @(Import-Csv -LiteralPath $evidenceCsv)
+          if (@($evidence | Where-Object EvidenceType -eq "PUBLISHED_CRATE_ARCHIVE").Count -ne 1 -or
+              @($evidence | Where-Object EvidenceType -eq "PACKAGE_VCS_PROVENANCE").Count -ne 1 -or
+              @($evidence | Where-Object EvidenceType -eq "LICENSE_OR_NOTICE_FILE").Count -ne [int]$row.CandidateLicenseNoticeFileCount) {
+            throw "dispatch archive evidence types do not match package contents."
+          }
+          $rootPrefix = [System.IO.Path]::GetFullPath($root) + [System.IO.Path]::DirectorySeparatorChar
+          foreach ($item in $evidence) {
+            $file = [System.IO.Path]::GetFullPath($item.ArtifactPath)
+            if (-not $file.StartsWith($rootPrefix, [System.StringComparison]::OrdinalIgnoreCase) -or
+                -not (Test-Path -LiteralPath $file -PathType Leaf) -or
+                (Get-Item -LiteralPath $file).Length -ne [int64]$item.SizeBytes -or
+                (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant() -ne $item.Sha256.ToLowerInvariant()) {
+              throw "dispatch archive evidence path, size or SHA-256 mismatch: $file"
+            }
+          }
+          $manifest = @(Import-Csv -LiteralPath $manifestCsv)
+          foreach ($item in $manifest) {
+            $file = Join-Path $root $item.RelativePath.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
+            if (-not (Test-Path -LiteralPath $file -PathType Leaf) -or
+                (Get-Item -LiteralPath $file).Length -ne [int64]$item.SizeBytes -or
+                (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant() -ne $item.Sha256.ToLowerInvariant()) {
+              throw "dispatch archive compact-manifest mismatch: $file"
+            }
+          }
+          Write-Host "[PASS] Exact dispatch 0.2.0 archive matches the single slint-tokio Cargo.lock row."
+          Write-Host "[PASS] The published manifest directly declares MIT and the archive VCS root path is exact."
+
+      - name: Capture dispatch 0.2.0 archive-derived pinned source and repository-tree evidence
+        shell: pwsh
+        run: |
+          ./scripts/windows/Export-Dispatch020UpstreamSourceEvidence.ps1 -ArchiveEvidenceDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/dispatch-0.2.0-crate-archive-evidence" -OutputDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/dispatch-0.2.0-source-evidence"
+
+      - name: Test dispatch 0.2.0 pinned source and repository-tree evidence exporter
+        shell: pwsh
+        run: ./scripts/windows/Test-Dispatch020UpstreamSourceEvidence.ps1
+
+      - name: Verify dispatch 0.2.0 archive-pinned source, manifest license and repository tree
+        shell: pwsh
+        run: |
+          $root = Join-Path "$env:RUNNER_TEMP/meowCord-license-inventory" "dispatch-0.2.0-source-evidence"
+          $recordsPath = Join-Path $root "dispatch-0.2.0-source-evidence.csv"
+          $manifestPath = Join-Path $root "dispatch-0.2.0-source-sha256.csv"
+          $treePathsPath = Join-Path (Join-Path (Join-Path $root "dispatch-0.2.0-source-evidence") "dispatch-SSheldon-rust-dispatch-f540a2d8ccaebf0e87f5805033b9e287e8d01ba5") "repository-tree-paths.txt"
+          if (-not (Test-Path -LiteralPath $recordsPath -PathType Leaf) -or -not (Test-Path -LiteralPath $manifestPath -PathType Leaf) -or
+              -not (Test-Path -LiteralPath $treePathsPath -PathType Leaf)) {
+            throw "Required dispatch pinned source evidence outputs are missing."
+          }
+          $rows = @(Import-Csv -LiteralPath $recordsPath)
+          $packages = @($rows | Where-Object EvidenceType -eq "PACKAGE_MANIFEST")
+          $readmes = @($rows | Where-Object EvidenceType -eq "README_CONTEXT")
+          $rustSources = @($rows | Where-Object EvidenceType -eq "RUST_SOURCE")
+          $examples = @($rows | Where-Object EvidenceType -eq "RUST_EXAMPLE")
+          $trees = @($rows | Where-Object EvidenceType -eq "REPOSITORY_TREE_SNAPSHOT")
+          if ($rows.Count -ne 10 -or $packages.Count -ne 1 -or $readmes.Count -ne 1 -or
+              $rustSources.Count -ne 6 -or $examples.Count -ne 1 -or $trees.Count -ne 1) {
+            throw "Expected dispatch package manifest, README, six Rust source files, one example and one repository-tree record."
+          }
+          if (@($rows | Where-Object {
+              $_.Package -ne "dispatch" -or $_.Version -ne "0.2.0" -or
+              $_.SourceRepository -ne "SSheldon/rust-dispatch" -or
+              $_.SourceCommit -ne "f540a2d8ccaebf0e87f5805033b9e287e8d01ba5"
+            }).Count -ne 0) {
+            throw "dispatch source package identity or immutable repository commit mismatch."
+          }
+          if (@($rows | Where-Object EvidenceType -in @("PACKAGE_MANIFEST", "README_CONTEXT", "RUST_SOURCE", "RUST_EXAMPLE") | Where-Object {
+              $_.ExpectedGitBlobSha1 -ne $_.ActualGitBlobSha1 -or [string]::IsNullOrWhiteSpace($_.ExpectedGitBlobSha1)
+            }).Count -ne 0) {
+            throw "One or more dispatch source files failed pinned Git blob verification."
+          }
+          if ($packages[0].SourcePath -ne "Cargo.toml" -or $packages[0].DeclaredLicenseExpression -ne 'license = "MIT"' -or
+              $packages[0].RepositoryDeclaration -ne "http://github.com/SSheldon/rust-dispatch" -or
+              $packages[0].RootLicenseStatus -ne "NOT_PRESENT_IN_PINNED_REPOSITORY_TREE") {
+            throw "dispatch package manifest must directly declare MIT and the source repository."
+          }
+          if ($trees[0].RootTreeSha -ne "6bd26acc457aa3054b5608abc4e685fd614b916a" -or
+              $trees[0].RootLicenseStatus -ne "NOT_PRESENT_IN_PINNED_REPOSITORY_TREE") {
+            throw "dispatch immutable root tree SHA or repository-license absence disposition mismatch."
+          }
+          $treePaths = @(Get-Content -LiteralPath $treePathsPath)
+          $licensePaths = @($treePaths | Where-Object { $_ -match '(?i)(^|/)(LICENSE|LICENCE|COPYING|COPYRIGHT|NOTICE|PATENTS|UNLICENSE)(?:[._-].*)?$' })
+          if ($treePaths.Count -ne 14 -or $licensePaths.Count -ne 0 -or
+              $treePaths -notcontains "Cargo.toml" -or $treePaths -notcontains "README.md" -or $treePaths -notcontains "src/lib.rs") {
+            throw "dispatch pinned root-tree path inventory does not prove the expected source scope and no-license-file result."
+          }
+          $manifest = @(Import-Csv -LiteralPath $manifestPath)
+          foreach ($item in $manifest) {
+            $file = Join-Path $root $item.RelativePath.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
+            if (-not (Test-Path -LiteralPath $file -PathType Leaf) -or
+                (Get-Item -LiteralPath $file).Length -ne [int64]$item.SizeBytes -or
+                (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant() -ne $item.Sha256.ToLowerInvariant()) {
+              throw "dispatch source compact-manifest mismatch: $file"
+            }
+          }
+          Write-Host "[PASS] Verified direct MIT package declaration and all nine pinned source Git blobs."
+          Write-Host "[PASS] Verified complete immutable root Git tree and absence of root LICENSE/NOTICE files."
 
       - name: Validate SPDX license expressions
 
