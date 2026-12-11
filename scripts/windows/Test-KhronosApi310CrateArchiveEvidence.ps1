@@ -60,6 +60,15 @@ foreach ($required in @(
 )) {
     if ($payloadPaths -cnotcontains $required) { throw "Pinned payload list is missing $required." }
 }
+if (-not $source.Contains('$payloadDiff = @(Compare-Object -ReferenceObject $requiredSorted -DifferenceObject $foundPayload)') -or
+    $source -match '\(Compare-Object \$foundPayload \$requiredSorted\)\.Count') {
+    throw "Archive payload comparison must array-wrap Compare-Object before reading Count, including the zero-difference case."
+}
+$emptyPayloadDiff = @(Compare-Object -ReferenceObject @("same") -DifferenceObject @("same"))
+$nonEmptyPayloadDiff = @(Compare-Object -ReferenceObject @("expected") -DifferenceObject @("actual"))
+if ($emptyPayloadDiff.Count -ne 0 -or $nonEmptyPayloadDiff.Count -ne 2) {
+    throw "Array-wrapped Compare-Object must return stable Count values for empty and non-empty payload differences."
+}
 if ($source -notmatch 'CargoLockChecksumSha256\s*=\s*\$expectedChecksum' -or
     $source -notmatch 'ArchiveSha256\s*=\s*Get-Sha256 \$archive\.FullName' -or
     $source -notmatch 'ArchiveChecksumMatchesCargoLock\s*=\s*"True"') {

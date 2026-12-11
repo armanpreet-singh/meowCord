@@ -265,8 +265,8 @@ try {
             $relative -match '^api_webgl/extensions/.+/extension\.xml$') { $relative }
     } | Sort-Object -Unique)
     $requiredSorted = @($requiredPayloadPaths | Sort-Object -Unique)
-    if ($foundPayload.Count -ne $requiredSorted.Count -or (Compare-Object $foundPayload $requiredSorted).Count -ne 0) {
-        $payloadDiff = @(Compare-Object -ReferenceObject $requiredSorted -DifferenceObject $foundPayload)
+    $payloadDiff = @(Compare-Object -ReferenceObject $requiredSorted -DifferenceObject $foundPayload)
+    if ($foundPayload.Count -ne $requiredSorted.Count -or $payloadDiff.Count -ne 0) {
         $missingPayload = @($payloadDiff | Where-Object SideIndicator -eq "<=" | ForEach-Object InputObject)
         $unexpectedPayload = @($payloadDiff | Where-Object SideIndicator -eq "=>" | ForEach-Object InputObject)
         throw "Published payload glob contents differ from the pinned input manifest. Expected $($requiredSorted.Count), found $($foundPayload.Count). Missing: [$($missingPayload -join '; ')]. Unexpected: [$($unexpectedPayload -join '; ')]."
