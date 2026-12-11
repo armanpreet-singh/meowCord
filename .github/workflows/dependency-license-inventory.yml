@@ -7104,9 +7104,9 @@ jobs:
           }
           $context = @(Import-Csv -LiteralPath $contextCsv)
           if ($context.Count -ne 5 -or
-              @($context | Where-Object { $_.Repository -eq "google/angle" -and $_.Path -eq "LICENSE" }).Count -ne 1 -or
+              @($context | Where-Object { $_.Repository -eq "google/angle" -and $_.Path -eq "LICENSE" -and $_.LicenseSignal -eq "BSD_STYLE_LICENSE_TERMS" }).Count -ne 1 -or
               @($context | Where-Object { $_.Repository -eq "google/angle" -and $_.Path -eq "AUTHORS" }).Count -ne 1) {
-            throw "Pinned submodule README/license/AUTHORS context file count mismatch."
+            throw "Pinned submodule README/ANGLE BSD-style LICENSE/AUTHORS context file count or license terms mismatch."
           }
           $absence = @(Import-Csv -LiteralPath $absenceCsv)
           if ($absence.Count -ne 21 -or @($absence | Where-Object Status -ne "ABSENT").Count -ne 0) {
