@@ -1,0 +1,55 @@
+[CmdletBinding()]
+param()
+Set-StrictMode -Version Latest
+$ErrorActionPreference = "Stop"
+
+$path = Join-Path $PSScriptRoot "Export-KhronosApi310CrateArchiveEvidence.ps1"
+if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "khronos_api archive exporter is missing." }
+$source = Get-Content -LiteralPath $path -Raw
+$block = [regex]::Match($source, '(?ms)\$requiredPayloadPaths\s*=\s*@\((?<body>.*?)\)')
+if (-not $block.Success) { throw "Required archive payload path table is missing." }
+$payloadPaths = @([regex]::Matches($block.Groups["body"].Value, '"(?<path>[^"]+)"') | ForEach-Object { $_.Groups["path"].Value })
+if ($payloadPaths.Count -ne 48 -or @($payloadPaths | Sort-Object -Unique).Count -ne 48) {
+    throw "Expected 48 unique package payload paths, found $($payloadPaths.Count)."
+}
+$runtimeExtensions = @($payloadPaths | Where-Object { $_ -match '^api_webgl/extensions/[^/]+/extension\.xml$' -and $_ -ne "api_webgl/extensions/template/extension.xml" })
+$template = @($payloadPaths | Where-Object { $_ -eq "api_webgl/extensions/template/extension.xml" })
+$openGl = @($payloadPaths | Where-Object { $_ -match '^api/xml/.+\.xml$' })
+$egl = @($payloadPaths | Where-Object { $_ -match '^api_egl/api/.+\.xml$' })
+$angle = @($payloadPaths | Where-Object { $_ -match '^api_angle/scripts/.+\.xml$' })
+$webgl = @($payloadPaths | Where-Object { $_ -match '^api_webgl/' })
+if ($runtimeExtensions.Count -ne 36 -or $template.Count -ne 1 -or $openGl.Count -ne 3 -or
+    $egl.Count -ne 1 -or $angle.Count -ne 5 -or $webgl.Count -ne 39) {
+    throw "Payload partition changed: OpenGL=3, EGL=1, ANGLE=5, WebGL=39, runtime WebGL extensions=36 and template=1 expected."
+}
+$requiredPins = @(
+    "e2db585e1d738fc771bf08a151420d3ed193d9d895a36df7f6f8a9456b911ddc",
+    "ea503e8d5fb6d73c6030e6191ce738cd3bf3433e",
+    "rust-windowing/gl-rs",
+    'license = "Apache-2.0"',
+    'build = "build.rs"',
+    'ext_name != "template"',
+    "ArchiveChecksumMatchesCargoLock",
+    "tar.exe",
+    "Assert-SafeArchiveEntry",
+    "PUBLISHED_CRATE_ARCHIVE"
+)
+foreach ($needle in $requiredPins) {
+    if (-not $source.Contains($needle)) { throw "Archive exporter is missing required identity/security check: $needle" }
+}
+foreach ($required in @(
+    "api/xml/gl.xml", "api/xml/glx.xml", "api/xml/wgl.xml", "api_egl/api/egl.xml",
+    "api_angle/scripts/gl_angle_ext.xml", "api_angle/scripts/egl_angle_ext.xml",
+    "api_webgl/specs/latest/1.0/webgl.idl", "api_webgl/specs/latest/2.0/webgl2.idl",
+    "api_webgl/extensions/template/extension.xml"
+)) {
+    if ($payloadPaths -cnotcontains $required) { throw "Pinned payload list is missing $required." }
+}
+if ($source -notmatch 'CargoLockChecksumSha256\s*=\s*\$expectedChecksum' -or
+    $source -notmatch 'ArchiveSha256\s*=\s*Get-Sha256 \$archive\.FullName' -or
+    $source -notmatch 'ArchiveChecksumMatchesCargoLock\s*=\s*"True"') {
+    throw "Archive exporter must record and enforce the actual archive digest against Cargo.lock."
+}
+Write-Host "[PASS] 48 unique crate payload paths are pinned with the expected registry/submodule split."
+Write-Host "[PASS] 36 WebGL extension XML inputs are distinguished from the packaged template."
+Write-Host "[PASS] The exact Cargo.lock SHA-256, VCS commit, manifest, build script and safe archive boundary are enforced."
