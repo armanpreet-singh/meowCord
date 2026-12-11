@@ -9,8 +9,8 @@ $source = Get-Content -LiteralPath $path -Raw
 $block = [regex]::Match($source, '(?ms)\$requiredPayloadPaths\s*=\s*@\((?<body>.*?)\)')
 if (-not $block.Success) { throw "Required archive payload path table is missing." }
 $payloadPaths = @([regex]::Matches($block.Groups["body"].Value, '"(?<path>[^"]+)"') | ForEach-Object { $_.Groups["path"].Value })
-if ($payloadPaths.Count -ne 48 -or @($payloadPaths | Sort-Object -Unique).Count -ne 48) {
-    throw "Expected 48 unique package payload paths, found $($payloadPaths.Count)."
+if ($payloadPaths.Count -ne 66 -or @($payloadPaths | Sort-Object -Unique).Count -ne 66) {
+    throw "Expected 66 unique package payload paths, found $($payloadPaths.Count)."
 }
 $runtimeExtensions = @($payloadPaths | Where-Object { $_ -match '^api_webgl/extensions/[^/]+/extension\.xml$' -and $_ -ne "api_webgl/extensions/template/extension.xml" })
 $template = @($payloadPaths | Where-Object { $_ -eq "api_webgl/extensions/template/extension.xml" })
@@ -19,9 +19,11 @@ $egl = @($payloadPaths | Where-Object { $_ -match '^api_egl/api/.+\.xml$' })
 $angle = @($payloadPaths | Where-Object { $_ -match '^api_angle/scripts/.+\.xml$' })
 $webgl = @($payloadPaths | Where-Object { $_ -match '^api_webgl/' })
 if ($runtimeExtensions.Count -ne 36 -or $template.Count -ne 1 -or $openGl.Count -ne 3 -or
-    $egl.Count -ne 1 -or $angle.Count -ne 5 -or $webgl.Count -ne 39) {
-    throw "Payload partition changed: OpenGL=3, EGL=1, ANGLE=5, WebGL=39, runtime WebGL extensions=36 and template=1 expected."
+    $egl.Count -ne 1 -or $angle.Count -ne 5 -or $webgl.Count -ne 57) {
+    throw "Payload partition changed: OpenGL=3, EGL=1, ANGLE=5, WebGL=57, runtime WebGL extensions=36 and template=1 expected."
 }
+$nestedExtensions = @($payloadPaths | Where-Object { $_ -match '^api_webgl/extensions/(proposals|rejected)/[^/]+/extension\.xml$' })
+if ($nestedExtensions.Count -ne 18) { throw "Expected 18 nested proposal/rejected XML files from the Cargo include glob, found $($nestedExtensions.Count)." }
 $requiredPins = @(
     "e2db585e1d738fc771bf08a151420d3ed193d9d895a36df7f6f8a9456b911ddc",
     "f150967b1c44ae888e6676f93f639ebc82771bdc",
@@ -63,7 +65,8 @@ if ($source -notmatch 'CargoLockChecksumSha256\s*=\s*\$expectedChecksum' -or
     $source -notmatch 'ArchiveChecksumMatchesCargoLock\s*=\s*"True"') {
     throw "Archive exporter must record and enforce the actual archive digest against Cargo.lock."
 }
-Write-Host "[PASS] 48 unique crate payload paths are pinned with the expected registry/submodule split."
+Write-Host "[PASS] 66 unique Cargo include-glob payload paths are pinned with the expected registry/submodule split."
+Write-Host "[PASS] 18 nested proposal/rejected WebGL XML files are captured as package-only inputs."
 Write-Host "[PASS] 36 WebGL extension XML inputs are distinguished from the packaged template."
 Write-Host "[PASS] The exact Cargo.lock SHA-256, VCS commit, manifest and safe archive boundary are enforced."
 Write-Host "[PASS] Implicit root build.rs, explicit build.rs and unsupported custom build paths are distinguished."

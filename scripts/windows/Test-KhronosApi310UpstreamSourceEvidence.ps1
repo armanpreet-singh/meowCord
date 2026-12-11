@@ -13,6 +13,7 @@ $requiredPins = @(
     "KhronosGroup/WebGL", "c987f075bfdca44119175c41f547d849c08983a3",
     "google/angle", "7403dd2cd3764fe96660fe09892e764e9ae1dbca",
     "Get-PinnedGitSourceFile", "Get-PinnedGitBlobSha1", "Clear-PinnedGitSourceStores",
+    "Get-BuildScriptDeclarationMode", "IMPLICIT_ROOT_BUILD_RS", "EXPLICIT_BUILD_RS", "UNSUPPORTED_BUILD_PATH",
     '$WorkspaceMemberFound', 'Pinned gl-rs workspace manifest does not declare khronos_api',
     "040000 tree", "pinned khronos_api package directory",
     "ls-tree $ParentCommit", "160000 commit", "ArchiveMatchesPinnedSource",
@@ -42,9 +43,23 @@ if ($source -notmatch 'SourceSha256\s*=\s*\$source\.Result\.Sha256' -or
     throw "Source exporter must record the archive-to-upstream byte equality result."
 }
 if (-not $source.Contains('ext_name != "template"') -or
-    -not $source.Contains('"KhronosGroup/WebGL" = 39') -or
+    -not $source.Contains('"KhronosGroup/WebGL" = 57') -or
     -not $source.Contains('"google/angle" = 5')) {
     throw "Pinned source exporter must preserve the exact build-discovery and payload partition invariants."
+}
+
+$buildModeFunction = [regex]::Match($source, '(?ms)function Get-BuildScriptDeclarationMode\([^)]*\)\s*\{.*?^\}')
+if (-not $buildModeFunction.Success) { throw "Source exporter build-script mode helper is missing." }
+Invoke-Expression $buildModeFunction.Value
+if ((Get-BuildScriptDeclarationMode "") -cne "IMPLICIT_ROOT_BUILD_RS" -or
+    (Get-BuildScriptDeclarationMode "build.rs") -cne "EXPLICIT_BUILD_RS" -or
+    (Get-BuildScriptDeclarationMode "custom-build.ps1") -cne "UNSUPPORTED_BUILD_PATH") {
+    throw "Source exporter must accept implicit/explicit root build.rs and reject unsupported custom paths."
+}
+if (-not $source.Contains("PACKAGE_INCLUDE_GLOB_ONLY_NOT_RUNTIME_EXTENSION") -or
+    -not $source.Contains("BUILD_SCRIPT_DISCOVERED_INCLUDE_BYTES") -or
+    -not $source.Contains('"KhronosGroup/WebGL" = 57')) {
+    throw "Source exporter must distinguish the 18 nested package-only WebGL payloads from the 36 runtime-discovered extensions."
 }
 
 $licenseFunction = [regex]::Match($source, '(?ms)function Get-LicenseSignal\([^\r\n]*\)\s*\{.*?^\}')

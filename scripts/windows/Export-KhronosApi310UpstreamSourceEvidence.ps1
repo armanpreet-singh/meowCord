@@ -45,6 +45,11 @@ function Get-Sha256([string]$Path) {
     return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()
 }
 
+function Get-BuildScriptDeclarationMode([string]$BuildManifestValue) {
+    if ([string]::IsNullOrWhiteSpace($BuildManifestValue)) { return "IMPLICIT_ROOT_BUILD_RS" }
+    if ($BuildManifestValue -ceq "build.rs") { return "EXPLICIT_BUILD_RS" }
+    return "UNSUPPORTED_BUILD_PATH"
+}
 function Get-LicenseSignal([string]$Text) {
     $scan = if ($Text.Length -gt 12000) { $Text.Substring(0, 12000) } else { $Text }
     if ($scan -match 'SPDX-License-Identifier:\s*Apache-2\.0') { return "SPDX_APACHE_2_0_HEADER" }
@@ -125,7 +130,7 @@ if ($ArchiveRows.Count -ne 1 -or $ArchiveRows[0].Project -cne "slint-tokio" -or
     $ArchiveRows[0].Package -cne $Package -or $ArchiveRows[0].Version -cne $Version -or
     $ArchiveRows[0].ArchiveSha256 -cne $ExpectedChecksum -or
     $ArchiveRows[0].ArchiveChecksumMatchesCargoLock -cne "True" -or
-    $ArchiveRows[0].VcsCommit -cne $ParentCommit -or $PayloadRows.Count -ne 48) {
+    $ArchiveRows[0].VcsCommit -cne $ParentCommit -or $PayloadRows.Count -ne 66) {
     throw "Published crate archive evidence does not match the exact lockfile/source identity or 48-file package payload."
 }
 
@@ -146,6 +151,9 @@ if (-not $WorkspaceMemberFound) {
 }
 
 $ManifestText = $ParentArtifacts["khronos_api/Cargo.toml"].Content
+$BuildManifestMatch = [regex]::Match($ManifestText, '(?m)^build\s*=\s*"(?<value>[^"]+)"\s*$')
+$BuildManifestValue = if ($BuildManifestMatch.Success) { [string]$BuildManifestMatch.Groups["value"].Value } else { "" }
+$BuildDeclarationMode = Get-BuildScriptDeclarationMode $BuildManifestValue
 $ManifestIdentityValid = (
     $ManifestText -match '(?m)^name\s*=\s*"khronos_api"\s*$' -and
     $ManifestText -match '(?m)^version\s*=\s*"3\.1\.0"\s*$' -and
@@ -153,7 +161,7 @@ $ManifestIdentityValid = (
     $ManifestText -match '(?m)^repository\s*=\s*"https://github\.com/brendanzab/gl-rs/"\s*$' -and
     $ManifestText -match '(?m)^readme\s*=\s*"README\.md"\s*$' -and
     $ManifestText -match '(?m)^include\s*=\s*\[' -and
-    $ManifestText -match '(?m)^build\s*=\s*"build\.rs"\s*$'
+    $BuildDeclarationMode -in @("IMPLICIT_ROOT_BUILD_RS", "EXPLICIT_BUILD_RS")
 )
 if (-not $ManifestIdentityValid) {
     throw "Pinned khronos_api manifest identity, include list, repository or build-script boundary changed."
@@ -246,8 +254,10 @@ foreach ($payload in $PayloadRows) {
     $role = "PACKAGE_INCLUDE_GLOB_ONLY"
     if ($payload.RelativePath -ceq "api_webgl/extensions/template/extension.xml") {
         $role = "PACKAGED_TEMPLATE_NOT_RUNTIME_EXTENSION"
-    } elseif ($payload.RelativePath -match '^api_webgl/extensions/.+/extension\.xml$') {
+    } elseif ($payload.RelativePath -match '^api_webgl/extensions/[^/]+/extension\.xml$') {
         $role = "BUILD_SCRIPT_DISCOVERED_INCLUDE_BYTES"
+    } elseif ($payload.RelativePath -match '^api_webgl/extensions/(proposals|rejected)/[^/]+/extension\.xml$') {
+        $role = "PACKAGE_INCLUDE_GLOB_ONLY_NOT_RUNTIME_EXTENSION"
     } elseif ($DirectIncludes -contains $payload.RelativePath) {
         $role = "LIBRARY_DIRECT_INCLUDE_BYTES"
     }
@@ -264,7 +274,7 @@ foreach ($payload in $PayloadRows) {
 $ExpectedSplit = @{
     "KhronosGroup/OpenGL-Registry" = 3
     "KhronosGroup/EGL-Registry" = 1
-    "KhronosGroup/WebGL" = 39
+    "KhronosGroup/WebGL" = 57
     "google/angle" = 5
 }
 foreach ($entry in $ExpectedSplit.GetEnumerator()) {
@@ -337,8 +347,8 @@ $Summary = @(
     "- Workspace member and package directory: verified.",
     "- Submodule gitlinks: $($Modules.Count) verified against the parent commit.",
     "- Published package payload files matched against immutable source bytes: $($PayloadCrosswalk.Count).",
-    "- Package input split: OpenGL=3; EGL=1; WebGL=39; ANGLE=5.",
-    "- Runtime WebGL extension XML: 36; packaged template excluded by build.rs: 1.",
+    "- Package input split: OpenGL=3; EGL=1; WebGL=57 (2 IDL and 55 extension XML, including 18 proposal/rejected files); ANGLE=5.",
+    "- Runtime WebGL extension XML: 36; packaged template excluded by build.rs: 1; nested proposal/rejected XML packaged by the include glob but not discovered by the root-level runtime build loop: 18.",
     "- OpenGL XML inputs: Apache-2.0 header text.",
     "- EGL XML and WebGL IDL inputs: inline permission notices without SPDX identifiers.",
     "- ANGLE extension XML inputs: BSD-style LICENSE reference; pinned ANGLE LICENSE terms and AUTHORS captured.",

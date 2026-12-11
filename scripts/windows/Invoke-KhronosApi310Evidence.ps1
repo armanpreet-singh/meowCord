@@ -65,7 +65,7 @@ if ($archive.Project -cne "slint-tokio" -or $archive.Package -cne "khronos_api" 
     $archive.BuildScriptPresent -cne "True" -or
     $archive.BuildScriptDeclarationMode -notin @("IMPLICIT_ROOT_BUILD_RS", "EXPLICIT_BUILD_RS") -or
     $archive.ManifestIdentityStatus -cne "MATCH" -or
-    $archive.PackageInputFileCount -cne "48" -or $archive.RuntimeWebGlExtensionFileCount -cne "36") {
+    $archive.PackageInputFileCount -cne "66" -or $archive.RuntimeWebGlExtensionFileCount -cne "36") {
     throw "khronos_api archive identity, checksum, build footprint or payload count mismatch."
 }
 $archiveCrosswalk = @(Import-Csv -LiteralPath $crosswalkCsv)
@@ -81,10 +81,11 @@ $webglPayload = @($payload | Where-Object { $_.RelativePath -match '^api_webgl/'
 $anglePayload = @($payload | Where-Object { $_.RelativePath -match '^api_angle/scripts/.+\.xml$' })
 $runtimeExtensions = @($payload | Where-Object Role -eq "BUILD_SCRIPT_DISCOVERED_INCLUDE_BYTES")
 $template = @($payload | Where-Object Role -eq "PACKAGED_TEMPLATE_NOT_RUNTIME_EXTENSION")
-if ($payload.Count -ne 48 -or $openGlPayload.Count -ne 3 -or $eglPayload.Count -ne 1 -or
-    $webglPayload.Count -ne 39 -or $anglePayload.Count -ne 5 -or
-    $runtimeExtensions.Count -ne 36 -or $template.Count -ne 1) {
-    throw "Package payload partition mismatch: OpenGL=3, EGL=1, WebGL=39, ANGLE=5, runtime WebGL=36, template=1 expected."
+$nestedPackageOnly = @($payload | Where-Object Role -eq "PACKAGE_INCLUDE_GLOB_ONLY_NOT_RUNTIME_EXTENSION")
+if ($payload.Count -ne 66 -or $openGlPayload.Count -ne 3 -or $eglPayload.Count -ne 1 -or
+    $webglPayload.Count -ne 57 -or $anglePayload.Count -ne 5 -or
+    $runtimeExtensions.Count -ne 36 -or $template.Count -ne 1 -or $nestedPackageOnly.Count -ne 18) {
+    throw "Package payload partition mismatch: OpenGL=3, EGL=1, WebGL=57, ANGLE=5, runtime WebGL=36, template=1 expected."
 }
 $archiveEvidence = @(Import-Csv -LiteralPath $archiveEvidenceCsv)
 $archiveKinds = @(
@@ -94,7 +95,7 @@ $archiveKinds = @(
     @{ Type = "PUBLISHED_BUILD_SCRIPT"; Count = 1 },
     @{ Type = "PUBLISHED_LIBRARY_SOURCE"; Count = 1 },
     @{ Type = "PUBLISHED_README"; Count = 1 },
-    @{ Type = "REGISTRY_OR_SPEC_PAYLOAD"; Count = 48 }
+    @{ Type = "REGISTRY_OR_SPEC_PAYLOAD"; Count = 66 }
 )
 foreach ($kind in $archiveKinds) {
     if (@($archiveEvidence | Where-Object EvidenceType -eq $kind.Type).Count -ne $kind.Count) {
@@ -136,16 +137,16 @@ $parentRecords = @($sourceRecords | Where-Object EvidenceType -in @(
     "PACKAGE_MANIFEST", "PACKAGE_README", "PACKAGE_BUILD_SCRIPT", "PACKAGE_LIBRARY_SOURCE"
 ))
 if ($sourceRecords.Count -ne 64 -or $parentRecords.Count -ne 7 -or $gitlinks.Count -ne 4 -or
-    $payloadRecords.Count -ne 48 -or $contextRecords.Count -ne 5) {
-    throw "Source evidence records must be 7 parent, 4 gitlinks, 48 payload sources and 5 context sources."
+    $payloadRecords.Count -ne 66 -or $contextRecords.Count -ne 5) {
+    throw "Source evidence records must be 7 parent, 4 gitlinks, 66 payload sources and 5 context sources."
 }
 $sourceCrosswalk = @(Import-Csv -LiteralPath $sourceCrosswalkCsv)
 $openGl = @($sourceCrosswalk | Where-Object SourceRepository -eq "KhronosGroup/OpenGL-Registry")
 $egl = @($sourceCrosswalk | Where-Object SourceRepository -eq "KhronosGroup/EGL-Registry")
 $webgl = @($sourceCrosswalk | Where-Object SourceRepository -eq "KhronosGroup/WebGL")
 $angle = @($sourceCrosswalk | Where-Object SourceRepository -eq "google/angle")
-if ($sourceCrosswalk.Count -ne 48 -or @($sourceCrosswalk | Where-Object ArchiveMatchesPinnedSource -ne "True").Count -ne 0 -or
-    $openGl.Count -ne 3 -or $egl.Count -ne 1 -or $webgl.Count -ne 39 -or $angle.Count -ne 5) {
+if ($sourceCrosswalk.Count -ne 66 -or @($sourceCrosswalk | Where-Object ArchiveMatchesPinnedSource -ne "True").Count -ne 0 -or
+    $openGl.Count -ne 3 -or $egl.Count -ne 1 -or $webgl.Count -ne 57 -or $angle.Count -ne 5) {
     throw "Archive-to-pinned-source byte crosswalk failed."
 }
 if (@($openGl | Where-Object LicenseSignal -eq "INLINE_APACHE_2_0_TERMS").Count -ne 3 -or
@@ -175,8 +176,8 @@ foreach ($item in $gitlinks) {
 }
 $sourceEvidenceFiles = Assert-FileManifest $sourceRoot $sourceManifest "Pinned upstream source"
 Write-Host "[PASS] khronos_api 3.1.0 archive SHA-256 matches Cargo.lock and exact package metadata."
-Write-Host "[PASS] Published crate contains 48 registry/spec inputs with 36 runtime WebGL extension XML files."
-Write-Host "[PASS] All 48 packaged payload files match pinned upstream submodule source bytes."
+Write-Host "[PASS] Published crate contains 66 registry/spec inputs with 36 runtime WebGL extension XML files."
+Write-Host "[PASS] All 66 packaged payload files match pinned upstream submodule source bytes."
 Write-Host "[PASS] Parent sources, four submodule gitlinks, notice signals and 21 root-license probes are verified."
 Write-Host "[PASS] Archive manifest entries=$archiveEvidenceFiles; source manifest entries=$sourceEvidenceFiles."
 Write-Host "[PASS] Package-review rows remain OPEN; this evidence is not legal clearance."

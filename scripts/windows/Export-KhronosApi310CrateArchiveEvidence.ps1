@@ -83,6 +83,24 @@ $requiredPayloadPaths = @(
     "api_webgl/extensions/WEBGL_lose_context/extension.xml",
     "api_webgl/extensions/WEBGL_multiview/extension.xml",
     "api_webgl/extensions/WEBGL_security_sensitive_resources/extension.xml",
+    "api_webgl/extensions/proposals/EXT_clip_cull_distance/extension.xml",
+    "api_webgl/extensions/proposals/EXT_multi_draw_arrays/extension.xml",
+    "api_webgl/extensions/proposals/WEBGL_blend_equation_advanced_coherent/extension.xml",
+    "api_webgl/extensions/proposals/WEBGL_debug/extension.xml",
+    "api_webgl/extensions/proposals/WEBGL_dynamic_texture/extension.xml",
+    "api_webgl/extensions/proposals/WEBGL_subarray_uploads/extension.xml",
+    "api_webgl/extensions/proposals/WEBGL_texture_multisample/extension.xml",
+    "api_webgl/extensions/proposals/WEBGL_texture_source_iframe/extension.xml",
+    "api_webgl/extensions/proposals/WEBGL_video_texture/extension.xml",
+    "api_webgl/extensions/rejected/EXT_texture_storage/extension.xml",
+    "api_webgl/extensions/rejected/OES_depth24/extension.xml",
+    "api_webgl/extensions/rejected/WEBGL_compressed_texture_atc/extension.xml",
+    "api_webgl/extensions/rejected/WEBGL_debug_shader_precision/extension.xml",
+    "api_webgl/extensions/rejected/WEBGL_draw_elements_no_range_check/extension.xml",
+    "api_webgl/extensions/rejected/WEBGL_get_buffer_sub_data_async/extension.xml",
+    "api_webgl/extensions/rejected/WEBGL_shared_resources/extension.xml",
+    "api_webgl/extensions/rejected/WEBGL_subscribe_uniform/extension.xml",
+    "api_webgl/extensions/rejected/WEBGL_texture_from_depth_video/extension.xml",
     "api_webgl/extensions/template/extension.xml",
     "api_webgl/specs/latest/1.0/webgl.idl",
     "api_webgl/specs/latest/2.0/webgl2.idl"
@@ -248,11 +266,14 @@ try {
     } | Sort-Object -Unique)
     $requiredSorted = @($requiredPayloadPaths | Sort-Object -Unique)
     if ($foundPayload.Count -ne $requiredSorted.Count -or (Compare-Object $foundPayload $requiredSorted).Count -ne 0) {
-        throw "Published payload glob contents differ from the pinned input manifest. Expected $($requiredSorted.Count), found $($foundPayload.Count)."
+        $payloadDiff = @(Compare-Object -ReferenceObject $requiredSorted -DifferenceObject $foundPayload)
+        $missingPayload = @($payloadDiff | Where-Object SideIndicator -eq "<=" | ForEach-Object InputObject)
+        $unexpectedPayload = @($payloadDiff | Where-Object SideIndicator -eq "=>" | ForEach-Object InputObject)
+        throw "Published payload glob contents differ from the pinned input manifest. Expected $($requiredSorted.Count), found $($foundPayload.Count). Missing: [$($missingPayload -join '; ')]. Unexpected: [$($unexpectedPayload -join '; ')]."
     }
     $runtimeWebGlExtensions = @($requiredPayloadPaths | Where-Object { $_ -match '^api_webgl/extensions/[^/]+/extension\.xml$' -and $_ -ne "api_webgl/extensions/template/extension.xml" })
-    if ($requiredPayloadPaths.Count -ne 48 -or $runtimeWebGlExtensions.Count -ne 36) {
-        throw "Pinned registry payload inventory invariant changed: expected 48 files and 36 runtime WebGL extension XML files."
+    if ($requiredPayloadPaths.Count -ne 66 -or $runtimeWebGlExtensions.Count -ne 36) {
+        throw "Pinned registry payload inventory invariant changed: expected 66 files, including nested proposals/rejected XML, and 36 runtime WebGL extension XML files."
     }
 
     New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
