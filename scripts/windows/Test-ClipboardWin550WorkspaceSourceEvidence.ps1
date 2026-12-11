@@ -90,8 +90,9 @@ try { Assert-BslLicense -Text $license.Replace("Boost Software License", "Apache
 if (-not $rejected) { throw "Negative fixture did not reject a non-BSL repository LICENSE text." }
 
 $archiveExporter = Get-Content -LiteralPath (Join-Path $PSScriptRoot "Export-ClipboardWin550CrateArchiveEvidence.ps1") -Raw
-foreach ($pin in @("9b76efc7832e7f5d7c01ab24ca5cd8041a47dd58e2f6054bfb53a815a2b4bf6f", "slint-tokio", "BSL-1.0")) {
-    if (-not $archiveExporter.Contains($pin)) { throw "Clipboard-win archive exporter is missing expected lock/project/license pin: $pin" }
+# The archive exporter resolves the checksum dynamically from Cargo.lock, so the literal digest belongs in the fixture and workflow artifact assertions, not in this exporter source.
+foreach ($pin in @('Name="clipboard-win"', 'Version="5.5.0"', 'Projects=@("slint-tokio")', '$expectedLicense = "BSL-1.0"', 'Get-LockfilePackages')) {
+    if (-not $archiveExporter.Contains($pin)) { throw "Clipboard-win archive exporter is missing expected package/project/license handling: $pin" }
 }
 $sourceExporter = Get-Content -LiteralPath (Join-Path $PSScriptRoot "Export-ClipboardWin550WorkspaceSourceEvidence.ps1") -Raw
 foreach ($pin in @("a71229f8eab05000491982a0e6b4b3e66b3e0c6c", "1838018b0357334a15971f3754f7209bc4beab23", "36b7cd93cdfbac762f5be4c6ce276df2ea6305c2", "5d455b43274b7acaeb825ce599a75deb10c320cb")) {
