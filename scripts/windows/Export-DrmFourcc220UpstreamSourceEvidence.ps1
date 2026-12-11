@@ -119,7 +119,7 @@ $records.Add([pscustomobject]@{
     SourceRepository = $expectedRepository; SourceCommit = $expectedCommit; SourcePath = "Cargo.toml"
     SourceUrl = $manifestResult.RawUrl; EvidenceType = "PACKAGE_MANIFEST"
     DeclaredLicenseExpression = $license; ExpectedLicenseExpression = $expectedLicense
-    RepositoryDeclaration = $repository; ReadmeDeclaration = $resolvedReadme; ReadmeFieldExplicit = [string]$readmeFieldExplicit; LicenseFileDeclared = "False"; LicenseAbsenceStatus = ""; CheckedPaths = ""
+    RepositoryDeclaration = $repository; ReadmeDeclaration = $resolvedReadme; ReadmeFieldExplicit = [string]$readmeFieldExplicit; LicenseFileDeclared = "False"; BuildScriptPresent = ""; NativeFeature = ""; DefaultFeatures = ""; NativeToolchain = ""; LicenseAbsenceStatus = ""; CheckedPaths = ""
     ExpectedGitBlobSha1 = $manifestResult.ExpectedGitBlobSha1; ActualGitBlobSha1 = $manifestResult.ActualGitBlobSha1
     SizeBytes = $manifestResult.SizeBytes; Sha256 = $manifestResult.Sha256
     RelativePath = "drm-fourcc-2.2.0-source-evidence/$group/package-source/Cargo.toml"
@@ -157,6 +157,7 @@ $records.Add([pscustomobject]@{
     SourceRepository = $expectedRepository; SourceCommit = $expectedCommit; SourcePath = "README.md"
     SourceUrl = $readmeResult.RawUrl; EvidenceType = "README_CONTEXT"
     DeclaredLicenseExpression = ""; ExpectedLicenseExpression = $expectedLicense
+    BuildScriptPresent = ""; NativeFeature = ""; DefaultFeatures = ""; NativeToolchain = ""
     LicenseAbsenceStatus = ""; CheckedPaths = ""
     ExpectedGitBlobSha1 = $readmeResult.ExpectedGitBlobSha1; ActualGitBlobSha1 = $readmeResult.ActualGitBlobSha1
     SizeBytes = $readmeResult.SizeBytes; Sha256 = $readmeResult.Sha256
@@ -198,6 +199,7 @@ $records.Add([pscustomobject]@{
     DeclaredLicenseExpression = $expectedLicense; ExpectedLicenseExpression = $expectedLicense
     LicenseAbsenceStatus = "ALL_PROBED_PATHS_ABSENT"
     CheckedPaths = [string]::Join(";", [string[]]$missingLicensePaths.ToArray())
+    BuildScriptPresent = ""; NativeFeature = ""; DefaultFeatures = ""; NativeToolchain = ""
     ExpectedGitBlobSha1 = ""; ActualGitBlobSha1 = ""; SizeBytes = 0; Sha256 = ""
     RelativePath = ""
 })

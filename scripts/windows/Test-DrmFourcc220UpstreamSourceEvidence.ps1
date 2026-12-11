@@ -133,6 +133,37 @@ foreach ($record in $schemaRecords) {
     }
 }
 
+$blankNativeSchema = 'BuildScriptPresent = ""; NativeFeature = ""; DefaultFeatures = ""; NativeToolchain = ""'
+$nativeBlankRecords = @(
+    @{ Marker = 'EvidenceType = "PACKAGE_MANIFEST"'; NextMarker = 'EvidenceType = "BUILD_SCRIPT"' },
+    @{ Marker = 'EvidenceType = "README_CONTEXT"'; NextMarker = 'EvidenceType = "REPOSITORY_LICENSE_TEXT_ABSENT"' },
+    @{ Marker = 'EvidenceType = "REPOSITORY_LICENSE_TEXT_ABSENT"'; NextMarker = $null }
+)
+foreach ($record in $nativeBlankRecords) {
+    $start = $sourceExporter.IndexOf($record.Marker)
+    if ($start -lt 0) { throw "DrmFourcc native CSV schema record is missing." }
+    if ($null -eq $record.NextMarker) {
+        $recordText = $sourceExporter.Substring($start)
+    } else {
+        $end = $sourceExporter.IndexOf($record.NextMarker, $start)
+        if ($end -le $start) { throw "DrmFourcc native CSV schema record boundaries are invalid." }
+        $recordText = $sourceExporter.Substring($start, $end - $start)
+    }
+    if (-not $recordText.Contains($blankNativeSchema)) {
+        throw "Package-manifest, README and license-absence rows must declare blank native-build columns so Export-Csv retains the BUILD_SCRIPT schema."
+    }
+}
+$buildStart = $sourceExporter.IndexOf('EvidenceType = "BUILD_SCRIPT"')
+$readmeStart = $sourceExporter.IndexOf('EvidenceType = "README_CONTEXT"', $buildStart)
+if ($buildStart -lt 0 -or $readmeStart -le $buildStart) {
+    throw "DrmFourcc BUILD_SCRIPT evidence record boundaries are missing."
+}
+$buildRecordText = $sourceExporter.Substring($buildStart, $readmeStart - $buildStart)
+if (-not $buildRecordText.Contains('BuildScriptPresent = "True"; NativeFeature = "build_bindings"; DefaultFeatures = "std"') -or
+    -not $buildRecordText.Contains('NativeToolchain = "clang and bindgen (optional feature)"')) {
+    throw "The BUILD_SCRIPT evidence record must retain the optional native feature, default feature and toolchain values."
+}
+
 Write-Host "[PASS] drm-fourcc 2.2.0 source manifest pins package name, version, MIT, repository and README metadata."
 Write-Host "[PASS] Negative fixtures reject altered version, SPDX, repository, license-file and unsafe source path."
 Write-Host "[PASS] Pinned source exporter records exact Cargo/README/build.rs Git blobs and probes upstream license-text absence."
