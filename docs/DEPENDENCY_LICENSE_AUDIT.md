@@ -673,3 +673,16 @@ The full pinned release tree contains no root LICENSE/COPYING/NOTICE file among 
 Four package-specific PowerShell exporters/fixtures and six Windows Dependency License Inventory gates have been added. No Cargo manifest, lockfile or runtime source changed. Exact-head Dependency License Inventory [48749454264](https://github.com/armanpreet-singh/meowCord/actions/runs/48749454264) is in progress; artifact inspection and PR-head verification remain pending.
 
 The selected P0.17 row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. All 839 package-review rows remain OPEN. The MIT metadata declaration and missing source license text do not establish license-text completeness, legal clearance or redistribution approval.
+
+
+## P0.72 drm-fourcc 2.2.0 archive and upstream source evidence (in progress)
+
+P0.72 is scoped to one P0.17 row: `slint-tokio / drm-fourcc 2.2.0`, Cargo.lock checksum `0aafbcdb8afc29c1a7ee5fbe53b5d62f4565b35a042a662ca9fecd0b54dae6f4`, SPDX MIT and native-build signal YES due to the published `build.rs`. The package is absent from the LiveKit lockfile.
+
+Upstream release source is pinned to `dzfranklin/drm-fourcc-rs` commit `7b9f80060ffd4b35cd236437e65a17fb517d163c`; Cargo.toml retains the URL alias `https://github.com/danielzfranklin/drm-fourcc-rs`. Immutable source Git blobs: Cargo.toml `19673bcf72542828104d46d585929ae428798768`; README `d679abcc4dd7d6cc62f13bc9f0335afec78a1aa8`; build.rs `61fce854f2fa5c7fef85c4fbf7dcf14f16e8362b`. The release commit is unsigned.
+
+The release manifest declares MIT directly and no `license-file`. Its `build.rs` default branch is a no-op under default `std`; clang/bindgen generation is gated by optional `build_bindings`. The P0.17 signal still records the build script, but the audit does not claim native generation is enabled by default. The pinned release tree has no probed root LICENSE/COPYING/NOTICE text file; a later upstream LICENSE is not attributed to this release.
+
+Four PowerShell archive/source exporters and fixtures plus six Windows Dependency License Inventory gates have been added. The workflow includes branch/path filters and PowerShell syntax parsing for all four scripts. Exact-head CI and artifact verification are pending; no passing result is claimed yet.
+
+The selected P0.17 row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. All 839 package-review rows remain OPEN. Evidence capture is not legal clearance or redistribution approval.
