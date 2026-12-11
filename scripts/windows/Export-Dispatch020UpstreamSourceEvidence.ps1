@@ -8,9 +8,9 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 Import-Module (Join-Path $PSScriptRoot "PinnedGitSourceEvidence.psm1") -Force
 
-$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\\..")).Path
+$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 if ([string]::IsNullOrWhiteSpace($ArchiveEvidenceDirectory)) {
-    $ArchiveEvidenceDirectory = Join-Path $RepoRoot "artifacts\\dispatch-0.2.0-crate-archive-evidence"
+    $ArchiveEvidenceDirectory = Join-Path $RepoRoot "artifacts\dispatch-0.2.0-crate-archive-evidence"
 }
 if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {
     $OutputDirectory = Join-Path ([System.IO.Path]::GetTempPath()) ("meowCord-dispatch-0.2.0-source-evidence-" + (Get-Date -Format "yyyyMMdd-HHmmss"))
@@ -34,7 +34,7 @@ function Get-Sha256 {
 function Get-TomlSection {
     param([string]$Text, [string]$Section)
     $escaped = [regex]::Escape($Section)
-    $match = [regex]::Match($Text, "(?ms)^\\[$escaped\\]\\s*(?<body>.*?)(?=^\\[|\\z)")
+    $match = [regex]::Match($Text, "(?ms)^\[$escaped\]\s*(?<body>.*?)(?=^\[|\z)")
     if ($match.Success) { return [string]$match.Groups["body"].Value }
     return ""
 }
@@ -42,16 +42,16 @@ function Get-TomlString {
     param([string]$Text, [string]$Section, [string]$Key)
     $body = Get-TomlSection -Text $Text -Section $Section
     $escapedKey = [regex]::Escape($Key)
-    $match = [regex]::Match($body, "(?m)^\\s*$escapedKey\\s*=\\s*""(?<value>[^""]*)""\\s*(?:#.*)?$")
+    $match = [regex]::Match($body, "(?m)^\s*$escapedKey\s*=\s*""(?<value>[^""]*)""\s*(?:#.*)?$")
     if ($match.Success) { return [string]$match.Groups["value"].Value }
     return ""
 }
 function Assert-SafeRelativePath {
     param([string]$Path)
-    $normalized = ([string]$Path).Replace("\\", "/")
+    $normalized = ([string]$Path).Replace("\", "/")
     if ([string]::IsNullOrWhiteSpace($normalized) -or $normalized.StartsWith("/") -or
-        $normalized -match '^[A-Za-z]:' -or $normalized -match '(^|/)\\.\\.?(/|$)' -or
-        $normalized.Contains(":") -or $normalized -match '[\\x00-\\x1f]') {
+        $normalized -match '^[A-Za-z]:' -or $normalized -match '(^|/)\.\.?(/|$)' -or
+        $normalized.Contains(":") -or $normalized -match '[\x00-\x1f]') {
         throw "Unsafe pinned dispatch source path '$Path'."
     }
     return $normalized
@@ -83,7 +83,7 @@ if ($archive.Package -cne "dispatch" -or $archive.Version -cne $expectedVersion 
     $archive.NativeBuildSignal -cne "NO_P0_17_SIGNAL_RECORDED") {
     throw "dispatch 0.2.0 archive row does not match the Slint lockfile, checksum, MIT metadata, source repository or root VCS scope."
 }
-$vcsPath = Join-Path (Join-Path $ArchiveEvidenceDirectory "package-evidence") "dispatch-0.2.0\\vcs-provenance\\cargo-vcs-info.json"
+$vcsPath = Join-Path (Join-Path $ArchiveEvidenceDirectory "package-evidence") "dispatch-0.2.0\vcs-provenance\cargo-vcs-info.json"
 if (-not (Test-Path -LiteralPath $vcsPath -PathType Leaf)) { throw "dispatch Cargo VCS provenance is missing." }
 $vcs = Get-Content -LiteralPath $vcsPath -Raw | ConvertFrom-Json
 if (([string]$vcs.git.sha1).ToLowerInvariant() -cne $expectedCommit -or
@@ -95,7 +95,7 @@ $sourceRoot = Join-Path $OutputDirectory "dispatch-0.2.0-source-evidence"
 $group = "dispatch-SSheldon-rust-dispatch-$expectedCommit"
 $records = New-Object System.Collections.Generic.List[object]
 
-$manifestPath = Join-Path (Join-Path $sourceRoot $group) "package-source\\Cargo.toml"
+$manifestPath = Join-Path (Join-Path $sourceRoot $group) "package-source\Cargo.toml"
 $manifestResult = Get-DispatchSourceFile -Path "Cargo.toml" -Destination $manifestPath
 if ($manifestResult.ExpectedGitBlobSha1 -cne $expectedPackageBlob) { throw "dispatch Cargo.toml Git blob changed." }
 $manifestText = Get-Content -LiteralPath $manifestPath -Raw
@@ -121,7 +121,7 @@ $records.Add([pscustomobject]@{
     RelativePath = "dispatch-0.2.0-source-evidence/$group/package-source/Cargo.toml"
 })
 
-$readmePath = Join-Path (Join-Path $sourceRoot $group) "readme\\README.md"
+$readmePath = Join-Path (Join-Path $sourceRoot $group) "readme\README.md"
 $readmeResult = Get-DispatchSourceFile -Path "README.md" -Destination $readmePath
 if ($readmeResult.ExpectedGitBlobSha1 -cne $expectedReadmeBlob) { throw "dispatch README Git blob changed." }
 $records.Add([pscustomobject]@{
@@ -167,7 +167,7 @@ $records | Export-Csv -LiteralPath $recordsPath -NoTypeInformation -Encoding UTF
 $manifestOutputPath = Join-Path $OutputDirectory "dispatch-0.2.0-source-sha256.csv"
 $manifestRows = New-Object System.Collections.Generic.List[object]
 foreach ($file in @(Get-ChildItem -LiteralPath $sourceRoot -File -Recurse | Sort-Object FullName)) {
-    $relative = $file.FullName.Substring($OutputDirectory.Length).TrimStart([char[]]@([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)).Replace("\\", "/")
+    $relative = $file.FullName.Substring($OutputDirectory.Length).TrimStart([char[]]@([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)).Replace("\", "/")
     $manifestRows.Add([pscustomobject]@{ RelativePath = $relative; SizeBytes = [int64]$file.Length; Sha256 = Get-Sha256 -Path $file.FullName })
 }
 $manifestRows.Add([pscustomobject]@{ RelativePath = "dispatch-0.2.0-source-evidence.csv"; SizeBytes = [int64](Get-Item -LiteralPath $recordsPath).Length; Sha256 = Get-Sha256 -Path $recordsPath })
