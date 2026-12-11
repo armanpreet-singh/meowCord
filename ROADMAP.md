@@ -1,7 +1,7 @@
 # meowCord Roadmap
 
 **Last reviewed:** 2026-12-11
-**Last completed merged task:** P0.70 `slint-tokio / clipboard-win 5.5.0`, merged through PR [#83](https://github.com/armanpreet-singh/meowCord/pull/83) as `f38dfdb5268486401dc987b30f5b40badc67797c`. Post-merge Dependency License Inventory [48746155742](https://github.com/armanpreet-singh/meowCord/actions/runs/48746155742) passed 257/257.
+**Last completed merged task:** P0.71 `slint-tokio / dispatch 0.2.0`, merged through PR [#84](https://github.com/armanpreet-singh/meowCord/pull/84) as `73cbdb5f440d5032377983f5b34f1d98443839dc`. PR-head Dependency License Inventory [48762586295](https://github.com/armanpreet-singh/meowCord/actions/runs/48762586295) passed; LiveKit Windows MSVC [48762586274](https://github.com/armanpreet-singh/meowCord/actions/runs/48762586274) passed 29/29.
 **Latest completed implementation task:** P0.71 `slint-tokio / dispatch 0.2.0` is implemented and push-validated on `audit/p0-71-dispatch-0-2-0-evidence-mainline`. Exact-head inventory [48761411904](https://github.com/armanpreet-singh/meowCord/actions/runs/48761411904) passed 263/263 steps on `9edd5c2f9f0f0496f8cd9e6a6f19597c04c841ac`. Artifact [16509418553](https://github.com/armanpreet-singh/meowCord/actions/runs/48761411904/artifacts/16509418553), 11,195,443 bytes, SHA-256 `8c01d3d6331a5ff17d6f7eb1aeb5812d1b15c83c6f96d49b8cdc41eb15e18fde`, passed independent ZIP integrity and 613/613 file checks across 82 manifests.
 **Current PR:** [#84](https://github.com/armanpreet-singh/meowCord/pull/84), open against `main`; not merged. PR-head checks are pending verification after the handoff update.
 **Current branch:** `audit/p0-71-dispatch-0-2-0-evidence-mainline`, based on merged main head `f38dfdb5268486401dc987b30f5b40badc67797c`; validated implementation commit `9edd5c2f9f0f0496f8cd9e6a6f19597c04c841ac`.
@@ -427,3 +427,14 @@ Cross-platform support is a future target, not a current implementation claim.
 - **Queue:** selected P0.17 row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN; all 839 package-review rows remain OPEN.
 - **Evidence:** `docs/P0-71_DISPATCH_0_2_0_LICENSE_EVIDENCE.md`.
 - **Next:** finish exact-head inventory and artifact verification, then open PR #84 against `main`.
+
+
+## P0.72: drm-fourcc 2.2.0 archive and upstream source evidence
+
+- **Status:** Existing P0.72 implementation synchronized onto `audit/p0-72-drm-fourcc-2-2-0-evidence-mainline-rebased`, based directly on P0.71 merge `73cbdb5f440d5032377983f5b34f1d98443839dc`. Four package-specific PowerShell scripts and six Windows inventory gates are preserved. Exact-head CI and artifact audit are pending.
+- **Selected row:** single `slint-tokio` P0.17 record for `drm-fourcc 2.2.0`; Cargo.lock SHA-256 `0aafbcdb8afc29c1a7ee5fbe53b5d62f4565b35a042a662ca9fecd0b54dae6f4`, direct MIT metadata, P0.17 native-build signal YES due to published `build.rs`.
+- **Pinned upstream:** `dzfranklin/drm-fourcc-rs`, immutable release commit `7b9f80060ffd4b35cd236437e65a17fb517d163c`. Cargo.toml blob `19673bcf72542828104d46d585929ae428798768`; README blob `d679abcc4dd7d6cc62f13bc9f0335afec78a1aa8`; build.rs blob `61fce854f2fa5c7fef85c4fbf7dcf14f16e8362b`.
+- **Build distinction:** `build.rs` is present; optional `build_bindings` gates clang/bindgen code generation. Default feature remains `std`.
+- **Evidence integrity:** only the pinned Git helper's exact missing-blob result is recorded as absence. Other API/network errors fail closed. The source CSV declares absence columns on all earlier evidence rows so the final absence record is retained by `Export-Csv`.
+- **Disposition:** the P0.17 row remains `P2 / STANDARD_IDENTITY_MISSING_EVIDENCE / OPEN`; all 839 package-review rows remain OPEN. Evidence is not legal clearance or redistribution approval.
+- **Next:** run exact-head Windows inventory, inspect archive/source manifests independently, then open a PR against main.

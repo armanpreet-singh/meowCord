@@ -50,6 +50,7 @@ on:
       - audit/p0-69-objc2-metal-0-3-2-evidence-mainline
       - audit/p0-70-clipboard-win-5-5-0-evidence-mainline
       - audit/p0-71-dispatch-0-2-0-evidence-mainline
+      - audit/p0-72-drm-fourcc-2-2-0-evidence-mainline-rebased
     paths:
       - "poc/slint-tokio-windows/Cargo.toml"
       - "poc/livekit-windows/Cargo.toml"
@@ -264,6 +265,11 @@ on:
       - "scripts/windows/Export-Dispatch020UpstreamSourceEvidence.ps1"
       - "scripts/windows/Test-Dispatch020UpstreamSourceEvidence.ps1"
       - "docs/P0-71_DISPATCH_0_2_0_LICENSE_EVIDENCE.md"
+      - "scripts/windows/Export-DrmFourcc220CrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-DrmFourcc220CrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-DrmFourcc220UpstreamSourceEvidence.ps1"
+      - "scripts/windows/Test-DrmFourcc220UpstreamSourceEvidence.ps1"
+      - "docs/P0-72_DRM_FOURCC_2_2_0_LICENSE_EVIDENCE.md"
       - "docs/P0-17_STANDARD_SPDX_SOURCE_REVIEW.md"
       - "ROADMAP.md"
       - "CHANGELOG.md"
@@ -445,6 +451,11 @@ on:
       - "scripts/windows/Export-Dispatch020UpstreamSourceEvidence.ps1"
       - "scripts/windows/Test-Dispatch020UpstreamSourceEvidence.ps1"
       - "docs/P0-71_DISPATCH_0_2_0_LICENSE_EVIDENCE.md"
+      - "scripts/windows/Export-DrmFourcc220CrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-DrmFourcc220CrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-DrmFourcc220UpstreamSourceEvidence.ps1"
+      - "scripts/windows/Test-DrmFourcc220UpstreamSourceEvidence.ps1"
+      - "docs/P0-72_DRM_FOURCC_2_2_0_LICENSE_EVIDENCE.md"
       - "docs/P0-17_STANDARD_SPDX_SOURCE_REVIEW.md"
       - "ROADMAP.md"
       - "CHANGELOG.md"
@@ -509,6 +520,11 @@ on:
       - "scripts/windows/Export-Dispatch020UpstreamSourceEvidence.ps1"
       - "scripts/windows/Test-Dispatch020UpstreamSourceEvidence.ps1"
       - "docs/P0-71_DISPATCH_0_2_0_LICENSE_EVIDENCE.md"
+      - "scripts/windows/Export-DrmFourcc220CrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-DrmFourcc220CrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-DrmFourcc220UpstreamSourceEvidence.ps1"
+      - "scripts/windows/Test-DrmFourcc220UpstreamSourceEvidence.ps1"
+      - "docs/P0-72_DRM_FOURCC_2_2_0_LICENSE_EVIDENCE.md"
       - "docs/P0-17_STANDARD_SPDX_SOURCE_REVIEW.md"
       - "ROADMAP.md"
       - "CHANGELOG.md"
@@ -522,6 +538,7 @@ on:
       - audit/p0-69-objc2-metal-0-3-2-evidence-mainline
       - audit/p0-70-clipboard-win-5-5-0-evidence-mainline
       - audit/p0-71-dispatch-0-2-0-evidence-mainline
+      - audit/p0-72-drm-fourcc-2-2-0-evidence-mainline-rebased
       - audit/p0-48-objc2-core-location-0-2-2-evidence
       - audit/p0-49-objc2-link-presentation-0-2-2-evidence
       - audit/p0-50-objc2-metal-0-2-2-evidence
@@ -594,6 +611,11 @@ on:
       - "scripts/windows/Export-Dispatch020UpstreamSourceEvidence.ps1"
       - "scripts/windows/Test-Dispatch020UpstreamSourceEvidence.ps1"
       - "docs/P0-71_DISPATCH_0_2_0_LICENSE_EVIDENCE.md"
+      - "scripts/windows/Export-DrmFourcc220CrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-DrmFourcc220CrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-DrmFourcc220UpstreamSourceEvidence.ps1"
+      - "scripts/windows/Test-DrmFourcc220UpstreamSourceEvidence.ps1"
+      - "docs/P0-72_DRM_FOURCC_2_2_0_LICENSE_EVIDENCE.md"
       - "docs/P0-17_STANDARD_SPDX_SOURCE_REVIEW.md"
       - "ROADMAP.md"
       - "CHANGELOG.md"
@@ -764,6 +786,14 @@ jobs:
           [void][scriptblock]::Create($dispatch020SourceText)
           $dispatch020SourceTestText = Get-Content -LiteralPath scripts/windows/Test-Dispatch020UpstreamSourceEvidence.ps1 -Raw
           [void][scriptblock]::Create($dispatch020SourceTestText)
+          $drmFourcc220ArchiveText = Get-Content -LiteralPath scripts/windows/Export-DrmFourcc220CrateArchiveEvidence.ps1 -Raw
+          [void][scriptblock]::Create($drmFourcc220ArchiveText)
+          $drmFourcc220ArchiveTestText = Get-Content -LiteralPath scripts/windows/Test-DrmFourcc220CrateArchiveEvidence.ps1 -Raw
+          [void][scriptblock]::Create($drmFourcc220ArchiveTestText)
+          $drmFourcc220SourceText = Get-Content -LiteralPath scripts/windows/Export-DrmFourcc220UpstreamSourceEvidence.ps1 -Raw
+          [void][scriptblock]::Create($drmFourcc220SourceText)
+          $drmFourcc220SourceTestText = Get-Content -LiteralPath scripts/windows/Test-DrmFourcc220UpstreamSourceEvidence.ps1 -Raw
+          [void][scriptblock]::Create($drmFourcc220SourceTestText)
           $spdxScriptText = Get-Content -LiteralPath scripts/windows/Validate-DependencyLicenseExpressions.ps1 -Raw
           [void][scriptblock]::Create($spdxScriptText)
           $queueScriptText = Get-Content -LiteralPath scripts/windows/New-PackageLicenseReviewQueue.ps1 -Raw
@@ -6190,6 +6220,149 @@ jobs:
             }
           }
           Write-Host "[PASS] Dispatch package manifest and README Git blob IDs match the immutable 0.2.0 tag commit."
+          Write-Host "[PASS] Cargo.toml declares MIT directly and no separate license-file."
+          Write-Host "[PASS] The selected upstream tree has no probed repository license/notice text file."
+          Write-Host "[PASS] Missing license text is preserved as an evidence gap, not legal clearance."
+
+      - name: Capture exact drm-fourcc 2.2.0 crates.io archive evidence
+        shell: pwsh
+        run: |
+          ./scripts/windows/Export-DrmFourcc220CrateArchiveEvidence.ps1 -LiveKitCargoLockPath "poc/livekit-windows/Cargo.lock" -SlintCargoLockPath "poc/slint-tokio-windows/Cargo.lock" -OutputDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/drm-fourcc-2.2.0-crate-archive-evidence"
+
+      - name: Test drm-fourcc 2.2.0 crate archive evidence exporter
+        shell: pwsh
+        run: ./scripts/windows/Test-DrmFourcc220CrateArchiveEvidence.ps1
+
+      - name: Verify exact drm-fourcc 2.2.0 crate archive evidence
+        shell: pwsh
+        run: |
+          $root = Join-Path "$env:RUNNER_TEMP/meowCord-license-inventory" "drm-fourcc-2.2.0-crate-archive-evidence"
+          $archiveCsv = Join-Path $root "drm-fourcc-2.2.0-crate-archives.csv"
+          $crosswalkCsv = Join-Path $root "drm-fourcc-2.2.0-project-lock-crosswalk.csv"
+          $evidenceCsv = Join-Path $root "drm-fourcc-2.2.0-crate-evidence-files.csv"
+          $manifestCsv = Join-Path $root "drm-fourcc-2.2.0-crate-evidence-sha256.csv"
+          $required = @($archiveCsv, $crosswalkCsv, $evidenceCsv, $manifestCsv)
+          if (@($required | Where-Object { -not (Test-Path -LiteralPath $_ -PathType Leaf) }).Count -gt 0) {
+            throw "Required drm-fourcc 2.2.0 archive evidence output is missing."
+          }
+          $expectedChecksum = "0aafbcdb8afc29c1a7ee5fbe53b5d62f4565b35a042a662ca9fecd0b54dae6f4"
+          $rows = @(Import-Csv -LiteralPath $archiveCsv)
+          if ($rows.Count -ne 1) { throw "Expected one exact drm-fourcc 2.2.0 archive row." }
+          $row = $rows[0]
+          if ($row.Package -ne "drm-fourcc" -or $row.Version -ne "2.2.0" -or
+              $row.Projects -ne "slint-tokio" -or $row.ProjectLockfileCount -ne "1" -or
+              $row.ArchiveSha256 -ne $expectedChecksum -or $row.CargoLockChecksumSha256 -ne $expectedChecksum -or
+              $row.ArchiveChecksumMatchesCargoLock -ne "True" -or
+              $row.NormalizedManifestLicense -ne "MIT" -or $row.ExpectedLicenseExpression -ne "MIT" -or
+              $row.NormalizedManifestLicenseFile -ne "" -or $row.SourceRepository -ne "dzfranklin/drm-fourcc-rs" -or
+              $row.VcsCommit -ne "7b9f80060ffd4b35cd236437e65a17fb517d163c" -or
+              $row.VcsPathInRepository -ne "" -or $row.CandidateLicenseNoticeFileCount -ne "0" -or
+              $row.CandidatePaths -ne "" -or $row.NativeBuildSignal -ne "YES_P0_17_SIGNAL_RECORDED" -or
+              $row.BuildScriptPresent -ne "True" -or
+              $row.ManifestIdentityStatus -ne "MATCH") {
+            throw "drm-fourcc package/version, direct MIT metadata, lock checksum, VCS provenance or zero-candidate validation failed."
+          }
+          $crosswalk = @(Import-Csv -LiteralPath $crosswalkCsv)
+          if ($crosswalk.Count -ne 1 -or $crosswalk[0].Project -ne "slint-tokio" -or
+              $crosswalk[0].Package -ne "drm-fourcc" -or $crosswalk[0].Version -ne "2.2.0" -or
+              $crosswalk[0].CargoLockChecksumSha256 -ne $expectedChecksum -or
+              $crosswalk[0].LicenseExpression -ne "MIT") {
+            throw "drm-fourcc crosswalk does not reconcile the single Slint package row."
+          }
+          $evidence = @(Import-Csv -LiteralPath $evidenceCsv)
+          if (@($evidence | Where-Object EvidenceType -eq "PUBLISHED_CRATE_ARCHIVE").Count -ne 1 -or
+              @($evidence | Where-Object EvidenceType -eq "PACKAGE_VCS_PROVENANCE").Count -ne 1 -or
+              @($evidence | Where-Object EvidenceType -eq "BUILD_SCRIPT_IN_PUBLISHED_ARCHIVE").Count -ne 1 -or
+              @($evidence | Where-Object EvidenceType -eq "LICENSE_OR_NOTICE_FILE").Count -ne 0) {
+            throw "Expected one drm-fourcc archive, one Cargo VCS record and no published license/notice candidates."
+          }
+          $rootPrefix = [System.IO.Path]::GetFullPath($root) + [System.IO.Path]::DirectorySeparatorChar
+          foreach ($record in $evidence) {
+            $file = [System.IO.Path]::GetFullPath($record.ArtifactPath)
+            if (-not $file.StartsWith($rootPrefix, [System.StringComparison]::OrdinalIgnoreCase) -or
+                -not (Test-Path -LiteralPath $file -PathType Leaf) -or
+                (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant() -ne $record.Sha256.ToLowerInvariant() -or
+                (Get-Item -LiteralPath $file).Length -ne [int64]$record.SizeBytes) {
+              throw "DrmFourcc archive evidence path, size or SHA-256 mismatch: $file"
+            }
+          }
+          $manifest = @(Import-Csv -LiteralPath $manifestCsv)
+          foreach ($item in $manifest) {
+            $file = Join-Path $root $item.RelativePath.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
+            if (-not (Test-Path -LiteralPath $file -PathType Leaf) -or
+                (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant() -ne $item.Sha256.ToLowerInvariant() -or
+                (Get-Item -LiteralPath $file).Length -ne [int64]$item.SizeBytes) {
+              throw "DrmFourcc archive compact manifest mismatch: $file"
+            }
+          }
+          Write-Host "[PASS] Exact drm-fourcc 2.2.0 archive and checksum match the slint-tokio Cargo.lock row."
+          Write-Host "[PASS] Pinned Cargo VCS metadata identifies dzfranklin/drm-fourcc-rs at the 2.2.0 tag commit."
+          Write-Host "[PASS] Published archive includes the pinned build.rs member and preserves the P0.17 build-script signal."
+          Write-Host "[PASS] Package archive license/notice scan completed; pinned source-tree license-text absence remains a separate evidence gap."
+
+      - name: Capture drm-fourcc 2.2.0 pinned package manifest, README and upstream license-absence evidence
+        shell: pwsh
+        run: |
+          ./scripts/windows/Export-DrmFourcc220UpstreamSourceEvidence.ps1 -ArchiveEvidenceDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/drm-fourcc-2.2.0-crate-archive-evidence" -OutputDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/drm-fourcc-2.2.0-source-evidence"
+
+      - name: Test drm-fourcc 2.2.0 pinned source and license-absence evidence exporter
+        shell: pwsh
+        run: ./scripts/windows/Test-DrmFourcc220UpstreamSourceEvidence.ps1
+
+      - name: Verify drm-fourcc 2.2.0 pinned manifest and upstream license-absence evidence
+        shell: pwsh
+        run: |
+          $root = Join-Path "$env:RUNNER_TEMP/meowCord-license-inventory" "drm-fourcc-2.2.0-source-evidence"
+          $recordsPath = Join-Path $root "drm-fourcc-2.2.0-source-evidence.csv"
+          $manifestPath = Join-Path $root "drm-fourcc-2.2.0-source-sha256.csv"
+          if (-not (Test-Path -LiteralPath $recordsPath -PathType Leaf) -or -not (Test-Path -LiteralPath $manifestPath -PathType Leaf)) {
+            throw "Required drm-fourcc 2.2.0 pinned source evidence files are missing."
+          }
+          $rows = @(Import-Csv -LiteralPath $recordsPath)
+          $packages = @($rows | Where-Object EvidenceType -eq "PACKAGE_MANIFEST")
+          $readmes = @($rows | Where-Object EvidenceType -eq "README_CONTEXT")
+          $buildScripts = @($rows | Where-Object EvidenceType -eq "BUILD_SCRIPT")
+          $absence = @($rows | Where-Object EvidenceType -eq "REPOSITORY_LICENSE_TEXT_ABSENT")
+          if ($rows.Count -ne 4 -or $packages.Count -ne 1 -or $readmes.Count -ne 1 -or $buildScripts.Count -ne 1 -or $absence.Count -ne 1) {
+            throw "Expected one package manifest, one README, one build.rs record and one upstream license-text absence record."
+          }
+          if (@($rows | Where-Object {
+              $_.Package -ne "drm-fourcc" -or $_.Version -ne "2.2.0" -or
+              $_.SourceRepository -ne "dzfranklin/drm-fourcc-rs" -or
+              $_.SourceCommit -ne "7b9f80060ffd4b35cd236437e65a17fb517d163c"
+            }).Count -ne 0) { throw "Pinned drm-fourcc source repository/commit identity mismatch." }
+          if (@($packages | Where-Object {
+              $_.SourcePath -ne "Cargo.toml" -or $_.DeclaredLicenseExpression -ne "MIT" -or
+              $_.RepositoryDeclaration -ne "https://github.com/danielzfranklin/drm-fourcc-rs" -or
+              $_.ReadmeDeclaration -ne "README.md" -or $_.LicenseFileDeclared -ne "False" -or
+              $_.ExpectedGitBlobSha1 -ne "19673bcf72542828104d46d585929ae428798768" -or
+              $_.ActualGitBlobSha1 -ne "19673bcf72542828104d46d585929ae428798768"
+            }).Count -ne 0) { throw "Pinned drm-fourcc Cargo.toml metadata or Git blob identity mismatch." }
+          if (@($buildScripts | Where-Object {
+              $_.SourcePath -ne "build.rs" -or $_.NativeFeature -ne "build_bindings" -or
+              $_.DefaultFeatures -ne "std" -or $_.NativeToolchain -ne "clang and bindgen (optional feature)" -or
+              $_.ExpectedGitBlobSha1 -ne "61fce854f2fa5c7fef85c4fbf7dcf14f16e8362b" -or
+              $_.ActualGitBlobSha1 -ne "61fce854f2fa5c7fef85c4fbf7dcf14f16e8362b"
+            }).Count -ne 0) { throw "Pinned drm-fourcc build.rs native-generation evidence mismatch." }
+          if (@($readmes | Where-Object {
+              $_.SourcePath -ne "README.md" -or
+              $_.ExpectedGitBlobSha1 -ne "d679abcc4dd7d6cc62f13bc9f0335afec78a1aa8" -or
+              $_.ActualGitBlobSha1 -ne "d679abcc4dd7d6cc62f13bc9f0335afec78a1aa8"
+            }).Count -ne 0) { throw "Pinned drm-fourcc README Git blob identity mismatch." }
+          if ($absence[0].LicenseAbsenceStatus -ne "ALL_PROBED_PATHS_ABSENT" -or
+              $absence[0].CheckedPaths -ne "LICENSE;LICENSE-MIT;LICENSE.txt;COPYING;COPYRIGHT;NOTICE;UNLICENSE") {
+            throw "DrmFourcc upstream missing-license-text probe record is incomplete."
+          }
+          $sourceManifest = @(Import-Csv -LiteralPath $manifestPath)
+          foreach ($item in $sourceManifest) {
+            $file = Join-Path $root $item.RelativePath.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
+            if (-not (Test-Path -LiteralPath $file -PathType Leaf) -or
+                (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant() -ne $item.Sha256.ToLowerInvariant() -or
+                (Get-Item -LiteralPath $file).Length -ne [int64]$item.SizeBytes) {
+              throw "DrmFourcc pinned source manifest size/hash mismatch: $file"
+            }
+          }
+          Write-Host "[PASS] DrmFourcc package manifest and README Git blob IDs match the immutable 2.2.0 tag commit."
           Write-Host "[PASS] Cargo.toml declares MIT directly and no separate license-file."
           Write-Host "[PASS] The selected upstream tree has no probed repository license/notice text file."
           Write-Host "[PASS] Missing license text is preserved as an evidence gap, not legal clearance."
