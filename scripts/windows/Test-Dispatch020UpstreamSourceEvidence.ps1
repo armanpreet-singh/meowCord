@@ -101,6 +101,20 @@ if (-not $sourceExporter.Contains("Pinned upstream Git tree has no regular blob 
     throw "Dispatch source exporter must fail closed on lookup errors and preserve missing-path collection across catch scope."
 }
 
+$schemaRecords = @(
+    @{ Marker = 'EvidenceType = "PACKAGE_MANIFEST"'; NextMarker = 'EvidenceType = "README_CONTEXT"' },
+    @{ Marker = 'EvidenceType = "README_CONTEXT"'; NextMarker = 'EvidenceType = "REPOSITORY_LICENSE_TEXT_ABSENT"' }
+)
+foreach ($record in $schemaRecords) {
+    $start = $sourceExporter.IndexOf($record.Marker)
+    $end = $sourceExporter.IndexOf($record.NextMarker, $start)
+    if ($start -lt 0 -or $end -le $start) { throw "Dispatch source evidence record boundaries are missing." }
+    $recordText = $sourceExporter.Substring($start, $end - $start)
+    if (-not $recordText.Contains('LicenseAbsenceStatus = ""; CheckedPaths = ""')) {
+        throw "Every earlier dispatch source record must declare the license-absence CSV columns so Export-Csv retains the schema."
+    }
+}
+
 Write-Host "[PASS] dispatch 0.2.0 source manifest pins package name, version, MIT, repository and README metadata."
 Write-Host "[PASS] Negative fixtures reject altered version, SPDX, repository, license-file and unsafe source path."
 Write-Host "[PASS] Pinned source exporter records exact Cargo/README Git blobs and probes upstream license-text absence."

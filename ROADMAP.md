@@ -2,7 +2,7 @@
 
 **Last reviewed:** 2026-12-11
 **Last completed merged task:** P0.70 `slint-tokio / clipboard-win 5.5.0`, merged through PR [#83](https://github.com/armanpreet-singh/meowCord/pull/83) as `f38dfdb5268486401dc987b30f5b40badc67797c`. Post-merge Dependency License Inventory [48746155742](https://github.com/armanpreet-singh/meowCord/actions/runs/48746155742) passed 257/257.
-**Latest completed implementation task:** P0.71 `slint-tokio / dispatch 0.2.0` is implemented on `audit/p0-71-dispatch-0-2-0-evidence-mainline`; latest exact-head inventory [48759075595](https://github.com/armanpreet-singh/meowCord/actions/runs/48759075595) failed only at the final source-path assertion because mutable state was not preserved across the catch scope. A corrected mutable-list serialization fix is queued for exact-head rerun.
+**Latest completed implementation task:** P0.71 `slint-tokio / dispatch 0.2.0` is implemented on `audit/p0-71-dispatch-0-2-0-evidence-mainline`; latest exact-head inventory [48760281716](https://github.com/armanpreet-singh/meowCord/actions/runs/48760281716) reached the final source-path assertion but failed because `Export-Csv` omitted two properties added only on the final evidence record. The next revision makes the three CSV record schemas consistent and adds regression coverage.
 **Current PR:** None for P0.71 yet. PR #84 preparation follows successful exact-head CI and artifact audit.
 **Current branch:** `audit/p0-71-dispatch-0-2-0-evidence-mainline`, based on merged main head `f38dfdb5268486401dc987b30f5b40badc67797c`.
 **Status:** Working roadmap. Items marked planned are targets, not claims of implementation. Items marked planned are targets, not claims of implementation.

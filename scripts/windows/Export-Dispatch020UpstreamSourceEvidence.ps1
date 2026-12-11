@@ -120,6 +120,7 @@ $records.Add([pscustomobject]@{
     RepositoryDeclaration = $repository; ReadmeDeclaration = $readme; LicenseFileDeclared = "False"
     ExpectedGitBlobSha1 = $manifestResult.ExpectedGitBlobSha1; ActualGitBlobSha1 = $manifestResult.ActualGitBlobSha1
     SizeBytes = $manifestResult.SizeBytes; Sha256 = $manifestResult.Sha256
+    LicenseAbsenceStatus = ""; CheckedPaths = ""
     RelativePath = "dispatch-0.2.0-source-evidence/$group/package-source/Cargo.toml"
 })
 
@@ -133,6 +134,7 @@ $records.Add([pscustomobject]@{
     DeclaredLicenseExpression = ""; ExpectedLicenseExpression = $expectedLicense
     ExpectedGitBlobSha1 = $readmeResult.ExpectedGitBlobSha1; ActualGitBlobSha1 = $readmeResult.ActualGitBlobSha1
     SizeBytes = $readmeResult.SizeBytes; Sha256 = $readmeResult.Sha256
+    LicenseAbsenceStatus = ""; CheckedPaths = ""
     RelativePath = "dispatch-0.2.0-source-evidence/$group/readme/README.md"
 })
 
