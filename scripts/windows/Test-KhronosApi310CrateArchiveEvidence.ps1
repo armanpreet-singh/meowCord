@@ -32,7 +32,7 @@ $requiredPins = @(
     "ArchiveChecksumMatchesCargoLock",
     "tar.exe",
     "Assert-SafeArchiveEntry",
-    "PUBLISHED_CRATE_ARCHIVE"
+    "PUBLISHED_CRATE_ARCHIVE", "vcs-provenance/cargo-vcs-info.json", "PUBLISHED_CARGO_VCS_PROVENANCE"
 )
 foreach ($needle in $requiredPins) {
     if (-not $source.Contains($needle)) { throw "Archive exporter is missing required identity/security check: $needle" }
