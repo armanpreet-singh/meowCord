@@ -159,6 +159,7 @@ function Add-Evidence([System.Collections.Generic.List[object]]$Rows, [string]$T
 function Get-PayloadRole([string]$RelativePath) {
     if ($RelativePath -eq "api_webgl/extensions/template/extension.xml") { return "PACKAGED_TEMPLATE_NOT_RUNTIME_EXTENSION" }
     if ($RelativePath -match '^api_webgl/extensions/[^/]+/extension\.xml$') { return "BUILD_SCRIPT_DISCOVERED_INCLUDE_BYTES" }
+    if ($RelativePath -match '^api_webgl/extensions/(proposals|rejected)/[^/]+/extension\.xml$') { return "PACKAGE_INCLUDE_GLOB_ONLY_NOT_RUNTIME_EXTENSION" }
     if ($RelativePath -in @(
         "api/xml/gl.xml", "api/xml/glx.xml", "api/xml/wgl.xml", "api_egl/api/egl.xml",
         "api_angle/scripts/egl_angle_ext.xml", "api_angle/scripts/gl_angle_ext.xml",
