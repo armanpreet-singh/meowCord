@@ -4,7 +4,7 @@ param()
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
-$exporter = Join-Path $PSScriptRoot "Export-ClipboardWin550CrateArchiveEvidence.ps1"
+$exporter = Join-Path $PSScriptRoot "Export-Dispatch020CrateArchiveEvidence.ps1"
 if (-not (Test-Path -LiteralPath $exporter -PathType Leaf)) { throw "dispatch 0.2.0 archive exporter not found." }
 $tarCommand = Get-Command tar.exe -ErrorAction SilentlyContinue
 if ($null -eq $tarCommand) { throw "tar.exe is required for the dispatch 0.2.0 archive fixture." }
@@ -53,12 +53,8 @@ try {
         'name = "dispatch"',
         'version = "0.2.0"',
         'license = "MIT"',
-        'repository = "https://github.com/DoumanAsh/dispatch"',
-        "include = [",
-        '    "**/*.rs",',
-        '    "Cargo.toml",',
-        '    "README.md",',
-        "]"
+        'repository = "http://github.com/SSheldon/rust-dispatch"',
+        'readme = "README.md"'
     ) -join [Environment]::NewLine
     Write-Utf8NoBom -Path (Join-Path $packageDir "Cargo.toml") -Text ($manifest + [Environment]::NewLine)
     $vcs = [ordered]@{
@@ -72,7 +68,7 @@ try {
     New-Item -ItemType Directory -Path $testSourceDir -Force | Out-Null
     Write-Utf8NoBom -Path (Join-Path $sourceDir "copying.rs") -Text ("pub fn copy_fixture() {}" + [Environment]::NewLine)
     Write-Utf8NoBom -Path (Join-Path $testSourceDir "copying.rs") -Text ("#[test]" + [Environment]::NewLine + "fn copy_fixture() {}" + [Environment]::NewLine)
-    Write-Utf8NoBom -Path (Join-Path $packageDir "LICENSE") -Text ("Boost Software License - Version 1.0" + [Environment]::NewLine + "Permission is hereby granted, free of charge." + [Environment]::NewLine)
+    Write-Utf8NoBom -Path (Join-Path $packageDir "LICENSE-MIT") -Text ("MIT License" + [Environment]::NewLine + "Permission is hereby granted, free of charge." + [Environment]::NewLine)
 
     $archivePath = Join-Path $cache "$packageRoot.crate"
     & $tarCommand.Source -czf $archivePath -C $sourceRoot $packageRoot | Out-Null
@@ -92,10 +88,10 @@ try {
         $row.CargoLockChecksumSha256 -cne $checksum -or $row.ArchiveSha256 -cne $checksum -or
         $row.ArchiveChecksumMatchesCargoLock -cne "True" -or
         $row.NormalizedManifestLicense -cne "MIT" -or $row.ExpectedLicenseExpression -cne "MIT" -or
-        $row.CandidateLicenseNoticeFileCount -ne "1" -or $row.CandidatePaths -cne "LICENSE" -or
+        $row.CandidateLicenseNoticeFileCount -ne "1" -or $row.CandidatePaths -cne "LICENSE-MIT" -or
         $row.NativeBuildSignal -cne "NO_P0_17_SIGNAL_RECORDED" -or
         $row.ManifestIdentityStatus -cne "MATCH" -or
-        $row.SourceRepository -cne "DoumanAsh/dispatch" -or
+        $row.SourceRepository -cne "SSheldon/rust-dispatch" -or
         $row.VcsCommit -cne $commit -or $row.VcsPathInRepository -cne "") {
         throw "dispatch 0.2.0 archive identity, direct MIT license and package include allowlist, VCS or single-project mapping mismatch."
     }
@@ -132,8 +128,8 @@ try {
         & $exporter -LiveKitCargoLockPath $liveLock -SlintCargoLockPath $badSlintLock -RegistryCacheRoot $cache -OutputDirectory (Join-Path $temp "negative-output")
     }
     Write-Host "[PASS] One exact dispatch 0.2.0 archive matches the slint-tokio Cargo.lock row."
-    Write-Host "[PASS] The single Slint project crosswalk row matches the archive SHA-256 and inherited trio SPDX expression."
-    Write-Host "[PASS] LICENSE is detected while src/copying.rs implementation/test files are not false positives."
+    Write-Host "[PASS] The single Slint project crosswalk row matches the archive SHA-256 and direct MIT declaration."
+    Write-Host "[PASS] Synthetic LICENSE-MIT is detected while src/copying.rs implementation/test files are not false positives."
     Write-Host "[PASS] Compact archive manifest sizes and SHA-256 hashes match."
     Write-Host "[PASS] Negative fixture rejects a mismatched Slint checksum and ignores the LiveKit lockfile with no 0.2.0 row."
 }
