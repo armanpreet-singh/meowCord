@@ -100,6 +100,7 @@ fn main() {
         $row.NormalizedManifestLicense -cne "MIT" -or $row.ExpectedLicenseExpression -cne "MIT" -or
         $row.CandidateLicenseNoticeFileCount -ne "1" -or $row.CandidatePaths -cne "LICENSE-MIT" -or
         $row.NativeBuildSignal -cne "YES_P0_17_SIGNAL_RECORDED" -or
+        $row.BuildScriptPresent -cne "True" -or
         $row.ManifestIdentityStatus -cne "MATCH" -or
         $row.SourceRepository -cne "dzfranklin/drm-fourcc-rs" -or
         $row.VcsCommit -cne $commit -or $row.VcsPathInRepository -cne "") {
@@ -117,6 +118,7 @@ fn main() {
     $evidence = @(Import-Csv -LiteralPath (Join-Path $output "drm-fourcc-2.2.0-crate-evidence-files.csv"))
     if (@($evidence | Where-Object EvidenceType -eq "PUBLISHED_CRATE_ARCHIVE").Count -ne 1 -or
         @($evidence | Where-Object EvidenceType -eq "PACKAGE_VCS_PROVENANCE").Count -ne 1 -or
+        @($evidence | Where-Object EvidenceType -eq "BUILD_SCRIPT_IN_PUBLISHED_ARCHIVE").Count -ne 1 -or
         @($evidence | Where-Object EvidenceType -eq "LICENSE_OR_NOTICE_FILE").Count -ne 1 -or
         @($evidence | Where-Object { $_.EvidenceType -eq "LICENSE_OR_NOTICE_FILE" -and $_.RelativePath -eq "LICENSE-MIT" }).Count -ne 1 -or
         @($evidence | Where-Object { $_.RelativePath -match '(^|/)copying\.rs$' }).Count -ne 0) {
