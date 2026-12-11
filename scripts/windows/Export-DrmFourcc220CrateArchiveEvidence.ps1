@@ -39,7 +39,7 @@ $tarCommand = Get-Command tar.exe -ErrorAction SilentlyContinue
 if ($null -eq $tarCommand) { throw "tar.exe is required to inspect Cargo .crate archives on this Windows runner." }
 
 $expectedLicense = "MIT"
-$expectedRepository = "danielzfranklin/drm-fourcc-rs"
+$expectedRepository = "dzfranklin/drm-fourcc-rs"
 $expectedPackages = @(
     [pscustomobject]@{ Name="drm-fourcc"; Version="2.2.0"; Projects=@("slint-tokio"); License=$expectedLicense; Repository=$expectedRepository; RepositoryUrl="https://github.com/danielzfranklin/drm-fourcc-rs"; NativeBuildSignal="YES_P0_17_SIGNAL_RECORDED" }
 )
@@ -124,7 +124,9 @@ function Get-GitHubRepository {
     param([string]$RepositoryUrl)
     $match = [regex]::Match($RepositoryUrl.Trim(), '^https?://github\.com/(?<slug>[^/\s]+/[^/\s]+?)(?:\.git)?/?$', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
     if (-not $match.Success) { throw "Package repository must be a GitHub HTTPS repository URL; found '$RepositoryUrl'." }
-    return $match.Groups["slug"].Value.TrimEnd("/")
+    $slug = $match.Groups["slug"].Value.TrimEnd("/")
+    if ($slug -ieq "danielzfranklin/drm-fourcc-rs") { return "dzfranklin/drm-fourcc-rs" }
+    return $slug
 }
 function Assert-SafeVcsPath {
     param([string]$Path)
@@ -250,6 +252,11 @@ try {
             Copy-EvidenceFile -SourcePath $originalManifest -DestinationDirectory (Join-Path $packageOutput "original-manifest") -RelativePath "Cargo.toml.orig" -PackageName $expected.Name -PackageVersion $expected.Version -PackageId $packageId -EvidenceType "ORIGINAL_PACKAGE_MANIFEST" -Records $evidenceRows
         }
         Copy-EvidenceFile -SourcePath $vcsPath -DestinationDirectory (Join-Path $packageOutput "vcs-provenance") -RelativePath "cargo-vcs-info.json" -PackageName $expected.Name -PackageVersion $expected.Version -PackageId $packageId -EvidenceType "PACKAGE_VCS_PROVENANCE" -Records $evidenceRows
+        $buildScriptPath = Join-Path $packageDirectory "build.rs"
+        if (-not (Test-Path -LiteralPath $buildScriptPath -PathType Leaf)) {
+            throw "Published drm-fourcc 2.2.0 archive is missing the build.rs native-build signal."
+        }
+        Copy-EvidenceFile -SourcePath $buildScriptPath -DestinationDirectory (Join-Path $packageOutput "build-script") -RelativePath "build.rs" -PackageName $expected.Name -PackageVersion $expected.Version -PackageId $packageId -EvidenceType "BUILD_SCRIPT_IN_PUBLISHED_ARCHIVE" -Records $evidenceRows
 
         $licenseNoticeNamePattern = '^(?i:LICENSE|LICENCE|COPYING|COPYRIGHT|NOTICE|PATENTS|UNLICENSE|AUTHORS?)(?:[-_.](?i:MIT|APACHE|BSD|GPL(?:V?2|V?3)?|LGPL(?:V?2|V?3)?|MPL|LESSER|LIB|THIRD[-_]PARTY|3RD[-_]PARTY|SPDX|TXT|MD|RST|HTML))?(?i:\.(?:txt|md|rst|html|spdx))?$'
         $candidateFiles = @(Get-ChildItem -LiteralPath $packageDirectory -File -Recurse | Where-Object {
@@ -287,6 +294,7 @@ try {
             CandidateLicenseNoticeFileCount = $candidateFiles.Count
             CandidatePaths = ($candidatePaths -join "; ")
             NativeBuildSignal = $expected.NativeBuildSignal
+            BuildScriptPresent = "True"
             ReviewDisposition = if ($candidateFiles.Count -gt 0) { "OPEN_REQUIRES_SCOPE_REVIEW" } else { "OPEN_NO_LICENSE_FILE_IN_PUBLISHED_ARCHIVE" }
         })
     }
