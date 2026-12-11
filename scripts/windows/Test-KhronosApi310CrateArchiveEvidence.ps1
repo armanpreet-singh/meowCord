@@ -65,6 +65,24 @@ if (-not $source.Contains('$payloadDiff = @(Compare-Object -ReferenceObject $req
     $source -match '\(Compare-Object \$foundPayload \$requiredSorted\)\.Count') {
     throw "Archive payload comparison must array-wrap Compare-Object before reading Count, including the zero-difference case."
 }
+$payloadRoleFunction = [regex]::Match($source, '(?ms)function Get-PayloadRole\([^)]*\)\s*\{.*?^\}')
+if (-not $payloadRoleFunction.Success) { throw "Payload role classifier is missing." }
+Invoke-Expression $payloadRoleFunction.Value
+$roleCases = @(
+    @{ Path = "api_webgl/extensions/template/extension.xml"; Expected = "PACKAGED_TEMPLATE_NOT_RUNTIME_EXTENSION" },
+    @{ Path = "api_webgl/extensions/ANGLE_instanced_arrays/extension.xml"; Expected = "BUILD_SCRIPT_DISCOVERED_INCLUDE_BYTES" },
+    @{ Path = "api_webgl/extensions/proposals/EXT_clip_cull_distance/extension.xml"; Expected = "PACKAGE_INCLUDE_GLOB_ONLY_NOT_RUNTIME_EXTENSION" },
+    @{ Path = "api_webgl/extensions/rejected/EXT_texture_storage/extension.xml"; Expected = "PACKAGE_INCLUDE_GLOB_ONLY_NOT_RUNTIME_EXTENSION" },
+    @{ Path = "api/xml/gl.xml"; Expected = "LIBRARY_DIRECT_INCLUDE_BYTES" },
+    @{ Path = "api_angle/scripts/gl.xml"; Expected = "PACKAGE_INCLUDE_GLOB_ONLY" }
+)
+foreach ($case in $roleCases) {
+    $actual = Get-PayloadRole $case.Path
+    if ($actual -cne $case.Expected) {
+        throw "Payload role fixture mismatch for $($case.Path): expected '$($case.Expected)', got '$actual'."
+    }
+}
+
 $emptyPayloadDiff = @(Compare-Object -ReferenceObject @("same") -DifferenceObject @("same"))
 $nonEmptyPayloadDiff = @(Compare-Object -ReferenceObject @("expected") -DifferenceObject @("actual"))
 if ($emptyPayloadDiff.Count -ne 0 -or $nonEmptyPayloadDiff.Count -ne 2) {
@@ -80,7 +98,7 @@ if (-not $source.Contains('All 66 package payload files are present and hashed')
     throw "Archive exporter success summary must report the complete 66-file package-glob inventory and nested WebGL role split."
 }
 Write-Host "[PASS] 66 unique Cargo include-glob payload paths are pinned with the expected registry/submodule split."
-Write-Host "[PASS] 18 nested proposal/rejected WebGL XML files are captured as package-only inputs."
+Write-Host "[PASS] Nested proposal/rejected WebGL payloads are classified separately from runtime, template and direct-include inputs."
 Write-Host "[PASS] 36 WebGL extension XML inputs are distinguished from the packaged template."
 Write-Host "[PASS] The exact Cargo.lock SHA-256, VCS commit, manifest and safe archive boundary are enforced."
 Write-Host "[PASS] Implicit root build.rs, explicit build.rs and unsupported custom build paths are distinguished."
