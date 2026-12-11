@@ -688,14 +688,16 @@ Artifact [16521544081](https://github.com/armanpreet-singh/meowCord/actions/runs
 The selected P0.17 row remains P2 / STANDARD_IDENTITY_MISSING_EVIDENCE / OPEN. All 839 package-review rows remain OPEN. MIT metadata and the absent pinned release license text are evidence findings, not legal clearance or redistribution approval.
 
 
-## P0.73 gl_generator 0.14.0 archive and upstream source evidence (implementation in progress)
+## P0.73 gl_generator 0.14.0 archive and upstream source evidence (capture complete; review open)
 
 P0.73 captures the single P0.17 row `slint-tokio / gl_generator 0.14.0`, Cargo.lock SHA-256 `1a95dfc23a2b4a9a2f5ab41d194f8bfda3cabec42af4e39f08c339eb2a0c124d`, direct Cargo SPDX `Apache-2.0`, and native-build signal NO. The package is absent from the LiveKit lockfile; its direct dependencies are `khronos_api`, `log`, and `xml-rs`.
 
 The pinned upstream is canonical repository `rust-windowing/gl-rs`, tag `gl-v0.14.0`, commit `ea503e8d5fb6d73c6030e6191ce738cd3bf3433e`, package path `gl_generator`. Cargo.toml retains the historical declared repository URL `https://github.com/brendanzab/gl-rs/`. Verified Git blobs include package manifest `e49ff88c9812101d5a7c048e0146ba7bb50ec62d`, workspace manifest `b4d7ce1d2ba739177ba1974e7de299edaaba0fca`, README `36d3e707b6c9adc64560b1c8b5ecf513503ff6d3`, source `lib.rs` `ebeb07be2556dbc27040f1b64159b15c35d9bed3`, and repository-root Apache LICENSE `d645695673349e3947e8e5ae42332d0ac3164cd7`.
 
-The workspace-root LICENSE is kept as upstream repository context, not assumed to be carried by the published crate. The pinned package directory has no `build.rs`, `license-file`, `build`, or `links` declaration. Archive contents and bundled license/notice candidates remain subject to exact registry-archive verification.
+The exact published crate archive is 22,330 bytes; its SHA-256 matches the single Slint Cargo.lock package checksum. The archive declares Apache-2.0 and contains zero LICENSE/NOTICE candidate files. Its Cargo VCS JSON pins the expected commit but has no `path_in_vcs` property. The evidence records that fact as `NOT_RECORDED`; it does not infer the package directory from this optional field. The package path `gl_generator` is independently established from the immutable upstream workspace manifest and Git tree. The original VCS JSON is retained in the uploaded artifact at the non-hidden path `vcs-provenance/cargo-vcs-info.json`.
 
-Four PowerShell exporters/fixtures and six Windows workflow gates are staged. Exact crates.io archive capture, Cargo.lock checksum reconciliation, Cargo VCS subdirectory validation, upstream blob verification, path-absence checks and exact-head CI are pending. No Cargo manifest, lockfile or runtime source changed.
+Exact-head Windows Dependency License Inventory [48810107599](https://github.com/armanpreet-singh/meowCord/actions/runs/48810107599) passed all 275 steps, including all six P0.73 gates. Artifact [16537546579](https://github.com/armanpreet-singh/meowCord/actions/runs/48810107599/artifacts/16537546579) (11,264,741 bytes, SHA-256 `8ed19c3ec8f7be30d2b48a7368e31534bff439f704acdd14f023a746d29f6473`) was independently inspected: all 14 archive/source hash-manifest entries and all five upstream Git blob IDs match. The ZIP retains the archive, package manifest, README, VCS provenance, workspace manifest, source header, repository LICENSE and evidence manifests.
 
-The P0.17 row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN; all 839 package-review rows remain OPEN. Evidence is not license clearance or redistribution approval.
+Four package-specific PowerShell exporters/fixtures and six workflow gates are implemented. No Cargo manifest, Cargo.lock, runtime source or dependency selection changed. Draft PR [#86](https://github.com/armanpreet-singh/meowCord/pull/86) is open against `main`.
+
+The P0.17 row remains P2 / STANDARD_IDENTITY_MISSING_EVIDENCE / OPEN; all 839 package-review rows remain OPEN. The package's Apache-2.0 declaration and upstream repository-root LICENSE are evidence findings, not legal clearance or proof of the crate's full redistribution scope.

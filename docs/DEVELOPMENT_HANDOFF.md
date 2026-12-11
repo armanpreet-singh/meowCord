@@ -2,12 +2,28 @@
 
 **Last reviewed:** 2026-12-11
 **Current phase:** Phase 0, Windows dependency-license evidence validation
-**Current task:** P0.73 `slint-tokio / gl_generator 0.14.0` archive and upstream-source evidence. Implementation is staged; exact-head Windows Dependency License Inventory and new PowerShell fixtures have not yet run.
+**Current task:** P0.73 `slint-tokio / gl_generator 0.14.0` evidence capture is complete; draft PR [#86](https://github.com/armanpreet-singh/meowCord/pull/86) is open for repository-owner review.
 **Last completed merged task:** P0.72 `slint-tokio / drm-fourcc 2.2.0`, PR [#85](https://github.com/armanpreet-singh/meowCord/pull/85), merged into `main` as `71fd1b230b955e25c5932ca331e6583c648b569f`.
 **Latest verified mainline commit:** `71fd1b230b955e25c5932ca331e6583c648b569f`.
-**Active PR:** None for P0.73 yet. Open only after exact-head inventory and source/archive checks are green.
-**Active branch:** `audit/p0-73-gl-generator-0-14-0-evidence-mainline-rebased`, synchronized to merged P0.72 mainline `71fd1b230b955e25c5932ca331e6583c648b569f` before P0.73 implementation.
-**Recovery branch:** `recovery/p0-73-mainline-before-sync-5f7e1d3` preserves the older P0.73 branch tip `5f7e1d3df4f1b2bdcd8c129af19c9eac7f694892`. The obsolete P0.73 branch content is retained; it was not deleted.
+**Latest P0.73 validated implementation head:** `ca99f87e40fdf346ae8f6772e5076f23cbe1b952`.
+**Active PR:** Draft [#86](https://github.com/armanpreet-singh/meowCord/pull/86), base `main`, head `audit/p0-73-gl-generator-0-14-0-evidence-mainline-rebased`. It is not merged.
+**Active branch:** `audit/p0-73-gl-generator-0-14-0-evidence-mainline-rebased`, based directly on merged P0.72 mainline.
+**Recovery branch:** `recovery/p0-73-mainline-before-sync-5f7e1d3` preserves the older P0.73 branch tip `5f7e1d3df4f1b2bdcd8c129af19c9eac7f694892`. The older branch and recovery snapshot remain untouched.
+
+**P0.72 result:** PR #85 head `d6f5003ef01a590dc3ea70b35743278a52f546f5` passed Dependency License Inventory [48785044960](https://github.com/armanpreet-singh/meowCord/actions/runs/48785044960) and LiveKit Windows Audio PoC [48785044696](https://github.com/armanpreet-singh/meowCord/actions/runs/48785044696). Post-merge main Dependency License Inventory [48798620333](https://github.com/armanpreet-singh/meowCord/actions/runs/48798620333) passed all 269 steps on `71fd1b230b955e25c5932ca331e6583c648b569f`.
+
+**P0.73 selected row:** single `slint-tokio / gl_generator 0.14.0`, Cargo.lock SHA-256 `1a95dfc23a2b4a9a2f5ab41d194f8bfda3cabec42af4e39f08c339eb2a0c124d`, direct SPDX `Apache-2.0`, native-build signal NO. Direct dependencies: `khronos_api`, `log`, `xml-rs`. The package is absent from the LiveKit lockfile.
+
+**P0.73 upstream:** canonical `rust-windowing/gl-rs`, tag `gl-v0.14.0`, commit `ea503e8d5fb6d73c6030e6191ce738cd3bf3433e`, package path `gl_generator`. Historical Cargo repository declaration remains `https://github.com/brendanzab/gl-rs/`. Pinned Git blobs: package manifest `e49ff88c9812101d5a7c048e0146ba7bb50ec62d`, workspace `b4d7ce1d2ba739177ba1974e7de299edaaba0fca`, README `36d3e707b6c9adc64560b1c8b5ecf513503ff6d3`, source `lib.rs` `ebeb07be2556dbc27040f1b64159b15c35d9bed3`, root LICENSE `d645695673349e3947e8e5ae42332d0ac3164cd7`.
+
+**P0.73 validation:** exact-head Dependency License Inventory [48810107599](https://github.com/armanpreet-singh/meowCord/actions/runs/48810107599) passed 275/275 steps, including all six new gates. Artifact [16537546579](https://github.com/armanpreet-singh/meowCord/actions/runs/48810107599/artifacts/16537546579) is 11,264,741 bytes with SHA-256 `8ed19c3ec8f7be30d2b48a7368e31534bff439f704acdd14f023a746d29f6473`. Independent inspection verified all 14 archive/source manifest entries, all five upstream Git blob IDs, the exact crate checksum and the non-hidden Cargo VCS evidence record.
+
+**P0.73 implementation:** four package-specific PowerShell archive/source exporters and fixture tests; six Windows workflow gates; syntax validation for all four scripts. No Cargo manifest, lockfile, runtime source or dependency selection changed.
+
+**Known issues / gates:** the published archive contains no license/notice candidate files. Cargo VCS metadata records the upstream commit but omits `path_in_vcs`; the `gl_generator` package path is separately verified through the pinned workspace manifest/Git tree. The workspace-root Apache LICENSE is source context only, not evidence that the crate archive carries a license file. The selected P0.17 row remains P2 / STANDARD_IDENTITY_MISSING_EVIDENCE / OPEN; all 839 package-review rows remain OPEN. Physical Windows GUI/audio acceptance, WebRTC/native license closure and Slint distribution licensing remain separate human-review gates.
+
+**Exact next action:** keep PR #86 in draft for the repository owner's license/distribution review. Apply review feedback, rerun exact-head CI after every change, and do not merge without authorization for the final PR head.
+
 
 **P0.72 result:** PR #85 head `d6f5003ef01a590dc3ea70b35743278a52f546f5` passed Dependency License Inventory [48785044960](https://github.com/armanpreet-singh/meowCord/actions/runs/48785044960) and LiveKit Windows Audio PoC [48785044696](https://github.com/armanpreet-singh/meowCord/actions/runs/48785044696). Post-merge main Dependency License Inventory [48798620333](https://github.com/armanpreet-singh/meowCord/actions/runs/48798620333) passed all 269 steps on `71fd1b230b955e25c5932ca331e6583c648b569f`. The selected P0.17 row remains OPEN; evidence is not legal clearance.
 
