@@ -50,7 +50,7 @@ function Get-TomlArray {
     $escapedKey = [regex]::Escape($Key)
     $match = [regex]::Match($body, "(?ms)^\s*$escapedKey\s*=\s*\[(?<value>.*?)\]")
     if (-not $match.Success) { return @() }
-    return @([regex]::Matches($match.Groups["value"].Value, '""([^""]+)""') | ForEach-Object { $_.Groups[1].Value })
+    return @([regex]::Matches($match.Groups["value"].Value, '"([^"]+)"') | ForEach-Object { $_.Groups[1].Value })
 }
 function Assert-SafeRelativePath {
     param([string]$Path)
