@@ -1,6 +1,6 @@
 # P0.71 dispatch 0.2.0 archive and upstream-license evidence
 
-**Status:** Implementation is staged on `audit/p0-71-dispatch-0-2-0-evidence-mainline`, based on main commit `f38dfdb5268486401dc987b30f5b40badc67797c`. The previous exact-head run failed because the source exporter wrote an empty `CheckedPaths` field. The corrected exporter explicitly serializes each confirmed missing path and treats only the pinned Git helper's exact missing-blob result as absence; other lookup errors fail closed. No CI pass or artifact audit is claimed yet.
+**Status:** Implementation is staged on `audit/p0-71-dispatch-0-2-0-evidence-mainline`, based on main commit `f38dfdb5268486401dc987b30f5b40badc67797c`. The previous exact-head run [48759075595](https://github.com/armanpreet-singh/meowCord/actions/runs/48759075595) passed inherited checks and P0.71 evidence capture but failed final validation because array reassignment inside the PowerShell catch scope did not persist. The follow-up uses mutable `List[string]` collections with explicit `ToArray()` serialization; only the helper's exact missing-blob message qualifies as absence, while other lookup errors fail closed. No CI pass or artifact audit is claimed yet.
 
 ## Selected dependency identity
 

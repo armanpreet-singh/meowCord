@@ -95,8 +95,10 @@ foreach ($probe in @("LICENSE", "LICENSE-MIT", "LICENSE.txt", "COPYING", "COPYRI
 }
 if (-not $sourceExporter.Contains("Pinned upstream Git tree has no regular blob for") -or
     -not $sourceExporter.Contains('throw "Unable to verify pinned upstream license path') -or
-    -not $sourceExporter.Contains('[string]::Join(";", [string[]]$missingLicensePaths)')) {
-    throw "Dispatch source exporter must classify only explicit missing-blob results as absent and fail closed on other lookup errors."
+    -not $sourceExporter.Contains('$missingLicensePaths = New-Object System.Collections.Generic.List[string]') -or
+    -not $sourceExporter.Contains('$missingLicensePaths.Add($candidatePath)') -or
+    -not $sourceExporter.Contains('[string]::Join(";", [string[]]$missingLicensePaths.ToArray())')) {
+    throw "Dispatch source exporter must fail closed on lookup errors and preserve missing-path collection across catch scope."
 }
 
 Write-Host "[PASS] dispatch 0.2.0 source manifest pins package name, version, MIT, repository and README metadata."
