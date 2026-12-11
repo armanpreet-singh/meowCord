@@ -115,7 +115,7 @@ function Copy-EvidenceFile {
 function Get-GitHubRepository {
     param([string]$RepositoryUrl)
     $match = [regex]::Match($RepositoryUrl.Trim(), '^https?://github\.com/(?<slug>[^/\s]+/[^/\s]+?)(?:\.git)?/?$', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
-    if (-not $match.Success) { throw "Package repository must be a GitHub repository URL; found '$RepositoryUrl'." }
+    if (-not $match.Success) { throw "Package repository must be a GitHub HTTPS repository URL; found '$RepositoryUrl'." }
     return $match.Groups["slug"].Value.TrimEnd("/")
 }
 function Assert-SafeVcsPath {
@@ -306,4 +306,3 @@ Write-Host "[PASS] Captured the exact dispatch 0.2.0 archive matching the Slint 
 Write-Host "[PASS] Reconciled the single Slint project/package/version row and Cargo.lock checksum."
 Write-Host "[PASS] Preserved the exact MIT SPDX expression and archive-derived VCS provenance."
 Write-Host "[PASS] The P0.17 slint-tokio dispatch 0.2.0 record remains OPEN."
-, [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
