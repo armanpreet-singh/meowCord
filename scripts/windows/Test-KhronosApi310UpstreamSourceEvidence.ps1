@@ -22,7 +22,7 @@ foreach ($needle in $requiredPins) {
 }
 foreach ($signal in @(
     "INLINE_APACHE_2_0_TERMS", "INLINE_PERMISSION_NOTICE_NO_SPDX_ID",
-    "BSD_STYLE_LICENSE_REFERENCE", "ROOT_LICENSE_OR_NOTICE_TEXT",
+    "BSD_STYLE_LICENSE_REFERENCE", "BSD_STYLE_LICENSE_TERMS", "ROOT_LICENSE_OR_NOTICE_TEXT",
     "PARENT_GITLINK_COMMIT_VERIFIED", "PINNED_PACKAGE_SPEC_OR_REGISTRY_INPUT"
 )) {
     if (-not $source.Contains($signal)) { throw "Pinned source exporter is missing notice classification: $signal" }
@@ -50,7 +50,8 @@ if (-not $licenseFunction.Success) { throw "Source notice classifier function is
 Invoke-Expression $licenseFunction.Value
 if ((Get-LicenseSignal "SPDX-License-Identifier: Apache-2.0") -cne "SPDX_APACHE_2_0_HEADER" -or
     (Get-LicenseSignal "Permission is hereby granted") -cne "INLINE_PERMISSION_NOTICE_NO_SPDX_ID" -or
-    (Get-LicenseSignal "Use of this source code is governed by a BSD-style license") -cne "BSD_STYLE_LICENSE_REFERENCE") {
+    (Get-LicenseSignal "Use of this source code is governed by a BSD-style license") -cne "BSD_STYLE_LICENSE_REFERENCE" -or
+    (Get-LicenseSignal "Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met") -cne "BSD_STYLE_LICENSE_TERMS") {
     throw "Source notice classifier fixture results changed."
 }
 Write-Host "[PASS] Parent source and all four gitlink commit identities are immutable and tested."
