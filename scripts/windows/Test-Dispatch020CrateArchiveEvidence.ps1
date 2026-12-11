@@ -58,12 +58,12 @@ try {
         'name = "dispatch"',
         'version = "0.2.0"',
         'license = "MIT"',
-        'repository = "https://github.com/SSheldon/rust-dispatch"'
+        'repository = "http://github.com/SSheldon/rust-dispatch"'
     ) -join [Environment]::NewLine
     Write-Utf8NoBom -Path (Join-Path $packageDir "Cargo.toml") -Text ($manifest + [Environment]::NewLine)
     $vcs = [ordered]@{
         git = [ordered]@{ sha1 = $commit }
-        path_in_vcs = "framework-crates/dispatch"
+        path_in_vcs = ""
     } | ConvertTo-Json -Depth 4
     Write-Utf8NoBom -Path (Join-Path $packageDir ".cargo_vcs_info.json") -Text ($vcs + [Environment]::NewLine)
     Write-Utf8NoBom -Path (Join-Path $packageDir "LICENSE.txt") -Text ("MIT License" + [Environment]::NewLine + "Permission is hereby granted, free of charge." + [Environment]::NewLine)
@@ -94,7 +94,7 @@ try {
         $row.CandidateLicenseNoticeFileCount -ne "1" -or $row.CandidatePaths -cne "LICENSE.txt" -or
         $row.ManifestIdentityStatus -cne "MATCH" -or
         $row.SourceRepository -cne "SSheldon/rust-dispatch" -or
-        $row.VcsCommit -cne $commit -or $row.VcsPathInRepository -cne "framework-crates/dispatch") {
+        $row.VcsCommit -cne $commit -or $row.VcsPathInRepository -cne "") {
         throw "dispatch 0.2.0 archive identity, license, VCS or single-lockfile mapping mismatch."
     }
     $crosswalk = @(Import-Csv -LiteralPath (Join-Path $output "dispatch-0.2.0-project-lock-crosswalk.csv"))
@@ -125,7 +125,7 @@ try {
     }
     Write-Host "[PASS] Captured the synthetic dispatch 0.2.0 archive matching the Slint Cargo.lock row."
     Write-Host "[PASS] Preserved direct MIT SPDX, captured LICENSE.txt, and excluded Rust source files named copying.rs."
-    Write-Host "[PASS] Retained archive-derived immutable commit and framework-crates/dispatch source path."
+    Write-Host "[PASS] Retained archive-derived immutable commit and root-package VCS path."
     Write-Host "[PASS] Independently verified compact archive evidence sizes and SHA-256 hashes."
     Write-Host "[PASS] Rejected a lockfile checksum that differs from the archive."
 }
