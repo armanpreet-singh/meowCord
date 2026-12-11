@@ -21,7 +21,7 @@ The LiveKit lockfile does not contain this package/version pair. The direct SPDX
 - Cargo.toml Git blob: `19673bcf72542828104d46d585929ae428798768`.
 - README.md Git blob: `d679abcc4dd7d6cc62f13bc9f0335afec78a1aa8`.
 - build.rs Git blob: `61fce854f2fa5c7fef85c4fbf7dcf14f16e8362b`.
-- Cargo.toml declares `license = "MIT"` directly and does not declare `license-file`.
+- Cargo.toml declares `license = "MIT"` directly and does not declare `license-file`. It omits the optional `readme` key; Cargo resolves that to `README.md`, verified against the pinned README Git blob.
 
 The pinned 2.2.0 release tree has no root `LICENSE`, `LICENSE-MIT`, `LICENSE.txt`, `COPYING`, `COPYRIGHT`, `NOTICE` or `UNLICENSE` file. The root LICENSE present in a later upstream repository snapshot is not attributed to the 2.2.0 release tree. The archive scan independently checks package-contained license/notice candidates.
 

@@ -107,17 +107,19 @@ $license = Get-TomlString -Text $manifestText -Section "package" -Key "license"
 $repository = Get-TomlString -Text $manifestText -Section "package" -Key "repository"
 $licenseFile = Get-TomlString -Text $manifestText -Section "package" -Key "license-file"
 $readme = Get-TomlString -Text $manifestText -Section "package" -Key "readme"
+$resolvedReadme = if ([string]::IsNullOrWhiteSpace($readme)) { "README.md" } else { $readme }
+$readmeFieldExplicit = -not [string]::IsNullOrWhiteSpace($readme)
 if ($name -cne "drm-fourcc" -or $version -cne $expectedVersion -or $license -cne $expectedLicense -or
     $repository -cne "https://github.com/danielzfranklin/drm-fourcc-rs" -or
-    $readme -cne "README.md" -or -not [string]::IsNullOrEmpty($licenseFile)) {
-    throw "Pinned drm-fourcc Cargo.toml must identify version 2.2.0, MIT, the pinned upstream repository URL and no separate license-file."
+    $resolvedReadme -cne "README.md" -or -not [string]::IsNullOrEmpty($licenseFile)) {
+    throw "Pinned drm-fourcc Cargo.toml must identify version 2.2.0, MIT, the pinned upstream repository URL, Cargo's resolved README.md and no separate license-file."
 }
 $records.Add([pscustomobject]@{
     Project = "slint-tokio"; Package = "drm-fourcc"; Version = $expectedVersion
     SourceRepository = $expectedRepository; SourceCommit = $expectedCommit; SourcePath = "Cargo.toml"
     SourceUrl = $manifestResult.RawUrl; EvidenceType = "PACKAGE_MANIFEST"
     DeclaredLicenseExpression = $license; ExpectedLicenseExpression = $expectedLicense
-    RepositoryDeclaration = $repository; ReadmeDeclaration = $readme; LicenseFileDeclared = "False"; LicenseAbsenceStatus = ""; CheckedPaths = ""
+    RepositoryDeclaration = $repository; ReadmeDeclaration = $resolvedReadme; ReadmeFieldExplicit = [string]$readmeFieldExplicit; LicenseFileDeclared = "False"; LicenseAbsenceStatus = ""; CheckedPaths = ""
     ExpectedGitBlobSha1 = $manifestResult.ExpectedGitBlobSha1; ActualGitBlobSha1 = $manifestResult.ActualGitBlobSha1
     SizeBytes = $manifestResult.SizeBytes; Sha256 = $manifestResult.Sha256
     RelativePath = "drm-fourcc-2.2.0-source-evidence/$group/package-source/Cargo.toml"

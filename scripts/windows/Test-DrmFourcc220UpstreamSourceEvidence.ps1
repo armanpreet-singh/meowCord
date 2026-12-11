@@ -21,13 +21,15 @@ function Get-TomlString {
 }
 function Assert-DrmFourccManifest {
     param([string]$Text)
+    $readme = Get-TomlString -Text $Text -Section "package" -Key "readme"
+    $resolvedReadme = if ([string]::IsNullOrWhiteSpace($readme)) { "README.md" } else { $readme }
     if ((Get-TomlString -Text $Text -Section "package" -Key "name") -cne "drm-fourcc" -or
         (Get-TomlString -Text $Text -Section "package" -Key "version") -cne "2.2.0" -or
         (Get-TomlString -Text $Text -Section "package" -Key "license") -cne "MIT" -or
         (Get-TomlString -Text $Text -Section "package" -Key "repository") -cne "https://github.com/danielzfranklin/drm-fourcc-rs" -or
-        (Get-TomlString -Text -Section "package" -Key "readme") -cne "README.md" -or
-        -not [string]::IsNullOrEmpty((Get-TomlString -Text -Section "package" -Key "license-file"))) {
-        throw "drm-fourcc package identity, 2.2.0 version, direct MIT metadata, repository URL or license-file boundary mismatch."
+        $resolvedReadme -cne "README.md" -or
+        -not [string]::IsNullOrEmpty((Get-TomlString -Text $Text -Section "package" -Key "license-file"))) {
+        throw "drm-fourcc package identity, 2.2.0 version, direct MIT metadata, repository URL, resolved README or license-file boundary mismatch."
     }
 }
 function Assert-SafeRelativePath {
@@ -50,6 +52,8 @@ repository = "https://github.com/danielzfranklin/drm-fourcc-rs"
 readme = "README.md"
 '@
 Assert-DrmFourccManifest -Text $manifest
+$implicitReadmeManifest = $manifest -replace '(?m)^readme = "README\.md"\r?\n', ''
+Assert-DrmFourccManifest -Text $implicitReadmeManifest
 
 $mutated = $manifest.Replace('version = "2.2.0"', 'version = "0.2.1"')
 $rejected = $false
@@ -65,6 +69,11 @@ $mutated = $manifest.Replace('repository = "https://github.com/danielzfranklin/d
 $rejected = $false
 try { Assert-DrmFourccManifest -Text $mutated } catch { $rejected = $true }
 if (-not $rejected) { throw "Negative fixture did not reject a changed repository identity." }
+
+$mutated = $manifest.Replace('readme = "README.md"', 'readme = "CHANGELOG.md"')
+$rejected = $false
+try { Assert-DrmFourccManifest -Text $mutated } catch { $rejected = $true }
+if (-not $rejected) { throw "Negative fixture did not reject a non-default README path." }
 
 $mutated = $manifest + [Environment]::NewLine + 'license-file = "LICENSE"'
 $rejected = $false
@@ -95,6 +104,10 @@ $expectedPins = @(
 )
 foreach ($pin in $expectedPins) {
     if (-not $sourceExporter.Contains($pin)) { throw "DrmFourcc source exporter is missing immutable source/absence evidence: $pin" }
+}
+if (-not $sourceExporter.Contains('$resolvedReadme = if ([string]::IsNullOrWhiteSpace($readme)) { "README.md" } else { $readme }') -or
+    -not $sourceExporter.Contains('ReadmeFieldExplicit = [string]$readmeFieldExplicit')) {
+    throw "DrmFourcc source exporter must resolve and record Cargo's implicit README.md default when readme is omitted."
 }
 foreach ($probe in @("LICENSE", "LICENSE-MIT", "LICENSE.txt", "COPYING", "COPYRIGHT", "NOTICE", "UNLICENSE")) {
     if (-not $sourceExporter.Contains('"' + $probe + '"')) { throw "DrmFourcc source exporter does not probe expected license-text path: $probe" }
