@@ -2,9 +2,9 @@
 
 **Last reviewed:** 2026-12-11
 **Last completed merged task:** P0.70 `slint-tokio / clipboard-win 5.5.0`, merged through PR [#83](https://github.com/armanpreet-singh/meowCord/pull/83) as `f38dfdb5268486401dc987b30f5b40badc67797c`. Post-merge Dependency License Inventory [48746155742](https://github.com/armanpreet-singh/meowCord/actions/runs/48746155742) passed 257/257.
-**Latest completed implementation task:** P0.71 `slint-tokio / dispatch 0.2.0` is implemented on `audit/p0-71-dispatch-0-2-0-evidence-mainline`; exact-head inventory is running as [48749454264](https://github.com/armanpreet-singh/meowCord/actions/runs/48749454264).
-**Current PR:** None for P0.71 yet. PR #84 preparation follows successful exact-head CI and artifact audit.
-**Current branch:** `audit/p0-71-dispatch-0-2-0-evidence-mainline`, based on merged main head `f38dfdb5268486401dc987b30f5b40badc67797c`.
+**Latest completed implementation task:** P0.71 `slint-tokio / dispatch 0.2.0` is implemented; corrected exact-head inventory [48754486721](https://github.com/armanpreet-singh/meowCord/actions/runs/48754486721) is at 179/262 steps with no failures so far. **Next queued chunk:** P0.72 `slint-tokio / drm-fourcc 2.2.0` is implemented on `audit/p0-72-drm-fourcc-2-2-0-evidence-mainline`; exact-head inventory is pending.
+**Current PRs:** None for P0.71 or P0.72 yet. Open PRs only after exact-head validation and independent artifact audit.
+**Current branch:** `audit/p0-72-drm-fourcc-2-2-0-evidence-mainline`, stacked on the P0.71 implementation branch. P0.71 validation is still in progress.
 **Status:** Working roadmap. Items marked planned are targets, not claims of implementation. Items marked planned are targets, not claims of implementation.
 
 ## Product direction
@@ -418,7 +418,7 @@ Cross-platform support is a future target, not a current implementation claim.
 
 ## P0.71: dispatch 0.2.0 archive and upstream-license evidence
 
-- **Status:** Archive/source tooling and six workflow gates are staged on `audit/p0-71-dispatch-0-2-0-evidence-mainline`. Exact-head Dependency License Inventory [48749454264](https://github.com/armanpreet-singh/meowCord/actions/runs/48749454264) is running.
+- **Status:** Archive/source tooling and six workflow gates are staged on `audit/p0-71-dispatch-0-2-0-evidence-mainline`. Corrected exact-head Dependency License Inventory [48754486721](https://github.com/armanpreet-singh/meowCord/actions/runs/48754486721) is running after the P0.71 source exporter was changed to exit successfully after expected absence probes.
 - **Selected row:** one `slint-tokio` P0.17 record for `dispatch 0.2.0`, Cargo.lock SHA-256 `bd0c93bb4b0c6d9b77f4435b0ae98c24d17f1c45b2ff844c6151a07256ca923b`, SPDX MIT, no P0.17 native-build signal. This is distinct from `dispatch2 0.3.1` (P0.37).
 - **Pinned upstream:** `SSheldon/rust-dispatch`, release tag `0.2.0`, commit `82d6c7a5b75dc0c71c3f46f87bb6c16a476f7748`; tag commit is unsigned.
 - **Pinned source:** Cargo.toml blob `8cc82a81526484217820b15c59af4bae8fb924fd`; README blob `2a6d1a4bb64a4014061265b2337f164bbe7799a0`. The manifest declares MIT directly and has no `license-file` field.
@@ -427,3 +427,17 @@ Cross-platform support is a future target, not a current implementation claim.
 - **Queue:** selected P0.17 row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN; all 839 package-review rows remain OPEN.
 - **Evidence:** `docs/P0-71_DISPATCH_0_2_0_LICENSE_EVIDENCE.md`.
 - **Next:** finish exact-head inventory and artifact verification, then open PR #84 against `main`.
+
+
+## P0.72: drm-fourcc 2.2.0 archive and upstream source evidence
+
+- **Status:** Four package-specific PowerShell scripts and six Windows inventory gates are staged on `audit/p0-72-drm-fourcc-2-2-0-evidence-mainline`; exact-head CI and artifact audit are pending.
+- **Selected row:** the single `slint-tokio` P0.17 record for `drm-fourcc 2.2.0`, Cargo.lock SHA-256 `0aafbcdb8afc29c1a7ee5fbe53b5d62f4565b35a042a662ca9fecd0b54dae6f4`, direct SPDX MIT, native-build signal YES due to the published `build.rs`.
+- **Pinned upstream:** `dzfranklin/drm-fourcc-rs`, release commit `7b9f80060ffd4b35cd236437e65a17fb517d163c`; the Cargo manifest retains the repository URL alias `https://github.com/danielzfranklin/drm-fourcc-rs`.
+- **Source Git blobs:** Cargo.toml `19673bcf72542828104d46d585929ae428798768`; README `d679abcc4dd7d6cc62f13bc9f0335afec78a1aa8`; build.rs `61fce854f2fa5c7fef85c4fbf7dcf14f16e8362b`.
+- **Native-build distinction:** default features are `std`; `build_bindings` is optional and gates clang/bindgen generation. CI validates the build.rs identity and keeps this optional behavior distinct from the P0.17 build-script signal.
+- **License evidence:** manifest declares MIT directly and no `license-file`; the pinned release tree has no known root LICENSE/COPYING/NOTICE text file. This is an evidence gap, not license clearance.
+- **Implementation:** exact archive capture and lock checksum reconciliation, archive member scan including build.rs, immutable Cargo.toml/README/build.rs source pins, and explicit release license-text absence probes. No Cargo manifests/lockfiles or runtime sources changed.
+- **Queue:** selected P0.17 row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN; all 839 package-review rows remain OPEN.
+- **Evidence:** `docs/P0-72_DRM_FOURCC_2_2_0_LICENSE_EVIDENCE.md`.
+- **Next:** validate P0.71 first, then run P0.72 exact-head CI and independently audit its artifact before opening a PR.
