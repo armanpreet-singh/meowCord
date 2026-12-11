@@ -65,3 +65,8 @@ The only changes after the tested implementation head are documentation updates,
 ## Next action
 
 Open PR #82 against `main` and validate exact PR-head dependency inventory and LiveKit Windows checks. Do not merge without the required repository-owner authorization.
+
+
+## PR-head validation and merge
+
+PR-head Dependency License Inventory [48657406142](https://github.com/armanpreet-singh/meowCord/actions/runs/48657406142) passed 251/251. LiveKit Windows [48657406154](https://github.com/armanpreet-singh/meowCord/actions/runs/48657406154) passed 31/31, including release linking and WebRTC evidence upload. MergeGuard merged PR #82 as `a95fdaad9c8ebcf7f62a40ece630bc48a469912a`.
