@@ -1101,7 +1101,7 @@ Proceed to P0.55 `slint-tokio / objc2-user-notifications 0.2.2`. Its lockfile SH
 - **Queue state:** the selected P0.17 `gl_generator` row and all 839 generated package-review rows remain OPEN. No Cargo manifest, lockfile or runtime code was changed by P0.73. No distribution or legal approval is implied.
 - **Next action:** review the guard correction and keep PR #87 draft until the repository owner is ready to authorize its exact head.
 
-## 49. 2026-12-11 MergeGuard exact-head owner-authorization correction
+## 49. 2026-12-11 MergeGuard exact-head owner-authorization correction (pre-merge checkpoint, superseded by section 50)
 
 - **Phase:** Phase 0 governance hardening; PR #87 remains draft.
 - **Main baseline:** `04d9c7e677c27ff6c55e7bcc6774858f137b9737` (P0.73 merge).
