@@ -231,7 +231,9 @@ try {
         $vcs = Get-Content -LiteralPath $vcsPath -Raw | ConvertFrom-Json
         $vcsCommit = [string]$vcs.git.sha1
         if ($vcsCommit -notmatch '^[0-9a-fA-F]{40}$') { throw "Invalid Cargo VCS commit in '$archiveName': '$vcsCommit'." }
-        $vcsRelativePath = Assert-SafeVcsPath -Path ([string]$vcs.path_in_vcs)
+        $vcsPathProperty = $vcs.PSObject.Properties["path_in_vcs"]
+        $vcsPathValue = if ($null -ne $vcsPathProperty) { [string]$vcsPathProperty.Value } else { "" }
+        $vcsRelativePath = Assert-SafeVcsPath -Path $vcsPathValue
 
         $packageId = "registry+https://github.com/rust-lang/crates.io-index#$($expected.Name)@$($expected.Version)"
         Copy-EvidenceFile -SourcePath $archive.FullName -DestinationDirectory (Join-Path $OutputDirectory "crate-archives") -RelativePath $archiveName -PackageName $expected.Name -PackageVersion $expected.Version -PackageId $packageId -EvidenceType "PUBLISHED_CRATE_ARCHIVE" -Records $evidenceRows
