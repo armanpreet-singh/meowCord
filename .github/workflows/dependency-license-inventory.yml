@@ -2604,6 +2604,7 @@ jobs:
           $evidence = @(Import-Csv -LiteralPath $evidenceCsv)
           if (@($evidence | Where-Object EvidenceType -eq "PUBLISHED_CRATE_ARCHIVE").Count -ne 1 -or
               @($evidence | Where-Object EvidenceType -eq "PACKAGE_VCS_PROVENANCE").Count -ne 1 -or
+              @($evidence | Where-Object EvidenceType -eq "BUILD_SCRIPT_IN_PUBLISHED_ARCHIVE").Count -ne 1 -or
               @($evidence | Where-Object EvidenceType -eq "LICENSE_OR_NOTICE_FILE").Count -ne [int]$row.CandidateLicenseNoticeFileCount) {
             throw "Archive evidence records do not match the actual candidate license/notice count."
           }
@@ -6158,7 +6159,8 @@ jobs:
           }
           Write-Host "[PASS] Exact dispatch 0.2.0 archive and checksum match the slint-tokio Cargo.lock row."
           Write-Host "[PASS] Pinned Cargo VCS metadata identifies SSheldon/rust-dispatch at the 0.2.0 tag commit."
-          Write-Host "[PASS] The published archive contains zero license/notice candidates; this remains an evidence gap."
+          Write-Host "[PASS] The published archive includes the pinned build.rs member and retains the native-build signal."
+          Write-Host "[PASS] Package archive license/notice scan completed; source-tree absence is retained as a separate evidence gap."
 
       - name: Capture dispatch 0.2.0 pinned package manifest, README and upstream license-absence evidence
         shell: pwsh
@@ -6250,10 +6252,11 @@ jobs:
               $row.ArchiveSha256 -ne $expectedChecksum -or $row.CargoLockChecksumSha256 -ne $expectedChecksum -or
               $row.ArchiveChecksumMatchesCargoLock -ne "True" -or
               $row.NormalizedManifestLicense -ne "MIT" -or $row.ExpectedLicenseExpression -ne "MIT" -or
-              $row.NormalizedManifestLicenseFile -ne "" -or $row.SourceRepository -ne "SSheldon/rust-drm-fourcc" -or
+              $row.NormalizedManifestLicenseFile -ne "" -or $row.SourceRepository -ne "dzfranklin/drm-fourcc-rs" -or
               $row.VcsCommit -ne "7b9f80060ffd4b35cd236437e65a17fb517d163c" -or
               $row.VcsPathInRepository -ne "" -or $row.CandidateLicenseNoticeFileCount -ne "0" -or
               $row.CandidatePaths -ne "" -or $row.NativeBuildSignal -ne "YES_P0_17_SIGNAL_RECORDED" -or
+              $row.BuildScriptPresent -ne "True" -or
               $row.ManifestIdentityStatus -ne "MATCH") {
             throw "drm-fourcc package/version, direct MIT metadata, lock checksum, VCS provenance or zero-candidate validation failed."
           }
@@ -6290,7 +6293,7 @@ jobs:
             }
           }
           Write-Host "[PASS] Exact drm-fourcc 2.2.0 archive and checksum match the slint-tokio Cargo.lock row."
-          Write-Host "[PASS] Pinned Cargo VCS metadata identifies SSheldon/rust-drm-fourcc at the 2.2.0 tag commit."
+          Write-Host "[PASS] Pinned Cargo VCS metadata identifies dzfranklin/drm-fourcc-rs at the 2.2.0 tag commit."
           Write-Host "[PASS] The published archive contains zero license/notice candidates; this remains an evidence gap."
 
       - name: Capture drm-fourcc 2.2.0 pinned package manifest, README and upstream license-absence evidence
@@ -6321,12 +6324,12 @@ jobs:
           }
           if (@($rows | Where-Object {
               $_.Package -ne "drm-fourcc" -or $_.Version -ne "2.2.0" -or
-              $_.SourceRepository -ne "SSheldon/rust-drm-fourcc" -or
+              $_.SourceRepository -ne "dzfranklin/drm-fourcc-rs" -or
               $_.SourceCommit -ne "7b9f80060ffd4b35cd236437e65a17fb517d163c"
             }).Count -ne 0) { throw "Pinned drm-fourcc source repository/commit identity mismatch." }
           if (@($packages | Where-Object {
               $_.SourcePath -ne "Cargo.toml" -or $_.DeclaredLicenseExpression -ne "MIT" -or
-              $_.RepositoryDeclaration -ne "http://github.com/SSheldon/rust-drm-fourcc" -or
+              $_.RepositoryDeclaration -ne "https://github.com/danielzfranklin/drm-fourcc-rs" -or
               $_.ReadmeDeclaration -ne "README.md" -or $_.LicenseFileDeclared -ne "False" -or
               $_.ExpectedGitBlobSha1 -ne "19673bcf72542828104d46d585929ae428798768" -or
               $_.ActualGitBlobSha1 -ne "19673bcf72542828104d46d585929ae428798768"
