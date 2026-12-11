@@ -59,7 +59,6 @@ try {
     Write-Utf8NoBom -Path (Join-Path $packageDir "Cargo.toml") -Text ($manifest + [Environment]::NewLine)
     $vcs = [ordered]@{
         git = [ordered]@{ sha1 = $commit }
-        path_in_vcs = ""
     } | ConvertTo-Json -Depth 4
     Write-Utf8NoBom -Path (Join-Path $packageDir ".cargo_vcs_info.json") -Text ($vcs + [Environment]::NewLine)
 
