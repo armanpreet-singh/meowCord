@@ -136,7 +136,7 @@ $parentRecords = @($sourceRecords | Where-Object EvidenceType -in @(
     "GIT_SUBMODULE_CONFIGURATION", "WORKSPACE_MANIFEST", "PARENT_REPOSITORY_LICENSE_CONTEXT",
     "PACKAGE_MANIFEST", "PACKAGE_README", "PACKAGE_BUILD_SCRIPT", "PACKAGE_LIBRARY_SOURCE"
 ))
-if ($sourceRecords.Count -ne 64 -or $parentRecords.Count -ne 7 -or $gitlinks.Count -ne 4 -or
+if ($sourceRecords.Count -ne 82 -or $parentRecords.Count -ne 7 -or $gitlinks.Count -ne 4 -or
     $payloadRecords.Count -ne 66 -or $contextRecords.Count -ne 5) {
     throw "Source evidence records must be 7 parent, 4 gitlinks, 66 payload sources and 5 context sources."
 }

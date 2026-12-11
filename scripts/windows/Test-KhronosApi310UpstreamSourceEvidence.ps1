@@ -65,6 +65,17 @@ if (-not $source.Contains("PACKAGE_INCLUDE_GLOB_ONLY_NOT_RUNTIME_EXTENSION") -or
     throw "Source exporter must distinguish the 18 nested package-only WebGL payloads from the 36 runtime-discovered extensions."
 }
 
+$orchestratorPath = Join-Path $PSScriptRoot "Invoke-KhronosApi310Evidence.ps1"
+if (-not (Test-Path -LiteralPath $orchestratorPath -PathType Leaf)) { throw "P0.74 evidence orchestrator is missing." }
+$orchestrator = Get-Content -LiteralPath $orchestratorPath -Raw
+if ($orchestrator -notmatch '\$sourceRecords\.Count -ne 82' -or
+    $orchestrator -notmatch '\$parentRecords\.Count -ne 7' -or
+    $orchestrator -notmatch '\$gitlinks\.Count -ne 4' -or
+    $orchestrator -notmatch '\$payloadRecords\.Count -ne 66' -or
+    $orchestrator -notmatch '\$contextRecords\.Count -ne 5') {
+    throw "P0.74 evidence orchestrator must reconcile 82 total records: 7 parent, 4 gitlinks, 66 payload and 5 context records."
+}
+
 $licenseFunction = [regex]::Match($source, '(?ms)function Get-LicenseSignal\([^\r\n]*\)\s*\{.*?^\}')
 if (-not $licenseFunction.Success) { throw "Source notice classifier function is missing." }
 Invoke-Expression $licenseFunction.Value
