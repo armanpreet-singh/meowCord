@@ -98,10 +98,6 @@ if (([string]$vcs.git.sha1).ToLowerInvariant() -cne $expectedCommit -or
     $pathMetadataStatus -cne $archive.VcsPathMetadataStatus) {
     throw "gl_generator Cargo VCS commit or optional path_in_vcs metadata conflicts with the archive evidence."
 }
-$pathInVcs = if ($null -ne $pathProperty) { [string]$pathProperty.Value } else { "" }
-if (([string]$vcs.git.sha1).ToLowerInvariant() -cne $expectedCommit -or $pathInVcs.Trim("/") -cne $expectedPackagePath) {
-    throw "gl_generator Cargo VCS metadata does not identify the pinned release commit/subdirectory."
-}
 
 $sourceRoot = Join-Path $OutputDirectory "gl-generator-0.14.0-source-evidence"
 $group = "gl_generator-rust-windowing-gl-rs-$expectedCommit"
