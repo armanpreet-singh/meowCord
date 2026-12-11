@@ -2604,8 +2604,6 @@ jobs:
           $evidence = @(Import-Csv -LiteralPath $evidenceCsv)
           if (@($evidence | Where-Object EvidenceType -eq "PUBLISHED_CRATE_ARCHIVE").Count -ne 1 -or
               @($evidence | Where-Object EvidenceType -eq "PACKAGE_VCS_PROVENANCE").Count -ne 1 -or
-              @($evidence | Where-Object EvidenceType -eq "BUILD_SCRIPT_IN_PUBLISHED_ARCHIVE").Count -ne 1 -or
-              @($evidence | Where-Object EvidenceType -eq "BUILD_SCRIPT_IN_PUBLISHED_ARCHIVE").Count -ne 1 -or
               @($evidence | Where-Object EvidenceType -eq "LICENSE_OR_NOTICE_FILE").Count -ne [int]$row.CandidateLicenseNoticeFileCount) {
             throw "Archive evidence records do not match the actual candidate license/notice count."
           }
@@ -6258,7 +6256,6 @@ jobs:
               $row.VcsPathInRepository -ne "" -or $row.CandidateLicenseNoticeFileCount -ne "0" -or
               $row.CandidatePaths -ne "" -or $row.NativeBuildSignal -ne "YES_P0_17_SIGNAL_RECORDED" -or
               $row.BuildScriptPresent -ne "True" -or
-              $row.BuildScriptPresent -ne "True" -or
               $row.ManifestIdentityStatus -ne "MATCH") {
             throw "drm-fourcc package/version, direct MIT metadata, lock checksum, VCS provenance or zero-candidate validation failed."
           }
@@ -6272,6 +6269,7 @@ jobs:
           $evidence = @(Import-Csv -LiteralPath $evidenceCsv)
           if (@($evidence | Where-Object EvidenceType -eq "PUBLISHED_CRATE_ARCHIVE").Count -ne 1 -or
               @($evidence | Where-Object EvidenceType -eq "PACKAGE_VCS_PROVENANCE").Count -ne 1 -or
+              @($evidence | Where-Object EvidenceType -eq "BUILD_SCRIPT_IN_PUBLISHED_ARCHIVE").Count -ne 1 -or
               @($evidence | Where-Object EvidenceType -eq "LICENSE_OR_NOTICE_FILE").Count -ne 0) {
             throw "Expected one drm-fourcc archive, one Cargo VCS record and no published license/notice candidates."
           }
