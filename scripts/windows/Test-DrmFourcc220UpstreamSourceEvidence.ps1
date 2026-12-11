@@ -98,7 +98,7 @@ $expectedPins = @(
     "build.rs",
     "build_bindings",
     'Command::new\("clang"\)',
-    "bindgen::builder()",
+    'bindgen::builder\(\)',
     "YES_P0_17_SIGNAL_RECORDED",
     "Get-PinnedGitBlobSha1"
 )
