@@ -22,12 +22,12 @@ function Get-TomlString {
 function Assert-DrmFourccManifest {
     param([string]$Text)
     if ((Get-TomlString -Text $Text -Section "package" -Key "name") -cne "drm-fourcc" -or
-        (Get-TomlString -Text $Text -Section "package" -Key "version") -cne "0.2.0" -or
+        (Get-TomlString -Text $Text -Section "package" -Key "version") -cne "2.2.0" -or
         (Get-TomlString -Text $Text -Section "package" -Key "license") -cne "MIT" -or
-        (Get-TomlString -Text $Text -Section "package" -Key "repository") -cne "http://github.com/SSheldon/rust-drm-fourcc" -or
+        (Get-TomlString -Text $Text -Section "package" -Key "repository") -cne "https://github.com/danielzfranklin/drm-fourcc-rs" -or
         (Get-TomlString -Text -Section "package" -Key "readme") -cne "README.md" -or
         -not [string]::IsNullOrEmpty((Get-TomlString -Text -Section "package" -Key "license-file"))) {
-        throw "drm-fourcc package identity, 0.2.0 version, direct MIT metadata, repository URL or license-file boundary mismatch."
+        throw "drm-fourcc package identity, 2.2.0 version, direct MIT metadata, repository URL or license-file boundary mismatch."
     }
 }
 function Assert-SafeRelativePath {
@@ -44,14 +44,14 @@ function Assert-SafeRelativePath {
 $manifest = @'
 [package]
 name = "drm-fourcc"
-version = "0.2.0"
+version = "2.2.0"
 license = "MIT"
-repository = "http://github.com/SSheldon/rust-drm-fourcc"
+repository = "https://github.com/danielzfranklin/drm-fourcc-rs"
 readme = "README.md"
 '@
 Assert-DrmFourccManifest -Text $manifest
 
-$mutated = $manifest.Replace('version = "0.2.0"', 'version = "0.2.1"')
+$mutated = $manifest.Replace('version = "2.2.0"', 'version = "0.2.1"')
 $rejected = $false
 try { Assert-DrmFourccManifest -Text $mutated } catch { $rejected = $true }
 if (-not $rejected) { throw "Negative fixture did not reject a changed package version." }
@@ -61,7 +61,7 @@ $rejected = $false
 try { Assert-DrmFourccManifest -Text $mutated } catch { $rejected = $true }
 if (-not $rejected) { throw "Negative fixture did not reject a changed SPDX declaration." }
 
-$mutated = $manifest.Replace('repository = "http://github.com/SSheldon/rust-drm-fourcc"', 'repository = "https://example.invalid/other"')
+$mutated = $manifest.Replace('repository = "https://github.com/danielzfranklin/drm-fourcc-rs"', 'repository = "https://example.invalid/other"')
 $rejected = $false
 try { Assert-DrmFourccManifest -Text $mutated } catch { $rejected = $true }
 if (-not $rejected) { throw "Negative fixture did not reject a changed repository identity." }
@@ -83,12 +83,12 @@ $expectedPins = @(
     "19673bcf72542828104d46d585929ae428798768",
     "d679abcc4dd7d6cc62f13bc9f0335afec78a1aa8",
     "0aafbcdb8afc29c1a7ee5fbe53b5d62f4565b35a042a662ca9fecd0b54dae6f4",
-    "SSheldon/rust-drm-fourcc",
+    "dzfranklin/drm-fourcc-rs",
     "REPOSITORY_LICENSE_TEXT_ABSENT",
     "61fce854f2fa5c7fef85c4fbf7dcf14f16e8362b",
     "build.rs",
     "build_bindings",
-    "Command::new(`"clang`")",
+    "'Command::new("clang")'",
     "bindgen::builder()",
     "YES_P0_17_SIGNAL_RECORDED"
 
