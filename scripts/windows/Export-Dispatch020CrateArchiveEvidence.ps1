@@ -272,7 +272,7 @@ finally {
     if (Test-Path -LiteralPath $tempRoot) { Remove-Item -LiteralPath $tempRoot -Recurse -Force }
 }
 
-if ($archiveRows.Count -ne 1) { throw "Expected one unique objc2 crate archive; got $($archiveRows.Count)." }
+if ($archiveRows.Count -ne 1) { throw "Expected one unique dispatch crate archive; got $($archiveRows.Count)." }
 if ($crosswalkRows.Count -ne 1) { throw "Expected one dispatch 0.2.0 project/lockfile record; got $($crosswalkRows.Count)." }
 
 New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
