@@ -121,7 +121,7 @@ $records.Add([pscustomobject]@{
     SourceUrl = $manifestResult.RawUrl; EvidenceType = "PACKAGE_MANIFEST"
     DeclaredLicenseExpression = $license; ExpectedLicenseExpression = $expectedLicense
     RepositoryDeclaration = $repository; IncludeAllowlist = ($include -join ";")
-    LicenseFileIncludedByPackage = "False"; ExpectedGitBlobSha1 = $manifestResult.ExpectedGitBlobSha1
+    LicenseFileIncludedByPackage = "False"; PackageArchiveDisposition = ""; ExpectedGitBlobSha1 = $manifestResult.ExpectedGitBlobSha1
     ActualGitBlobSha1 = $manifestResult.ActualGitBlobSha1; SizeBytes = $manifestResult.SizeBytes
     Sha256 = $manifestResult.Sha256; RelativePath = "clipboard-win-5.5.0-source-evidence/$group/package-source/Cargo.toml"
 })
