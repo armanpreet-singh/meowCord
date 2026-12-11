@@ -662,14 +662,27 @@ Artifact [16500436984](https://github.com/armanpreet-singh/meowCord/actions/runs
 The selected P0.17 row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. All 839 package-review rows remain OPEN. Evidence capture is not license clearance or redistribution approval.
 
 
-## P0.71 dispatch 0.2.0 archive and upstream-license evidence (in progress)
+## P0.71 dispatch 0.2.0 archive and upstream-license evidence (validated and merged)
 
 P0.71 scopes the single P0.17 standard-SPDX row `slint-tokio / dispatch 0.2.0`, with Cargo.lock checksum `bd0c93bb4b0c6d9b77f4435b0ae98c24d17f1c45b2ff844c6151a07256ca923b`, direct Cargo SPDX `MIT` and no P0.17 native-build signal. This is a different crate from `dispatch2 0.3.1`, which was captured by P0.37.
 
 The pinned upstream is `SSheldon/rust-dispatch`, tag `0.2.0`, resolving to commit `82d6c7a5b75dc0c71c3f46f87bb6c16a476f7748` and tree `709703d9e804416ef7b9156164b1b134d5228a73`. The commit/tag is unsigned. The package manifest blob is `8cc82a81526484217820b15c59af4bae8fb924fd`; README blob is `2a6d1a4bb64a4014061265b2337f164bbe7799a0`. Cargo.toml declares package name, version, repository and MIT directly, with no `license-file` field.
 
-The full pinned release tree contains no root LICENSE/COPYING/NOTICE file among the enumerated source paths. The new source exporter probes `LICENSE`, `LICENSE-MIT`, `LICENSE.txt`, `COPYING`, `COPYRIGHT`, `NOTICE` and `UNLICENSE` against the immutable Git commit and records an explicit absence-evidence row rather than inventing license text. The published crate archive candidate count will be confirmed by the exact archive scanner.
+The full pinned release tree contains no root LICENSE/COPYING/NOTICE file among the enumerated source paths. The new source exporter probes `LICENSE`, `LICENSE-MIT`, `LICENSE.txt`, `COPYING`, `COPYRIGHT`, `NOTICE` and `UNLICENSE` against the immutable Git commit and records an explicit absence-evidence row rather than inventing license text. The published archive scan and exact PR-head inventory completed successfully; all seven source-tree license/notice probes are explicitly recorded absent.
 
-Four package-specific PowerShell exporters/fixtures and six Windows Dependency License Inventory gates have been added. No Cargo manifest, lockfile or runtime source changed. Exact-head Dependency License Inventory [48749454264](https://github.com/armanpreet-singh/meowCord/actions/runs/48749454264) is in progress; artifact inspection and PR-head verification remain pending.
+Four package-specific PowerShell exporters/fixtures and six Windows Dependency License Inventory gates have been added. No Cargo manifest, lockfile or runtime source changed. Exact PR-head Dependency License Inventory [48762586295](https://github.com/armanpreet-singh/meowCord/actions/runs/48762586295) passed, and LiveKit Windows MSVC [48762586274](https://github.com/armanpreet-singh/meowCord/actions/runs/48762586274) passed 29/29 steps. PR #84 merged as `73cbdb5f440d5032377983f5b34f1d98443839dc`.
 
 The selected P0.17 row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. All 839 package-review rows remain OPEN. The MIT metadata declaration and missing source license text do not establish license-text completeness, legal clearance or redistribution approval.
+
+
+## P0.72 drm-fourcc 2.2.0 archive and upstream source evidence (validated; PR #85 open draft)
+
+P0.72 captures one P0.17 row: `slint-tokio / drm-fourcc 2.2.0`, Cargo.lock SHA-256 `0aafbcdb8afc29c1a7ee5fbe53b5d62f4565b35a042a662ca9fecd0b54dae6f4`, SPDX MIT and native-build signal YES because the published crate contains `build.rs`. The package is absent from the LiveKit lockfile.
+
+The pinned upstream release is `dzfranklin/drm-fourcc-rs` commit `7b9f80060ffd4b35cd236437e65a17fb517d163c`. Pinned Git blobs are Cargo.toml `19673bcf72542828104d46d585929ae428798768`, README `d679abcc4dd7d6cc62f13bc9f0335afec78a1aa8`, and build.rs `61fce854f2fa5c7fef85c4fbf7dcf14f16e8362b`. The package manifest declares MIT and has no `license-file`; the optional `readme` key is omitted and Cargo resolves it to `README.md`. The `build.rs` exists, but clang/bindgen generation is behind optional `build_bindings`; the default feature remains `std`.
+
+Exact implementation head `89058f873ab08871b5ff495901d65b18cc0a17eb` passed push Dependency License Inventory [48782838550](https://github.com/armanpreet-singh/meowCord/actions/runs/48782838550) 269/269 and PR-head inventory [48782844779](https://github.com/armanpreet-singh/meowCord/actions/runs/48782844779) 269/269. LiveKit Windows MSVC [48782844975](https://github.com/armanpreet-singh/meowCord/actions/runs/48782844975) passed 31/31 including Release link, DLL-import inspection, linker-map validation and WebRTC provenance uploads. MergeGuard check [48782844845](https://github.com/armanpreet-singh/meowCord/actions/runs/48782844845) completed successfully; PR [#85](https://github.com/armanpreet-singh/meowCord/pull/85) remains a draft/open and unmerged pending explicit owner authorization.
+
+Artifact [16521544081](https://github.com/armanpreet-singh/meowCord/actions/runs/48782838550/artifacts/16521544081) is 11,222,728 bytes, SHA-256 `f590336a2544a692f0fba8701729940764901f4fe7191c937e5b08187fb5b506`. Independent validation confirmed 2,098 outer ZIP entries, no corruption, unsafe paths, special files or duplicates, 84 checksum manifests and 626/626 referenced-file size/SHA-256 matches. The 12,192-byte published crate matches the Cargo.lock SHA-256, contains 14 regular files, zero unsafe/non-regular entries and zero bundled license/notice candidates. Its published `build.rs` is byte-identical to the pinned upstream source. The four-row source evidence CSV records all seven root license/notice path probes as absent; the Cargo.toml, README and build.rs blobs match the immutable upstream commit.
+
+The selected P0.17 row remains P2 / STANDARD_IDENTITY_MISSING_EVIDENCE / OPEN. All 839 package-review rows remain OPEN. The MIT metadata declaration and absent pinned release license text are evidence findings, not legal clearance or redistribution approval.
