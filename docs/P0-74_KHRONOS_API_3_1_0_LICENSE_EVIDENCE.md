@@ -1,0 +1,96 @@
+# P0.74 khronos_api 3.1.0 archive and registry-input provenance
+
+**Status:** Implementation is staged on `audit/p0-74-khronos-api-3-1-0-evidence-mainline`, based on main commit `99a9f7fcad2a5d5ba2477dd8f9e3dbc9b2a17484`. Exact Windows archive capture, pinned submodule source retrieval, regression fixtures, and artifact verification are pending. No CI result or published archive inspection is claimed in this document until the workflow has completed.
+
+## Selected dependency identity
+
+P0.74 selects the single P0.17 standard-SPDX review row `slint-tokio / khronos_api 3.1.0`.
+
+| Field | Expected value |
+|---|---|
+| Project | `slint-tokio` |
+| Lockfile | `poc/slint-tokio-windows/Cargo.lock` |
+| Package | `khronos_api` |
+| Version | `3.1.0` |
+| Cargo.lock SHA-256 | `e2db585e1d738fc771bf08a151420d3ed193d9d895a36df7f6f8a9456b911ddc` |
+| Cargo SPDX declaration | `Apache-2.0` |
+| P0.17 native-build signal | Yes, package manifest declares `build = "build.rs"` |
+
+The exact name/version/source row occurs once in the Slint lockfile and is absent from the LiveKit lockfile. No dependency, feature, target or lockfile is changed by this evidence task.
+
+## Immutable package source
+
+- Canonical upstream repository: `rust-windowing/gl-rs`.
+- Release tag: `gl-v0.14.0`.
+- Immutable parent commit: `ea503e8d5fb6d73c6030e6191ce738cd3bf3433e`.
+- Package path: `khronos_api/`.
+- Package manifest Git blob: `17fc4705ea36bd1737cb631be3773ee218e97965`.
+- Package README Git blob: `71576fa9f5194a79fec7fbfdafb467203ef8638b`.
+- Build script Git blob: `54fbe012094ebdb5503296f1c82aebc57990ecff`.
+- Library source Git blob: `c0bcbb3d0a811fc8ce6005ce4fa31d664078c361`.
+- Parent `.gitmodules` Git blob: `b69a0bae8998aa88cb387387774948a4d989e9eb`.
+- Parent workspace manifest Git blob: `b4d7ce1d2ba739177ba1974e7de299edaaba0fca`.
+- Parent repository root LICENSE Git blob: `d645695673349e3947e8e5ae42332d0ac3164cd7`.
+
+The published Cargo VCS metadata identifies the immutable parent commit. The upstream workspace path `khronos_api` is verified independently from the parent commit's git tree and workspace membership; the optional `path_in_vcs` field is recorded as-is and is not treated as the sole package-path proof.
+
+## Four pinned registry submodules
+
+The parent commit's `.gitmodules` and gitlinks identify these exact source repositories and commits:
+
+| Package submodule | Repository | Pinned commit |
+|---|---|---|
+| `api` | `KhronosGroup/OpenGL-Registry` | `85d924a5165e7206f4c73c8c10307658dc2bbe10` |
+| `api_egl` | `KhronosGroup/EGL-Registry` | `b6b558e7042d67fc7543383bb0e13a075f21d8ab` |
+| `api_webgl` | `KhronosGroup/WebGL` | `c987f075bfdca44119175c41f547d849c08983a3` |
+| `api_angle` | `google/angle` | `7403dd2cd3764fe96660fe09892e764e9ae1dbca` |
+
+The package manifest globs resolve to 48 expected files in the immutable submodule trees: 3 OpenGL XML registry files, 1 EGL XML registry file, 39 WebGL files, and 5 ANGLE XML registry files. The 39 WebGL files comprise two IDL files and 37 extension XML files. The build script selects 36 extension XML files and deliberately excludes `extensions/template/extension.xml`; the template is nevertheless within the package include glob. The exporter requires all 48 files and compares every published archive payload file with its exact pinned source bytes.
+
+The library source directly includes eight files with `include_bytes!`: three OpenGL XML files, one EGL XML file, two ANGLE extension XML files, and two WebGL IDL files. The build script discovers the 36 non-template WebGL extension XML files and emits their `include_bytes!` references. The remaining three ANGLE base XML files are covered by the package include glob, but are not directly named by the current library source or extension-discovery loop.
+
+## Notice and rights-source observations
+
+The pinned source files inspected so far show distinct notice forms that must remain separately represented in the evidence:
+
+- The three OpenGL XML files begin with copyright and Apache License 2.0 text in their file headers.
+- The EGL `api/egl.xml` file begins with a Khronos copyright notice and an inline permission grant. No SPDX identifier was observed in that header; this record must not be relabelled as MIT or another SPDX license by inference.
+- The two WebGL IDL inputs begin with a Khronos copyright notice and inline permission grant, also without an SPDX identifier in the inspected header.
+- The ANGLE extension XML files `scripts/gl_angle_ext.xml` and `scripts/egl_angle_ext.xml` refer to a BSD-style license in the pinned ANGLE repository's `LICENSE`. That LICENSE and the pinned `AUTHORS` file are captured as repository context, not assumed to be embedded in the Cargo package.
+- The parent `gl-rs` root LICENSE is Apache-2.0 repository context. It is not assumed to be included in the `khronos_api` package archive or to replace the license/notice evidence for submodule payloads.
+- The selected OpenGL, EGL and WebGL gitlink commits have no root-level files at the probed `LICENSE`, `LICENSE.txt`, `LICENSE-MIT`, `LICENSE-APACHE`, `COPYING`, `COPYRIGHT` or `NOTICE` paths. This root-path observation does not negate notices embedded in individual registry/specification files.
+
+The exporter classifies only observable text signals and preserves exact source bytes, source paths, immutable commits, Git blob IDs, byte counts and SHA-256 values. A signal label is not a legal determination. Third-party source terms, notice obligations, redistribution conditions, and applicable rights in the registry/specification materials require human review.
+
+## Implementation
+
+The staged task adds four PowerShell files:
+
+- `Export-KhronosApi310CrateArchiveEvidence.ps1`
+- `Test-KhronosApi310CrateArchiveEvidence.ps1`
+- `Export-KhronosApi310UpstreamSourceEvidence.ps1`
+- `Test-KhronosApi310UpstreamSourceEvidence.ps1`
+
+The archive exporter validates the single Cargo.lock row, finds the cached `.crate` by its exact checksum, validates safe tar entry paths and entry types, verifies package metadata and VCS provenance, captures the package tree and package-local license/notice filename candidates, and records the 48 expected payload entries with file hashes and roles.
+
+The source exporter validates parent source blobs and workspace membership; confirms each submodule URL and parent gitlink OID; retrieves the 48 source inputs from immutable commits; compares each source SHA-256 against the extracted published package payload; and records selected README, LICENSE, AUTHORS and root-license-path evidence separately. It also retains the distinction between direct library includes, build-script-discovered WebGL extension inputs, the packaged template, and package-glob-only files.
+
+No Cargo manifest, Cargo.lock, runtime source, dependency version, dependency selection, or distribution behavior is changed.
+
+## Validation status
+
+- Locked package identity and checksum: verified from the repository lockfile.
+- Parent tag/commit, package source and source blob identities: verified from GitHub repository data.
+- Four parent gitlink OIDs and pinned submodule tree entries: verified from GitHub repository data.
+- Exact published crate archive checksum and archive path scan: pending Windows workflow.
+- 48-file archive-to-pinned-source byte comparison: pending Windows workflow.
+- PowerShell regression fixtures and exact-head workflow: pending.
+- Artifact size, digest and per-file manifest: pending independent artifact inspection.
+
+## Disposition
+
+The P0.17 `khronos_api 3.1.0` row remains `P2 / STANDARD_IDENTITY_MISSING_EVIDENCE / OPEN` until published archive evidence and all upstream payload-source evidence are captured and independently reviewed. All 839 generated package-review rows remain OPEN. The Apache-2.0 manifest expression and parent repository LICENSE do not establish legal compatibility or redistribution approval for the embedded Khronos and ANGLE registry/specification materials.
+
+## Next action
+
+Run exact-head Dependency License Inventory CI, inspect the published archive candidate list and payload crosswalk, then independently verify every source/artifact size and SHA-256. Preserve any ambiguous or unclassified notice as an evidence gap, and do not close the P0.17 row as a consequence of evidence collection alone.
