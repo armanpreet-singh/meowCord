@@ -116,6 +116,11 @@ function Get-TomlString([string]$Text, [string]$Key) {
     if ($match.Success) { return [string]$match.Groups["v"].Value }
     return ""
 }
+function Get-BuildScriptDeclarationMode([string]$BuildManifestValue) {
+    if ([string]::IsNullOrWhiteSpace($BuildManifestValue)) { return "IMPLICIT_ROOT_BUILD_RS" }
+    if ($BuildManifestValue -ceq "build.rs") { return "EXPLICIT_BUILD_RS" }
+    return "UNSUPPORTED_BUILD_PATH"
+}
 function Assert-SafeArchiveEntry([string]$EntryName, [string]$ExpectedRoot) {
     $normalized = $EntryName.Replace("\", "/")
     if ($normalized.StartsWith("/") -or $normalized -match '^[A-Za-z]:' -or
@@ -189,14 +194,16 @@ try {
     $manifestPath = Join-Path $packageDirectory "Cargo.toml"
     if (-not (Test-Path -LiteralPath $manifestPath -PathType Leaf)) { throw "Published crate has no Cargo.toml." }
     $manifest = Get-Content -LiteralPath $manifestPath -Raw
+    $buildManifestValue = Get-TomlString $manifest "build"
+    $buildDeclarationMode = Get-BuildScriptDeclarationMode $buildManifestValue
     if ((Get-TomlString $manifest "name") -cne $expected.Name -or
         (Get-TomlString $manifest "version") -cne $expected.Version -or
         (Get-TomlString $manifest "license") -cne $expected.License -or
         (Get-TomlString $manifest "repository") -cne $expected.RepositoryUrl -or
         (Get-TomlString $manifest "readme") -cne "README.md" -or
-        (Get-TomlString $manifest "build") -cne "build.rs" -or
+        $buildDeclarationMode -eq "UNSUPPORTED_BUILD_PATH" -or
         -not [string]::IsNullOrEmpty((Get-TomlString $manifest "license-file"))) {
-        throw "Published Cargo.toml identity, Apache-2.0 metadata, README, build-script or license-file boundary mismatch."
+        throw "Published Cargo.toml identity, Apache-2.0 metadata, README, optional build-key or license-file boundary mismatch."
     }
     $vcsPath = Join-Path $packageDirectory ".cargo_vcs_info.json"
     if (-not (Test-Path -LiteralPath $vcsPath -PathType Leaf)) { throw "Published crate has no .cargo_vcs_info.json." }
@@ -302,7 +309,8 @@ try {
         VcsCommit = ([string]$vcs.git.sha1).ToLowerInvariant(); VcsPathInRepository = $pathValue
         VcsPathMetadataStatus = $pathStatus; UpstreamPackagePath = $expected.VcsPath
         CandidateLicenseNoticeFileCount = $candidateFiles.Count; CandidatePaths = ($candidatePaths -join "; ")
-        NativeBuildSignal = $expected.NativeBuildSignal; BuildScriptPresent = "True"; ManifestIdentityStatus = "MATCH"
+        NativeBuildSignal = $expected.NativeBuildSignal; BuildScriptPresent = "True"
+        BuildScriptDeclarationMode = $buildDeclarationMode; BuildManifestValue = $buildManifestValue; ManifestIdentityStatus = "MATCH"
         PackageInputFileCount = $payloadRows.Count; RuntimeWebGlExtensionFileCount = $runtimeWebGlExtensions.Count
     }
     $crosswalk = [pscustomobject]@{
@@ -326,6 +334,7 @@ try {
         "- Cargo VCS commit: $($expected.VcsCommit)",
         "- Cargo VCS path_in_vcs: $pathStatus (value='$pathValue')",
         "- Published build.rs: present",
+        "- Cargo build-script declaration: $buildDeclarationMode (package.build value='$buildManifestValue')",
         "- Published package input files: $($payloadRows.Count)",
         "- WebGL extension XML files selected by build.rs (excluding template): $($runtimeWebGlExtensions.Count)",
         "- Package license/notice filename candidates: $($candidateFiles.Count)",

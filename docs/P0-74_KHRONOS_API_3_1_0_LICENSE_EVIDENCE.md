@@ -1,6 +1,6 @@
 # P0.74 khronos_api 3.1.0 archive and registry-input provenance
 
-**Status:** Implementation is staged on `audit/p0-74-khronos-api-3-1-0-evidence-mainline`, based on main commit `99a9f7fcad2a5d5ba2477dd8f9e3dbc9b2a17484`. Exact Windows archive capture, pinned submodule source retrieval, regression fixtures, and artifact verification are pending. No CI result or published archive inspection is claimed in this document until the workflow has completed.
+**Status:** PR [#89](https://github.com/armanpreet-singh/meowCord/pull/89) is open, draft and unmerged on `audit/p0-74-khronos-api-3-1-0-evidence-mainline`, based on main commit `99a9f7fcad2a5d5ba2477dd8f9e3dbc9b2a17484`. The first exact-head Dependency License Inventory run [48839122773](https://github.com/armanpreet-singh/meowCord/actions/runs/48839122773) failed at the P0.74 archive capture gate because the exporter incorrectly required an explicit `package.build = "build.rs"` key. The pinned upstream manifest omits that optional key but includes a root `build.rs`, which Cargo auto-detects. The exporter and regression fixtures now distinguish implicit root-build detection from an explicit key and reject unsupported custom paths. Exact-head rerun, archive capture, pinned-source byte comparisons and artifact verification remain pending.
 
 ## Selected dependency identity
 
@@ -14,9 +14,9 @@ P0.74 selects the single P0.17 standard-SPDX review row `slint-tokio / khronos_a
 | Version | `3.1.0` |
 | Cargo.lock SHA-256 | `e2db585e1d738fc771bf08a151420d3ed193d9d895a36df7f6f8a9456b911ddc` |
 | Cargo SPDX declaration | `Apache-2.0` |
-| P0.17 native-build signal | Yes, package manifest declares `build = "build.rs"` |
+| P0.17 native-build signal | Yes, a root `build.rs` is present. The pinned package manifest omits the optional `package.build` key, so Cargo auto-discovers the conventional root build script. |
 
-The exact name/version/source row occurs once in the Slint lockfile and is absent from the LiveKit lockfile. No dependency, feature, target or lockfile is changed by this evidence task.
+The exact name/version/source row occurs once in the Slint lockfile and is absent from the LiveKit lockfile. The pinned upstream `Cargo.toml` does not contain an explicit `build` key; the published package includes a root `build.rs`, which Cargo recognizes by its conventional filename. The exporter records this as `IMPLICIT_ROOT_BUILD_RS` and separately checks the script's presence and contents. It accepts an explicit `build = "build.rs"` only as an equivalent representation, and rejects other custom build paths. No dependency, feature, target or lockfile is changed by this evidence task.
 
 ## Immutable package source
 
@@ -82,7 +82,7 @@ No Cargo manifest, Cargo.lock, runtime source, dependency version, dependency se
 - Locked package identity and checksum: verified from the repository lockfile.
 - Parent tag/commit, package source and source blob identities: verified from GitHub repository data.
 - Four parent gitlink OIDs and pinned submodule tree entries: verified from GitHub repository data.
-- Exact published crate archive checksum and archive path scan: pending Windows workflow.
+- First exact-head inventory run [48839122773](https://github.com/armanpreet-singh/meowCord/actions/runs/48839122773) reached the P0.74 capture step but failed because the exporter incorrectly required an explicit `build = "build.rs"` manifest key. The pinned source manifest omits that optional key while its root `build.rs` is present. The predicate and fixtures are corrected to distinguish implicit and explicit build-script declarations; rerun validation is required before claiming archive capture.
 - 48-file archive-to-pinned-source byte comparison: pending Windows workflow.
 - PowerShell regression fixtures and exact-head workflow: pending.
 - Artifact size, digest and per-file manifest: pending independent artifact inspection.

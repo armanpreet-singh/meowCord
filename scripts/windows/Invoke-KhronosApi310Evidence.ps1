@@ -62,7 +62,9 @@ if ($archive.Project -cne "slint-tokio" -or $archive.Package -cne "khronos_api" 
     $archive.SourceRepository -cne "rust-windowing/gl-rs" -or
     $archive.VcsCommit -cne "ea503e8d5fb6d73c6030e6191ce738cd3bf3433e" -or
     $archive.UpstreamPackagePath -cne "khronos_api" -or $archive.NativeBuildSignal -cne "YES" -or
-    $archive.BuildScriptPresent -cne "True" -or $archive.ManifestIdentityStatus -cne "MATCH" -or
+    $archive.BuildScriptPresent -cne "True" -or
+    $archive.BuildScriptDeclarationMode -notin @("IMPLICIT_ROOT_BUILD_RS", "EXPLICIT_BUILD_RS") -or
+    $archive.ManifestIdentityStatus -cne "MATCH" -or
     $archive.PackageInputFileCount -cne "48" -or $archive.RuntimeWebGlExtensionFileCount -cne "36") {
     throw "khronos_api archive identity, checksum, build footprint or payload count mismatch."
 }

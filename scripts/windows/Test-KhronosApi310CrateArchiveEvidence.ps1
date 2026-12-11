@@ -27,7 +27,7 @@ $requiredPins = @(
     "ea503e8d5fb6d73c6030e6191ce738cd3bf3433e",
     "rust-windowing/gl-rs",
     'license = "Apache-2.0"',
-    'build = "build.rs"',
+    "Get-BuildScriptDeclarationMode", "IMPLICIT_ROOT_BUILD_RS", "EXPLICIT_BUILD_RS", "UNSUPPORTED_BUILD_PATH",
     'ext_name\s*!=\s*"template"',
     "ArchiveChecksumMatchesCargoLock",
     "tar.exe",
@@ -36,6 +36,19 @@ $requiredPins = @(
 )
 foreach ($needle in $requiredPins) {
     if (-not $source.Contains($needle)) { throw "Archive exporter is missing required identity/security check: $needle" }
+}
+
+$buildModeFunction = [regex]::Match($source, '(?ms)function Get-BuildScriptDeclarationMode\([^)]*\)\s*\{.*?^\}')
+if (-not $buildModeFunction.Success) { throw "Build-script declaration mode helper is missing." }
+Invoke-Expression $buildModeFunction.Value
+if ((Get-BuildScriptDeclarationMode "") -cne "IMPLICIT_ROOT_BUILD_RS" -or
+    (Get-BuildScriptDeclarationMode "build.rs") -cne "EXPLICIT_BUILD_RS" -or
+    (Get-BuildScriptDeclarationMode "custom-build.ps1") -cne "UNSUPPORTED_BUILD_PATH") {
+    throw "Build-script declaration fixture failed: omitted key must use Cargo's root build.rs default; only explicit build.rs is accepted."
+}
+if ($source -notmatch 'BuildScriptDeclarationMode\s*=\s*\$buildDeclarationMode' -or
+    $source -notmatch 'BuildManifestValue\s*=\s*\$buildManifestValue') {
+    throw "Archive summary must preserve the exact build-script declaration mode and manifest value."
 }
 foreach ($required in @(
     "api/xml/gl.xml", "api/xml/glx.xml", "api/xml/wgl.xml", "api_egl/api/egl.xml",
@@ -52,4 +65,5 @@ if ($source -notmatch 'CargoLockChecksumSha256\s*=\s*\$expectedChecksum' -or
 }
 Write-Host "[PASS] 48 unique crate payload paths are pinned with the expected registry/submodule split."
 Write-Host "[PASS] 36 WebGL extension XML inputs are distinguished from the packaged template."
-Write-Host "[PASS] The exact Cargo.lock SHA-256, VCS commit, manifest, build script and safe archive boundary are enforced."
+Write-Host "[PASS] The exact Cargo.lock SHA-256, VCS commit, manifest and safe archive boundary are enforced."
+Write-Host "[PASS] Implicit root build.rs, explicit build.rs and unsupported custom build paths are distinguished."
