@@ -128,8 +128,9 @@ foreach ($record in $schemaRecords) {
     $end = $sourceExporter.IndexOf($record.NextMarker, $start)
     if ($start -lt 0 -or $end -le $start) { throw "DrmFourcc source evidence record boundaries are missing." }
     $recordText = $sourceExporter.Substring($start, $end - $start)
-    if (-not $recordText.Contains('LicenseAbsenceStatus = ""; CheckedPaths = ""')) {
-        throw "Every preceding drm-fourcc source evidence record must declare the license-absence CSV fields so Export-Csv retains the schema."
+    if (-not $recordText.Contains('LicenseAbsenceStatus = ""; CheckedPaths = ""') -or
+        -not $recordText.Contains('BuildScriptPresent = ""; NativeFeature = ""; DefaultFeatures = ""; NativeToolchain = ""')) {
+        throw "Every preceding drm-fourcc source evidence record must declare the license-absence and native-build CSV fields so Export-Csv retains the schema."
     }
 }
 
