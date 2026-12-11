@@ -645,3 +645,18 @@ The pinned upstream is `DoumanAsh/clipboard-win`, release commit `a71229f8eab050
 The Cargo.toml directly declares `license = "BSL-1.0"` and an include allowlist of `**/*.rs`, `Cargo.toml`, `README.md`. The root repository LICENSE is therefore intentionally captured separately as source evidence and must not be assumed to exist in the published crate. The four package-specific archive/source exporters and fixtures and six Windows inventory gates are staged on the clean branch. Exact-head CI and archive inspection are pending; no package archive candidate count is yet asserted.
 
 The selected P0.17 row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN; all 839 package-review rows remain OPEN. Capturing repository license text is evidence only, not legal clearance or redistribution approval.
+
+
+## P0.70 clipboard-win 5.5.0 archive and repository-license evidence
+
+P0.70 captures the single P0.17 standard-SPDX row for `slint-tokio / clipboard-win 5.5.0`, Cargo.lock SHA-256 `9b76efc7832e7f5d7c01ab24ca5cd8041a47dd58e2f6054bfb53a815a2b4bf6f`, direct SPDX `BSL-1.0`, and no recorded P0.17 native-build signal.
+
+The pinned upstream is `DoumanAsh/clipboard-win`, release commit `a71229f8eab05000491982a0e6b4b3e66b3e0c6c`. Package manifest, repository LICENSE and README Git blob IDs are respectively `1838018b0357334a15971f3754f7209bc4beab23`, `36b7cd93cdfbac762f5be4c6ce276df2ea6305c2`, and `5d455b43274b7acaeb825ce599a75deb10c320cb`. All three expected/actual IDs matched. The package manifest declares `license = "BSL-1.0"` and include allowlist `**/*.rs;Cargo.toml;README.md`, which excludes the repository root `LICENSE` from published crate contents. The separate pinned repository LICENSE begins with Boost Software License Version 1.0.
+
+Four package-specific PowerShell exporters/fixtures and six Windows Dependency License Inventory gates were added. No Cargo manifest, lockfile, runtime source, package version or dependency selection changed.
+
+Exact-head Dependency License Inventory [48743437170](https://github.com/armanpreet-singh/meowCord/actions/runs/48743437170) passed all 256 workflow steps. All six P0.70 archive/source checks, SPDX validation, source-license integrity, native-footprint validation and the 839-row package-review queue test passed.
+
+Artifact [16500436984](https://github.com/armanpreet-singh/meowCord/actions/runs/48743437170/artifacts/16500436984) is 11,176,435 bytes with SHA-256 `99e8dc641f077cffb7f0a0d500d53449039c292529f1d5bbc2f501079a4145fa`. Independent ZIP integrity passed across 2,070 entries; all 80 compact manifests and 602 file entries passed size/SHA-256 verification. The published 23,906-byte crate matched Cargo.lock, contained 18 regular files, zero non-regular entries, zero unsafe paths and zero license/notice candidates. Archive VCS provenance matched the pinned upstream commit.
+
+The selected P0.17 row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. All 839 package-review rows remain OPEN. Evidence capture is not license clearance or redistribution approval.
