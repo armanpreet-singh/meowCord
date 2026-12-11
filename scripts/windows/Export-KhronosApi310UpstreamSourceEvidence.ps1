@@ -120,7 +120,8 @@ New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
 $sourceRows = New-Object System.Collections.Generic.List[object]
 $parentArtifacts = @{}
 foreach ($file in $parentFiles) {
-    $destination = Join-Path (Join-Path $OutputDirectory "gl-rs-parent") $file.Path
+    $artifactRelativePath = if ($file.Path -ceq ".gitmodules") { "git-submodules.txt" } else { $file.Path }
+    $destination = Join-Path (Join-Path $OutputDirectory "gl-rs-parent") $artifactRelativePath
     $source = Copy-PinnedSource $parentRepository $parentCommit $file.Path $destination $file.Type $file.Blob
     $parentArtifacts[$file.Path] = $source
 }
