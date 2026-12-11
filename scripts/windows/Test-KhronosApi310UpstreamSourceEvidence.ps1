@@ -13,7 +13,7 @@ $requiredPins = @(
     "KhronosGroup/WebGL", "c987f075bfdca44119175c41f547d849c08983a3",
     "google/angle", "7403dd2cd3764fe96660fe09892e764e9ae1dbca",
     "Get-PinnedGitSourceFile", "Get-PinnedGitBlobSha1", "Clear-PinnedGitSourceStores",
-    '$workspaceMembers', 'Pinned gl-rs workspace manifest does not declare khronos_api',
+    '$WorkspaceMemberFound', 'Pinned gl-rs workspace manifest does not declare khronos_api',
     "040000 tree", "pinned khronos_api package directory",
     "git ls-tree", "160000 commit", "ArchiveMatchesPinnedSource",
     "khronos_api-3.1.0-source-input-crosswalk.csv", "git-submodules.txt",
