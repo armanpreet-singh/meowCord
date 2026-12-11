@@ -5,11 +5,12 @@
 **Latest verified implementation task:** P0.73 exact-head Dependency License Inventory [48816264721](https://github.com/armanpreet-singh/meowCord/actions/runs/48816264721) passed 275/275; LiveKit Windows Audio PoC [48816276335](https://github.com/armanpreet-singh/meowCord/actions/runs/48816276335) succeeded; post-merge main inventory [48819184797](https://github.com/armanpreet-singh/meowCord/actions/runs/48819184797) passed 275/275.
 **Current main:** `04d9c7e677c27ff6c55e7bcc6774858f137b9737`.
 **Current PR:** Draft [#87](https://github.com/armanpreet-singh/meowCord/pull/87), hardening MergeGuard so only a repository-owner comment containing `/merge <exact 40-character head SHA>` can authorize a merge.
-**Current branch:** `fix/mergeguard-require-exact-owner-head-authorization`, based on the P0.73 merge commit.
-**Next task:** validate the MergeGuard owner-authorization correction on PR #87, keep it in draft for review, and do not merge until the exact-head owner command is present.
+**Current branch:** `fix/mergeguard-require-exact-owner-head-authorization`; latest MergeGuard implementation commit `d549def4fb6ebc9d899ed56f9e48593afb2b13db`.
+**Next task:** finish exact-head Dependency License Inventory and LiveKit Windows validation on PR #87's latest head, fix any failures, then request owner review. Keep the PR draft and unmerged until reviewed and explicitly authorized.
 **Governance finding:** PR #86 was auto-merged by FunctionFox-star after CI success. The current mainline MergeGuard code did not enforce the documented owner-command requirement, and the visible PR #86 conversation contains no owner-authored exact-head command. PR #87 adds enforcement.
 **License status:** the selected P0.17 `gl_generator` row and all 839 generated package-review rows remain OPEN. Captured evidence is not legal clearance or redistribution approval.
-**Phase 0 status:** Windows CI evidence is green for this task. Physical Windows GUI/audio acceptance, WebRTC/native license closure, and Slint distribution licensing remain separate human-review gates.
+**MergeGuard CI:** [48823025841](https://github.com/armanpreet-singh/meowCord/actions/runs/48823025841) passed on implementation head `d549def4fb6ebc9d899ed56f9e48593afb2b13db`; fixtures passed and the workflow correctly skipped draft PR #87. Dependency Inventory [48823025835](https://github.com/armanpreet-singh/meowCord/actions/runs/48823025835) and LiveKit Windows [48823025851](https://github.com/armanpreet-singh/meowCord/actions/runs/48823025851) were in progress at the same checkpoint.
+**Phase 0 status:** automated MergeGuard correction passes its workflow run. Full PR-head inventory and LiveKit validation remain pending. Physical Windows GUI/audio acceptance, WebRTC/native license closure, and Slint distribution licensing remain separate human-review gates.
 **Status:** Working roadmap. Planned items are targets, not claims of implementation.
 ## Product direction
 
