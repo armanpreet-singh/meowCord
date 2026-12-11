@@ -52,6 +52,7 @@ on:
       - audit/p0-71-dispatch-0-2-0-evidence-mainline
       - audit/p0-72-drm-fourcc-2-2-0-evidence-mainline-rebased
       - audit/p0-73-gl-generator-0-14-0-evidence-mainline-rebased
+      - audit/p0-74-khronos-api-3-1-0-evidence-mainline
     paths:
       - "poc/slint-tokio-windows/Cargo.toml"
       - "poc/livekit-windows/Cargo.toml"
@@ -276,6 +277,11 @@ on:
       - "scripts/windows/Export-GlGenerator014UpstreamSourceEvidence.ps1"
       - "scripts/windows/Test-GlGenerator014UpstreamSourceEvidence.ps1"
       - "docs/P0-73_GL_GENERATOR_0_14_0_LICENSE_EVIDENCE.md"
+      - "scripts/windows/Export-KhronosApi310CrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-KhronosApi310CrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-KhronosApi310UpstreamSourceEvidence.ps1"
+      - "scripts/windows/Test-KhronosApi310UpstreamSourceEvidence.ps1"
+      - "docs/P0-74_KHRONOS_API_3_1_0_LICENSE_EVIDENCE.md"
       - "docs/P0-17_STANDARD_SPDX_SOURCE_REVIEW.md"
       - "ROADMAP.md"
       - "CHANGELOG.md"
@@ -467,6 +473,11 @@ on:
       - "scripts/windows/Export-GlGenerator014UpstreamSourceEvidence.ps1"
       - "scripts/windows/Test-GlGenerator014UpstreamSourceEvidence.ps1"
       - "docs/P0-73_GL_GENERATOR_0_14_0_LICENSE_EVIDENCE.md"
+      - "scripts/windows/Export-KhronosApi310CrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-KhronosApi310CrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-KhronosApi310UpstreamSourceEvidence.ps1"
+      - "scripts/windows/Test-KhronosApi310UpstreamSourceEvidence.ps1"
+      - "docs/P0-74_KHRONOS_API_3_1_0_LICENSE_EVIDENCE.md"
       - "docs/P0-17_STANDARD_SPDX_SOURCE_REVIEW.md"
       - "ROADMAP.md"
       - "CHANGELOG.md"
@@ -541,6 +552,11 @@ on:
       - "scripts/windows/Export-GlGenerator014UpstreamSourceEvidence.ps1"
       - "scripts/windows/Test-GlGenerator014UpstreamSourceEvidence.ps1"
       - "docs/P0-73_GL_GENERATOR_0_14_0_LICENSE_EVIDENCE.md"
+      - "scripts/windows/Export-KhronosApi310CrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-KhronosApi310CrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-KhronosApi310UpstreamSourceEvidence.ps1"
+      - "scripts/windows/Test-KhronosApi310UpstreamSourceEvidence.ps1"
+      - "docs/P0-74_KHRONOS_API_3_1_0_LICENSE_EVIDENCE.md"
       - "docs/P0-17_STANDARD_SPDX_SOURCE_REVIEW.md"
       - "ROADMAP.md"
       - "CHANGELOG.md"
@@ -556,6 +572,7 @@ on:
       - audit/p0-71-dispatch-0-2-0-evidence-mainline
       - audit/p0-72-drm-fourcc-2-2-0-evidence-mainline-rebased
       - audit/p0-73-gl-generator-0-14-0-evidence-mainline-rebased
+      - audit/p0-74-khronos-api-3-1-0-evidence-mainline
       - audit/p0-48-objc2-core-location-0-2-2-evidence
       - audit/p0-49-objc2-link-presentation-0-2-2-evidence
       - audit/p0-50-objc2-metal-0-2-2-evidence
@@ -638,6 +655,11 @@ on:
       - "scripts/windows/Export-GlGenerator014UpstreamSourceEvidence.ps1"
       - "scripts/windows/Test-GlGenerator014UpstreamSourceEvidence.ps1"
       - "docs/P0-73_GL_GENERATOR_0_14_0_LICENSE_EVIDENCE.md"
+      - "scripts/windows/Export-KhronosApi310CrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-KhronosApi310CrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-KhronosApi310UpstreamSourceEvidence.ps1"
+      - "scripts/windows/Test-KhronosApi310UpstreamSourceEvidence.ps1"
+      - "docs/P0-74_KHRONOS_API_3_1_0_LICENSE_EVIDENCE.md"
       - "docs/P0-17_STANDARD_SPDX_SOURCE_REVIEW.md"
       - "ROADMAP.md"
       - "CHANGELOG.md"
@@ -824,6 +846,14 @@ jobs:
           [void][scriptblock]::Create($glGenerator014SourceText)
           $glGenerator014SourceTestText = Get-Content -LiteralPath scripts/windows/Test-GlGenerator014UpstreamSourceEvidence.ps1 -Raw
           [void][scriptblock]::Create($glGenerator014SourceTestText)
+          $khronosApi310ArchiveText = Get-Content -LiteralPath scripts/windows/Export-KhronosApi310CrateArchiveEvidence.ps1 -Raw
+          [void][scriptblock]::Create($khronosApi310ArchiveText)
+          $khronosApi310ArchiveTestText = Get-Content -LiteralPath scripts/windows/Test-KhronosApi310CrateArchiveEvidence.ps1 -Raw
+          [void][scriptblock]::Create($khronosApi310ArchiveTestText)
+          $khronosApi310SourceText = Get-Content -LiteralPath scripts/windows/Export-KhronosApi310UpstreamSourceEvidence.ps1 -Raw
+          [void][scriptblock]::Create($khronosApi310SourceText)
+          $khronosApi310SourceTestText = Get-Content -LiteralPath scripts/windows/Test-KhronosApi310UpstreamSourceEvidence.ps1 -Raw
+          [void][scriptblock]::Create($khronosApi310SourceTestText)
           $spdxScriptText = Get-Content -LiteralPath scripts/windows/Validate-DependencyLicenseExpressions.ps1 -Raw
           [void][scriptblock]::Create($spdxScriptText)
           $queueScriptText = Get-Content -LiteralPath scripts/windows/New-PackageLicenseReviewQueue.ps1 -Raw
@@ -6552,6 +6582,558 @@ jobs:
           Write-Host "[PASS] Crate-local license and build.rs paths are recorded absent at the pinned release commit."
           Write-Host "[PASS] Repository license context is evidence only; P0.17 review remains OPEN."
 
+      - name: Capture exact khronos_api 3.1.0 crates.io archive and registry payload evidence
+        shell: pwsh
+        run: |
+          ./scripts/windows/Export-KhronosApi310CrateArchiveEvidence.ps1 -LiveKitCargoLockPath "poc/livekit-windows/Cargo.lock" -SlintCargoLockPath "poc/slint-tokio-windows/Cargo.lock" -OutputDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/khronos-api-3.1.0-crate-archive-evidence"
+
+      - name: Test khronos_api 3.1.0 crate archive evidence exporter
+        shell: pwsh
+        run: ./scripts/windows/Test-KhronosApi310CrateArchiveEvidence.ps1
+
+      - name: Verify exact khronos_api 3.1.0 crate archive and all package payload files
+        shell: pwsh
+        run: |
+          $root = Join-Path "$env:RUNNER_TEMP/meowCord-license-inventory" "khronos-api-3.1.0-crate-archive-evidence"
+          $archiveCsv = Join-Path $root "khronos-api-3.1.0-crate-archives.csv"
+          $crosswalkCsv = Join-Path $root "khronos-api-3.1.0-project-lock-crosswalk.csv"
+          $evidenceCsv = Join-Path $root "khronos-api-3.1.0-crate-evidence-files.csv"
+          $payloadCsv = Join-Path $root "khronos-api-3.1.0-package-payload.csv"
+          $manifestCsv = Join-Path $root "khronos-api-3.1.0-crate-evidence-sha256.csv"
+          foreach ($path in @($archiveCsv, $crosswalkCsv, $evidenceCsv, $payloadCsv, $manifestCsv)) {
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Required khronos_api archive evidence is missing: $path" }
+          }
+          $expectedChecksum = "e2db585e1d738fc771bf08a151420d3ed193d9d895a36df7f6f8a9456b911ddc"
+          $archiveRows = @(Import-Csv -LiteralPath $archiveCsv)
+          if ($archiveRows.Count -ne 1) { throw "Expected exactly one khronos_api 3.1.0 archive row." }
+          $archive = $archiveRows[0]
+          if ($archive.Project -ne "slint-tokio" -or $archive.Package -ne "khronos_api" -or
+              $archive.Version -ne "3.1.0" -or $archive.CargoLockChecksumSha256 -ne $expectedChecksum -or
+              $archive.ArchiveSha256 -ne $expectedChecksum -or $archive.ArchiveChecksumMatchesCargoLock -ne "True" -or
+              $archive.ProjectLockfileCount -ne "1" -or $archive.NormalizedManifestLicense -ne "Apache-2.0" -or
+              $archive.ExpectedLicenseExpression -ne "Apache-2.0" -or
+              $archive.RepositoryUrl -ne "https://github.com/brendanzab/gl-rs/" -or
+              $archive.SourceRepository -ne "rust-windowing/gl-rs" -or
+              $archive.VcsCommit -ne "ea503e8d5fb6d73c6030e6191ce738cd3bf3433e" -or
+              $archive.UpstreamPackagePath -ne "khronos_api" -or
+              $archive.NativeBuildSignal -ne "YES" -or $archive.BuildScriptPresent -ne "True" -or
+              $archive.ManifestIdentityStatus -ne "MATCH" -or $archive.PackageInputFileCount -ne "48" -or
+              $archive.RuntimeWebGlExtensionFileCount -ne "36") {
+            throw "khronos_api archive, lockfile, source, build footprint or payload identity mismatch."
+          }
+          $crosswalk = @(Import-Csv -LiteralPath $crosswalkCsv)
+          if ($crosswalk.Count -ne 1 -or $crosswalk[0].Project -ne "slint-tokio" -or
+              $crosswalk[0].Package -ne "khronos_api" -or $crosswalk[0].Version -ne "3.1.0" -or
+              $crosswalk[0].CargoLockChecksumSha256 -ne $expectedChecksum -or
+              $crosswalk[0].VcsCommit -ne "ea503e8d5fb6d73c6030e6191ce738cd3bf3433e" -or
+              $crosswalk[0].UpstreamPackagePath -ne "khronos_api") {
+            throw "khronos_api project/lockfile/source crosswalk mismatch."
+          }
+          $payload = @(Import-Csv -LiteralPath $payloadCsv)
+          $openGl = @($payload | Where-Object { $_.RelativePath -match '^api/xml/.+\.xml
+        shell: pwsh
+        run: |
+          $inventoryCsv = Join-Path "$env:RUNNER_TEMP/meowCord-license-inventory" "dependency-license-inventory.csv"
+          ./scripts/windows/Validate-DependencyLicenseExpressions.ps1 -InventoryCsvPath $inventoryCsv -OutputDirectory "$env:RUNNER_TEMP/meowCord-license-inventory"
+
+      - name: Verify captured source-license evidence
+        shell: pwsh
+        run: |
+          $outputDirectory = "$env:RUNNER_TEMP/meowCord-license-inventory"
+          $evidenceCsv = Join-Path $outputDirectory "dependency-license-evidence-files.csv"
+          $evidenceRoot = [System.IO.Path]::GetFullPath((Join-Path $outputDirectory "license-files")) + [System.IO.Path]::DirectorySeparatorChar
+
+          if (-not (Test-Path -LiteralPath $evidenceCsv -PathType Leaf)) {
+            throw "The source-license evidence CSV was not generated."
+          }
+
+          $records = @(Import-Csv -LiteralPath $evidenceCsv)
+          if ($records.Count -eq 0) {
+            throw "No package license or notice source files were captured."
+          }
+
+          $copiedFiles = @(Get-ChildItem -LiteralPath (Join-Path $outputDirectory "license-files") -File -Recurse)
+          if ($copiedFiles.Count -ne $records.Count) {
+            throw "Evidence record count ($($records.Count)) does not match copied file count ($($copiedFiles.Count))."
+          }
+
+          foreach ($record in $records) {
+            $path = [System.IO.Path]::GetFullPath($record.ArtifactPath)
+            if (-not $path.StartsWith($evidenceRoot, [System.StringComparison]::OrdinalIgnoreCase)) {
+              throw "Evidence file path escaped the artifact directory: $($record.ArtifactPath)"
+            }
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+              throw "Captured evidence file is missing: $path"
+            }
+            $actualHash = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash
+            if ($actualHash -ne $record.Sha256) {
+              throw "Captured evidence hash mismatch: $path"
+            }
+          }
+
+          Write-Host "[PASS] Verified $($records.Count) package license/notice evidence files."
+
+      - name: Verify native build footprint inventory
+        shell: pwsh
+        run: |
+          $outputDirectory = "$env:RUNNER_TEMP/meowCord-license-inventory"
+          $nativeCsv = Join-Path $outputDirectory "native-build-footprint.csv"
+
+          if (-not (Test-Path -LiteralPath $nativeCsv -PathType Leaf)) {
+            throw "The native build footprint CSV was not generated."
+          }
+
+          $nativeRecords = @(Import-Csv -LiteralPath $nativeCsv)
+          if ($nativeRecords.Count -eq 0) {
+            throw "No Cargo native build/link metadata signals were captured."
+          }
+
+          $invalidRecords = @($nativeRecords | Where-Object {
+            [string]::IsNullOrWhiteSpace($_.Project) -or
+            [string]::IsNullOrWhiteSpace($_.PackageId) -or
+            [string]::IsNullOrWhiteSpace($_.Signals) -or
+            (
+              [string]::IsNullOrWhiteSpace($_.CargoLinks) -and
+              $_.HasBuildScript -ne "True" -and
+              [string]::IsNullOrWhiteSpace($_.NativeCrateTypes)
+            )
+          })
+          if ($invalidRecords.Count -gt 0) {
+            throw "Native build footprint contains $($invalidRecords.Count) rows without a valid Cargo metadata signal."
+          }
+
+          $duplicateIds = @($nativeRecords | Group-Object Project, PackageId | Where-Object { $_.Count -gt 1 })
+          if ($duplicateIds.Count -gt 0) {
+            throw "Native build footprint contains duplicate package identities."
+          }
+
+          Write-Host "[PASS] Verified $($nativeRecords.Count) broad all-features/all-target Cargo native build/link metadata records."
+
+          $windowsNativeCsv = Join-Path $outputDirectory "windows-x64-msvc-native-build-footprint.csv"
+          if (-not (Test-Path -LiteralPath $windowsNativeCsv -PathType Leaf)) {
+            throw "The target-filtered Windows native footprint CSV was not generated."
+          }
+          $windowsNativeRecords = @(Import-Csv -LiteralPath $windowsNativeCsv)
+          if ($windowsNativeRecords.Count -eq 0) {
+            throw "The target-filtered Windows native footprint contains no records."
+          }
+          $wrongTargetRows = @($windowsNativeRecords | Where-Object { $_.TargetTriple -ne "x86_64-pc-windows-msvc" })
+          if ($wrongTargetRows.Count -gt 0) {
+            throw "The target-filtered native footprint contains $($wrongTargetRows.Count) rows for an unexpected target triple."
+          }
+          $invalidWindowsRows = @($windowsNativeRecords | Where-Object {
+            [string]::IsNullOrWhiteSpace($_.Project) -or
+            [string]::IsNullOrWhiteSpace($_.PackageId) -or
+            [string]::IsNullOrWhiteSpace($_.Signals) -or
+            (
+              [string]::IsNullOrWhiteSpace($_.CargoLinks) -and
+              $_.HasBuildScript -ne "True" -and
+              [string]::IsNullOrWhiteSpace($_.NativeCrateTypes)
+            )
+          })
+          if ($invalidWindowsRows.Count -gt 0) {
+            throw "Target-filtered Windows native footprint contains $($invalidWindowsRows.Count) rows without a valid Cargo metadata signal."
+          }
+          $duplicateWindowsIds = @($windowsNativeRecords | Group-Object Project, PackageId | Where-Object { $_.Count -gt 1 })
+          if ($duplicateWindowsIds.Count -gt 0) {
+            throw "Target-filtered Windows native footprint contains duplicate package identities."
+          }
+          Write-Host "[PASS] Verified $($windowsNativeRecords.Count) target-filtered Windows x64 MSVC native build/link records."
+
+      - name: Build package license review queue
+        shell: pwsh
+        run: |
+          $outputDirectory = "$env:RUNNER_TEMP/meowCord-license-inventory"
+          ./scripts/windows/New-PackageLicenseReviewQueue.ps1 -InventoryCsvPath (Join-Path $outputDirectory "dependency-license-inventory.csv") -SpdxValidationCsvPath (Join-Path $outputDirectory "spdx-license-expression-validation.csv") -EvidenceCsvPath (Join-Path $outputDirectory "dependency-license-evidence-files.csv") -NativeBuildFootprintCsvPath (Join-Path $outputDirectory "native-build-footprint.csv") -OutputDirectory $outputDirectory
+
+      - name: Test package license review queue
+        shell: pwsh
+        run: ./scripts/windows/Test-PackageLicenseReviewQueue.ps1
+
+      - name: Upload inventory and exact lockfile snapshots
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: meowcord-dependency-license-inventory
+          path: ${{ runner.temp }}/meowCord-license-inventory
+          if-no-files-found: warn
+          retention-days: 14
+ })
+          $egl = @($payload | Where-Object { $_.RelativePath -eq "api_egl/api/egl.xml" })
+          $webgl = @($payload | Where-Object { $_.RelativePath -match '^api_webgl/' })
+          $angle = @($payload | Where-Object { $_.RelativePath -match '^api_angle/scripts/.+\.xml
+        shell: pwsh
+        run: |
+          $inventoryCsv = Join-Path "$env:RUNNER_TEMP/meowCord-license-inventory" "dependency-license-inventory.csv"
+          ./scripts/windows/Validate-DependencyLicenseExpressions.ps1 -InventoryCsvPath $inventoryCsv -OutputDirectory "$env:RUNNER_TEMP/meowCord-license-inventory"
+
+      - name: Verify captured source-license evidence
+        shell: pwsh
+        run: |
+          $outputDirectory = "$env:RUNNER_TEMP/meowCord-license-inventory"
+          $evidenceCsv = Join-Path $outputDirectory "dependency-license-evidence-files.csv"
+          $evidenceRoot = [System.IO.Path]::GetFullPath((Join-Path $outputDirectory "license-files")) + [System.IO.Path]::DirectorySeparatorChar
+
+          if (-not (Test-Path -LiteralPath $evidenceCsv -PathType Leaf)) {
+            throw "The source-license evidence CSV was not generated."
+          }
+
+          $records = @(Import-Csv -LiteralPath $evidenceCsv)
+          if ($records.Count -eq 0) {
+            throw "No package license or notice source files were captured."
+          }
+
+          $copiedFiles = @(Get-ChildItem -LiteralPath (Join-Path $outputDirectory "license-files") -File -Recurse)
+          if ($copiedFiles.Count -ne $records.Count) {
+            throw "Evidence record count ($($records.Count)) does not match copied file count ($($copiedFiles.Count))."
+          }
+
+          foreach ($record in $records) {
+            $path = [System.IO.Path]::GetFullPath($record.ArtifactPath)
+            if (-not $path.StartsWith($evidenceRoot, [System.StringComparison]::OrdinalIgnoreCase)) {
+              throw "Evidence file path escaped the artifact directory: $($record.ArtifactPath)"
+            }
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+              throw "Captured evidence file is missing: $path"
+            }
+            $actualHash = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash
+            if ($actualHash -ne $record.Sha256) {
+              throw "Captured evidence hash mismatch: $path"
+            }
+          }
+
+          Write-Host "[PASS] Verified $($records.Count) package license/notice evidence files."
+
+      - name: Verify native build footprint inventory
+        shell: pwsh
+        run: |
+          $outputDirectory = "$env:RUNNER_TEMP/meowCord-license-inventory"
+          $nativeCsv = Join-Path $outputDirectory "native-build-footprint.csv"
+
+          if (-not (Test-Path -LiteralPath $nativeCsv -PathType Leaf)) {
+            throw "The native build footprint CSV was not generated."
+          }
+
+          $nativeRecords = @(Import-Csv -LiteralPath $nativeCsv)
+          if ($nativeRecords.Count -eq 0) {
+            throw "No Cargo native build/link metadata signals were captured."
+          }
+
+          $invalidRecords = @($nativeRecords | Where-Object {
+            [string]::IsNullOrWhiteSpace($_.Project) -or
+            [string]::IsNullOrWhiteSpace($_.PackageId) -or
+            [string]::IsNullOrWhiteSpace($_.Signals) -or
+            (
+              [string]::IsNullOrWhiteSpace($_.CargoLinks) -and
+              $_.HasBuildScript -ne "True" -and
+              [string]::IsNullOrWhiteSpace($_.NativeCrateTypes)
+            )
+          })
+          if ($invalidRecords.Count -gt 0) {
+            throw "Native build footprint contains $($invalidRecords.Count) rows without a valid Cargo metadata signal."
+          }
+
+          $duplicateIds = @($nativeRecords | Group-Object Project, PackageId | Where-Object { $_.Count -gt 1 })
+          if ($duplicateIds.Count -gt 0) {
+            throw "Native build footprint contains duplicate package identities."
+          }
+
+          Write-Host "[PASS] Verified $($nativeRecords.Count) broad all-features/all-target Cargo native build/link metadata records."
+
+          $windowsNativeCsv = Join-Path $outputDirectory "windows-x64-msvc-native-build-footprint.csv"
+          if (-not (Test-Path -LiteralPath $windowsNativeCsv -PathType Leaf)) {
+            throw "The target-filtered Windows native footprint CSV was not generated."
+          }
+          $windowsNativeRecords = @(Import-Csv -LiteralPath $windowsNativeCsv)
+          if ($windowsNativeRecords.Count -eq 0) {
+            throw "The target-filtered Windows native footprint contains no records."
+          }
+          $wrongTargetRows = @($windowsNativeRecords | Where-Object { $_.TargetTriple -ne "x86_64-pc-windows-msvc" })
+          if ($wrongTargetRows.Count -gt 0) {
+            throw "The target-filtered native footprint contains $($wrongTargetRows.Count) rows for an unexpected target triple."
+          }
+          $invalidWindowsRows = @($windowsNativeRecords | Where-Object {
+            [string]::IsNullOrWhiteSpace($_.Project) -or
+            [string]::IsNullOrWhiteSpace($_.PackageId) -or
+            [string]::IsNullOrWhiteSpace($_.Signals) -or
+            (
+              [string]::IsNullOrWhiteSpace($_.CargoLinks) -and
+              $_.HasBuildScript -ne "True" -and
+              [string]::IsNullOrWhiteSpace($_.NativeCrateTypes)
+            )
+          })
+          if ($invalidWindowsRows.Count -gt 0) {
+            throw "Target-filtered Windows native footprint contains $($invalidWindowsRows.Count) rows without a valid Cargo metadata signal."
+          }
+          $duplicateWindowsIds = @($windowsNativeRecords | Group-Object Project, PackageId | Where-Object { $_.Count -gt 1 })
+          if ($duplicateWindowsIds.Count -gt 0) {
+            throw "Target-filtered Windows native footprint contains duplicate package identities."
+          }
+          Write-Host "[PASS] Verified $($windowsNativeRecords.Count) target-filtered Windows x64 MSVC native build/link records."
+
+      - name: Build package license review queue
+        shell: pwsh
+        run: |
+          $outputDirectory = "$env:RUNNER_TEMP/meowCord-license-inventory"
+          ./scripts/windows/New-PackageLicenseReviewQueue.ps1 -InventoryCsvPath (Join-Path $outputDirectory "dependency-license-inventory.csv") -SpdxValidationCsvPath (Join-Path $outputDirectory "spdx-license-expression-validation.csv") -EvidenceCsvPath (Join-Path $outputDirectory "dependency-license-evidence-files.csv") -NativeBuildFootprintCsvPath (Join-Path $outputDirectory "native-build-footprint.csv") -OutputDirectory $outputDirectory
+
+      - name: Test package license review queue
+        shell: pwsh
+        run: ./scripts/windows/Test-PackageLicenseReviewQueue.ps1
+
+      - name: Upload inventory and exact lockfile snapshots
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: meowcord-dependency-license-inventory
+          path: ${{ runner.temp }}/meowCord-license-inventory
+          if-no-files-found: warn
+          retention-days: 14
+ })
+          $runtimeExtensions = @($payload | Where-Object Role -eq "BUILD_SCRIPT_DISCOVERED_INCLUDE_BYTES")
+          $template = @($payload | Where-Object Role -eq "PACKAGED_TEMPLATE_NOT_RUNTIME_EXTENSION")
+          if ($payload.Count -ne 48 -or $openGl.Count -ne 3 -or $egl.Count -ne 1 -or
+              $webgl.Count -ne 39 -or $angle.Count -ne 5 -or $runtimeExtensions.Count -ne 36 -or $template.Count -ne 1) {
+            throw "khronos_api payload inventory did not reconcile to OpenGL=3, EGL=1, WebGL=39, ANGLE=5, runtime WebGL=36 and template=1."
+          }
+          $evidence = @(Import-Csv -LiteralPath $evidenceCsv)
+          if (@($evidence | Where-Object EvidenceType -eq "PUBLISHED_CRATE_ARCHIVE").Count -ne 1 -or
+              @($evidence | Where-Object EvidenceType -eq "PUBLISHED_PACKAGE_MANIFEST").Count -ne 1 -or
+              @($evidence | Where-Object EvidenceType -eq "PUBLISHED_CARGO_VCS_PROVENANCE").Count -ne 1 -or
+              @($evidence | Where-Object EvidenceType -eq "PUBLISHED_BUILD_SCRIPT").Count -ne 1 -or
+              @($evidence | Where-Object EvidenceType -eq "PUBLISHED_LIBRARY_SOURCE").Count -ne 1 -or
+              @($evidence | Where-Object EvidenceType -eq "PUBLISHED_README").Count -ne 1 -or
+              @($evidence | Where-Object EvidenceType -eq "REGISTRY_OR_SPEC_PAYLOAD").Count -ne 48 -or
+              @($evidence | Where-Object EvidenceType -eq "LICENSE_OR_NOTICE_FILE").Count -ne [int]$archive.CandidateLicenseNoticeFileCount) {
+            throw "khronos_api archive evidence-file rows do not reconcile with the payload/license candidate counts."
+          }
+          $rootPrefix = [System.IO.Path]::GetFullPath($root) + [System.IO.Path]::DirectorySeparatorChar
+          foreach ($record in $evidence) {
+            $file = [System.IO.Path]::GetFullPath((Join-Path $root $record.RelativePath.Replace("/", [System.IO.Path]::DirectorySeparatorChar)))
+            if (-not $file.StartsWith($rootPrefix, [System.StringComparison]::OrdinalIgnoreCase) -or
+                -not (Test-Path -LiteralPath $file -PathType Leaf) -or
+                (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant() -ne $record.Sha256.ToLowerInvariant() -or
+                (Get-Item -LiteralPath $file).Length -ne [int64]$record.SizeBytes) {
+              throw "khronos_api archive evidence file path, size or SHA-256 mismatch: $file"
+            }
+          }
+          foreach ($item in @(Import-Csv -LiteralPath $manifestCsv)) {
+            $file = Join-Path $root $item.RelativePath.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
+            if (-not (Test-Path -LiteralPath $file -PathType Leaf) -or
+                (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant() -ne $item.Sha256.ToLowerInvariant() -or
+                (Get-Item -LiteralPath $file).Length -ne [int64]$item.SizeBytes) {
+              throw "khronos_api archive compact manifest size/hash mismatch: $file"
+            }
+          }
+          Write-Host "[PASS] Exact khronos_api 3.1.0 archive digest matches the single Slint Cargo.lock row."
+          Write-Host "[PASS] 48 package payload files are captured and split by their four pinned submodule paths."
+          Write-Host "[PASS] 36 runtime WebGL extension XML files are distinguished from the packaged template."
+          Write-Host "[PASS] Published Cargo manifest, VCS provenance, build script and archive evidence files are verified."
+
+      - name: Capture exact khronos_api 3.1.0 parent source and pinned registry submodule evidence
+        shell: pwsh
+        run: |
+          ./scripts/windows/Export-KhronosApi310UpstreamSourceEvidence.ps1 -ArchiveEvidenceDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/khronos-api-3.1.0-crate-archive-evidence" -OutputDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/khronos-api-3.1.0-source-evidence"
+
+      - name: Test khronos_api 3.1.0 pinned source evidence exporter
+        shell: pwsh
+        run: ./scripts/windows/Test-KhronosApi310UpstreamSourceEvidence.ps1
+
+      - name: Verify khronos_api 3.1.0 source, gitlinks, notices and archive byte crosswalk
+        shell: pwsh
+        run: |
+          $root = Join-Path "$env:RUNNER_TEMP/meowCord-license-inventory" "khronos-api-3.1.0-source-evidence"
+          $sourceCsv = Join-Path $root "khronos-api-3.1.0-source-evidence.csv"
+          $crosswalkCsv = Join-Path $root "khronos-api-3.1.0-source-input-crosswalk.csv"
+          $contextCsv = Join-Path $root "khronos-api-3.1.0-submodule-context.csv"
+          $absenceCsv = Join-Path $root "khronos-api-3.1.0-submodule-root-license-probes.csv"
+          $manifestCsv = Join-Path $root "khronos-api-3.1.0-source-sha256.csv"
+          foreach ($path in @($sourceCsv, $crosswalkCsv, $contextCsv, $absenceCsv, $manifestCsv)) {
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Required khronos_api source evidence is missing: $path" }
+          }
+          $source = @(Import-Csv -LiteralPath $sourceCsv)
+          $gitlinks = @($source | Where-Object EvidenceType -eq "PINNED_GIT_SUBMODULE_LINK")
+          $payloadRecords = @($source | Where-Object EvidenceType -eq "PINNED_PACKAGE_SPEC_OR_REGISTRY_INPUT")
+          if ($source.Count -ne 59 -or $gitlinks.Count -ne 4 -or $payloadRecords.Count -ne 48) {
+            throw "khronos_api source evidence must include 7 parent files, 4 gitlinks and 48 payload source files."
+          }
+          $crosswalk = @(Import-Csv -LiteralPath $crosswalkCsv)
+          $openGl = @($crosswalk | Where-Object SourceRepository -eq "KhronosGroup/OpenGL-Registry")
+          $egl = @($crosswalk | Where-Object SourceRepository -eq "KhronosGroup/EGL-Registry")
+          $webgl = @($crosswalk | Where-Object SourceRepository -eq "KhronosGroup/WebGL")
+          $angle = @($crosswalk | Where-Object SourceRepository -eq "google/angle")
+          if ($crosswalk.Count -ne 48 -or
+              @($crosswalk | Where-Object ArchiveMatchesPinnedSource -ne "True").Count -ne 0 -or
+              $openGl.Count -ne 3 -or $egl.Count -ne 1 -or $webgl.Count -ne 39 -or $angle.Count -ne 5) {
+            throw "khronos_api archive-to-source crosswalk failed exact repository, count or byte-equality checks."
+          }
+          if (@($openGl | Where-Object LicenseSignal -eq "INLINE_APACHE_2_0_TERMS").Count -ne 3 -or
+              @($egl | Where-Object LicenseSignal -eq "INLINE_PERMISSION_NOTICE_NO_SPDX_ID").Count -ne 1 -or
+              @($webgl | Where-Object { $_.SourcePath -match '\.idl
+        shell: pwsh
+        run: |
+          $inventoryCsv = Join-Path "$env:RUNNER_TEMP/meowCord-license-inventory" "dependency-license-inventory.csv"
+          ./scripts/windows/Validate-DependencyLicenseExpressions.ps1 -InventoryCsvPath $inventoryCsv -OutputDirectory "$env:RUNNER_TEMP/meowCord-license-inventory"
+
+      - name: Verify captured source-license evidence
+        shell: pwsh
+        run: |
+          $outputDirectory = "$env:RUNNER_TEMP/meowCord-license-inventory"
+          $evidenceCsv = Join-Path $outputDirectory "dependency-license-evidence-files.csv"
+          $evidenceRoot = [System.IO.Path]::GetFullPath((Join-Path $outputDirectory "license-files")) + [System.IO.Path]::DirectorySeparatorChar
+
+          if (-not (Test-Path -LiteralPath $evidenceCsv -PathType Leaf)) {
+            throw "The source-license evidence CSV was not generated."
+          }
+
+          $records = @(Import-Csv -LiteralPath $evidenceCsv)
+          if ($records.Count -eq 0) {
+            throw "No package license or notice source files were captured."
+          }
+
+          $copiedFiles = @(Get-ChildItem -LiteralPath (Join-Path $outputDirectory "license-files") -File -Recurse)
+          if ($copiedFiles.Count -ne $records.Count) {
+            throw "Evidence record count ($($records.Count)) does not match copied file count ($($copiedFiles.Count))."
+          }
+
+          foreach ($record in $records) {
+            $path = [System.IO.Path]::GetFullPath($record.ArtifactPath)
+            if (-not $path.StartsWith($evidenceRoot, [System.StringComparison]::OrdinalIgnoreCase)) {
+              throw "Evidence file path escaped the artifact directory: $($record.ArtifactPath)"
+            }
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+              throw "Captured evidence file is missing: $path"
+            }
+            $actualHash = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash
+            if ($actualHash -ne $record.Sha256) {
+              throw "Captured evidence hash mismatch: $path"
+            }
+          }
+
+          Write-Host "[PASS] Verified $($records.Count) package license/notice evidence files."
+
+      - name: Verify native build footprint inventory
+        shell: pwsh
+        run: |
+          $outputDirectory = "$env:RUNNER_TEMP/meowCord-license-inventory"
+          $nativeCsv = Join-Path $outputDirectory "native-build-footprint.csv"
+
+          if (-not (Test-Path -LiteralPath $nativeCsv -PathType Leaf)) {
+            throw "The native build footprint CSV was not generated."
+          }
+
+          $nativeRecords = @(Import-Csv -LiteralPath $nativeCsv)
+          if ($nativeRecords.Count -eq 0) {
+            throw "No Cargo native build/link metadata signals were captured."
+          }
+
+          $invalidRecords = @($nativeRecords | Where-Object {
+            [string]::IsNullOrWhiteSpace($_.Project) -or
+            [string]::IsNullOrWhiteSpace($_.PackageId) -or
+            [string]::IsNullOrWhiteSpace($_.Signals) -or
+            (
+              [string]::IsNullOrWhiteSpace($_.CargoLinks) -and
+              $_.HasBuildScript -ne "True" -and
+              [string]::IsNullOrWhiteSpace($_.NativeCrateTypes)
+            )
+          })
+          if ($invalidRecords.Count -gt 0) {
+            throw "Native build footprint contains $($invalidRecords.Count) rows without a valid Cargo metadata signal."
+          }
+
+          $duplicateIds = @($nativeRecords | Group-Object Project, PackageId | Where-Object { $_.Count -gt 1 })
+          if ($duplicateIds.Count -gt 0) {
+            throw "Native build footprint contains duplicate package identities."
+          }
+
+          Write-Host "[PASS] Verified $($nativeRecords.Count) broad all-features/all-target Cargo native build/link metadata records."
+
+          $windowsNativeCsv = Join-Path $outputDirectory "windows-x64-msvc-native-build-footprint.csv"
+          if (-not (Test-Path -LiteralPath $windowsNativeCsv -PathType Leaf)) {
+            throw "The target-filtered Windows native footprint CSV was not generated."
+          }
+          $windowsNativeRecords = @(Import-Csv -LiteralPath $windowsNativeCsv)
+          if ($windowsNativeRecords.Count -eq 0) {
+            throw "The target-filtered Windows native footprint contains no records."
+          }
+          $wrongTargetRows = @($windowsNativeRecords | Where-Object { $_.TargetTriple -ne "x86_64-pc-windows-msvc" })
+          if ($wrongTargetRows.Count -gt 0) {
+            throw "The target-filtered native footprint contains $($wrongTargetRows.Count) rows for an unexpected target triple."
+          }
+          $invalidWindowsRows = @($windowsNativeRecords | Where-Object {
+            [string]::IsNullOrWhiteSpace($_.Project) -or
+            [string]::IsNullOrWhiteSpace($_.PackageId) -or
+            [string]::IsNullOrWhiteSpace($_.Signals) -or
+            (
+              [string]::IsNullOrWhiteSpace($_.CargoLinks) -and
+              $_.HasBuildScript -ne "True" -and
+              [string]::IsNullOrWhiteSpace($_.NativeCrateTypes)
+            )
+          })
+          if ($invalidWindowsRows.Count -gt 0) {
+            throw "Target-filtered Windows native footprint contains $($invalidWindowsRows.Count) rows without a valid Cargo metadata signal."
+          }
+          $duplicateWindowsIds = @($windowsNativeRecords | Group-Object Project, PackageId | Where-Object { $_.Count -gt 1 })
+          if ($duplicateWindowsIds.Count -gt 0) {
+            throw "Target-filtered Windows native footprint contains duplicate package identities."
+          }
+          Write-Host "[PASS] Verified $($windowsNativeRecords.Count) target-filtered Windows x64 MSVC native build/link records."
+
+      - name: Build package license review queue
+        shell: pwsh
+        run: |
+          $outputDirectory = "$env:RUNNER_TEMP/meowCord-license-inventory"
+          ./scripts/windows/New-PackageLicenseReviewQueue.ps1 -InventoryCsvPath (Join-Path $outputDirectory "dependency-license-inventory.csv") -SpdxValidationCsvPath (Join-Path $outputDirectory "spdx-license-expression-validation.csv") -EvidenceCsvPath (Join-Path $outputDirectory "dependency-license-evidence-files.csv") -NativeBuildFootprintCsvPath (Join-Path $outputDirectory "native-build-footprint.csv") -OutputDirectory $outputDirectory
+
+      - name: Test package license review queue
+        shell: pwsh
+        run: ./scripts/windows/Test-PackageLicenseReviewQueue.ps1
+
+      - name: Upload inventory and exact lockfile snapshots
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: meowcord-dependency-license-inventory
+          path: ${{ runner.temp }}/meowCord-license-inventory
+          if-no-files-found: warn
+          retention-days: 14
+ -and $_.LicenseSignal -eq "INLINE_PERMISSION_NOTICE_NO_SPDX_ID" }).Count -ne 2 -or
+              @($angle | Where-Object { $_.SourcePath -in @("scripts/gl_angle_ext.xml", "scripts/egl_angle_ext.xml") -and $_.LicenseSignal -eq "BSD_STYLE_LICENSE_REFERENCE" }).Count -ne 2) {
+            throw "khronos_api file-level OpenGL, EGL, WebGL IDL or ANGLE source-notice signals changed."
+          }
+          $context = @(Import-Csv -LiteralPath $contextCsv)
+          if ($context.Count -ne 5 -or
+              @($context | Where-Object { $_.Repository -eq "google/angle" -and $_.Path -eq "LICENSE" }).Count -ne 1 -or
+              @($context | Where-Object { $_.Repository -eq "google/angle" -and $_.Path -eq "AUTHORS" }).Count -ne 1) {
+            throw "Pinned submodule README/license/AUTHORS context file count mismatch."
+          }
+          $absence = @(Import-Csv -LiteralPath $absenceCsv)
+          if ($absence.Count -ne 21 -or @($absence | Where-Object Status -ne "ABSENT").Count -ne 0) {
+            throw "Expected 21 exact root license/notice absence probes across OpenGL, EGL and WebGL."
+          }
+          $expectedGitlinks = @{
+            "KhronosGroup/OpenGL-Registry" = "85d924a5165e7206f4c73c8c10307658dc2bbe10"
+            "KhronosGroup/EGL-Registry" = "b6b558e7042d67fc7543383bb0e13a075f21d8ab"
+            "KhronosGroup/WebGL" = "c987f075bfdca44119175c41f547d849c08983a3"
+            "google/angle" = "7403dd2cd3764fe96660fe09892e764e9ae1dbca"
+          }
+          foreach ($item in $gitlinks) {
+            if ($expectedGitlinks[$item.SourceRepository] -cne $item.SourceCommit) {
+              throw "Pinned khronos_api submodule gitlink mismatch for $($item.SourceRepository)."
+            }
+          }
+          foreach ($item in @(Import-Csv -LiteralPath $manifestCsv)) {
+            $file = Join-Path $root $item.RelativePath.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
+            if (-not (Test-Path -LiteralPath $file -PathType Leaf) -or
+                (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant() -ne $item.Sha256.ToLowerInvariant() -or
+                (Get-Item -LiteralPath $file).Length -ne [int64]$item.SizeBytes) {
+              throw "khronos_api pinned-source manifest size/hash mismatch: $file"
+            }
+          }
+          Write-Host "[PASS] Parent package source, workspace and four submodule gitlinks match immutable commits."
+          Write-Host "[PASS] All 48 published registry/spec payload files match exact pinned submodule bytes."
+          Write-Host "[PASS] File-level OpenGL, EGL, WebGL and ANGLE notice evidence remains distinct."
+          Write-Host "[PASS] Root license/notice probes and the compact source hash manifest are verified."
       - name: Validate SPDX license expressions
 
         shell: pwsh
