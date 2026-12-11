@@ -14,7 +14,7 @@ function Write-Utf8NoBom {
     [System.IO.File]::WriteAllText($Path, $Text, (New-Object System.Text.UTF8Encoding($false)))
 }
 function New-LockRecord {
-    param([string]$Checksum, [string]$Version = "0.2.0")
+    param([string]$Checksum, [string]$Version = "2.2.0")
     return @"
 [[package]]
 name = "drm-fourcc"
@@ -42,7 +42,7 @@ New-Item -ItemType Directory -Path $cache -Force | Out-Null
 New-Item -ItemType Directory -Path $sourceRoot -Force | Out-Null
 
 try {
-    $version = "0.2.0"
+    $version = "2.2.0"
     $commit = "7b9f80060ffd4b35cd236437e65a17fb517d163c"
     $packageRoot = "drm-fourcc-$version"
     $packageDir = Join-Path $sourceRoot $packageRoot
@@ -51,12 +51,23 @@ try {
     $manifest = @(
         "[package]",
         'name = "drm-fourcc"',
-        'version = "0.2.0"',
+        'version = "2.2.0"',
         'license = "MIT"',
-        'repository = "http://github.com/SSheldon/rust-drm-fourcc"',
+        'repository = "https://github.com/danielzfranklin/drm-fourcc-rs"',
         'readme = "README.md"'
     ) -join [Environment]::NewLine
     Write-Utf8NoBom -Path (Join-Path $packageDir "Cargo.toml") -Text ($manifest + [Environment]::NewLine)
+    $fixtureBuildScript = @'
+#[cfg(not(feature = "build_bindings"))]
+fn main() {
+    println!("cargo:rerun-if-changed=build.rs");
+}
+#[cfg(feature = "build_bindings")]
+fn main() {
+    generate::generate().unwrap();
+}
+'@
+    Write-Utf8NoBom -Path (Join-Path $packageDir "build.rs") -Text ($fixtureBuildScript + [Environment]::NewLine)
     $vcs = [ordered]@{
         git = [ordered]@{ sha1 = $commit }
     } | ConvertTo-Json -Depth 4
@@ -74,7 +85,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "Could not create drm-fourcc 2.2.0 archive fixture." }
     $checksum = (Get-FileHash -LiteralPath $archivePath -Algorithm SHA256).Hash.ToLowerInvariant()
     Write-Utf8NoBom -Path $liveLock -Text "# No drm-fourcc 2.2.0 row exists in livekit-windows."
-    Write-Utf8NoBom -Path $slintLock -Text (New-LockRecord -Checksum $checksum -Version "0.2.0")
+    Write-Utf8NoBom -Path $slintLock -Text (New-LockRecord -Checksum $checksum -Version "2.2.0")
 
     & $exporter -LiveKitCargoLockPath $liveLock -SlintCargoLockPath $slintLock -RegistryCacheRoot $cache -OutputDirectory $output
     if ($LASTEXITCODE -ne 0) { throw "drm-fourcc 2.2.0 archive exporter returned a non-zero exit code." }
@@ -90,7 +101,7 @@ try {
         $row.CandidateLicenseNoticeFileCount -ne "1" -or $row.CandidatePaths -cne "LICENSE-MIT" -or
         $row.NativeBuildSignal -cne "YES_P0_17_SIGNAL_RECORDED" -or
         $row.ManifestIdentityStatus -cne "MATCH" -or
-        $row.SourceRepository -cne "SSheldon/rust-drm-fourcc" -or
+        $row.SourceRepository -cne "dzfranklin/drm-fourcc-rs" -or
         $row.VcsCommit -cne $commit -or $row.VcsPathInRepository -cne "") {
         throw "drm-fourcc 2.2.0 archive identity, direct MIT license and package include allowlist, VCS or single-project mapping mismatch."
     }
@@ -122,15 +133,16 @@ try {
         }
     }
 
-    Write-Utf8NoBom -Path $badSlintLock -Text (New-LockRecord -Checksum ("0" * 64) -Version "0.2.0")
+    Write-Utf8NoBom -Path $badSlintLock -Text (New-LockRecord -Checksum ("0" * 64) -Version "2.2.0")
     Invoke-ExpectedFailure -Description "a mismatched Slint checksum while the LiveKit lockfile has no drm-fourcc 2.2.0 row" -Action {
         & $exporter -LiveKitCargoLockPath $liveLock -SlintCargoLockPath $badSlintLock -RegistryCacheRoot $cache -OutputDirectory (Join-Path $temp "negative-output")
     }
     Write-Host "[PASS] One exact drm-fourcc 2.2.0 archive matches the slint-tokio Cargo.lock row."
     Write-Host "[PASS] The single Slint project crosswalk row matches the archive SHA-256 and direct MIT declaration."
     Write-Host "[PASS] Synthetic LICENSE-MIT is detected while src/copying.rs implementation/test files are not false positives."
+    Write-Host "[PASS] Native-build signal remains YES and the synthetic crate carries build.rs."
     Write-Host "[PASS] Compact archive manifest sizes and SHA-256 hashes match."
-    Write-Host "[PASS] Negative fixture rejects a mismatched Slint checksum and ignores the LiveKit lockfile with no 0.2.0 row."
+    Write-Host "[PASS] Negative fixture rejects a mismatched Slint checksum and ignores the LiveKit lockfile with no 2.2.0 row."
 }
 finally {
     if (Test-Path -LiteralPath $temp) { Remove-Item -LiteralPath $temp -Recurse -Force }
