@@ -28,7 +28,7 @@ $requiredPins = @(
     "rust-windowing/gl-rs",
     'license = "Apache-2.0"',
     'build = "build.rs"',
-    'ext_name != "template"',
+    'ext_name\s*!=\s*"template"',
     "ArchiveChecksumMatchesCargoLock",
     "tar.exe",
     "Assert-SafeArchiveEntry",
