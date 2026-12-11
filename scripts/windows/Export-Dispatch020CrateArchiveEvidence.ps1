@@ -39,7 +39,7 @@ $tarCommand = Get-Command tar.exe -ErrorAction SilentlyContinue
 if ($null -eq $tarCommand) { throw "tar.exe is required to inspect Cargo .crate archives on this Windows runner." }
 
 $expectedLicense = "MIT"
-$expectedRepository = "DoumanAsh/dispatch"
+$expectedRepository = "SSheldon/rust-dispatch"
 $expectedPackages = @(
     [pscustomobject]@{ Name="dispatch"; Version="0.2.0"; Projects=@("slint-tokio"); License=$expectedLicense; Repository=$expectedRepository; NativeBuildSignal="NO_P0_17_SIGNAL_RECORDED" }
 )
@@ -305,7 +305,7 @@ $summary = @(
     "- Archive-derived Cargo VCS records retained: $(@($evidenceRows | Where-Object EvidenceType -eq "PACKAGE_VCS_PROVENANCE").Count)",
     "- Package-contained license/notice candidates: $(($archiveRows | Measure-Object CandidateLicenseNoticeFileCount -Sum).Sum)",
     "",
-    "The published dispatch Cargo.toml declares MIT directly and restricts package inclusion to Rust sources, Cargo.toml and README.md; repository LICENSE is excluded from the published crate. The slint-tokio P0.17 dispatch 0.2.0 record remains OPEN."
+    "The published dispatch Cargo.toml declares MIT directly. The pinned 0.2.0 upstream tree has no repository LICENSE text file; the published archive is checked independently for license/notice candidates. The slint-tokio P0.17 dispatch 0.2.0 record remains OPEN."
 )
 Set-Content -LiteralPath (Join-Path $OutputDirectory "dispatch-0.2.0-crate-archive-summary.md") -Value $summary -Encoding UTF8
 
@@ -319,5 +319,5 @@ $manifestRows | Export-Csv -LiteralPath $manifestPath -NoTypeInformation -Encodi
 
 Write-Host "[PASS] Captured the exact dispatch 0.2.0 archive matching the slint-tokio Cargo.lock row."
 Write-Host "[PASS] Reconciled the slint-tokio package/version row to one shared Cargo.lock checksum."
-Write-Host "[PASS] Preserved direct MIT package metadata, package include allowlist and archive-derived VCS provenance."
+Write-Host "[PASS] Preserved direct MIT metadata, exact Cargo VCS provenance and the archive license/notice scan."
 Write-Host "[PASS] The slint-tokio P0.17 dispatch 0.2.0 record remains OPEN."
