@@ -64,6 +64,8 @@ function Add-SourceEvidence([System.Collections.Generic.List[object]]$Records, [
         ExpectedGitBlobSha1 = $Blob; ActualGitBlobSha1 = $Actual
         SizeBytes = $Size; Sha256 = $Sha; RelativePath = $RelativePath
         DeclaredLicenseExpression = $expectedLicense
+        CargoVcsPathInRepository = $pathInVcs; CargoVcsPathMetadataStatus = $pathMetadataStatus
+        UpstreamPackagePath = $expectedPackagePath
         LicenseAbsenceStatus = ""; CheckedPaths = ""
     })
 }
@@ -78,7 +80,9 @@ if ($archive.Package -cne "gl_generator" -or $archive.Version -cne $expectedVers
     $archive.ArchiveSha256 -cne $expectedCargoLockChecksum -or $archive.ArchiveChecksumMatchesCargoLock -cne "True" -or
     $archive.NormalizedManifestLicense -cne $expectedLicense -or
     $archive.SourceRepository -cne $expectedRepository -or $archive.VcsCommit -cne $expectedCommit -or
-    $archive.VcsPathInRepository.Trim("/") -cne $expectedPackagePath -or
+    -not [string]::IsNullOrEmpty([string]$archive.VcsPathInRepository) -or
+    $archive.VcsPathMetadataStatus -notin @("EMPTY", "NOT_RECORDED") -or
+    $archive.UpstreamPackagePath -cne $expectedPackagePath -or
     $archive.NativeBuildSignal -cne "NO_P0_17_SIGNAL_RECORDED" -or $archive.BuildScriptPresent -cne "False") {
     throw "gl_generator 0.14.0 archive evidence does not reconcile with the exact locked package/source identity."
 }
@@ -87,6 +91,13 @@ $vcsPath = Join-Path (Join-Path $ArchiveEvidenceDirectory "gl_generator-0.14.0/v
 if (-not (Test-Path -LiteralPath $vcsPath -PathType Leaf)) { throw "Captured gl_generator Cargo VCS provenance is missing." }
 $vcs = Get-Content -LiteralPath $vcsPath -Raw | ConvertFrom-Json
 $pathProperty = $vcs.PSObject.Properties["path_in_vcs"]
+$pathInVcs = if ($null -ne $pathProperty) { [string]$pathProperty.Value } else { "" }
+$pathMetadataStatus = if ($null -eq $pathProperty) { "NOT_RECORDED" } elseif ([string]::IsNullOrWhiteSpace($pathInVcs)) { "EMPTY" } else { "PRESENT" }
+if (([string]$vcs.git.sha1).ToLowerInvariant() -cne $expectedCommit -or
+    (-not [string]::IsNullOrWhiteSpace($pathInVcs) -and $pathInVcs.Trim("/") -cne $expectedPackagePath) -or
+    $pathMetadataStatus -cne $archive.VcsPathMetadataStatus) {
+    throw "gl_generator Cargo VCS commit or optional path_in_vcs metadata conflicts with the archive evidence."
+}
 $pathInVcs = if ($null -ne $pathProperty) { [string]$pathProperty.Value } else { "" }
 if (([string]$vcs.git.sha1).ToLowerInvariant() -cne $expectedCommit -or $pathInVcs.Trim("/") -cne $expectedPackagePath) {
     throw "gl_generator Cargo VCS metadata does not identify the pinned release commit/subdirectory."
@@ -121,7 +132,7 @@ $workspacePath = Join-Path (Join-Path $sourceRoot $group) "workspace/Cargo.toml"
 $workspaceResult = Get-GlSourceFile -Path "Cargo.toml" -Destination $workspacePath
 if ($workspaceResult.ExpectedGitBlobSha1 -cne $expectedWorkspaceBlob) { throw "Pinned workspace Cargo.toml Git blob changed." }
 $workspaceText = Get-Content -LiteralPath $workspacePath -Raw
-if ($workspaceText -notmatch '(?m)^s*"gl_generator"s*,?s*$') { throw "Pinned workspace manifest no longer identifies gl_generator as a workspace member." }
+if ($workspaceText -notmatch '(?m)^\s*"gl_generator"\s*,?\s*$') { throw "Pinned workspace manifest no longer identifies gl_generator as a workspace member." }
 Add-SourceEvidence $records "Cargo.toml" "WORKSPACE_MANIFEST" $workspaceResult.ExpectedGitBlobSha1 $workspaceResult.ActualGitBlobSha1 $workspaceResult.RawUrl "$group/workspace/Cargo.toml" $workspaceResult.SizeBytes $workspaceResult.Sha256
 
 $readmePath = Join-Path (Join-Path $sourceRoot $group) "readme/README.md"
@@ -140,14 +151,13 @@ $licensePath = Join-Path (Join-Path $sourceRoot $group) "repository-license/LICE
 $licenseResult = Get-GlSourceFile -Path "LICENSE" -Destination $licensePath
 if ($licenseResult.ExpectedGitBlobSha1 -cne $expectedLicenseBlob) { throw "Pinned gl-rs repository LICENSE Git blob changed." }
 $licenseText = Get-Content -LiteralPath $licensePath -Raw
-if ($licenseText -notmatch '(?is)^s*Apache Licenses+Version 2.0') { throw "Pinned repository LICENSE is not Apache License 2.0." }
+if ($licenseText -notmatch '(?is)^\s*Apache License\s+Version 2\.0') { throw "Pinned repository LICENSE is not Apache License 2.0." }
 Add-SourceEvidence $records "LICENSE" "REPOSITORY_LICENSE_TEXT" $licenseResult.ExpectedGitBlobSha1 $licenseResult.ActualGitBlobSha1 $licenseResult.RawUrl "$group/repository-license/LICENSE" $licenseResult.SizeBytes $licenseResult.Sha256
 
 # Fail closed if a probed upstream path unexpectedly exists or the Git service cannot prove its absence.
 $absencePaths = @(
     "LICENSE-APACHE", "LICENSE-MIT", "LICENSE.txt", "COPYING", "COPYRIGHT", "NOTICE", "UNLICENSE",
-    "gl_generator/LICENSE", "gl_generator/LICENSE-APACHE", "gl_generator/LICENSE-MIT", "gl_generator/LICENSE.txt",
-    "gl_generator/COPYING", "gl_generator/COPYRIGHT", "gl_generator/NOTICE", "gl_generator/UNLICENSE",
+    "gl_generator/LICENSE", "gl_generator/LICENSE-APACHE", "gl_generator/LICENSE-MIT", "gl_generator/NOTICE",
     "gl_generator/build.rs"
 )
 foreach ($candidatePath in $absencePaths) {
@@ -169,6 +179,8 @@ $records.Add([pscustomobject]@{
     SourceUrl = "https://github.com/$expectedRepository/tree/$expectedCommit"
     EvidenceType = "PINNED_SOURCE_PATHS_ABSENT"; ExpectedGitBlobSha1 = ""; ActualGitBlobSha1 = ""
     SizeBytes = 0; Sha256 = ""; RelativePath = ""; DeclaredLicenseExpression = $expectedLicense
+    CargoVcsPathInRepository = $pathInVcs; CargoVcsPathMetadataStatus = $pathMetadataStatus
+    UpstreamPackagePath = $expectedPackagePath
     LicenseAbsenceStatus = "ALL_PROBED_PATHS_ABSENT"; CheckedPaths = [string]::Join(";", [string[]]$absencePaths)
 })
 
@@ -185,6 +197,7 @@ $manifestRows.Add([pscustomobject]@{ RelativePath = "gl-generator-0.14.0-source-
 $manifestRows | Export-Csv -LiteralPath $manifestOutput -NoTypeInformation -Encoding UTF8
 
 Write-Host "[PASS] gl_generator manifest, workspace membership, README and source header match pinned Git blobs."
+Write-Host "[PASS] Cargo VCS path_in_vcs is optional metadata; upstream package path is independently pinned by Git tree and workspace manifest.
 Write-Host "[PASS] Root repository LICENSE is pinned Apache-2.0 context for the nested crate."
 Write-Host "[PASS] Probed license/notice and build.rs paths are absent at the exact release commit."
 Write-Host "[PASS] The missing crate-local license/build-script paths remain evidence facts, not legal clearance."

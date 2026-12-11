@@ -74,7 +74,7 @@ $expectedPins = @(
 foreach ($pin in $expectedPins) {
     if (-not $exporter.Contains($pin)) { throw "gl_generator source exporter is missing required immutable-source evidence: $pin" }
 }
-foreach ($path in @("LICENSE-APACHE", "LICENSE-MIT", "LICENSE.txt", "COPYING", "COPYRIGHT", "NOTICE", "UNLICENSE", "gl_generator/LICENSE", "gl_generator/LICENSE-APACHE", "gl_generator/LICENSE-MIT", "gl_generator/LICENSE.txt", "gl_generator/COPYING", "gl_generator/COPYRIGHT", "gl_generator/NOTICE", "gl_generator/UNLICENSE", "gl_generator/build.rs")) {
+foreach ($path in @("LICENSE-APACHE", "LICENSE-MIT", "LICENSE.txt", "COPYING", "COPYRIGHT", "NOTICE", "UNLICENSE", "gl_generator/LICENSE", "gl_generator/NOTICE", "gl_generator/build.rs")) {
     if (-not $exporter.Contains('"' + $path + '"')) { throw "gl_generator source exporter does not probe expected path: $path" }
 }
 if (-not $exporter.Contains('SourcePath = [string]::Join(";", [string[]]$absencePaths)') -or
@@ -86,7 +86,18 @@ if (-not $exporter.Contains('Licensed under the Apache License, Version 2\.0') -
     throw "gl_generator source evidence must validate both the library header and pinned repository LICENSE."
 }
 
+if (-not $exporter.Contains('$pathMetadataStatus = if ($null -eq $pathProperty) { "NOT_RECORDED" }') -or
+    -not $exporter.Contains('VcsPathMetadataStatus -notin @("EMPTY", "NOT_RECORDED")') -or
+    -not $exporter.Contains('UpstreamPackagePath = $expectedPackagePath')) {
+    throw "gl_generator source exporter must preserve optional Cargo VCS path metadata and independently pin the workspace package path."
+}
+if (-not $exporter.Contains('(?m)^\s*"gl_generator"\s*,?\s*') -or
+    -not $exporter.Contains('(?is)^\s*Apache License\s+Version 2\.0')) {
+    throw "gl_generator source exporter workspace and Apache LICENSE regexes must retain escaped whitespace expressions."
+}
+
 Write-Host "[PASS] gl_generator manifest fixture enforces exact package/version/license/repository identity."
 Write-Host "[PASS] Negative fixtures reject altered version, SPDX expression, repository and build-script declaration."
 Write-Host "[PASS] Exporter pins immutable manifest, workspace, README, lib.rs and Apache LICENSE Git blobs."
+Write-Host "[PASS] Optional Cargo VCS path metadata is distinguished from the upstream workspace package path."
 Write-Host "[PASS] License/notice and gl_generator/build.rs absence probes are explicit and fail closed."

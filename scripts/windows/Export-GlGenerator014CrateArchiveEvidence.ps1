@@ -151,7 +151,10 @@ try {
     if (([string]$vcs.git.sha1).ToLowerInvariant() -cne $expected.VcsCommit) { throw "Cargo VCS commit is not the pinned gl-v0.14.0 commit." }
     $pathProperty = $vcs.PSObject.Properties["path_in_vcs"]
     $pathValue = if ($null -ne $pathProperty) { [string]$pathProperty.Value } else { "" }
-    if ($pathValue.Trim("/") -cne $expected.VcsPath) { throw "Cargo VCS package path mismatch. Expected '$($expected.VcsPath)', found '$pathValue'." }
+    $pathMetadataStatus = if ($null -eq $pathProperty) { "NOT_RECORDED" } elseif ([string]::IsNullOrWhiteSpace($pathValue)) { "EMPTY" } else { "PRESENT" }
+    if (-not [string]::IsNullOrWhiteSpace($pathValue) -and $pathValue.Trim("/") -cne $expected.VcsPath) {
+        throw "Cargo VCS path_in_vcs metadata conflicts with the pinned upstream package path. Expected '$($expected.VcsPath)' or an omitted/empty value, found '$pathValue'."
+    }
     if (Test-Path -LiteralPath (Join-Path $packageDirectory "build.rs") -PathType Leaf) { throw "gl_generator archive unexpectedly contains build.rs despite the P0.17 no-build signal." }
 
     $outputRoot = [System.IO.Path]::GetFullPath($OutputDirectory)
@@ -182,14 +185,17 @@ try {
         ProjectLockfileCount = 1; NormalizedManifestLicense = $license; ExpectedLicenseExpression = $expected.License
         NormalizedManifestLicenseFile = $licenseFile; RepositoryUrl = $repository
         SourceRepository = $expected.CanonicalRepository; VcsCommit = ([string]$vcs.git.sha1).ToLowerInvariant()
-        VcsPathInRepository = $pathValue; CandidateLicenseNoticeFileCount = $candidateFiles.Count
+        VcsPathInRepository = $pathValue; VcsPathMetadataStatus = $pathMetadataStatus
+        UpstreamPackagePath = $expected.VcsPath; CandidateLicenseNoticeFileCount = $candidateFiles.Count
         CandidatePaths = ($candidatePaths -join "; "); NativeBuildSignal = $expected.NativeBuildSignal
         BuildScriptPresent = "False"; ManifestIdentityStatus = "MATCH"
     })
     $crosswalk = @([pscustomobject]@{
         Project = $expected.Project; Package = $expected.Name; Version = $expected.Version
         CargoLockChecksumSha256 = $checksum; LicenseExpression = $expected.License
-        SourceRepository = $expected.CanonicalRepository; VcsCommit = $expected.VcsCommit; VcsPathInRepository = $expected.VcsPath
+        SourceRepository = $expected.CanonicalRepository; VcsCommit = $expected.VcsCommit
+        VcsPathInRepository = $pathValue; VcsPathMetadataStatus = $pathMetadataStatus
+        UpstreamPackagePath = $expected.VcsPath
     })
     New-Item -ItemType Directory -Path $outputRoot -Force | Out-Null
     $archiveRows | Export-Csv -LiteralPath (Join-Path $outputRoot "gl-generator-0.14.0-crate-archives.csv") -NoTypeInformation -Encoding UTF8
@@ -201,7 +207,9 @@ try {
         "- Cargo.lock SHA-256: $checksum",
         "- Archive SHA-256: $($archiveRows[0].ArchiveSha256)",
         "- Apache-2.0 package metadata: verified",
-        "- Cargo VCS commit/path: $($expected.VcsCommit) / $($expected.VcsPath)",
+        "- Cargo VCS commit: $($expected.VcsCommit)",
+        "- Cargo VCS path_in_vcs metadata: $pathMetadataStatus (value='$pathValue')",
+        "- Upstream workspace package path (pinned Git tree): $($expected.VcsPath)",
         "- Published archive license/notice candidates: $($candidateFiles.Count)",
         "- Build script: absent; P0.17 native-build signal remains NO",
         "",
@@ -220,6 +228,7 @@ finally {
     if (Test-Path -LiteralPath $tempRoot) { Remove-Item -LiteralPath $tempRoot -Recurse -Force }
 }
 Write-Host "[PASS] Exact gl_generator 0.14.0 archive matches the slint-tokio Cargo.lock checksum."
-Write-Host "[PASS] Cargo VCS metadata pins rust-windowing/gl-rs at the release commit and gl_generator subdirectory."
+Write-Host "[PASS] Cargo VCS commit matches the immutable release commit; path_in_vcs is recorded as optional metadata."
+Write-Host "[PASS] Upstream package path gl_generator is independently pinned by the release Git tree and workspace manifest."
 Write-Host "[PASS] Direct Apache-2.0 metadata and the archive license/notice scan were captured."
 Write-Host "[PASS] gl_generator has no published build.rs; P0.17 native-build signal remains NO."

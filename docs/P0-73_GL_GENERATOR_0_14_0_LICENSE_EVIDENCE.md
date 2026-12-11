@@ -24,7 +24,8 @@ The package/version row occurs once in the Slint lockfile and is absent from the
 - Release tag: `gl-v0.14.0`.
 - Tag commit: `ea503e8d5fb6d73c6030e6191ce738cd3bf3433e`.
 - Package path in the upstream workspace: `gl_generator`.
-- Cargo VCS metadata is expected to identify the same commit and `path_in_vcs = "gl_generator"`.
+- The published `.cargo_vcs_info.json` identifies the same commit but its `path_in_vcs` value is empty or not recorded. P0.73 records that metadata state without inferring the package subdirectory from it.
+- The upstream package path `gl_generator/` is independently verified from the immutable Git tree, package manifest blob and workspace membership in the pinned root Cargo.toml.
 - The package manifest retains the historical declared repository URL `https://github.com/brendanzab/gl-rs/`; this declaration is not silently rewritten to the current canonical owner.
 
 Pinned Git blob identities:
@@ -54,7 +55,7 @@ Four PowerShell files are added:
 - `Export-GlGenerator014UpstreamSourceEvidence.ps1`
 - `Test-GlGenerator014UpstreamSourceEvidence.ps1`
 
-The Dependency License Inventory workflow adds six P0.73 gates for exact archive capture, archive fixtures and validation, pinned upstream source capture, source fixtures and source validation. The syntax validation step parses all four scripts. Archive capture checks both Cargo lockfiles, requires exactly one Slint package row, reconciles the archive SHA-256 with Cargo.lock, validates package metadata and embedded Cargo VCS commit/subdirectory, and records license/notice candidates with path, size and SHA-256. Upstream capture pins manifest, workspace, README, source header and root LICENSE blobs independently.
+The Dependency License Inventory workflow adds six P0.73 gates for exact archive capture, archive fixtures and validation, pinned upstream source capture, source fixtures and source validation. The syntax validation step parses all four scripts. Archive capture checks both Cargo lockfiles, requires exactly one Slint package row, reconciles the archive SHA-256 with Cargo.lock, validates package metadata and embedded Cargo VCS commit, records optional/empty `path_in_vcs` metadata faithfully, and captures license/notice candidates with path, size and SHA-256. The package's upstream workspace path is established separately by immutable Git source evidence, not assumed from Cargo archive VCS metadata. Upstream capture pins manifest, workspace, README, source header and root LICENSE blobs independently.
 
 No Cargo manifest, Cargo.lock, runtime source, dependency version or dependency selection is changed.
 

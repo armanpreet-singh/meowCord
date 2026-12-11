@@ -56,7 +56,6 @@ try {
     Write-Utf8NoBom (Join-Path $packageDir "LICENSE-APACHE") "Apache License Version 2.0"
     $vcs = [ordered]@{
         git = [ordered]@{ sha1 = "ea503e8d5fb6d73c6030e6191ce738cd3bf3433e" }
-        path_in_vcs = "gl_generator"
     } | ConvertTo-Json -Depth 4
     Write-Utf8NoBom (Join-Path $packageDir ".cargo_vcs_info.json") ($vcs + [Environment]::NewLine)
 
@@ -79,7 +78,8 @@ try {
         $row.NormalizedManifestLicense -cne "Apache-2.0" -or
         $row.SourceRepository -cne "rust-windowing/gl-rs" -or
         $row.VcsCommit -cne "ea503e8d5fb6d73c6030e6191ce738cd3bf3433e" -or
-        $row.VcsPathInRepository -cne "gl_generator" -or
+        $row.VcsPathInRepository -cne "" -or $row.VcsPathMetadataStatus -cne "NOT_RECORDED" -or
+        $row.UpstreamPackagePath -cne "gl_generator" -or
         $row.NativeBuildSignal -cne "NO_P0_17_SIGNAL_RECORDED" -or
         $row.BuildScriptPresent -cne "False" -or $row.CandidateLicenseNoticeFileCount -ne "1" -or
         $row.CandidatePaths -cne "LICENSE-APACHE") {
@@ -87,7 +87,8 @@ try {
     }
     $crosswalk = @(Import-Csv (Join-Path $output "gl-generator-0.14.0-project-lock-crosswalk.csv"))
     if ($crosswalk.Count -ne 1 -or $crosswalk[0].Project -cne "slint-tokio" -or
-        $crosswalk[0].Package -cne "gl_generator" -or $crosswalk[0].VcsPathInRepository -cne "gl_generator") {
+        $crosswalk[0].Package -cne "gl_generator" -or $crosswalk[0].VcsPathInRepository -cne "" -or
+        $crosswalk[0].VcsPathMetadataStatus -cne "NOT_RECORDED" -or $crosswalk[0].UpstreamPackagePath -cne "gl_generator") {
         throw "gl_generator project/lockfile crosswalk mismatch."
     }
     $evidence = @(Import-Csv (Join-Path $output "gl-generator-0.14.0-crate-evidence-files.csv"))
@@ -106,6 +107,44 @@ try {
         }
     }
 
+    $emptyVcs = [ordered]@{
+        git = [ordered]@{ sha1 = "ea503e8d5fb6d73c6030e6191ce738cd3bf3433e" }
+        path_in_vcs = ""
+    } | ConvertTo-Json -Depth 4
+    Write-Utf8NoBom (Join-Path $packageDir ".cargo_vcs_info.json") ($emptyVcs + [Environment]::NewLine)
+    $emptyCache = Join-Path $temp "empty-path-cache"
+    New-Item -ItemType Directory -Path $emptyCache -Force | Out-Null
+    $emptyArchive = Join-Path $emptyCache "$packageRoot.crate"
+    & $tarCommand.Source -czf $emptyArchive -C $sourceRoot $packageRoot | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "Could not create empty-path VCS metadata fixture." }
+    $emptyChecksum = (Get-FileHash -LiteralPath $emptyArchive -Algorithm SHA256).Hash.ToLowerInvariant()
+    $emptyLock = Join-Path $temp "empty-path.lock"
+    Write-Utf8NoBom $emptyLock (New-LockRecord $emptyChecksum)
+    $emptyOutput = Join-Path $temp "empty-path-output"
+    & $exporter -LiveKitCargoLockPath $liveLock -SlintCargoLockPath $emptyLock -RegistryCacheRoot $emptyCache -OutputDirectory $emptyOutput
+    if ($LASTEXITCODE -ne 0) { throw "gl_generator exporter should accept an empty path_in_vcs value." }
+    $emptyRow = @(Import-Csv (Join-Path $emptyOutput "gl-generator-0.14.0-crate-archives.csv"))[0]
+    if ($emptyRow.VcsPathInRepository -cne "" -or $emptyRow.VcsPathMetadataStatus -cne "EMPTY" -or $emptyRow.UpstreamPackagePath -cne "gl_generator") {
+        throw "Empty path_in_vcs metadata was not preserved distinctly from an omitted property."
+    }
+
+    $wrongVcs = [ordered]@{
+        git = [ordered]@{ sha1 = "ea503e8d5fb6d73c6030e6191ce738cd3bf3433e" }
+        path_in_vcs = "unexpected_subdirectory"
+    } | ConvertTo-Json -Depth 4
+    Write-Utf8NoBom (Join-Path $packageDir ".cargo_vcs_info.json") ($wrongVcs + [Environment]::NewLine)
+    $wrongCache = Join-Path $temp "wrong-path-cache"
+    New-Item -ItemType Directory -Path $wrongCache -Force | Out-Null
+    $wrongArchive = Join-Path $wrongCache "$packageRoot.crate"
+    & $tarCommand.Source -czf $wrongArchive -C $sourceRoot $packageRoot | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "Could not create wrong-path VCS metadata fixture." }
+    $wrongPathChecksum = (Get-FileHash -LiteralPath $wrongArchive -Algorithm SHA256).Hash.ToLowerInvariant()
+    $wrongPathLock = Join-Path $temp "wrong-path.lock"
+    Write-Utf8NoBom $wrongPathLock (New-LockRecord $wrongPathChecksum)
+    Invoke-ExpectedFailure -Description "a non-empty path_in_vcs value that conflicts with the pinned upstream package path" -Action {
+        & $exporter -LiveKitCargoLockPath $liveLock -SlintCargoLockPath $wrongPathLock -RegistryCacheRoot $wrongCache -OutputDirectory (Join-Path $temp "wrong-path-output")
+    }
+
     Write-Utf8NoBom $badLock (New-LockRecord ("0" * 64))
     Invoke-ExpectedFailure -Description "a Cargo.lock checksum mismatch" -Action {
         & $exporter -LiveKitCargoLockPath $liveLock -SlintCargoLockPath $badLock -RegistryCacheRoot $cache -OutputDirectory (Join-Path $temp "negative-output")
@@ -117,7 +156,9 @@ try {
     }
 
     Write-Host "[PASS] Exact gl_generator 0.14.0 fixture archive matches the single Slint lock row."
-    Write-Host "[PASS] Cargo VCS provenance preserves the gl_generator workspace subdirectory."
+    Write-Host "[PASS] Cargo VCS commit is verified when path_in_vcs is omitted or explicitly empty."
+    Write-Host "[PASS] A non-empty conflicting path_in_vcs value is rejected."
+    Write-Host "[PASS] The gl_generator workspace subdirectory is carried as an independently pinned upstream source path."
     Write-Host "[PASS] Apache-2.0 metadata and synthetic LICENSE-APACHE candidate are detected."
     Write-Host "[PASS] No build.rs preserves the P0.17 NO native-build signal."
     Write-Host "[PASS] Negative fixtures reject checksum and version mismatches."

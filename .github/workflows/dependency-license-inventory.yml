@@ -6428,7 +6428,8 @@ jobs:
               $row.NormalizedManifestLicenseFile -ne "" -or $row.RepositoryUrl -ne "https://github.com/brendanzab/gl-rs/" -or
               $row.SourceRepository -ne "rust-windowing/gl-rs" -or
               $row.VcsCommit -ne "ea503e8d5fb6d73c6030e6191ce738cd3bf3433e" -or
-              $row.VcsPathInRepository -ne "gl_generator" -or
+              $row.VcsPathInRepository -ne "" -or $row.VcsPathMetadataStatus -notin @("EMPTY", "NOT_RECORDED") -or
+              $row.UpstreamPackagePath -ne "gl_generator" -or
               $row.NativeBuildSignal -ne "NO_P0_17_SIGNAL_RECORDED" -or
               $row.BuildScriptPresent -ne "False" -or $row.ManifestIdentityStatus -ne "MATCH") {
             throw "gl_generator identity, lock checksum, Apache metadata, VCS subdirectory or no-build evidence mismatch."
@@ -6438,7 +6439,9 @@ jobs:
               $crosswalk[0].Package -ne "gl_generator" -or $crosswalk[0].Version -ne "0.14.0" -or
               $crosswalk[0].CargoLockChecksumSha256 -ne $expectedChecksum -or
               $crosswalk[0].VcsCommit -ne "ea503e8d5fb6d73c6030e6191ce738cd3bf3433e" -or
-              $crosswalk[0].VcsPathInRepository -ne "gl_generator") {
+              $crosswalk[0].VcsPathInRepository -ne "" -or
+              $crosswalk[0].VcsPathMetadataStatus -notin @("EMPTY", "NOT_RECORDED") -or
+              $crosswalk[0].UpstreamPackagePath -ne "gl_generator") {
             throw "gl_generator project/lockfile crosswalk mismatch."
           }
           $evidence = @(Import-Csv -LiteralPath $evidenceCsv)
@@ -6468,7 +6471,8 @@ jobs:
             }
           }
           Write-Host "[PASS] Exact gl_generator 0.14.0 archive SHA-256 matches the single slint-tokio Cargo.lock row."
-          Write-Host "[PASS] Cargo VCS metadata identifies the immutable release commit and gl_generator workspace subdirectory."
+          Write-Host "[PASS] Cargo VCS commit matches the immutable release commit; optional path_in_vcs metadata is recorded accurately."
+          Write-Host "[PASS] The upstream gl_generator workspace path is independently pinned by the source manifest and workspace tree."
           Write-Host "[PASS] Apache-2.0 package metadata and published archive license/notice candidates were recorded."
           Write-Host "[PASS] No build.rs is present; P0.17 native-build signal remains NO."
 
@@ -6504,8 +6508,11 @@ jobs:
           if (@($rows | Where-Object {
               $_.Package -ne "gl_generator" -or $_.Version -ne "0.14.0" -or
               $_.SourceRepository -ne "rust-windowing/gl-rs" -or
-              $_.SourceCommit -ne "ea503e8d5fb6d73c6030e6191ce738cd3bf3433e"
-            }).Count -ne 0) { throw "Pinned gl_generator source repository/commit identity mismatch." }
+              $_.SourceCommit -ne "ea503e8d5fb6d73c6030e6191ce738cd3bf3433e" -or
+              $_.CargoVcsPathInRepository -ne "" -or
+              $_.CargoVcsPathMetadataStatus -notin @("EMPTY", "NOT_RECORDED") -or
+              $_.UpstreamPackagePath -ne "gl_generator"
+            }).Count -ne 0) { throw "Pinned gl_generator source repository, commit, optional Cargo VCS path metadata or upstream package path mismatch." }
           if (@($packages | Where-Object {
               $_.SourcePath -ne "gl_generator/Cargo.toml" -or $_.DeclaredLicenseExpression -ne "Apache-2.0" -or
               $_.ExpectedGitBlobSha1 -ne "e49ff88c9812101d5a7c048e0146ba7bb50ec62d" -or
