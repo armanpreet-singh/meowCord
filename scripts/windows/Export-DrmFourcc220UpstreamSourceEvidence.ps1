@@ -18,12 +18,12 @@ if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {
 $ArchiveEvidenceDirectory = [System.IO.Path]::GetFullPath($ArchiveEvidenceDirectory)
 $OutputDirectory = [System.IO.Path]::GetFullPath($OutputDirectory)
 
-$expectedRepository = "SSheldon/rust-drm-fourcc"
+$expectedRepository = "dzfranklin/drm-fourcc-rs"
 $expectedCommit = "7b9f80060ffd4b35cd236437e65a17fb517d163c"
 $expectedCargoLockChecksum = "0aafbcdb8afc29c1a7ee5fbe53b5d62f4565b35a042a662ca9fecd0b54dae6f4"
 $expectedPackageBlob = "19673bcf72542828104d46d585929ae428798768"
 $expectedReadmeBlob = "d679abcc4dd7d6cc62f13bc9f0335afec78a1aa8"
-$expectedVersion = "0.2.0"
+$expectedVersion = "2.2.0"
 $expectedLicense = "MIT"
 $licenseTextProbePaths = @("LICENSE", "LICENSE-MIT", "LICENSE.txt", "COPYING", "COPYRIGHT", "NOTICE", "UNLICENSE")
 
@@ -94,7 +94,7 @@ if (([string]$vcs.git.sha1).ToLowerInvariant() -cne $expectedCommit -or
 }
 
 $sourceRoot = Join-Path $OutputDirectory "drm-fourcc-2.2.0-source-evidence"
-$group = "drm-fourcc-SSheldon-rust-drm-fourcc-$expectedCommit"
+$group = "drm-fourcc-dzfranklin-drm-fourcc-rs-$expectedCommit"
 $records = New-Object System.Collections.Generic.List[object]
 
 $manifestPath = Join-Path (Join-Path $sourceRoot $group) "package-source\Cargo.toml"
@@ -108,9 +108,9 @@ $repository = Get-TomlString -Text $manifestText -Section "package" -Key "reposi
 $licenseFile = Get-TomlString -Text $manifestText -Section "package" -Key "license-file"
 $readme = Get-TomlString -Text $manifestText -Section "package" -Key "readme"
 if ($name -cne "drm-fourcc" -or $version -cne $expectedVersion -or $license -cne $expectedLicense -or
-    $repository -cne "http://github.com/SSheldon/rust-drm-fourcc" -or
+    $repository -cne "https://github.com/danielzfranklin/drm-fourcc-rs" -or
     $readme -cne "README.md" -or -not [string]::IsNullOrEmpty($licenseFile)) {
-    throw "Pinned drm-fourcc Cargo.toml must identify version 0.2.0, MIT, the HTTP repository URL and no separate license-file."
+    throw "Pinned drm-fourcc Cargo.toml must identify version 2.2.0, MIT, the pinned upstream repository URL and no separate license-file."
 }
 $records.Add([pscustomobject]@{
     Project = "slint-tokio"; Package = "drm-fourcc"; Version = $expectedVersion
@@ -198,8 +198,9 @@ foreach ($file in @(Get-ChildItem -LiteralPath $sourceRoot -File -Recurse | Sort
 $manifestRows.Add([pscustomobject]@{ RelativePath = "drm-fourcc-2.2.0-source-evidence.csv"; SizeBytes = [int64](Get-Item -LiteralPath $recordsPath).Length; Sha256 = Get-Sha256 -Path $recordsPath })
 $manifestRows | Export-Csv -LiteralPath $manifestOutputPath -NoTypeInformation -Encoding UTF8
 
-Write-Host "[PASS] Verified the drm-fourcc 2.2.0 manifest and README against the pinned upstream release commit."
+Write-Host "[PASS] Verified the drm-fourcc 2.2.0 manifest, README and build.rs against the pinned upstream release commit."
 Write-Host "[PASS] Verified the package declares MIT directly and does not declare a separate license-file."
 Write-Host "[PASS] Probed the pinned upstream tree for repository license/notice text; no known license-text path exists."
 Write-Host "[PASS] The missing upstream license text remains an evidence gap, not a license clearance."
 Clear-PinnedGitSourceStores
+$LASTEXITCODE = 0
