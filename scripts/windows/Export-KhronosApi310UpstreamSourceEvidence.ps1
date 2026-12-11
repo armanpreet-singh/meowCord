@@ -131,7 +131,7 @@ if ($ArchiveRows.Count -ne 1 -or $ArchiveRows[0].Project -cne "slint-tokio" -or
     $ArchiveRows[0].ArchiveSha256 -cne $ExpectedChecksum -or
     $ArchiveRows[0].ArchiveChecksumMatchesCargoLock -cne "True" -or
     $ArchiveRows[0].VcsCommit -cne $ParentCommit -or $PayloadRows.Count -ne 66) {
-    throw "Published crate archive evidence does not match the exact lockfile/source identity or 48-file package payload."
+    throw "Published crate archive evidence does not match the exact lockfile/source identity or 66-file package payload."
 }
 
 New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
@@ -369,7 +369,7 @@ $ManifestRows | Export-Csv -LiteralPath $ManifestPath -NoTypeInformation -Encodi
 Clear-PinnedGitSourceStores
 
 Write-Host "[PASS] Pinned parent package, workspace, build script and library source verified."
-Write-Host "[PASS] Four exact submodule gitlinks and 48 archive-to-source SHA-256 comparisons verified."
+Write-Host "[PASS] Four exact submodule gitlinks and 66 archive-to-source SHA-256 comparisons verified."
 Write-Host "[PASS] Registry/specification notice signals and ANGLE license text captured separately."
 Write-Host "[PASS] 21 exact root-level license/notice absence probes verified."
 Write-Host "[PASS] P0.17 review remains OPEN; no legal clearance is inferred."

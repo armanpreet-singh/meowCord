@@ -378,5 +378,5 @@ finally {
 Write-Host "[PASS] Exact khronos_api 3.1.0 archive SHA-256 matches the single Slint Cargo.lock row."
 Write-Host "[PASS] Published Cargo.toml and Cargo VCS metadata match the pinned package identity."
 Write-Host "[PASS] Published build.rs and library include paths were inspected."
-Write-Host "[PASS] All 48 package payload files are present and hashed; the 36 runtime WebGL extensions are distinguished from the template."
+Write-Host "[PASS] All 66 package payload files are present and hashed; the 36 runtime WebGL extensions, template and 18 nested package-only WebGL files are distinguished."
 Write-Host "[PASS] Package-level license/notice candidate files and payload origins were captured without legal conclusions."
