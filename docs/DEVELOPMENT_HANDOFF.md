@@ -2,16 +2,16 @@
 
 **Last reviewed:** 2026-12-11
 **Current phase:** Phase 0, Windows dependency-license evidence validation
-**Current task:** P0.71 `slint-tokio / dispatch 0.2.0` archive/source evidence is implemented on `audit/p0-71-dispatch-0-2-0-evidence-mainline`. Exact-head Dependency License Inventory [48749454264](https://github.com/armanpreet-singh/meowCord/actions/runs/48749454264) is in progress.
+**Current task:** P0.71 `slint-tokio / dispatch 0.2.0` corrected exact-head inventory [48754486721](https://github.com/armanpreet-singh/meowCord/actions/runs/48754486721) is running at 179/262 steps with no failures reported. P0.72 `slint-tokio / drm-fourcc 2.2.0` has been staged on `audit/p0-72-drm-fourcc-2-2-0-evidence-mainline`; its exact-head inventory has not yet started.
 **Last completed merged task:** P0.70 `slint-tokio / clipboard-win 5.5.0`, merged through PR #83 as `f38dfdb5268486401dc987b30f5b40badc67797c`. Post-merge main inventory [48746155742](https://github.com/armanpreet-singh/meowCord/actions/runs/48746155742) passed 257/257.
-**Active PR:** None for P0.71 yet; expected PR #84 after exact-head validation.
-**Active branch:** `audit/p0-71-dispatch-0-2-0-evidence-mainline`, based on main head `f38dfdb5268486401dc987b30f5b40badc67797c`.
-**P0.71 selected row:** single `slint-tokio / dispatch 0.2.0`; Cargo.lock SHA-256 `bd0c93bb4b0c6d9b77f4435b0ae98c24d17f1c45b2ff844c6151a07256ca923b`, SPDX MIT, native-build signal No.
-**Pinned upstream:** `SSheldon/rust-dispatch`, tag `0.2.0`, immutable commit `82d6c7a5b75dc0c71c3f46f87bb6c16a476f7748` (unsigned). Cargo.toml blob `8cc82a81526484217820b15c59af4bae8fb924fd`; README blob `2a6d1a4bb64a4014061265b2337f164bbe7799a0`.
-**License-text finding:** pinned upstream tree has no common LICENSE/COPYING/NOTICE file among the probed paths. Manifest declares MIT but no license-file; missing license text is an evidence gap, not clearance.
-**Implementation:** four package-specific PowerShell exporters/fixtures, six Windows Dependency License Inventory gates, and syntax parsing of all four scripts. No Cargo manifest, lockfile or runtime source changed.
-**Known issues / gates:** selected P0.17 row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN; all 839 package-review rows remain OPEN. Physical Windows GUI/audio acceptance, WebRTC/native license closure and Slint distribution licensing remain separate human-review gates.
-**Exact next action:** complete exact-head Windows inventory and independent artifact audit; open PR #84 against main and validate exact PR-head checks. Do not merge without required repository-owner authorization.
+**Active PRs:** None for P0.71 or P0.72. PR creation follows exact-head inventory and independent artifact verification.
+**Active branch:** `audit/p0-72-drm-fourcc-2-2-0-evidence-mainline`, stacked on the P0.71 branch.
+**P0.71 recent runs:** #48751962254 and #48753278574 failed at the source-export step after successful evidence output. A follow-up change adds explicit process exit 0; exact-head run [48754486721](https://github.com/armanpreet-singh/meowCord/actions/runs/48754486721) is running and has not reported failures so far.
+**P0.72 selected row:** single `slint-tokio / drm-fourcc 2.2.0`; Cargo.lock SHA-256 `0aafbcdb8afc29c1a7ee5fbe53b5d62f4565b35a042a662ca9fecd0b54dae6f4`, direct MIT metadata, P0.17 build-script signal YES.
+**P0.72 upstream:** canonical `dzfranklin/drm-fourcc-rs`, immutable release commit `7b9f80060ffd4b35cd236437e65a17fb517d163c`; Cargo manifest URL `https://github.com/danielzfranklin/drm-fourcc-rs`. Cargo.toml blob `19673bcf72542828104d46d585929ae428798768`, README blob `d679abcc4dd7d6cc62f13bc9f0335afec78a1aa8`, build.rs blob `61fce854f2fa5c7fef85c4fbf7dcf14f16e8362b`.
+**Native build distinction:** `build.rs` exists in the crate; clang/bindgen code generation is gated behind optional `build_bindings`. Default feature is `std`. Do not imply native generation is enabled by default.
+**Known issues / gates:** both P0.71/P0.72 selected P0.17 rows remain P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN; all 839 generated package-review rows remain OPEN. P0.72 pinned upstream release tree has no probed license text file, so license-text provenance remains an evidence gap.
+**Exact next action:** complete P0.71 exact-head inventory and artifact audit, then run P0.72 exact-head inventory, inspect its artifact, and open a PR only after both have passed. Do not merge without repository-owner authorization.
 
 **P0.26 integration commit:** `b25d7e8c8855fa2849e62d4b73986fac98e9b57e`; PR #41 merged as `5b6db826d0edce82723e06613050d7b7869aafc7` by MergeGuard after exact-head CI succeeded.  
 **P0.26 exact-head CI:** Passed. Run [47775363601](https://github.com/armanpreet-singh/meowCord/actions/runs/47775363601) and post-merge main run [47778834412](https://github.com/armanpreet-singh/meowCord/actions/runs/47778834412) both passed all 29 steps. Artifact [16040432925](https://github.com/armanpreet-singh/meowCord/actions/runs/47775363601/artifacts/16040432925) has 93 textual include records across five pinned sources; all 38 manifest file sizes and SHA-256 hashes were independently verified.  
