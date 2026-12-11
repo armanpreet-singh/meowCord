@@ -9,16 +9,19 @@ on:
       - LiveKit Windows Audio PoC
       - Dependency license inventory
     types: [completed]
+  issue_comment:
+    types: [created]
 
 permissions:
   actions: read
   checks: read
   contents: read
+  issues: read
   pull-requests: read
 
 jobs:
   merge:
-    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request')
+    if: github.event_name == 'pull_request' || github.event_name == 'issue_comment' || (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -32,6 +35,7 @@ jobs:
             const repositoryName = owner + '/' + repo;
             const { data: repository } = await github.rest.repos.get({ owner, repo });
             const defaultBranch = repository.default_branch;
+            const ownerLogin = repository.owner.login;
             const allowedWorkflows = new Set([
               'Slint + Tokio Windows PoC',
               'LiveKit Windows Audio PoC',
@@ -49,6 +53,31 @@ jobs:
               }
               headSha = payloadPr.head.sha;
               candidateNumbers = [payloadPr.number];
+            } else if (context.eventName === 'issue_comment') {
+              const issue = context.payload.issue;
+              const comment = context.payload.comment;
+              if (!issue?.pull_request) {
+                core.info('MergeGuard ignores comments on ordinary issues.');
+                return;
+              }
+              if (comment?.user?.login !== ownerLogin) {
+                core.info('MergeGuard only processes authorization comments authored by the repository owner.');
+                return;
+              }
+              candidateNumbers = [issue.number];
+              const { data: current } = await github.rest.pulls.get({
+                owner, repo, pull_number: issue.number
+              });
+              if (current.state !== 'open' || current.draft || current.head.repo?.full_name !== repositoryName) {
+                core.info('The owner comment does not target an open, ready, same-repository PR.');
+                return;
+              }
+              headSha = current.head.sha;
+              const expectedAuthorization = '/merge ' + headSha;
+              if (comment.body?.trim() !== expectedAuthorization) {
+                core.info('The owner comment is not the exact current-head authorization command; no merge will be attempted.');
+                return;
+              }
             } else {
               const sourceRun = context.payload.workflow_run;
               if (
@@ -99,6 +128,48 @@ jobs:
             const allowedConclusions = new Set(['success', 'neutral', 'skipped']);
             const advisoryApps = new Set(['coderabbitai']);
 
+            function hasExactHeadOwnerAuthorization(comments, expectedHeadSha) {
+              const expectedBody = '/merge ' + expectedHeadSha;
+              return comments.some(comment =>
+                comment.user?.login === ownerLogin &&
+                typeof comment.body === 'string' &&
+                comment.body.trim() === expectedBody
+              );
+            }
+
+            // Keep the authorization predicate executable and regression-tested in
+            // the workflow itself, without relying on PR-controlled source files.
+            const authorizationFixtureSha = '0123456789abcdef0123456789abcdef01234567';
+            const authorizationFixtures = [
+              {
+                name: 'repository owner with the exact head SHA',
+                comments: [{ user: { login: ownerLogin }, body: '/merge ' + authorizationFixtureSha }],
+                expected: true
+              },
+              {
+                name: 'different user with the exact head SHA',
+                comments: [{ user: { login: 'contributor' }, body: '/merge ' + authorizationFixtureSha }],
+                expected: false
+              },
+              {
+                name: 'repository owner with a stale SHA',
+                comments: [{ user: { login: ownerLogin }, body: '/merge ' + 'f'.repeat(40) }],
+                expected: false
+              },
+              {
+                name: 'repository owner with extra text',
+                comments: [{ user: { login: ownerLogin }, body: '/merge ' + authorizationFixtureSha + '\napproved' }],
+                expected: false
+              }
+            ];
+            for (const fixture of authorizationFixtures) {
+              if (hasExactHeadOwnerAuthorization(fixture.comments, authorizationFixtureSha) !== fixture.expected) {
+                core.setFailed('MergeGuard authorization fixture failed: ' + fixture.name);
+                return;
+              }
+            }
+            core.info('MergeGuard owner-authorization fixtures passed (exact owner/head required; stale and non-owner commands rejected).');
+
             for (const prNumber of candidateNumbers) {
               const { data: current } = await github.rest.pulls.get({
                 owner, repo, pull_number: prNumber
@@ -111,6 +182,16 @@ jobs:
                 current.head.repo?.full_name !== repositoryName
               ) {
                 core.info('PR #' + prNumber + ' is closed, draft, stale, fork-based, or does not target ' + defaultBranch + '. Skipping.');
+                continue;
+              }
+
+              const ownerComments = await github.paginate(
+                github.rest.issues.listComments,
+                { owner, repo, issue_number: prNumber, per_page: 100 }
+              );
+              if (!hasExactHeadOwnerAuthorization(ownerComments, headSha)) {
+                core.info('PR #' + prNumber + ' remains open: repository owner @' + ownerLogin +
+                  ' must comment exactly "/merge ' + headSha + '" before MergeGuard can merge.');
                 continue;
               }
 
@@ -167,8 +248,14 @@ jobs:
               const { data: refreshed } = await github.rest.pulls.get({
                 owner, repo, pull_number: prNumber
               });
-              if (refreshed.head.sha !== headSha || refreshed.state !== 'open') {
-                core.info('PR #' + prNumber + ' changed while checks were evaluated; skipping stale result.');
+              if (
+                refreshed.head.sha !== headSha ||
+                refreshed.state !== 'open' ||
+                refreshed.draft ||
+                refreshed.base.ref !== defaultBranch ||
+                refreshed.head.repo?.full_name !== repositoryName
+              ) {
+                core.info('PR #' + prNumber + ' changed or is no longer eligible while checks were evaluated; skipping stale result.');
                 continue;
               }
               if (refreshed.mergeable === null) {
@@ -188,6 +275,15 @@ jobs:
               }
               if (!refreshed.mergeable || refreshed.mergeable_state === 'dirty') {
                 core.warning('PR #' + prNumber + ' has genuine merge conflicts or is not mergeable. Resolve the conflict before retrying.');
+                continue;
+              }
+
+              const finalOwnerComments = await github.paginate(
+                github.rest.issues.listComments,
+                { owner, repo, issue_number: prNumber, per_page: 100 }
+              );
+              if (!hasExactHeadOwnerAuthorization(finalOwnerComments, headSha)) {
+                core.warning('PR #' + prNumber + ' owner authorization is missing or was removed before merge; refusing to merge.');
                 continue;
               }
 
