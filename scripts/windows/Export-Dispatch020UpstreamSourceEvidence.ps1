@@ -136,29 +136,41 @@ $records.Add([pscustomobject]@{
     RelativePath = "dispatch-0.2.0-source-evidence/$group/readme/README.md"
 })
 
-$foundLicensePaths = New-Object System.Collections.Generic.List[string]
-$missingLicensePaths = New-Object System.Collections.Generic.List[string]
+$foundLicensePaths = @()
+$missingLicensePaths = @()
 foreach ($candidatePath in $licenseTextProbePaths) {
     try {
         $blob = Get-PinnedGitBlobSha1 -Repository $expectedRepository -Commit $expectedCommit -Path $candidatePath
-        if (-not [string]::IsNullOrWhiteSpace($blob)) { $foundLicensePaths.Add($candidatePath) }
+        if ([string]::IsNullOrWhiteSpace($blob)) {
+            throw "Pinned upstream Git lookup returned an empty blob identity for $expectedRepository/$candidatePath at commit $expectedCommit."
+        }
+        $foundLicensePaths += $candidatePath
     }
     catch {
-        $missingLicensePaths.Add($candidatePath)
+        $errorText = [string]$_.Exception.Message
+        $expectedAbsentMessage = "Pinned upstream Git tree has no regular blob for $expectedRepository/$candidatePath at commit $expectedCommit."
+        if ($errorText -ceq $expectedAbsentMessage) {
+            $missingLicensePaths += $candidatePath
+            continue
+        }
+        throw "Unable to verify pinned upstream license path '$candidatePath'; refusing to classify a lookup failure as absence. $errorText"
     }
 }
 if ($foundLicensePaths.Count -gt 0) {
     throw "The pinned upstream release contains a license/notice path not expected by the absence evidence: $($foundLicensePaths -join ', ')."
 }
+if ($missingLicensePaths.Count -ne $licenseTextProbePaths.Count) {
+    throw "The pinned upstream license/notice probe did not confirm every expected path as absent."
+}
 $records.Add([pscustomobject]@{
     Project = "slint-tokio"; Package = "dispatch"; Version = $expectedVersion
     SourceRepository = $expectedRepository; SourceCommit = $expectedCommit
-    SourcePath = ($licenseTextProbePaths -join ";")
+    SourcePath = [string]::Join(";", [string[]]$licenseTextProbePaths)
     SourceUrl = "https://github.com/$expectedRepository/tree/$expectedCommit"
     EvidenceType = "REPOSITORY_LICENSE_TEXT_ABSENT"
     DeclaredLicenseExpression = $expectedLicense; ExpectedLicenseExpression = $expectedLicense
     LicenseAbsenceStatus = "ALL_PROBED_PATHS_ABSENT"
-    CheckedPaths = ($missingLicensePaths -join ";")
+    CheckedPaths = [string]::Join(";", [string[]]$missingLicensePaths)
     ExpectedGitBlobSha1 = ""; ActualGitBlobSha1 = ""; SizeBytes = 0; Sha256 = ""
     RelativePath = ""
 })

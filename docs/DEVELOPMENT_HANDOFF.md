@@ -2,7 +2,7 @@
 
 **Last reviewed:** 2026-12-11
 **Current phase:** Phase 0, Windows dependency-license evidence validation
-**Current task:** P0.71 `slint-tokio / dispatch 0.2.0` archive/source evidence is implemented on `audit/p0-71-dispatch-0-2-0-evidence-mainline`. Exact-head Dependency License Inventory [48749454264](https://github.com/armanpreet-singh/meowCord/actions/runs/48749454264) is in progress.
+**Current task:** P0.71 `slint-tokio / dispatch 0.2.0` archive/source evidence is implemented on `audit/p0-71-dispatch-0-2-0-evidence-mainline`. Exact-head inventory [48756555931](https://github.com/armanpreet-singh/meowCord/actions/runs/48756555931) failed because the source exporter serialized an empty `CheckedPaths` value. The follow-up changes serialize the confirmed path list explicitly and classify only the pinned Git helper's exact missing-blob result as absence; all other lookup errors fail closed. Corrected exact-head Windows CI is required before PR creation.
 **Last completed merged task:** P0.70 `slint-tokio / clipboard-win 5.5.0`, merged through PR #83 as `f38dfdb5268486401dc987b30f5b40badc67797c`. Post-merge main inventory [48746155742](https://github.com/armanpreet-singh/meowCord/actions/runs/48746155742) passed 257/257.
 **Active PR:** None for P0.71 yet; expected PR #84 after exact-head validation.
 **Active branch:** `audit/p0-71-dispatch-0-2-0-evidence-mainline`, based on main head `f38dfdb5268486401dc987b30f5b40badc67797c`.

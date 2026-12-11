@@ -93,6 +93,11 @@ foreach ($pin in $expectedPins) {
 foreach ($probe in @("LICENSE", "LICENSE-MIT", "LICENSE.txt", "COPYING", "COPYRIGHT", "NOTICE", "UNLICENSE")) {
     if (-not $sourceExporter.Contains('"' + $probe + '"')) { throw "Dispatch source exporter does not probe expected license-text path: $probe" }
 }
+if (-not $sourceExporter.Contains("Pinned upstream Git tree has no regular blob for") -or
+    -not $sourceExporter.Contains('throw "Unable to verify pinned upstream license path') -or
+    -not $sourceExporter.Contains('[string]::Join(";", [string[]]$missingLicensePaths)')) {
+    throw "Dispatch source exporter must classify only explicit missing-blob results as absent and fail closed on other lookup errors."
+}
 
 Write-Host "[PASS] dispatch 0.2.0 source manifest pins package name, version, MIT, repository and README metadata."
 Write-Host "[PASS] Negative fixtures reject altered version, SPDX, repository, license-file and unsafe source path."

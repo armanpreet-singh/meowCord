@@ -6173,11 +6173,12 @@ jobs:
               $_.ActualGitBlobSha1 -ne "2a6d1a4bb64a4014061265b2337f164bbe7799a0"
             }).Count -ne 0) { throw "Pinned dispatch README Git blob identity mismatch." }
           $expectedDispatchLicensePaths = @("LICENSE", "LICENSE-MIT", "LICENSE.txt", "COPYING", "COPYRIGHT", "NOTICE", "UNLICENSE")
-          $actualDispatchLicensePaths = @(([string]$absence[0].CheckedPaths -split ";") | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Sort-Object -Unique)
+          $expectedDispatchLicensePathKey = [string]::Join(";", [string[]]$expectedDispatchLicensePaths)
+          $actualDispatchLicensePathKey = [string]$absence[0].CheckedPaths
           if ($absence[0].LicenseAbsenceStatus -ne "ALL_PROBED_PATHS_ABSENT" -or
-              (Compare-Object ($expectedDispatchLicensePaths | Sort-Object -Unique) $actualDispatchLicensePaths).Count -ne 0 -or
-              $actualDispatchLicensePaths.Count -ne $expectedDispatchLicensePaths.Count) {
-            throw "Dispatch upstream missing-license-text probe record is incomplete."
+              [string]$absence[0].SourcePath -cne $expectedDispatchLicensePathKey -or
+              $actualDispatchLicensePathKey -cne $expectedDispatchLicensePathKey) {
+            throw "Dispatch upstream missing-license-text probe record is incomplete. Expected '$expectedDispatchLicensePathKey'; recorded '$actualDispatchLicensePathKey'."
           }
           $sourceManifest = @(Import-Csv -LiteralPath $manifestPath)
           foreach ($item in $sourceManifest) {
