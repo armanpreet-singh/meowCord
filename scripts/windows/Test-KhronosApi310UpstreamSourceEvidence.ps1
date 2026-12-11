@@ -15,7 +15,7 @@ $requiredPins = @(
     "Get-PinnedGitSourceFile", "Get-PinnedGitBlobSha1", "Clear-PinnedGitSourceStores",
     "Get-BuildScriptDeclarationMode", "IMPLICIT_ROOT_BUILD_RS", "EXPLICIT_BUILD_RS", "UNSUPPORTED_BUILD_PATH",
     '$WorkspaceMemberFound', 'Pinned gl-rs workspace manifest does not declare khronos_api',
-    "040000 tree", "pinned khronos_api package directory",
+    "040000 tree", "Pinned parent Git tree does not contain khronos_api as a package directory.",
     'ls-tree $ParentCommit', "160000 commit", "ArchiveMatchesPinnedSource",
     "khronos_api-3.1.0-source-input-crosswalk.csv", "git-submodules.txt",
     "khronos_api-3.1.0-submodule-root-license-probes.csv"
