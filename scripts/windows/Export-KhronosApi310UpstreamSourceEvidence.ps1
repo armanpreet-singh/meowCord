@@ -21,7 +21,7 @@ $OutputDirectory = [System.IO.Path]::GetFullPath($OutputDirectory)
 $Package = "khronos_api"
 $Version = "3.1.0"
 $ParentRepository = "rust-windowing/gl-rs"
-$ParentCommit = "ea503e8d5fb6d73c6030e6191ce738cd3bf3433e"
+$ParentCommit = "f150967b1c44ae888e6676f93f639ebc82771bdc"
 $ExpectedChecksum = "e2db585e1d738fc771bf08a151420d3ed193d9d895a36df7f6f8a9456b911ddc"
 
 $Modules = @(

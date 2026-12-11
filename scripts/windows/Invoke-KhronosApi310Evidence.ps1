@@ -60,7 +60,7 @@ if ($archive.Project -cne "slint-tokio" -or $archive.Package -cne "khronos_api" 
     $archive.ExpectedLicenseExpression -cne "Apache-2.0" -or
     $archive.RepositoryUrl -cne "https://github.com/brendanzab/gl-rs/" -or
     $archive.SourceRepository -cne "rust-windowing/gl-rs" -or
-    $archive.VcsCommit -cne "ea503e8d5fb6d73c6030e6191ce738cd3bf3433e" -or
+    $archive.VcsCommit -cne "f150967b1c44ae888e6676f93f639ebc82771bdc" -or
     $archive.UpstreamPackagePath -cne "khronos_api" -or $archive.NativeBuildSignal -cne "YES" -or
     $archive.BuildScriptPresent -cne "True" -or
     $archive.BuildScriptDeclarationMode -notin @("IMPLICIT_ROOT_BUILD_RS", "EXPLICIT_BUILD_RS") -or
@@ -70,7 +70,7 @@ if ($archive.Project -cne "slint-tokio" -or $archive.Package -cne "khronos_api" 
 }
 $archiveCrosswalk = @(Import-Csv -LiteralPath $crosswalkCsv)
 if ($archiveCrosswalk.Count -ne 1 -or $archiveCrosswalk[0].CargoLockChecksumSha256 -cne $expectedChecksum -or
-    $archiveCrosswalk[0].VcsCommit -cne "ea503e8d5fb6d73c6030e6191ce738cd3bf3433e" -or
+    $archiveCrosswalk[0].VcsCommit -cne "f150967b1c44ae888e6676f93f639ebc82771bdc" -or
     $archiveCrosswalk[0].UpstreamPackagePath -cne "khronos_api") {
     throw "khronos_api lock/project/source crosswalk mismatch."
 }

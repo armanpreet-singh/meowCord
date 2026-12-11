@@ -24,7 +24,7 @@ if ($runtimeExtensions.Count -ne 36 -or $template.Count -ne 1 -or $openGl.Count 
 }
 $requiredPins = @(
     "e2db585e1d738fc771bf08a151420d3ed193d9d895a36df7f6f8a9456b911ddc",
-    "ea503e8d5fb6d73c6030e6191ce738cd3bf3433e",
+    "f150967b1c44ae888e6676f93f639ebc82771bdc",
     "rust-windowing/gl-rs",
     'license = "Apache-2.0"',
     "Get-BuildScriptDeclarationMode", "IMPLICIT_ROOT_BUILD_RS", "EXPLICIT_BUILD_RS", "UNSUPPORTED_BUILD_PATH",

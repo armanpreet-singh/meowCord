@@ -1,10 +1,10 @@
 # P0.74 khronos_api 3.1.0 archive and registry-input provenance
 
-**Status:** PR [#89](https://github.com/armanpreet-singh/meowCord/pull/89) is open, draft and unmerged on `audit/p0-74-khronos-api-3-1-0-evidence-mainline`, based on main commit `99a9f7fcad2a5d5ba2477dd8f9e3dbc9b2a17484`. The first exact-head Dependency License Inventory run [48839122773](https://github.com/armanpreet-singh/meowCord/actions/runs/48839122773) failed at the P0.74 archive capture gate because the exporter incorrectly required an explicit `package.build = "build.rs"` key. The pinned upstream manifest omits that optional key but includes a root `build.rs`, which Cargo auto-detects. The exporter and regression fixtures now distinguish implicit root-build detection from an explicit key and reject unsupported custom paths. Exact-head rerun, archive capture, pinned-source byte comparisons and artifact verification remain pending.
+**Status:** PR [#89](https://github.com/armanpreet-singh/meowCord/pull/89) is open, draft and unmerged on `audit/p0-74-khronos-api-3-1-0-evidence-mainline`, based on main commit `99a9f7fcad2a5d5ba2477dd8f9e3dbc9b2a17484`. The first exact-head Dependency License Inventory run [48839122773](https://github.com/armanpreet-singh/meowCord/actions/runs/48839122773) failed at the P0.74 archive capture gate because the exporter incorrectly required an explicit `package.build = "build.rs"` key. The pinned upstream manifest omits that optional key but includes a root `build.rs`, which Cargo auto-detects. The exporter and regression fixtures now distinguish implicit root-build detection from an explicit key and reject unsupported custom paths. The corrected run [48843351307](https://github.com/armanpreet-singh/meowCord/actions/runs/48843351307) passed that check, then exposed a second pin error: the archive's embedded Cargo VCS SHA did not match the later `gl-v0.14.0` commit originally assumed. Upstream history identifies `f150967b1c44ae888e6676f93f639ebc82771bdc`, the 2019-04-01 commit that bumped `khronos_api` to 3.1.0. Its package blobs, workspace manifest, root LICENSE, .gitmodules and all four submodule gitlinks match the later commit, so the exporter is now pinned to the version-bump commit. The exact archive VCS assertion and byte-level source comparisons still require a fresh Windows run and artifact inspection.
 
 ## Selected dependency identity
 
-P0.74 selects the single P0.17 standard-SPDX review row `slint-tokio / khronos_api 3.1.0`.
+P0.74 selects the single P0.17 standard-SPDX review row `slint-tokio / khronos_api 3.1.0`. The crate's version-bump commit is used as its packaging provenance, distinct from the later `gl_generator` umbrella release tag.
 
 | Field | Expected value |
 |---|---|
@@ -21,8 +21,8 @@ The exact name/version/source row occurs once in the Slint lockfile and is absen
 ## Immutable package source
 
 - Canonical upstream repository: `rust-windowing/gl-rs`.
-- Release tag: `gl-v0.14.0`.
-- Immutable parent commit: `ea503e8d5fb6d73c6030e6191ce738cd3bf3433e`.
+- Package release commit: `f150967b1c44ae888e6676f93f639ebc82771bdc` (2019-04-01, "Bump crate versions").
+- The later `gl-v0.14.0` commit `ea503e8d5fb6d73c6030e6191ce738cd3bf3433e` has the same package blobs and four submodule gitlinks, but it is not the package's release commit and must not be used as Cargo archive VCS provenance.
 - Package path: `khronos_api/`.
 - Package manifest Git blob: `17fc4705ea36bd1737cb631be3773ee218e97965`.
 - Package README Git blob: `71576fa9f5194a79fec7fbfdafb467203ef8638b`.
@@ -32,7 +32,7 @@ The exact name/version/source row occurs once in the Slint lockfile and is absen
 - Parent workspace manifest Git blob: `b4d7ce1d2ba739177ba1974e7de299edaaba0fca`.
 - Parent repository root LICENSE Git blob: `d645695673349e3947e8e5ae42332d0ac3164cd7`.
 
-The published Cargo VCS metadata identifies the immutable parent commit. The upstream workspace path `khronos_api` is verified independently from the parent commit's git tree and workspace membership; the optional `path_in_vcs` field is recorded as-is and is not treated as the sole package-path proof.
+The published Cargo VCS metadata must identify the package release commit `f150967b1c44ae888e6676f93f639ebc82771bdc`; the archive exporter compares the embedded SHA exactly. The upstream workspace path `khronos_api` is verified independently from the parent commit's git tree and workspace membership; the optional `path_in_vcs` field is recorded as-is and is not treated as the sole package-path proof.
 
 ## Four pinned registry submodules
 

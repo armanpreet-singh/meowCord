@@ -7,7 +7,7 @@ $path = Join-Path $PSScriptRoot "Export-KhronosApi310UpstreamSourceEvidence.ps1"
 if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "khronos_api source exporter is missing." }
 $source = Get-Content -LiteralPath $path -Raw
 $requiredPins = @(
-    "rust-windowing/gl-rs", "ea503e8d5fb6d73c6030e6191ce738cd3bf3433e",
+    "rust-windowing/gl-rs", "f150967b1c44ae888e6676f93f639ebc82771bdc",
     "KhronosGroup/OpenGL-Registry", "85d924a5165e7206f4c73c8c10307658dc2bbe10",
     "KhronosGroup/EGL-Registry", "b6b558e7042d67fc7543383bb0e13a075f21d8ab",
     "KhronosGroup/WebGL", "c987f075bfdca44119175c41f547d849c08983a3",
