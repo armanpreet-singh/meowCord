@@ -197,7 +197,7 @@ $manifestRows.Add([pscustomobject]@{ RelativePath = "gl-generator-0.14.0-source-
 $manifestRows | Export-Csv -LiteralPath $manifestOutput -NoTypeInformation -Encoding UTF8
 
 Write-Host "[PASS] gl_generator manifest, workspace membership, README and source header match pinned Git blobs."
-Write-Host "[PASS] Cargo VCS path_in_vcs is optional metadata; upstream package path is independently pinned by Git tree and workspace manifest.
+Write-Host "[PASS] Cargo VCS path_in_vcs is optional metadata; upstream package path is independently pinned by Git tree and workspace manifest."
 Write-Host "[PASS] Root repository LICENSE is pinned Apache-2.0 context for the nested crate."
 Write-Host "[PASS] Probed license/notice and build.rs paths are absent at the exact release commit."
 Write-Host "[PASS] The missing crate-local license/build-script paths remain evidence facts, not legal clearance."
