@@ -370,6 +370,10 @@ foreach ($file in @(Get-ChildItem -LiteralPath $OutputDirectory -File -Recurse |
 $ManifestRows | Export-Csv -LiteralPath $ManifestPath -NoTypeInformation -Encoding UTF8
 Clear-PinnedGitSourceStores
 
+# Expected absent-path probes use git rev-parse and can leave exit code 128 behind.
+# All probe outcomes were validated above, so expose successful exporter completion to the caller.
+$global:LASTEXITCODE = 0
+
 Write-Host "[PASS] Pinned parent package, workspace, build script and library source verified."
 Write-Host "[PASS] Four exact submodule gitlinks and 66 archive-to-source SHA-256 comparisons verified."
 Write-Host "[PASS] Registry/specification notice signals and ANGLE license text captured separately."
