@@ -16,9 +16,7 @@ $requiredPins = @(
     "Get-BuildScriptDeclarationMode", "IMPLICIT_ROOT_BUILD_RS", "EXPLICIT_BUILD_RS", "UNSUPPORTED_BUILD_PATH",
     '$WorkspaceMemberFound', 'Pinned gl-rs workspace manifest does not declare khronos_api',
     "040000 tree", "Pinned parent Git tree does not contain khronos_api as a package directory.",
-    'ls-tree $ParentCommit', "160000 commit", "ArchiveMatchesPinnedSource",
-    "khronos_api-3.1.0-source-input-crosswalk.csv", "git-submodules.txt",
-    "khronos_api-3.1.0-submodule-root-license-probes.csv"
+    'ls-tree $ParentCommit', "160000 commit", "ArchiveMatchesPinnedSource", "git-submodules.txt"
 )
 foreach ($needle in $requiredPins) {
     if (-not $source.Contains($needle)) { throw "Pinned source exporter is missing required evidence control: $needle" }
@@ -68,6 +66,15 @@ if (-not $source.Contains("PACKAGE_INCLUDE_GLOB_ONLY_NOT_RUNTIME_EXTENSION") -or
 $orchestratorPath = Join-Path $PSScriptRoot "Invoke-KhronosApi310Evidence.ps1"
 if (-not (Test-Path -LiteralPath $orchestratorPath -PathType Leaf)) { throw "P0.74 evidence orchestrator is missing." }
 $orchestrator = Get-Content -LiteralPath $orchestratorPath -Raw
+$requiredOrchestratorPins = @(
+    "khronos-api-3.1.0-source-input-crosswalk.csv",
+    "khronos-api-3.1.0-submodule-root-license-probes.csv"
+)
+foreach ($needle in $requiredOrchestratorPins) {
+    if (-not $orchestrator.Contains($needle)) {
+        throw "P0.74 orchestrator is missing required evidence output: $needle"
+    }
+}
 if ($orchestrator -notmatch '\$sourceRecords\.Count -ne 82' -or
     $orchestrator -notmatch '\$parentRecords\.Count -ne 7' -or
     $orchestrator -notmatch '\$gitlinks\.Count -ne 4' -or
