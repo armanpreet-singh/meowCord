@@ -2605,6 +2605,7 @@ jobs:
           if (@($evidence | Where-Object EvidenceType -eq "PUBLISHED_CRATE_ARCHIVE").Count -ne 1 -or
               @($evidence | Where-Object EvidenceType -eq "PACKAGE_VCS_PROVENANCE").Count -ne 1 -or
               @($evidence | Where-Object EvidenceType -eq "BUILD_SCRIPT_IN_PUBLISHED_ARCHIVE").Count -ne 1 -or
+              @($evidence | Where-Object EvidenceType -eq "BUILD_SCRIPT_IN_PUBLISHED_ARCHIVE").Count -ne 1 -or
               @($evidence | Where-Object EvidenceType -eq "LICENSE_OR_NOTICE_FILE").Count -ne [int]$row.CandidateLicenseNoticeFileCount) {
             throw "Archive evidence records do not match the actual candidate license/notice count."
           }
@@ -6257,6 +6258,7 @@ jobs:
               $row.VcsPathInRepository -ne "" -or $row.CandidateLicenseNoticeFileCount -ne "0" -or
               $row.CandidatePaths -ne "" -or $row.NativeBuildSignal -ne "YES_P0_17_SIGNAL_RECORDED" -or
               $row.BuildScriptPresent -ne "True" -or
+              $row.BuildScriptPresent -ne "True" -or
               $row.ManifestIdentityStatus -ne "MATCH") {
             throw "drm-fourcc package/version, direct MIT metadata, lock checksum, VCS provenance or zero-candidate validation failed."
           }
@@ -6294,7 +6296,8 @@ jobs:
           }
           Write-Host "[PASS] Exact drm-fourcc 2.2.0 archive and checksum match the slint-tokio Cargo.lock row."
           Write-Host "[PASS] Pinned Cargo VCS metadata identifies dzfranklin/drm-fourcc-rs at the 2.2.0 tag commit."
-          Write-Host "[PASS] The published archive contains zero license/notice candidates; this remains an evidence gap."
+          Write-Host "[PASS] Published archive includes the pinned build.rs member and preserves the P0.17 build-script signal."
+          Write-Host "[PASS] Package archive license/notice scan completed; pinned source-tree license-text absence remains a separate evidence gap."
 
       - name: Capture drm-fourcc 2.2.0 pinned package manifest, README and upstream license-absence evidence
         shell: pwsh
