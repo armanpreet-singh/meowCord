@@ -103,8 +103,6 @@ if (-not $exporter.Contains('"gl_generator-0.14.0/vcs-provenance"') -or
     $exporter.Contains('".cargo_vcs_info.json"')) {
     throw "gl_generator source exporter must copy Cargo VCS provenance to a visible, artifact-safe filename."
 }
-    throw "gl_generator source exporter must read the visible, artifact-safe Cargo VCS provenance copy."
-}
 Write-Host "[PASS] Exporter pins immutable manifest, workspace, README, lib.rs and Apache LICENSE Git blobs."
 Write-Host "[PASS] Optional Cargo VCS path metadata is distinguished from the upstream workspace package path."
 Write-Host "[PASS] License/notice and gl_generator/build.rs absence probes are explicit and fail closed."
