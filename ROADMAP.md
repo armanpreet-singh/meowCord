@@ -1,16 +1,20 @@
 # meowCord Roadmap
 
 **Last reviewed:** 2026-12-11
-**Last completed merged task:** P0.73 `slint-tokio / gl_generator 0.14.0`, merged through PR [#86](https://github.com/armanpreet-singh/meowCord/pull/86) as `04d9c7e677c27ff6c55e7bcc6774858f137b9737`.
-**Latest governance correction:** PR [#87](https://github.com/armanpreet-singh/meowCord/pull/87) merged into `main` on 2026-12-11 at 16:35:57 UTC as `ebf0f034fb12c9f7778e0fea7708ad7a132fb6d8`. It requires exact repository-owner authorization `/merge <current 40-character head SHA>` before MergeGuard may merge.
-**Latest verified main:** `ebf0f034fb12c9f7778e0fea7708ad7a132fb6d8`.
-**PR #87 exact-head CI:** Dependency License Inventory [48823348513](https://github.com/armanpreet-singh/meowCord/actions/runs/48823348513) passed; LiveKit Windows Audio PoC [48823348554](https://github.com/armanpreet-singh/meowCord/actions/runs/48823348554) passed; MergeGuard [48823348522](https://github.com/armanpreet-singh/meowCord/actions/runs/48823348522) passed. The final-head authorization workflow was also re-evaluated successfully in [48825825358](https://github.com/armanpreet-singh/meowCord/actions/runs/48825825358).
-**Post-merge validation:** main Dependency License Inventory [48826769320](https://github.com/armanpreet-singh/meowCord/actions/runs/48826769320) is running on merge commit `ebf0f034fb12c9f7778e0fea7708ad7a132fb6d8`; it had passed 81/274 steps at the latest inspection. Do not report it as passed until completion and artifact inspection.
+**Last completed implementation task:** P0.73 `slint-tokio / gl_generator 0.14.0`, merged through PR [#86](https://github.com/armanpreet-singh/meowCord/pull/86) as `04d9c7e677c27ff6c55e7bcc6774858f137b9737`.
+**Latest governance correction:** PR [#87](https://github.com/armanpreet-singh/meowCord/pull/87) merged on 2026-12-11 at 16:35:57 UTC as `ebf0f034fb12c9f7778e0fea7708ad7a132fb6d8`. MergeGuard requires an exact repository-owner comment `/merge <current 40-character head SHA>` and rechecks authorization immediately before merge.
+**Latest merged documentation checkpoint:** PR [#88](https://github.com/armanpreet-singh/meowCord/pull/88), merged on 2026-12-11 at 17:02:44 UTC as `99a9f7fcad2a5d5ba2477dd8f9e3dbc9b2a17484`.
+**Latest verified main:** `99a9f7fcad2a5d5ba2477dd8f9e3dbc9b2a17484`.
+**PR #88 exact-head CI:** Dependency License Inventory [48827736737](https://github.com/armanpreet-singh/meowCord/actions/runs/48827736737) passed 275/275; LiveKit Windows Audio PoC [48827736778](https://github.com/armanpreet-singh/meowCord/actions/runs/48827736778) passed 31/31; MergeGuard Auto-Merge [48830517694](https://github.com/armanpreet-singh/meowCord/actions/runs/48830517694) passed.
+**Post-PR-#87 inventory:** main Dependency License Inventory [48826769320](https://github.com/armanpreet-singh/meowCord/actions/runs/48826769320) passed 275/275 on `ebf0f034fb12c9f7778e0fea7708ad7a132fb6d8`. Artifact [16545891624](https://github.com/armanpreet-singh/meowCord/actions/runs/48826769320/artifacts/16545891624), SHA-256 `98326135e03fecaed8f1ae5739ba49ddb5100f7a59abc77deedb11e9f97170d8`, was independently inspected: 839 package-review rows and 1,336 evidence-file references; all 839 rows remain OPEN.
+**Post-PR-#88 inventory:** main Dependency License Inventory [48831806310](https://github.com/armanpreet-singh/meowCord/actions/runs/48831806310) passed 275/275 on `99a9f7fcad2a5d5ba2477dd8f9e3dbc9b2a17484`; artifact [16550235540](https://github.com/armanpreet-singh/meowCord/actions/runs/48831806310/artifacts/16550235540) is available for independent inspection.
 **Current pull requests:** none open at the latest repository query.
-**Current development branch:** `docs/record-pr-87-merge-checkpoint` (this documentation reconciliation branch).
-**Next action:** complete and inspect post-merge inventory run [48826769320](https://github.com/armanpreet-singh/meowCord/actions/runs/48826769320), including its artifact. Then explicitly select the next scoped work item; no P0.74 branch or task is currently defined.
-**Evidence status:** P0.17 source/archive evidence is not legal clearance. The selected `gl_generator` row and all 839 generated package-review rows remain OPEN. Physical Windows GUI/audio acceptance, full WebRTC/native notice and license review, and the Slint distribution-license decision remain outstanding.
-**Phase 0 status:** automated MergeGuard owner authorization is merged and its exact-head tests pass. P0.2/P0.3 physical Windows acceptance and P0.4 combined validation remain open/blocked.
+**Current development branch:** `audit/p0-74-khronos-api-3-1-0-evidence-mainline`, based on merged main `99a9f7fcad2a5d5ba2477dd8f9e3dbc9b2a17484`.
+**Current task:** P0.74 `slint-tokio / khronos_api 3.1.0` archive and registry-payload provenance. PowerShell exporters/fixtures and Windows inventory gates are staged; exact published archive capture, byte-for-byte source crosswalk, exact-head CI and artifact inspection are pending.
+**Next action:** complete P0.74 workflow validation on the branch, inspect the archive/source artifact, then open a draft PR. Do not merge without the repository owner's explicit exact-head authorization.
+**Evidence status:** the P0.74 target P0.17 row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. All 839 generated package-review rows remain OPEN. Archive/source provenance is not license clearance or redistribution approval. Physical Windows GUI/audio acceptance, WebRTC/native notice and license review, and the Slint distribution-license decision remain outstanding.
+**Phase 0 status:** automated MergeGuard owner authorization is merged and tested. P0.2/P0.3 physical Windows acceptance and P0.4 combined validation remain open/blocked.
+
 ## Product direction
 
 meowCord is a Rust-first, lightweight, audio-only voice communication application. The current target is Windows 10/11. Slint, Tokio and the LiveKit Rust SDK are being evaluated as the native client stack. Axum and `livekit-api` remain the proposed server-side components.
@@ -458,3 +462,14 @@ Cross-platform support is a future target, not a current implementation claim.
 - **Evidence:** `docs/P0-73_GL_GENERATOR_0_14_0_LICENSE_EVIDENCE.md`.
 - **Next:** keep PR #86 in draft for repository-owner license/distribution review. Apply review feedback, rerun exact-head CI after any changes, and do not merge without authorization for the final PR head.
 
+
+
+## P0.74: khronos_api 3.1.0 archive and registry-input provenance
+
+- **Selected row:** one `slint-tokio` P0.17 record for `khronos_api 3.1.0`; Cargo.lock SHA-256 `e2db585e1d738fc771bf08a151420d3ed193d9d895a36df7f6f8a9456b911ddc`, Cargo declaration `Apache-2.0`, native-build signal YES. The package is absent from the LiveKit lockfile.
+- **Pinned parent source:** `rust-windowing/gl-rs`, tag `gl-v0.14.0`, immutable commit `ea503e8d5fb6d73c6030e6191ce738cd3bf3433e`, package path `khronos_api`.
+- **Pinned submodules:** OpenGL Registry `85d924a5165e7206f4c73c8c10307658dc2bbe10`; EGL Registry `b6b558e7042d67fc7543383bb0e13a075f21d8ab`; WebGL `c987f075bfdca44119175c41f547d849c08983a3`; Google ANGLE `7403dd2cd3764fe96660fe09892e764e9ae1dbca`.
+- **Package-glob source count:** immutable gitlink trees predict 48 package payload files: OpenGL XML=3, EGL XML=1, WebGL=39 (2 IDL plus 37 extension XML), ANGLE XML=5. The build script selects 36 WebGL extension XML files and excludes the packaged template; the package also includes three ANGLE base XML files not referenced by the current library/build discovery code.
+- **Notice boundary:** OpenGL XML files carry Apache 2.0 header text; the EGL XML and WebGL IDL files carry inline permission grants without SPDX identifiers; ANGLE extension XML references a BSD-style license, and the pinned ANGLE `LICENSE` carries the three BSD-style redistribution conditions and disclaimer. The parent workspace LICENSE is context only. These are evidence signals, not a legal conclusion.
+- **Implementation:** branch `audit/p0-74-khronos-api-3-1-0-evidence-mainline`, based on `99a9f7fcad2a5d5ba2477dd8f9e3dbc9b2a17484`. Four PowerShell archive/source exporter and fixture scripts, four syntax-parser entries, path/branch workflow filters and six Windows inventory gates are staged. Exact archive checksum, package candidate-file list, all 48 archive-to-source hashes and artifact manifests remain pending Windows CI.
+- **Status:** In progress. P0.17 target remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN; all 839 package-review rows remain OPEN. Do not infer redistribution clearance.
