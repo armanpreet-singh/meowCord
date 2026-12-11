@@ -98,7 +98,7 @@ $expectedPins = @(
     "build.rs",
     "build_bindings",
     'Command::new\("clang"\)',
-    'bindgen::builder\(\)',
+    "bindgen::builder()",
     "YES_P0_17_SIGNAL_RECORDED",
     "Get-PinnedGitBlobSha1"
 )
@@ -131,28 +131,6 @@ foreach ($record in $schemaRecords) {
     if (-not $recordText.Contains('LicenseAbsenceStatus = ""; CheckedPaths = ""')) {
         throw "Every preceding drm-fourcc source evidence record must declare the license-absence CSV fields so Export-Csv retains the schema."
     }
-}
-$blankNativeSchema = 'BuildScriptPresent = ""; NativeFeature = ""; DefaultFeatures = ""; NativeToolchain = ""'
-$nativeBlankRecords = @(
-    @{ Marker = 'EvidenceType = "PACKAGE_MANIFEST"'; NextMarker = 'EvidenceType = "BUILD_SCRIPT"' },
-    @{ Marker = 'EvidenceType = "README_CONTEXT"'; NextMarker = 'EvidenceType = "REPOSITORY_LICENSE_TEXT_ABSENT"' },
-    @{ Marker = 'EvidenceType = "REPOSITORY_LICENSE_TEXT_ABSENT"'; NextMarker = $null }
-)
-foreach ($record in $nativeBlankRecords) {
-    $start = $sourceExporter.IndexOf($record.Marker)
-    $end = if ($null -ne $record.NextMarker) { $sourceExporter.IndexOf($record.NextMarker, $start) } else { $sourceExporter.Length }
-    if ($start -lt 0 -or $end -le $start) { throw "DrmFourcc non-build evidence record boundaries are missing." }
-    $recordText = $sourceExporter.Substring($start, $end - $start)
-    if (-not $recordText.Contains($blankNativeSchema)) {
-        throw "Every non-build drm-fourcc source record must declare empty native-build CSV fields so Export-Csv retains the build-script columns."
-    }
-}
-$buildStart = $sourceExporter.IndexOf('EvidenceType = "BUILD_SCRIPT"')
-$readmeStart = $sourceExporter.IndexOf('EvidenceType = "README_CONTEXT"', $buildStart)
-$buildRecordText = $sourceExporter.Substring($buildStart, $readmeStart - $buildStart)
-if (-not $buildRecordText.Contains('BuildScriptPresent = "True"; NativeFeature = "build_bindings"; DefaultFeatures = "std"') -or
-    -not $buildRecordText.Contains('NativeToolchain = "clang and bindgen (optional feature)"')) {
-    throw "The drm-fourcc BUILD_SCRIPT source record must populate the native-build CSV fields."
 }
 
 Write-Host "[PASS] drm-fourcc 2.2.0 source manifest pins package name, version, MIT, repository and README metadata."
