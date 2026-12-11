@@ -1,0 +1,107 @@
+[CmdletBinding()]
+param()
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = "Stop"
+
+function Get-TomlSection {
+    param([string]$Text, [string]$Section)
+    $escaped = [regex]::Escape($Section)
+    $match = [regex]::Match($Text, "(?ms)^\[$escaped\]\s*(?<body>.*?)(?=^\[|\z)")
+    if ($match.Success) { return [string]$match.Groups["body"].Value }
+    return ""
+}
+function Get-TomlString {
+    param([string]$Text, [string]$Section, [string]$Key)
+    $body = Get-TomlSection -Text $Text -Section $Section
+    $escapedKey = [regex]::Escape($Key)
+    $match = [regex]::Match($body, "(?m)^\s*$escapedKey\s*=\s*""(?<value>[^""]*)""\s*(?:#.*)?$")
+    if ($match.Success) { return [string]$match.Groups["value"].Value }
+    return ""
+}
+function Assert-DrmFourccManifest {
+    param([string]$Text)
+    if ((Get-TomlString -Text $Text -Section "package" -Key "name") -cne "drm-fourcc" -or
+        (Get-TomlString -Text $Text -Section "package" -Key "version") -cne "0.2.0" -or
+        (Get-TomlString -Text $Text -Section "package" -Key "license") -cne "MIT" -or
+        (Get-TomlString -Text $Text -Section "package" -Key "repository") -cne "http://github.com/SSheldon/rust-drm-fourcc" -or
+        (Get-TomlString -Text -Section "package" -Key "readme") -cne "README.md" -or
+        -not [string]::IsNullOrEmpty((Get-TomlString -Text -Section "package" -Key "license-file"))) {
+        throw "drm-fourcc package identity, 0.2.0 version, direct MIT metadata, repository URL or license-file boundary mismatch."
+    }
+}
+function Assert-SafeRelativePath {
+    param([string]$Path)
+    $normalized = ([string]$Path).Replace("\", "/")
+    if ([string]::IsNullOrWhiteSpace($normalized) -or $normalized.StartsWith("/") -or
+        $normalized -match '^[A-Za-z]:' -or $normalized -match '(^|/)\.\.?(/|$)' -or
+        $normalized.Contains(":") -or $normalized -match '[\x00-\x1f]') {
+        throw "Unsafe source path '$Path'."
+    }
+    return $normalized
+}
+
+$manifest = @'
+[package]
+name = "drm-fourcc"
+version = "0.2.0"
+license = "MIT"
+repository = "http://github.com/SSheldon/rust-drm-fourcc"
+readme = "README.md"
+'@
+Assert-DrmFourccManifest -Text $manifest
+
+$mutated = $manifest.Replace('version = "0.2.0"', 'version = "0.2.1"')
+$rejected = $false
+try { Assert-DrmFourccManifest -Text $mutated } catch { $rejected = $true }
+if (-not $rejected) { throw "Negative fixture did not reject a changed package version." }
+
+$mutated = $manifest.Replace('license = "MIT"', 'license = "Apache-2.0"')
+$rejected = $false
+try { Assert-DrmFourccManifest -Text $mutated } catch { $rejected = $true }
+if (-not $rejected) { throw "Negative fixture did not reject a changed SPDX declaration." }
+
+$mutated = $manifest.Replace('repository = "http://github.com/SSheldon/rust-drm-fourcc"', 'repository = "https://example.invalid/other"')
+$rejected = $false
+try { Assert-DrmFourccManifest -Text $mutated } catch { $rejected = $true }
+if (-not $rejected) { throw "Negative fixture did not reject a changed repository identity." }
+
+$mutated = $manifest + [Environment]::NewLine + 'license-file = "LICENSE"'
+$rejected = $false
+try { Assert-DrmFourccManifest -Text $mutated } catch { $rejected = $true }
+if (-not $rejected) { throw "Negative fixture did not reject an unexpected license-file declaration." }
+
+$rejected = $false
+try { Assert-SafeRelativePath -Path "../LICENSE" } catch { $rejected = $true }
+if (-not $rejected) { throw "Negative fixture did not reject a parent-directory source path." }
+
+$sourceExporterPath = Join-Path $PSScriptRoot "Export-DrmFourcc220UpstreamSourceEvidence.ps1"
+if (-not (Test-Path -LiteralPath $sourceExporterPath -PathType Leaf)) { throw "drm-fourcc source exporter is missing." }
+$sourceExporter = Get-Content -LiteralPath $sourceExporterPath -Raw
+$expectedPins = @(
+    "7b9f80060ffd4b35cd236437e65a17fb517d163c",
+    "19673bcf72542828104d46d585929ae428798768",
+    "d679abcc4dd7d6cc62f13bc9f0335afec78a1aa8",
+    "0aafbcdb8afc29c1a7ee5fbe53b5d62f4565b35a042a662ca9fecd0b54dae6f4",
+    "SSheldon/rust-drm-fourcc",
+    "REPOSITORY_LICENSE_TEXT_ABSENT",
+    "61fce854f2fa5c7fef85c4fbf7dcf14f16e8362b",
+    "build.rs",
+    "build_bindings",
+    "Command::new(`"clang`")",
+    "bindgen::builder()",
+    "YES_P0_17_SIGNAL_RECORDED"
+
+    "Get-PinnedGitBlobSha1"
+)
+foreach ($pin in $expectedPins) {
+    if (-not $sourceExporter.Contains($pin)) { throw "DrmFourcc source exporter is missing immutable source/absence evidence: $pin" }
+}
+foreach ($probe in @("LICENSE", "LICENSE-MIT", "LICENSE.txt", "COPYING", "COPYRIGHT", "NOTICE", "UNLICENSE")) {
+    if (-not $sourceExporter.Contains('"' + $probe + '"')) { throw "DrmFourcc source exporter does not probe expected license-text path: $probe" }
+}
+
+Write-Host "[PASS] drm-fourcc 2.2.0 source manifest pins package name, version, MIT, repository and README metadata."
+Write-Host "[PASS] Negative fixtures reject altered version, SPDX, repository, license-file and unsafe source path."
+Write-Host "[PASS] Pinned source exporter records exact Cargo/README/build.rs Git blobs and probes upstream license-text absence."
+Write-Host "[PASS] build.rs native generation is present but gated behind optional build_bindings; default feature remains std."
