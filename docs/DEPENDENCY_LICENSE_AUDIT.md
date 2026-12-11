@@ -660,3 +660,16 @@ Exact-head Dependency License Inventory [48743437170](https://github.com/armanpr
 Artifact [16500436984](https://github.com/armanpreet-singh/meowCord/actions/runs/48743437170/artifacts/16500436984) is 11,176,435 bytes with SHA-256 `99e8dc641f077cffb7f0a0d500d53449039c292529f1d5bbc2f501079a4145fa`. Independent ZIP integrity passed across 2,070 entries; all 80 compact manifests and 602 file entries passed size/SHA-256 verification. The published 23,906-byte crate matched Cargo.lock, contained 18 regular files, zero non-regular entries, zero unsafe paths and zero license/notice candidates. Archive VCS provenance matched the pinned upstream commit.
 
 The selected P0.17 row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. All 839 package-review rows remain OPEN. Evidence capture is not license clearance or redistribution approval.
+
+
+## P0.71 dispatch 0.2.0 archive and upstream-license evidence (in progress)
+
+P0.71 scopes the single P0.17 standard-SPDX row `slint-tokio / dispatch 0.2.0`, with Cargo.lock checksum `bd0c93bb4b0c6d9b77f4435b0ae98c24d17f1c45b2ff844c6151a07256ca923b`, direct Cargo SPDX `MIT` and no P0.17 native-build signal. This is a different crate from `dispatch2 0.3.1`, which was captured by P0.37.
+
+The pinned upstream is `SSheldon/rust-dispatch`, tag `0.2.0`, resolving to commit `82d6c7a5b75dc0c71c3f46f87bb6c16a476f7748` and tree `709703d9e804416ef7b9156164b1b134d5228a73`. The commit/tag is unsigned. The package manifest blob is `8cc82a81526484217820b15c59af4bae8fb924fd`; README blob is `2a6d1a4bb64a4014061265b2337f164bbe7799a0`. Cargo.toml declares package name, version, repository and MIT directly, with no `license-file` field.
+
+The full pinned release tree contains no root LICENSE/COPYING/NOTICE file among the enumerated source paths. The new source exporter probes `LICENSE`, `LICENSE-MIT`, `LICENSE.txt`, `COPYING`, `COPYRIGHT`, `NOTICE` and `UNLICENSE` against the immutable Git commit and records an explicit absence-evidence row rather than inventing license text. The published crate archive candidate count will be confirmed by the exact archive scanner.
+
+Four package-specific PowerShell exporters/fixtures and six Windows Dependency License Inventory gates have been added. No Cargo manifest, lockfile or runtime source changed. Exact-head Dependency License Inventory [48749454264](https://github.com/armanpreet-singh/meowCord/actions/runs/48749454264) is in progress; artifact inspection and PR-head verification remain pending.
+
+The selected P0.17 row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. All 839 package-review rows remain OPEN. The MIT metadata declaration and missing source license text do not establish license-text completeness, legal clearance or redistribution approval.
