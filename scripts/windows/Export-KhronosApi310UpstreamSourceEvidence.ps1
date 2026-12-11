@@ -57,6 +57,7 @@ function Get-LicenseSignal([string]$Text) {
     $scan = if ($Text.Length -gt 12000) { $Text.Substring(0, 12000) } else { $Text }
     if ($scan -match 'SPDX-License-Identifier:\s*Apache-2\.0') { return "SPDX_APACHE_2_0_HEADER" }
     if ($scan -match 'SPDX-License-Identifier:\s*MIT') { return "SPDX_MIT_HEADER" }
+    if ($scan -match 'Redistribution and use in source and binary forms, with or without\s+modification, are permitted provided that the following conditions') { return "BSD_STYLE_LICENSE_TERMS" }
     if ($scan -match 'Use of this source code is governed by a BSD-style license') { return "BSD_STYLE_LICENSE_REFERENCE" }
     if ($scan -match 'Licensed under the Apache License, Version 2\.0') { return "INLINE_APACHE_2_0_TERMS" }
     if ($scan -match 'Permission is hereby granted') { return "INLINE_PERMISSION_NOTICE_NO_SPDX_ID" }
@@ -259,6 +260,9 @@ if (@($webgl | Where-Object { $_.SourcePath -match '\.idl$' -and $_.LicenseSigna
 }
 if (@($angle | Where-Object { $_.SourcePath -in @("scripts/gl_angle_ext.xml", "scripts/egl_angle_ext.xml") -and $_.LicenseSignal -eq "BSD_STYLE_LICENSE_REFERENCE" }).Count -ne 2) {
     throw "Both pinned ANGLE extension XML inputs must retain BSD-style license references."
+}
+if (@($contextRows | Where-Object { $_.Repository -eq "google/angle" -and $_.Path -eq "LICENSE" -and $_.LicenseSignal -eq "BSD_STYLE_LICENSE_TERMS" }).Count -ne 1) {
+    throw "Pinned ANGLE LICENSE text must retain the complete BSD-style redistribution conditions."
 }
 if (@($absenceRows | Where-Object { $_.Status -eq "PRESENT" }).Count -ne 0) {
     throw "Unexpected root-level Khronos submodule license/notice text appeared; review the evidence model."
