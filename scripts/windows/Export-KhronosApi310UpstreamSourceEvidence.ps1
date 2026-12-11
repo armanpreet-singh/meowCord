@@ -51,7 +51,9 @@ function Get-BuildScriptDeclarationMode([string]$BuildManifestValue) {
     return "UNSUPPORTED_BUILD_PATH"
 }
 function Get-LicenseSignal([string]$Text) {
-    $scan = if ($Text.Length -gt 12000) { $Text.Substring(0, 12000) } else { $Text }
+    # Source NOTICE/LICENSE text may be embedded as line comments; normalize only for signal matching.
+    $normalized = $Text -replace '(?m)^\\s*//\\s?', ''
+    $scan = if ($normalized.Length -gt 12000) { $normalized.Substring(0, 12000) } else { $normalized }
     if ($scan -match 'SPDX-License-Identifier:\s*Apache-2\.0') { return "SPDX_APACHE_2_0_HEADER" }
     if ($scan -match 'SPDX-License-Identifier:\s*MIT') { return "SPDX_MIT_HEADER" }
     if ($scan -match 'Redistribution and use in source and binary forms, with or without\s+modification, are permitted provided that the following conditions') { return "BSD_STYLE_LICENSE_TERMS" }
