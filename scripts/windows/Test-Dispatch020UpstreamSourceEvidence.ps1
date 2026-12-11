@@ -25,8 +25,8 @@ function Assert-DispatchManifest {
         (Get-TomlString -Text $Text -Section "package" -Key "version") -cne "0.2.0" -or
         (Get-TomlString -Text $Text -Section "package" -Key "license") -cne "MIT" -or
         (Get-TomlString -Text $Text -Section "package" -Key "repository") -cne "http://github.com/SSheldon/rust-dispatch" -or
-        (Get-TomlString -Text -Section "package" -Key "readme") -cne "README.md" -or
-        -not [string]::IsNullOrEmpty((Get-TomlString -Text -Section "package" -Key "license-file"))) {
+        (Get-TomlString -Text $Text -Section "package" -Key "readme") -cne "README.md" -or
+        -not [string]::IsNullOrEmpty((Get-TomlString -Text $Text -Section "package" -Key "license-file"))) {
         throw "dispatch package identity, 0.2.0 version, direct MIT metadata, repository URL or license-file boundary mismatch."
     }
 }
