@@ -49,6 +49,7 @@ on:
       - audit/p0-68-objc2-user-notifications-0-3-2-evidence-mainline
       - audit/p0-69-objc2-metal-0-3-2-evidence-mainline
       - audit/p0-70-clipboard-win-5-5-0-evidence-mainline
+      - audit/p0-71-dispatch-0-2-0-evidence-mainline
     paths:
       - "poc/slint-tokio-windows/Cargo.toml"
       - "poc/livekit-windows/Cargo.toml"
@@ -258,6 +259,15 @@ on:
       - "scripts/windows/Export-ClipboardWin550WorkspaceSourceEvidence.ps1"
       - "scripts/windows/Test-ClipboardWin550WorkspaceSourceEvidence.ps1"
       - "docs/P0-70_CLIPBOARD_WIN_5_5_0_LICENSE_EVIDENCE.md"
+      - "scripts/windows/Export-Dispatch020CrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-Dispatch020CrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-Dispatch020UpstreamSourceEvidence.ps1"
+      - "scripts/windows/Test-Dispatch020UpstreamSourceEvidence.ps1"
+      - "docs/P0-71_DISPATCH_0_2_0_LICENSE_EVIDENCE.md"
+      - "docs/P0-17_STANDARD_SPDX_SOURCE_REVIEW.md"
+      - "ROADMAP.md"
+      - "CHANGELOG.md"
+      - "docs/DEVELOPMENT_HANDOFF.md"
       - "docs/DEPENDENCY_LICENSE_AUDIT.md"
       - "docs/DEVELOPMENT_HANDOFF.md"
       - "ROADMAP.md"
@@ -430,6 +440,15 @@ on:
       - "scripts/windows/Export-ClipboardWin550WorkspaceSourceEvidence.ps1"
       - "scripts/windows/Test-ClipboardWin550WorkspaceSourceEvidence.ps1"
       - "docs/P0-70_CLIPBOARD_WIN_5_5_0_LICENSE_EVIDENCE.md"
+      - "scripts/windows/Export-Dispatch020CrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-Dispatch020CrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-Dispatch020UpstreamSourceEvidence.ps1"
+      - "scripts/windows/Test-Dispatch020UpstreamSourceEvidence.ps1"
+      - "docs/P0-71_DISPATCH_0_2_0_LICENSE_EVIDENCE.md"
+      - "docs/P0-17_STANDARD_SPDX_SOURCE_REVIEW.md"
+      - "ROADMAP.md"
+      - "CHANGELOG.md"
+      - "docs/DEVELOPMENT_HANDOFF.md"
       - "docs/DEPENDENCY_LICENSE_AUDIT.md"
       - "docs/DEVELOPMENT_HANDOFF.md"
       - "ROADMAP.md"
@@ -485,6 +504,15 @@ on:
       - "scripts/windows/Export-ClipboardWin550WorkspaceSourceEvidence.ps1"
       - "scripts/windows/Test-ClipboardWin550WorkspaceSourceEvidence.ps1"
       - "docs/P0-70_CLIPBOARD_WIN_5_5_0_LICENSE_EVIDENCE.md"
+      - "scripts/windows/Export-Dispatch020CrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-Dispatch020CrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-Dispatch020UpstreamSourceEvidence.ps1"
+      - "scripts/windows/Test-Dispatch020UpstreamSourceEvidence.ps1"
+      - "docs/P0-71_DISPATCH_0_2_0_LICENSE_EVIDENCE.md"
+      - "docs/P0-17_STANDARD_SPDX_SOURCE_REVIEW.md"
+      - "ROADMAP.md"
+      - "CHANGELOG.md"
+      - "docs/DEVELOPMENT_HANDOFF.md"
   pull_request:
     branches:
       - main
@@ -493,6 +521,7 @@ on:
       - audit/p0-68-objc2-user-notifications-0-3-2-evidence-mainline
       - audit/p0-69-objc2-metal-0-3-2-evidence-mainline
       - audit/p0-70-clipboard-win-5-5-0-evidence-mainline
+      - audit/p0-71-dispatch-0-2-0-evidence-mainline
       - audit/p0-48-objc2-core-location-0-2-2-evidence
       - audit/p0-49-objc2-link-presentation-0-2-2-evidence
       - audit/p0-50-objc2-metal-0-2-2-evidence
@@ -560,6 +589,15 @@ on:
       - "scripts/windows/Export-ClipboardWin550WorkspaceSourceEvidence.ps1"
       - "scripts/windows/Test-ClipboardWin550WorkspaceSourceEvidence.ps1"
       - "docs/P0-70_CLIPBOARD_WIN_5_5_0_LICENSE_EVIDENCE.md"
+      - "scripts/windows/Export-Dispatch020CrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-Dispatch020CrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-Dispatch020UpstreamSourceEvidence.ps1"
+      - "scripts/windows/Test-Dispatch020UpstreamSourceEvidence.ps1"
+      - "docs/P0-71_DISPATCH_0_2_0_LICENSE_EVIDENCE.md"
+      - "docs/P0-17_STANDARD_SPDX_SOURCE_REVIEW.md"
+      - "ROADMAP.md"
+      - "CHANGELOG.md"
+      - "docs/DEVELOPMENT_HANDOFF.md"
   workflow_dispatch:
 
 permissions:
@@ -718,6 +756,14 @@ jobs:
           [void][scriptblock]::Create($clipboardWin550SourceText)
           $clipboardWin550SourceTestText = Get-Content -LiteralPath scripts/windows/Test-ClipboardWin550WorkspaceSourceEvidence.ps1 -Raw
           [void][scriptblock]::Create($clipboardWin550SourceTestText)
+          $dispatch020ArchiveText = Get-Content -LiteralPath scripts/windows/Export-Dispatch020CrateArchiveEvidence.ps1 -Raw
+          [void][scriptblock]::Create($dispatch020ArchiveText)
+          $dispatch020ArchiveTestText = Get-Content -LiteralPath scripts/windows/Test-Dispatch020CrateArchiveEvidence.ps1 -Raw
+          [void][scriptblock]::Create($dispatch020ArchiveTestText)
+          $dispatch020SourceText = Get-Content -LiteralPath scripts/windows/Export-Dispatch020UpstreamSourceEvidence.ps1 -Raw
+          [void][scriptblock]::Create($dispatch020SourceText)
+          $dispatch020SourceTestText = Get-Content -LiteralPath scripts/windows/Test-Dispatch020UpstreamSourceEvidence.ps1 -Raw
+          [void][scriptblock]::Create($dispatch020SourceTestText)
           $spdxScriptText = Get-Content -LiteralPath scripts/windows/Validate-DependencyLicenseExpressions.ps1 -Raw
           [void][scriptblock]::Create($spdxScriptText)
           $queueScriptText = Get-Content -LiteralPath scripts/windows/New-PackageLicenseReviewQueue.ps1 -Raw
