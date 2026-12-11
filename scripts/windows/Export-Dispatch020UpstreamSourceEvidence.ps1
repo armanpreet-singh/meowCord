@@ -86,8 +86,10 @@ if ($archive.Package -cne "dispatch" -or $archive.Version -cne $expectedVersion 
 $vcsPath = Join-Path (Join-Path $ArchiveEvidenceDirectory "package-evidence") "dispatch-0.2.0\vcs-provenance\cargo-vcs-info.json"
 if (-not (Test-Path -LiteralPath $vcsPath -PathType Leaf)) { throw "dispatch Cargo VCS provenance is missing." }
 $vcs = Get-Content -LiteralPath $vcsPath -Raw | ConvertFrom-Json
+$vcsPathProperty = $vcs.PSObject.Properties["path_in_vcs"]
+$vcsPathValue = if ($null -ne $vcsPathProperty) { [string]$vcsPathProperty.Value } else { "" }
 if (([string]$vcs.git.sha1).ToLowerInvariant() -cne $expectedCommit -or
-    -not [string]::IsNullOrEmpty([string]$vcs.path_in_vcs)) {
+    -not [string]::IsNullOrEmpty($vcsPathValue)) {
     throw "dispatch Cargo VCS metadata does not identify the pinned root release commit."
 }
 
