@@ -256,9 +256,14 @@ try {
     New-Item -ItemType Directory -Path (Split-Path -Parent $treeOutput) -Force | Out-Null
     Copy-Item -LiteralPath $packageDirectory -Destination $treeOutput -Recurse -Force
 
+    $vcsEvidencePath = Join-Path $OutputDirectory "vcs-provenance/cargo-vcs-info.json"
+    New-Item -ItemType Directory -Path (Split-Path -Parent $vcsEvidencePath) -Force | Out-Null
+    Copy-Item -LiteralPath $vcsPath -Destination $vcsEvidencePath -Force
+
     Add-Evidence $evidence "PUBLISHED_CRATE_ARCHIVE" "crate-archives/$archiveName" $archiveOutput
     Add-Evidence $evidence "PUBLISHED_PACKAGE_MANIFEST" "package-tree/$packageRoot/Cargo.toml" $manifestPath
-    Add-Evidence $evidence "PUBLISHED_CARGO_VCS_PROVENANCE" "package-tree/$packageRoot/.cargo_vcs_info.json" $vcsPath
+    # GitHub Actions excludes hidden files by default; preserve the original Cargo VCS JSON under a non-hidden evidence path.
+    Add-Evidence $evidence "PUBLISHED_CARGO_VCS_PROVENANCE" "vcs-provenance/cargo-vcs-info.json" $vcsEvidencePath
     Add-Evidence $evidence "PUBLISHED_BUILD_SCRIPT" "package-tree/$packageRoot/build.rs" $buildPath
     Add-Evidence $evidence "PUBLISHED_LIBRARY_SOURCE" "package-tree/$packageRoot/src/lib.rs" $libPath
     Add-Evidence $evidence "PUBLISHED_README" "package-tree/$packageRoot/README.md" $readmePath
