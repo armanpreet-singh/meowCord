@@ -312,7 +312,7 @@ $summary = @(
     "- Archive-derived Cargo VCS records retained: $(@($evidenceRows | Where-Object EvidenceType -eq "PACKAGE_VCS_PROVENANCE").Count)",
     "- Package-contained license/notice candidates: $(($archiveRows | Measure-Object CandidateLicenseNoticeFileCount -Sum).Sum)",
     "",
-    "The published drm-fourcc Cargo.toml declares MIT directly. The crate includes an always-present build.rs; its native-generation path is gated behind the optional build_bindings feature. The pinned 2.2.0 upstream tree has no repository LICENSE text file; the published archive is checked independently for license/notice candidates. The slint-tokio P0.17 drm-fourcc 2.2.0 record remains OPEN."
+    "The published drm-fourcc Cargo.toml declares MIT directly. The crate contains build.rs, while its clang/bindgen native generation is behind the optional build_bindings feature. The pinned 2.2.0 release tree has no root repository LICENSE text file; package archive candidate files are independently inspected. The P0.17 row remains OPEN."
 )
 Set-Content -LiteralPath (Join-Path $OutputDirectory "drm-fourcc-2.2.0-crate-archive-summary.md") -Value $summary -Encoding UTF8
 
@@ -330,7 +330,7 @@ Write-Host "[PASS] Preserved direct MIT metadata, exact Cargo VCS provenance and
 Write-Host "[PASS] The slint-tokio P0.17 drm-fourcc 2.2.0 record remains OPEN."
 ) { throw "Invalid Cargo VCS commit in '$archiveName': '$vcsCommit'." }
         if ($vcsCommit.ToLowerInvariant() -cne "7b9f80060ffd4b35cd236437e65a17fb517d163c") {
-            throw "Cargo VCS commit in '$archiveName' differs from the pinned drm-fourcc 2.2.0 release commit."
+            throw "Cargo VCS commit for drm-fourcc 2.2.0 differs from the pinned release commit."
         }
         $vcsPathProperty = $vcs.PSObject.Properties["path_in_vcs"]
         $vcsPathValue = if ($null -ne $vcsPathProperty) { [string]$vcsPathProperty.Value } else { "" }
@@ -399,7 +399,7 @@ $crosswalkRows | Export-Csv -LiteralPath (Join-Path $OutputDirectory "drm-fourcc
 $evidenceRows | Export-Csv -LiteralPath (Join-Path $OutputDirectory "drm-fourcc-2.2.0-crate-evidence-files.csv") -NoTypeInformation -Encoding UTF8
 
 $summary = @(
-    "# P0.70 drm-fourcc 2.2.0 Crate Archive Evidence",
+    "# P0.72 drm-fourcc 2.2.0 Crate Archive Evidence",
     "",
     "- Unique published crate archives: $($archiveRows.Count)",
     "- Project/lockfile records reconciled: $($crosswalkRows.Count)",
@@ -408,7 +408,7 @@ $summary = @(
     "- Archive-derived Cargo VCS records retained: $(@($evidenceRows | Where-Object EvidenceType -eq "PACKAGE_VCS_PROVENANCE").Count)",
     "- Package-contained license/notice candidates: $(($archiveRows | Measure-Object CandidateLicenseNoticeFileCount -Sum).Sum)",
     "",
-    "The published drm-fourcc Cargo.toml declares MIT directly. The pinned 0.2.0 upstream tree has no repository LICENSE text file; the published archive is checked independently for license/notice candidates. The slint-tokio P0.17 drm-fourcc 2.2.0 record remains OPEN."
+    "The published drm-fourcc Cargo.toml declares MIT directly. The pinned 2.2.0 upstream tree has no repository LICENSE text file; the published archive is checked independently for license/notice candidates. The slint-tokio P0.17 drm-fourcc 2.2.0 record remains OPEN."
 )
 Set-Content -LiteralPath (Join-Path $OutputDirectory "drm-fourcc-2.2.0-crate-archive-summary.md") -Value $summary -Encoding UTF8
 
