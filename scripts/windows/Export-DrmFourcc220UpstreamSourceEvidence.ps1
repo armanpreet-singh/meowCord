@@ -136,7 +136,7 @@ $buildScriptText = Get-Content -LiteralPath $buildScriptPath -Raw
 if ($buildScriptText -notmatch '(?s)#\[cfg\(not\(feature = "build_bindings"\)\)\].*?fn main\(\)' -or
     $buildScriptText -notmatch '(?s)#\[cfg\(feature = "build_bindings"\)\].*?fn main\(\).*?generate::generate\(\)' -or
     $buildScriptText -notmatch 'Command::new\("clang"\)' -or
-    $buildScriptText -notmatch 'bindgen::builder\(\)') {
+    -not ($buildScriptText.Contains('bindgen::builder()'))) {
     throw "drm-fourcc build.rs no longer matches the pinned optional native-generation path."
 }
 $records.Add([pscustomobject]@{
