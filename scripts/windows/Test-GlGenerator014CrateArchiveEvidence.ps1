@@ -94,8 +94,9 @@ try {
     $evidence = @(Import-Csv (Join-Path $output "gl-generator-0.14.0-crate-evidence-files.csv"))
     if (@($evidence | Where-Object EvidenceType -eq "PUBLISHED_CRATE_ARCHIVE").Count -ne 1 -or
         @($evidence | Where-Object EvidenceType -eq "PACKAGE_VCS_PROVENANCE").Count -ne 1 -or
+        @($evidence | Where-Object { $_.EvidenceType -eq "PACKAGE_VCS_PROVENANCE" -and $_.RelativePath -eq "gl_generator-0.14.0/vcs-provenance/cargo-vcs-info.json" }).Count -ne 1 -or
         @($evidence | Where-Object EvidenceType -eq "LICENSE_OR_NOTICE_FILE").Count -ne 1) {
-        throw "Expected one archive, VCS record and synthetic Apache license candidate."
+        throw "Expected one archive, visible VCS provenance record and synthetic Apache license candidate."
     }
     $manifestRows = @(Import-Csv (Join-Path $output "gl-generator-0.14.0-crate-evidence-sha256.csv"))
     foreach ($item in $manifestRows) {

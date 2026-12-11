@@ -160,7 +160,7 @@ try {
     $outputRoot = [System.IO.Path]::GetFullPath($OutputDirectory)
     Copy-EvidenceFile $archive.FullName $outputRoot "crate-archives/$archiveName" "PUBLISHED_CRATE_ARCHIVE" $evidence
     Copy-EvidenceFile $manifestPath $outputRoot "$packageRoot/package-source/Cargo.toml" "NORMALIZED_PACKAGE_MANIFEST" $evidence
-    Copy-EvidenceFile $vcsPath $outputRoot "$packageRoot/vcs-provenance/.cargo_vcs_info.json" "PACKAGE_VCS_PROVENANCE" $evidence
+    Copy-EvidenceFile $vcsPath $outputRoot "$packageRoot/vcs-provenance/cargo-vcs-info.json" "PACKAGE_VCS_PROVENANCE" $evidence
     $readmePath = Join-Path $packageDirectory "README.md"
     if (-not (Test-Path -LiteralPath $readmePath -PathType Leaf)) { throw "Published README.md is missing." }
     Copy-EvidenceFile $readmePath $outputRoot "$packageRoot/readme/README.md" "README_IN_PUBLISHED_ARCHIVE" $evidence

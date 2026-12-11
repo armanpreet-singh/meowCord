@@ -87,7 +87,7 @@ if ($archive.Package -cne "gl_generator" -or $archive.Version -cne $expectedVers
     throw "gl_generator 0.14.0 archive evidence does not reconcile with the exact locked package/source identity."
 }
 
-$vcsPath = Join-Path (Join-Path $ArchiveEvidenceDirectory "gl_generator-0.14.0/vcs-provenance") ".cargo_vcs_info.json"
+$vcsPath = Join-Path (Join-Path $ArchiveEvidenceDirectory "gl_generator-0.14.0/vcs-provenance") "cargo-vcs-info.json"
 if (-not (Test-Path -LiteralPath $vcsPath -PathType Leaf)) { throw "Captured gl_generator Cargo VCS provenance is missing." }
 $vcs = Get-Content -LiteralPath $vcsPath -Raw | ConvertFrom-Json
 $pathProperty = $vcs.PSObject.Properties["path_in_vcs"]

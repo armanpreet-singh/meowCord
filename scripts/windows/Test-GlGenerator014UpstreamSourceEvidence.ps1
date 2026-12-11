@@ -98,6 +98,9 @@ if (-not $exporter.Contains('(?m)^\s*"gl_generator"\s*,?\s*') -or
 
 Write-Host "[PASS] gl_generator manifest fixture enforces exact package/version/license/repository identity."
 Write-Host "[PASS] Negative fixtures reject altered version, SPDX expression, repository and build-script declaration."
+if (-not $exporter.Contains('"vcs-provenance") "cargo-vcs-info.json"')) {
+    throw "gl_generator source exporter must read the visible, artifact-safe Cargo VCS provenance copy."
+}
 Write-Host "[PASS] Exporter pins immutable manifest, workspace, README, lib.rs and Apache LICENSE Git blobs."
 Write-Host "[PASS] Optional Cargo VCS path metadata is distinguished from the upstream workspace package path."
 Write-Host "[PASS] License/notice and gl_generator/build.rs absence probes are explicit and fail closed."
