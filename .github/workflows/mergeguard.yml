@@ -65,31 +65,6 @@ jobs:
                 return;
               }
               candidateNumbers = [issue.number];
-              const { data: current } = await github.rest.pulls.get({
-                owner, repo, pull_number: issue.number
-              });
-              if (current.state !== 'open' || current.draft || current.head.repo?.full_name !== repositoryName) {
-                core.info('The owner comment does not target an open, ready, same-repository PR.');
-                return;
-              }
-              headSha = current.head.sha;
-              const expectedAuthorization = '/merge ' + headSha;
-              if (comment.body?.trim() !== expectedAuthorization) {
-                core.info('The owner comment is not the exact current-head authorization command; no merge will be attempted.');
-                return;
-              }
-            } else if (context.eventName === 'issue_comment') {
-              const issue = context.payload.issue;
-              const comment = context.payload.comment;
-              if (!issue?.pull_request) {
-                core.info('MergeGuard ignores comments on ordinary issues.');
-                return;
-              }
-              if (comment?.user?.login !== ownerLogin) {
-                core.info('MergeGuard only processes authorization comments authored by the repository owner.');
-                return;
-              }
-              candidateNumbers = [issue.number];
               const { data: current } = await github.rest.pulls.get({ owner, repo, pull_number: issue.number });
               if (current.state !== 'open' || current.draft || current.head.repo?.full_name !== repositoryName || current.base.ref !== defaultBranch) {
                 core.info('The owner comment does not target an open, ready, same-repository PR on the default branch.');
@@ -151,35 +126,11 @@ jobs:
             const advisoryApps = new Set(['coderabbitai']);
 
             function hasExactHeadOwnerAuthorization(comments, expectedHeadSha) {
-              return comments.some(comment =>
-                comment.user?.login === ownerLogin &&
-                typeof comment.body === 'string' &&
-                comment.body === '/merge ' + expectedHeadSha
-              );
-            }
-
-            const authorizationFixtureSha = '0123456789abcdef0123456789abcdef01234567';
-            const authorizationFixtures = [
-              { name: 'owner exact head', comments: [{ user: { login: ownerLogin }, body: '/merge ' + authorizationFixtureSha }], expected: true },
-              { name: 'non-owner exact head', comments: [{ user: { login: 'contributor' }, body: '/merge ' + authorizationFixtureSha }], expected: false },
-              { name: 'stale SHA', comments: [{ user: { login: ownerLogin }, body: '/merge ' + 'f'.repeat(40) }], expected: false },
-              { name: 'extra text', comments: [{ user: { login: ownerLogin }, body: '/merge ' + authorizationFixtureSha + '\\napproved' }], expected: false },
-              { name: 'leading whitespace', comments: [{ user: { login: ownerLogin }, body: ' /merge ' + authorizationFixtureSha }], expected: false }
-            ];
-            for (const fixture of authorizationFixtures) {
-              if (hasExactHeadOwnerAuthorization(fixture.comments, authorizationFixtureSha) !== fixture.expected) {
-                core.setFailed('MergeGuard authorization fixture failed: ' + fixture.name);
-                return;
-              }
-            }
-            core.info('MergeGuard owner-authorization fixtures passed.');
-
-            function hasExactHeadOwnerAuthorization(comments, expectedHeadSha) {
               const expectedBody = '/merge ' + expectedHeadSha;
               return comments.some(comment =>
                 comment.user?.login === ownerLogin &&
                 typeof comment.body === 'string' &&
-                comment.body.trim() === expectedBody
+                comment.body === expectedBody
               );
             }
 
@@ -205,6 +156,11 @@ jobs:
               {
                 name: 'repository owner with extra text',
                 comments: [{ user: { login: ownerLogin }, body: '/merge ' + authorizationFixtureSha + '\napproved' }],
+                expected: false
+              }
+              ,{
+                name: 'repository owner with leading whitespace',
+                comments: [{ user: { login: ownerLogin }, body: ' /merge ' + authorizationFixtureSha }],
                 expected: false
               }
             ];
@@ -238,15 +194,6 @@ jobs:
               if (!hasExactHeadOwnerAuthorization(ownerComments, headSha)) {
                 core.info('PR #' + prNumber + ' remains open: repository owner @' + ownerLogin +
                   ' must comment exactly "/merge ' + headSha + '" before MergeGuard can merge.');
-                continue;
-              }
-
-              const ownerComments = await github.paginate(
-                github.rest.issues.listComments,
-                { owner, repo, issue_number: prNumber, per_page: 100 }
-              );
-              if (!hasExactHeadOwnerAuthorization(ownerComments, headSha)) {
-                core.info('PR #' + prNumber + ' remains open: owner must comment exactly /merge ' + headSha + '.');
                 continue;
               }
 
@@ -330,15 +277,6 @@ jobs:
               }
               if (!refreshed.mergeable || refreshed.mergeable_state === 'dirty') {
                 core.warning('PR #' + prNumber + ' has genuine merge conflicts or is not mergeable. Resolve the conflict before retrying.');
-                continue;
-              }
-
-              const finalOwnerComments = await github.paginate(
-                github.rest.issues.listComments,
-                { owner, repo, issue_number: prNumber, per_page: 100 }
-              );
-              if (!hasExactHeadOwnerAuthorization(finalOwnerComments, headSha)) {
-                core.warning('PR #' + prNumber + ' owner authorization is missing or was removed before merge; refusing to merge.');
                 continue;
               }
 
