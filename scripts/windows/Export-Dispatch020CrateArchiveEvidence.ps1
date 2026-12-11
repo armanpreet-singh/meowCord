@@ -122,7 +122,7 @@ function Copy-EvidenceFile {
 }
 function Get-GitHubRepository {
     param([string]$RepositoryUrl)
-    $match = [regex]::Match($RepositoryUrl.Trim(), '^https://github\.com/(?<slug>[^/\s]+/[^/\s]+?)(?:\.git)?/?$', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
+    $match = [regex]::Match($RepositoryUrl.Trim(), '^https?://github\.com/(?<slug>[^/\s]+/[^/\s]+?)(?:\.git)?/?$', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
     if (-not $match.Success) { throw "Package repository must be a GitHub HTTPS repository URL; found '$RepositoryUrl'." }
     return $match.Groups["slug"].Value.TrimEnd("/")
 }
