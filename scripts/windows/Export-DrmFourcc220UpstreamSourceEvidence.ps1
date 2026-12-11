@@ -112,7 +112,7 @@ $readmeFieldExplicit = -not [string]::IsNullOrWhiteSpace($readme)
 if ($name -cne "drm-fourcc" -or $version -cne $expectedVersion -or $license -cne $expectedLicense -or
     $repository -cne "https://github.com/danielzfranklin/drm-fourcc-rs" -or
     $resolvedReadme -cne "README.md" -or -not [string]::IsNullOrEmpty($licenseFile)) {
-    throw "Pinned drm-fourcc Cargo.toml must identify version 2.2.0, MIT, the pinned upstream repository URL, Cargo's resolved README.md and no separate license-file."
+    throw ("Pinned drm-fourcc Cargo.toml metadata mismatch. Parsed name='{0}', version='{1}', license='{2}', repository='{3}', readme='{4}', resolvedReadme='{5}', license-file='{6}'. Expected name='drm-fourcc', version='{7}', license='MIT', repository='https://github.com/danielzfranklin/drm-fourcc-rs', resolvedReadme='README.md', license-file=''.") -f $name, $version, $license, $repository, $readme, $resolvedReadme, $licenseFile, $expectedVersion
 }
 $records.Add([pscustomobject]@{
     Project = "slint-tokio"; Package = "drm-fourcc"; Version = $expectedVersion
