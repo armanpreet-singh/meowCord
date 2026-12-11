@@ -42,6 +42,9 @@ if ($source -notmatch 'SourceSha256\s*=\s*\$source\.Result\.Sha256' -or
     $source -notmatch 'ArchiveMatchesPinnedSource\s*=\s*"True"') {
     throw "Source exporter must record the archive-to-upstream byte equality result."
 }
+if (-not $source.Contains('66 archive-to-source SHA-256 comparisons verified')) {
+    throw "Source exporter success summary must report all 66 package payload comparisons."
+}
 if (-not $source.Contains('ext_name != "template"') -or
     -not $source.Contains('"KhronosGroup/WebGL" = 57') -or
     -not $source.Contains('"google/angle" = 5')) {

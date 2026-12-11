@@ -65,6 +65,10 @@ if ($source -notmatch 'CargoLockChecksumSha256\s*=\s*\$expectedChecksum' -or
     $source -notmatch 'ArchiveChecksumMatchesCargoLock\s*=\s*"True"') {
     throw "Archive exporter must record and enforce the actual archive digest against Cargo.lock."
 }
+if (-not $source.Contains('All 66 package payload files are present and hashed') -or
+    -not $source.Contains('18 nested package-only WebGL files are distinguished')) {
+    throw "Archive exporter success summary must report the complete 66-file package-glob inventory and nested WebGL role split."
+}
 Write-Host "[PASS] 66 unique Cargo include-glob payload paths are pinned with the expected registry/submodule split."
 Write-Host "[PASS] 18 nested proposal/rejected WebGL XML files are captured as package-only inputs."
 Write-Host "[PASS] 36 WebGL extension XML inputs are distinguished from the packaged template."
