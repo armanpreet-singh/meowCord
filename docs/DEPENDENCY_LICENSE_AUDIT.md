@@ -660,3 +660,14 @@ Exact-head Dependency License Inventory [48743437170](https://github.com/armanpr
 Artifact [16500436984](https://github.com/armanpreet-singh/meowCord/actions/runs/48743437170/artifacts/16500436984) is 11,176,435 bytes with SHA-256 `99e8dc641f077cffb7f0a0d500d53449039c292529f1d5bbc2f501079a4145fa`. Independent ZIP integrity passed across 2,070 entries; all 80 compact manifests and 602 file entries passed size/SHA-256 verification. The published 23,906-byte crate matched Cargo.lock, contained 18 regular files, zero non-regular entries, zero unsafe paths and zero license/notice candidates. Archive VCS provenance matched the pinned upstream commit.
 
 The selected P0.17 row remains P2 / STANDARD_ID_MISSING_EVIDENCE / OPEN. All 839 package-review rows remain OPEN. Evidence capture is not license clearance or redistribution approval.
+
+
+## P0.71 dispatch 0.2.0 archive and pinned repository-tree evidence
+
+P0.71 selects the single P0.17 standard-SPDX record `slint-tokio / dispatch 0.2.0`, with Cargo.lock checksum `bd0c93bb4b0c6d9b77f4435b0ae98c24d17f1c45b2ff844c6151a07256ca923b`, direct package manifest SPDX `MIT`, and no recorded P0.17 native-build signal. This is distinct from the already captured `dispatch2 0.3.1` identity in P0.37.
+
+The pinned upstream is `SSheldon/rust-dispatch`, commit `f540a2d8ccaebf0e87f5805033b9e287e8d01ba5`, root tree SHA `6bd26acc457aa3054b5608abc4e685fd614b916a`. The package Cargo.toml directly declares name, version, MIT and its repository URL. The pinned root tree contains 14 tracked paths and no root LICENSE/LICENCE/COPYING/COPYRIGHT/NOTICE/PATENTS/UNLICENSE entry. Nine source files are pinned by exact Git blob identity, including Cargo.toml, README, six Rust modules and the example. The absence of a separate license text is recorded as such, not replaced with assumed text.
+
+Four package-specific PowerShell archive/source exporters and fixtures and six Windows inventory gates were added. The workflow syntax-parses all four scripts. No Cargo manifest, lockfile, runtime source, package version or dependency selection changed.
+
+Exact-head Dependency License Inventory and independent archive verification are pending. The P0.71 P0.17 row and all 839 package-review rows remain OPEN. Evidence capture is not license clearance or redistribution approval.
