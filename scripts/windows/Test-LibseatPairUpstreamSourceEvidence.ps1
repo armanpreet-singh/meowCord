@@ -29,6 +29,13 @@ if ($source -notmatch '\$source\.Sha256 -ceq \(\[string\]\$row\.Sha256\)\.ToLowe
 if ($source -notmatch 'Status = "ABSENT"' -or $source -notmatch 'Status = "PRESENT"') {
     throw "Expected present/absent source license-path probes must be distinguished."
 }
+
+if ($source -notmatch 'libseat-sys/\$name' -or $source -notmatch 'foreach \(\$name in \$candidateNames\)') {
+    throw "Both repository-root and libseat-sys subtree license paths must be probed for each pinned commit."
+}
+if (-not $source.Contains('foreach ($row in $rows)') -or -not $source.Contains('Cargo.toml.orig')) {
+    throw "Source crosswalk must include all archive source files and map original manifests to the pinned package manifest."
+}
 Write-Host "[PASS] libseat and libseat-sys have separate commit/path pins and archive-to-source checks."
 Write-Host "[PASS] Source files are retrieved by immutable commit and verified using Git blob SHA-1 and SHA-256."
 Write-Host "[PASS] License path probe results are recorded as evidence, not legal conclusions."
