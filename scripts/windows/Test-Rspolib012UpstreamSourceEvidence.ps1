@@ -20,7 +20,7 @@ $required = @(
     "Clear-PinnedGitSourceStores",
     "VcsCommit",
     "VcsPathInRepository",
-    "$archive.VcsPathInRepository",
+    '$archive.VcsPathInRepository',
     "README.md",
     "Cargo.toml.orig",
     "ArchiveMatchesPinnedSource",
