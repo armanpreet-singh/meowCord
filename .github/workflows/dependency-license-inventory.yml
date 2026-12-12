@@ -52,6 +52,7 @@ on:
       - audit/p0-71-dispatch-0-2-0-evidence-mainline
       - audit/p0-72-drm-fourcc-2-2-0-evidence-mainline-rebased
       - audit/p0-73-gl-generator-0-14-0-evidence-mainline-rebased
+      - audit/p0-74-khronos-api-3-1-0-evidence-mainline
     paths:
       - "poc/slint-tokio-windows/Cargo.toml"
       - "poc/livekit-windows/Cargo.toml"
@@ -276,6 +277,12 @@ on:
       - "scripts/windows/Export-GlGenerator014UpstreamSourceEvidence.ps1"
       - "scripts/windows/Test-GlGenerator014UpstreamSourceEvidence.ps1"
       - "docs/P0-73_GL_GENERATOR_0_14_0_LICENSE_EVIDENCE.md"
+      - "scripts/windows/Export-KhronosApi310CrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-KhronosApi310CrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-KhronosApi310UpstreamSourceEvidence.ps1"
+      - "scripts/windows/Test-KhronosApi310UpstreamSourceEvidence.ps1"
+      - "scripts/windows/Invoke-KhronosApi310Evidence.ps1"
+      - "docs/P0-74_KHRONOS_API_3_1_0_LICENSE_EVIDENCE.md"
       - "docs/P0-17_STANDARD_SPDX_SOURCE_REVIEW.md"
       - "ROADMAP.md"
       - "CHANGELOG.md"
@@ -467,6 +474,12 @@ on:
       - "scripts/windows/Export-GlGenerator014UpstreamSourceEvidence.ps1"
       - "scripts/windows/Test-GlGenerator014UpstreamSourceEvidence.ps1"
       - "docs/P0-73_GL_GENERATOR_0_14_0_LICENSE_EVIDENCE.md"
+      - "scripts/windows/Export-KhronosApi310CrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-KhronosApi310CrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-KhronosApi310UpstreamSourceEvidence.ps1"
+      - "scripts/windows/Test-KhronosApi310UpstreamSourceEvidence.ps1"
+      - "scripts/windows/Invoke-KhronosApi310Evidence.ps1"
+      - "docs/P0-74_KHRONOS_API_3_1_0_LICENSE_EVIDENCE.md"
       - "docs/P0-17_STANDARD_SPDX_SOURCE_REVIEW.md"
       - "ROADMAP.md"
       - "CHANGELOG.md"
@@ -541,6 +554,12 @@ on:
       - "scripts/windows/Export-GlGenerator014UpstreamSourceEvidence.ps1"
       - "scripts/windows/Test-GlGenerator014UpstreamSourceEvidence.ps1"
       - "docs/P0-73_GL_GENERATOR_0_14_0_LICENSE_EVIDENCE.md"
+      - "scripts/windows/Export-KhronosApi310CrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-KhronosApi310CrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-KhronosApi310UpstreamSourceEvidence.ps1"
+      - "scripts/windows/Test-KhronosApi310UpstreamSourceEvidence.ps1"
+      - "scripts/windows/Invoke-KhronosApi310Evidence.ps1"
+      - "docs/P0-74_KHRONOS_API_3_1_0_LICENSE_EVIDENCE.md"
       - "docs/P0-17_STANDARD_SPDX_SOURCE_REVIEW.md"
       - "ROADMAP.md"
       - "CHANGELOG.md"
@@ -556,6 +575,7 @@ on:
       - audit/p0-71-dispatch-0-2-0-evidence-mainline
       - audit/p0-72-drm-fourcc-2-2-0-evidence-mainline-rebased
       - audit/p0-73-gl-generator-0-14-0-evidence-mainline-rebased
+      - audit/p0-74-khronos-api-3-1-0-evidence-mainline
       - audit/p0-48-objc2-core-location-0-2-2-evidence
       - audit/p0-49-objc2-link-presentation-0-2-2-evidence
       - audit/p0-50-objc2-metal-0-2-2-evidence
@@ -638,6 +658,12 @@ on:
       - "scripts/windows/Export-GlGenerator014UpstreamSourceEvidence.ps1"
       - "scripts/windows/Test-GlGenerator014UpstreamSourceEvidence.ps1"
       - "docs/P0-73_GL_GENERATOR_0_14_0_LICENSE_EVIDENCE.md"
+      - "scripts/windows/Export-KhronosApi310CrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-KhronosApi310CrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-KhronosApi310UpstreamSourceEvidence.ps1"
+      - "scripts/windows/Test-KhronosApi310UpstreamSourceEvidence.ps1"
+      - "scripts/windows/Invoke-KhronosApi310Evidence.ps1"
+      - "docs/P0-74_KHRONOS_API_3_1_0_LICENSE_EVIDENCE.md"
       - "docs/P0-17_STANDARD_SPDX_SOURCE_REVIEW.md"
       - "ROADMAP.md"
       - "CHANGELOG.md"
@@ -824,6 +850,16 @@ jobs:
           [void][scriptblock]::Create($glGenerator014SourceText)
           $glGenerator014SourceTestText = Get-Content -LiteralPath scripts/windows/Test-GlGenerator014UpstreamSourceEvidence.ps1 -Raw
           [void][scriptblock]::Create($glGenerator014SourceTestText)
+          $khronosApi310ArchiveText = Get-Content -LiteralPath scripts/windows/Export-KhronosApi310CrateArchiveEvidence.ps1 -Raw
+          [void][scriptblock]::Create($khronosApi310ArchiveText)
+          $khronosApi310ArchiveTestText = Get-Content -LiteralPath scripts/windows/Test-KhronosApi310CrateArchiveEvidence.ps1 -Raw
+          [void][scriptblock]::Create($khronosApi310ArchiveTestText)
+          $khronosApi310SourceText = Get-Content -LiteralPath scripts/windows/Export-KhronosApi310UpstreamSourceEvidence.ps1 -Raw
+          [void][scriptblock]::Create($khronosApi310SourceText)
+          $khronosApi310SourceTestText = Get-Content -LiteralPath scripts/windows/Test-KhronosApi310UpstreamSourceEvidence.ps1 -Raw
+          [void][scriptblock]::Create($khronosApi310SourceTestText)
+          $khronosApi310InvokeText = Get-Content -LiteralPath scripts/windows/Invoke-KhronosApi310Evidence.ps1 -Raw
+          [void][scriptblock]::Create($khronosApi310InvokeText)
           $spdxScriptText = Get-Content -LiteralPath scripts/windows/Validate-DependencyLicenseExpressions.ps1 -Raw
           [void][scriptblock]::Create($spdxScriptText)
           $queueScriptText = Get-Content -LiteralPath scripts/windows/New-PackageLicenseReviewQueue.ps1 -Raw
@@ -6551,6 +6587,11 @@ jobs:
           Write-Host "[PASS] Apache-2.0 source header and repository-root LICENSE blobs are verified."
           Write-Host "[PASS] Crate-local license and build.rs paths are recorded absent at the pinned release commit."
           Write-Host "[PASS] Repository license context is evidence only; P0.17 review remains OPEN."
+
+      - name: Capture and verify khronos_api 3.1.0 archive and pinned source evidence
+        shell: pwsh
+        run: |
+          ./scripts/windows/Invoke-KhronosApi310Evidence.ps1 -LiveKitCargoLockPath "poc/livekit-windows/Cargo.lock" -SlintCargoLockPath "poc/slint-tokio-windows/Cargo.lock" -OutputRoot "$env:RUNNER_TEMP/meowCord-license-inventory"
 
       - name: Validate SPDX license expressions
 
