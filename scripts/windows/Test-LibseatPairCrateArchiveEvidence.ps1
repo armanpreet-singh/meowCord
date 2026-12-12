@@ -45,6 +45,12 @@ if (-not $source.Contains("P0.17 review rows remain OPEN")) {
     throw "Archive evidence must preserve OPEN review status and avoid a legal clearance conclusion."
 }
 
+if (-not $source.Contains('$hiddenSnapshotFile.FullName') -or
+    -not $source.Contains('Remove-Item -LiteralPath $hiddenSnapshotFile.FullName -Force') -or
+    -not $source.Contains('vcs-provenance/')) {
+    throw "Hidden package snapshot duplicates must be excluded from artifact manifests while Cargo VCS JSON is retained under a non-hidden evidence path."
+}
+
 Write-Host "[PASS] Two package identities, checksums, commits and source paths are pinned independently."
 Write-Host "[PASS] Tar path/type checks, lockfile uniqueness, manifest identity and Cargo VCS comparisons are present."
 Write-Host "[PASS] Native build/link controls, package file hashes and license/notice candidate capture are guarded."
