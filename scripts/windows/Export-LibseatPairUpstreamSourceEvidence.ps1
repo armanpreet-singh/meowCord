@@ -109,9 +109,9 @@ try {
 
         $candidateNames = @("LICENSE", "LICENSE.txt", "LICENSE-MIT", "LICENSE-APACHE", "COPYING", "NOTICE", "AUTHORS")
         $probePaths = [System.Collections.Generic.List[string]]::new()
-        foreach ($name in $candidateNames) { $probePaths.Add($name) }
-        if (-not [string]::IsNullOrWhiteSpace($identity.Path)) {
-            foreach ($name in $candidateNames) { $probePaths.Add("$($identity.Path)/$name") }
+        foreach ($name in $candidateNames) {
+            $probePaths.Add($name)
+            $probePaths.Add("libseat-sys/$name")
         }
         foreach ($probePath in $probePaths) {
             try {
