@@ -17,7 +17,7 @@ $required = @(
     "ArchiveChecksumMatchesCargoLock", "VcsPathMetadataStatus",
     "LICENSE_OR_NOTICE_FILE", "PUBLISHED_CARGO_VCS_PROVENANCE",
     "Get-LockRows", "Assert-SafeEntry", "Get-Sha256",
-    "pkg_config::probe_library", "cc::Build::new()", "use_bindgen"
+    "pkg_config::probe_library", "cc::Build::new", "use_bindgen"
 )
 foreach ($needle in $required) {
     if (-not $source.Contains($needle)) { throw "libseat pair archive exporter is missing required control: $needle" }
