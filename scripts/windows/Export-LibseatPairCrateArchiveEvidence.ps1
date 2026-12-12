@@ -192,6 +192,15 @@ foreach ($expected in $expectedPackages) {
         $outTree = Join-Path $OutputDirectory "package-tree/$($expected.Name)-$($expected.Version)"
         New-Item -ItemType Directory -Path (Split-Path -Parent $outTree) -Force | Out-Null
         Copy-Item -LiteralPath $package -Destination $outTree -Recurse -Force
+        # GitHub artifact upload excludes hidden path names by default. The original
+        # .cargo_vcs_info.json is preserved separately under vcs-provenance/, and
+        # hidden source files such as .gitignore are captured by the source crosswalk.
+        # Remove only hidden duplicates from the extracted package-tree snapshot so
+        # the published SHA-256 manifest matches the ZIP artifact contents.
+        $hiddenSnapshotFiles = @(Get-ChildItem -LiteralPath $outTree -Force -File -Recurse | Where-Object { $_.Name.StartsWith(".") })
+        foreach ($hiddenSnapshotFile in $hiddenSnapshotFiles) {
+            Remove-Item -LiteralPath $hiddenSnapshotFile.FullName -Force
+        }
         $outArchive = Join-Path $OutputDirectory "crate-archives/$archiveName"
         New-Item -ItemType Directory -Path (Split-Path -Parent $outArchive) -Force | Out-Null
         Copy-Item -LiteralPath $archive.FullName -Destination $outArchive -Force
