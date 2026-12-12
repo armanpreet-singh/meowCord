@@ -61,6 +61,13 @@ version = "1.0.0"
     $changedBlob = Get-GitBlobSha1FromBytes -Bytes $changedBytes
     if ($changedBlob -ceq $expectedBlob) { throw "Canonical Git blob fixture failed to detect content mutation." }
 
+    $emptyBytes = [byte[]]::new(0)
+    $emptyBlob = Get-GitBlobSha1FromBytes -Bytes $emptyBytes
+    $expectedEmptyBlob = "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    if ($emptyBlob -cne $expectedEmptyBlob) {
+        throw "Canonical Git empty-blob SHA-1 mismatch. Expected $expectedEmptyBlob, found $emptyBlob."
+    }
+
     Write-Host "[PASS] Shallow Git fetch and commit:path lookup match a local Git tree blob."
     Write-Host "[PASS] Commit-pinned raw source URL encoding is exact."
     Write-Host "[PASS] Path traversal, mutable refs and invalid repository slugs are rejected."
