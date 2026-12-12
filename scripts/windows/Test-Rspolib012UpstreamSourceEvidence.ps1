@@ -38,8 +38,8 @@ if ($source -notmatch 'Resolve-RepositoryPath \$packagePath \$readmeInManifest' 
     throw "README parent paths and original Cargo manifests must be mapped to repository source paths."
 }
 if ($source -notmatch 'SOURCE_LICENSE_NOTICE_PATH_PROBE' -or
-    $source -notmatch 'Status = "ABSENT"' -or
-    $source -notmatch 'Status = "PRESENT"') {
+    -not $source.Contains('Add-PathRecord $probes "SOURCE_LICENSE_NOTICE_PATH_PROBE" $probePath "ABSENT"') -or
+    -not $source.Contains('Add-PathRecord $probes "SOURCE_LICENSE_NOTICE_PATH_PROBE" $probePath "PRESENT"')) {
     throw "Present and absent root/package-subtree license probes must be recorded explicitly."
 }
 
