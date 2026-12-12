@@ -54,11 +54,11 @@ foreach ($identity in @(
     @{ Name = "libseat"; Version = "0.2.4"; Checksum = "6656c69b6e0366ffb83faa232f3e4fda5fc91161722d140f2c95ce2e90b1ef31"; Commit = "00a7f14ae1cac8e475ec90bfdfb05884f53e1d0c"; Path = "" },
     @{ Name = "libseat-sys"; Version = "0.2.0"; Checksum = "e8a484fa48be5f62a8d3ffed767779d0ab808cfead91de98ef4362d469097dfb"; Commit = "cfc67eeb449b5a034a192a2fa8d23ca44d59832d"; Path = "libseat-sys" }
 )) {
-    $matches = @($archiveRows | Where-Object { $_.Package -ceq $identity.Name -and $_.Version -ceq $identity.Version })
-    if ($matches.Count -ne 1 -or $matches[0].CargoLockChecksumSha256 -cne $identity.Checksum -or
-        $matches[0].ArchiveSha256 -cne $identity.Checksum -or $matches[0].ArchiveChecksumMatchesCargoLock -cne "True" -or
-        $matches[0].VcsCommit -cne $identity.Commit -or $matches[0].ExpectedUpstreamPackagePath -cne $identity.Path -or
-        $matches[0].NormalizedManifestLicense -cne "MIT" -or $matches[0].NativeBuildSignal -cne "YES") {
+    $identityRows = @($archiveRows | Where-Object { $_.Package -ceq $identity.Name -and $_.Version -ceq $identity.Version })
+    if ($identityRows.Count -ne 1 -or $identityRows[0].CargoLockChecksumSha256 -cne $identity.Checksum -or
+        $identityRows[0].ArchiveSha256 -cne $identity.Checksum -or $identityRows[0].ArchiveChecksumMatchesCargoLock -cne "True" -or
+        $identityRows[0].VcsCommit -cne $identity.Commit -or $identityRows[0].ExpectedUpstreamPackagePath -cne $identity.Path -or
+        $identityRows[0].NormalizedManifestLicense -cne "MIT" -or $identityRows[0].NativeBuildSignal -cne "YES") {
         throw "Archive identity, checksum or separate source pin mismatch for $($identity.Name)."
     }
 }
