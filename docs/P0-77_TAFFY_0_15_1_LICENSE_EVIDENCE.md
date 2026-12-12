@@ -1,6 +1,6 @@
 # P0.77: taffy 0.15.1 Archive and Source License Evidence
 
-**Status:** Evidence exporters and CI integration are staged on `audit/p0-77-taffy-0-15-1-evidence-mainline`. Windows archive/source validation is pending. PR #92 remains the prerequisite integration item.
+**Status:** Evidence exporters and CI integration are staged on `audit/p0-77-taffy-0-15-1-evidence-mainline-rebased`. Draft PR [#94](https://github.com/armanpreet-singh/meowCord/pull/94) is based directly on `main` after P0.76 PR #92 merged. Windows archive/source validation is pending.
 
 ## Package identity
 
