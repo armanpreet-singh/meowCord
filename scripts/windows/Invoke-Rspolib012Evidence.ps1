@@ -79,6 +79,13 @@ $crosswalk = @(Import-Csv -LiteralPath $sourceCrosswalkPath)
 $sourceRows = @(Import-Csv -LiteralPath $sourceEvidencePath)
 $probes = @(Import-Csv -LiteralPath $sourceProbesPath)
 $packageContext = @(Import-Csv -LiteralPath $packageContextPath)
+$repositoryLicenseContext = @($sourceRows | Where-Object EvidenceType -eq "UPSTREAM_REPOSITORY_LICENSE_CONTEXT")
+if ($repositoryLicenseContext.Count -ne 1 -or
+    $repositoryLicenseContext[0].SourcePath -cne "LICENSE" -or
+    $repositoryLicenseContext[0].ArchiveSourceMatch -cne "NOT_IN_PUBLISHED_CRATE" -or
+    $repositoryLicenseContext[0].GitBlobSha1 -cne "4d8bcb91a6e404cfb3b421744c6edf5e934bfe3c") {
+    throw "The exact repository-root LICENSE must be captured as source context, separate from the published rust package."
+}
 if ($crosswalk.Count -eq 0 -or @($crosswalk | Where-Object ArchiveMatchesPinnedSource -ne "True").Count -ne 0) {
     throw "Every rspolib published source file must match the pinned Git source."
 }
@@ -98,6 +105,7 @@ $summary = @(
     "- Package-local license/notice candidates: $archiveProbeCount.",
     "- Published source files byte-crosswalked to the archive-derived Git pin: $($crosswalk.Count).",
     "- Root and package-path license/notice probes: $($probes.Count).",
+    "- Upstream repository-root MIT LICENSE captured as separate context, not a published crate file.",
     "- Build script classification: $($archive.BuildScriptClassification); native link signal: $($archive.NativeLinkSignalPresent).",
     "",
     "The custom-build signal is pure Rust code generation, not evidence of native linking. The P0.17 row remains OPEN; no legal clearance is inferred."
@@ -106,6 +114,7 @@ Set-Content -LiteralPath (Join-Path $OutputRoot "rspolib-p0-76-evidence-summary.
 Write-Host "[PASS] Exact rspolib archive checksum and Cargo VCS commit/path are verified."
 Write-Host "[PASS] Every published source file matches immutable Git by SHA-256 and Git blob SHA-1."
 Write-Host "[PASS] License/notice candidates and 18 source path probes are recorded."
+Write-Host "[PASS] Root repository LICENSE bytes are captured as context outside the published rust package."
 Write-Host "[PASS] Pure-Rust build-script code generation is distinguished from native linking."
 Write-Host "[PASS] P0.17 rspolib review row remains OPEN; no legal conclusion is inferred."
 Write-Host "[PASS] Archive manifest entries=$archiveFileCount; source manifest entries=$sourceFileCount; source crosswalk rows=$($crosswalk.Count)."
