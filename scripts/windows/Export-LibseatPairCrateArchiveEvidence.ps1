@@ -97,10 +97,10 @@ $locks = @(
     Get-LockRows -Path $SlintCargoLockPath -Project "slint-tokio"
 )
 foreach ($expected in $expectedPackages) {
-    $matches = @($locks | Where-Object {
+    $lockMatches = @($locks | Where-Object {
         $_.Name -ceq $expected.Name -and $_.Version -ceq $expected.Version -and $_.Source -ceq "registry+https://github.com/rust-lang/crates.io-index"
     })
-    if ($matches.Count -ne 1 -or $matches[0].Project -cne "slint-tokio" -or $matches[0].Checksum -cne $expected.Checksum) {
+    if ($lockMatches.Count -ne 1 -or $lockMatches[0].Project -cne "slint-tokio" -or $lockMatches[0].Checksum -cne $expected.Checksum) {
         throw "Missing or mismatched unique Slint lock row for $($expected.Name) $($expected.Version)."
     }
     if (@($locks | Where-Object { $_.Project -eq "livekit-windows" -and $_.Name -ceq $expected.Name -and $_.Version -ceq $expected.Version }).Count -ne 0) {
