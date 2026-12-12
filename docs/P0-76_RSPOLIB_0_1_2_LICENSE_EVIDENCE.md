@@ -1,61 +1,56 @@
-# P0.76 rspolib 0.1.2 archive and source evidence
+# P0.76 rspolib 0.1.2 published archive and source evidence
 
-**Status:** In progress on `audit/p0-76-rspolib-0-1-2-evidence-mainline`, based on main `a6a32f1a7f6cd5d2016489fb5f28e68ca6116509`. The Windows inventory gate now captures the exact published .crate archive and reads the package source commit and workspace path from its embedded Cargo VCS metadata.
+**Status:** Evidence capture and exact-head CI completed on `audit/p0-76-rspolib-0-1-2-evidence-mainline`. Dependency License Inventory [48960178784](https://github.com/armanpreet-singh/meowCord/actions/runs/48960178784) passed 278/278 on commit `3978e8d8d05a13173a12d60725bdec5f1845fd33`. Artifact [16611306246](https://github.com/armanpreet-singh/meowCord/actions/runs/48960178784/artifacts/16611306246), SHA-256 `ca2aa32533efc235ab63524f3dea9d8ffe389ea9d2973bee0b778ae2a864387b`, was downloaded, ZIP-tested and matched to GitHub metadata.
 
-## 1. Selected package identity
+## Selected P0.17 identity
 
-| Field | Value |
-|---|---|
-| Project | `slint-tokio` |
-| Package | `rspolib` |
-| Version | `0.1.2` |
-| Cargo.lock SHA-256 | `4fda9a7796aff63a7b1b39ccc93fffaaf65e20042984b4843041a49ca4677535` |
-| Cargo SPDX expression | `MIT` |
-| Inventory build signal | `custom-build` |
-| Published repository lead | `https://github.com/mondeja/rspolib` |
-| Workspace manifest lead | `rust/Cargo.toml` |
-| Manifest README input | `../README.md` |
+- **Project:** `slint-tokio`
+- **Package:** `rspolib 0.1.2`
+- **Cargo.lock checksum / published archive SHA-256:** `4fda9a7796aff63a7b1b39ccc93fffaaf65e20042984b4843041a49ca4677535`
+- **Published archive size:** 54,704 bytes
+- **Normalized manifest SPDX expression:** `MIT`
+- **Upstream repository:** `https://github.com/mondeja/rspolib`
+- **Cargo VCS commit:** `8170d99ebad29d894712ccb3dc6d0be2198d3055`
+- **Cargo VCS package path:** `rust`
+- **Manifest README input:** `../README.md`
 
-The selected package has one Slint Cargo.lock row and no corresponding LiveKit lock row. P0.56 `profiling 1.0.18` already has an existing evidence branch and is deliberately not repeated.
+The selected identity occurs exactly once as a registry package in the Slint lockfile and zero times in the LiveKit lockfile.
 
-## 2. Upstream source lead and build boundary
+## Published archive and source provenance
 
-The public `mondeja/rspolib` repository has a `v0.1.2` tag. The Rust package manifest under `rust/Cargo.toml` declares package/version `rspolib 0.1.2`, MIT and the repository URL. The manifest identifies the README as `../README.md`. The repository root has an MIT `LICENSE` file.
+The exact crates.io archive checksum equals the Slint Cargo.lock checksum. Its embedded `.cargo_vcs_info.json` supplies commit `8170d99ebad29d894712ccb3dc6d0be2198d3055` and `path_in_vcs=rust`; the package path is not inferred from the tag or current default branch.
 
-The inspected `rust/build.rs` generates `poparser-transitions.rs` under `OUT_DIR` and emits `cargo:rerun-if-changed=build.rs`. It does not use pkg-config, `cc::Build`, bindgen or Cargo native-link directives at the inspected release tag. P0.76 records the Cargo inventory's `custom-build` signal separately from actual native linking.
+All 65 published package source files were fetched from the immutable `mondeja/rspolib` commit under `rust/`. Every record matched archive byte size, SHA-256 and Git blob SHA-1. The evidence package contains 68 archive entries, 65 archive-to-source crosswalk rows and 66 source evidence rows including one separate repository-license context record.
 
-The release tag/default branch is only a source lead. The exact VCS commit and `path_in_vcs` are not hardcoded. CI reads both from the published crate's `.cargo_vcs_info.json`, validates that the package path is a safe relative path, and uses that exact commit/path for source retrieval.
+## License and notice boundary
 
-## 3. Evidence capture design
+- The published archive contains **zero** common package-local LICENSE/NOTICE filename candidates.
+- Normalized Cargo.toml declares MIT; the published manifest has no separate `license-file` value.
+- The immutable repository-root `LICENSE` exists at the exact commit and contains the MIT License text. It is outside the published package path `rust/` and is captured as `UPSTREAM_REPOSITORY_LICENSE_CONTEXT`, with status `NOT_IN_PUBLISHED_CRATE`. It is not counted as a license file in the crate archive.
+- Eighteen selected source path probes were recorded: the repository-root `LICENSE` is PRESENT, while 17 other checked root/package-path alternatives are ABSENT.
 
-The P0.76 Windows gate performs:
-- unique Slint Cargo.lock identity and archive SHA-256 verification;
-- safe archive path and entry-type validation;
-- published Cargo.toml package/version/repository/MIT metadata checks;
-- exact `.cargo_vcs_info.json` commit and `path_in_vcs` capture;
-- package-local LICENSE/NOTICE candidate inventory and full package-file hashes;
-- published build-script classification, with pure-Rust code generation distinguished from native linking;
-- archive-to-source byte crosswalk for every published source file, using SHA-256, size and Git blob SHA-1;
-- root and package-subtree license/notice path probes against the archive-derived immutable source commit;
-- per-file SHA-256 manifests for the exported archive and source evidence.
+The presence of an upstream repository license file does not establish that the published archive includes that license text or that all package/source notice obligations are satisfied. The P0.17 review row remains OPEN.
 
-The scripts do not modify Cargo manifests, Cargo.lock, dependencies, runtime code or distribution settings.
+## Build-script boundary
 
-## 4. Validation status
+The published `build.rs` SHA-256 is `62b2e4cad022f1d0be09eb67fff4dda579a41638eca50af8342bc87089588315`. It generates parser transition Rust source under `OUT_DIR` and emits `cargo:rerun-if-changed=build.rs`. The exporter classifies it as `PURE_RUST_CODE_GENERATION`. No pkg-config, cc, bindgen or rustc-link directive was found in the published script. Therefore:
+- Cargo custom-build signal: YES.
+- Native link signal: NO.
+- Do not confuse a build script with native linking.
 
-- Baseline main: `a6a32f1a7f6cd5d2016489fb5f28e68ca6116509`.
-- Implementation branch: `audit/p0-76-rspolib-0-1-2-evidence-mainline`.
-- Cargo.lock/archive checksum: pending Windows CI.
-- Archive Cargo VCS commit/path: pending Windows CI.
-- Archive/source Git blob and SHA-256 crosswalk: pending Windows CI.
-- Package/source license/notice candidate counts: pending Windows CI.
-- Build script/native-link classification: pending Windows CI.
-- Final workflow artifact digest and manifest validation: pending.
+## Exact-head validation
 
-## 5. Disposition
+- **Workflow:** [Dependency License Inventory run 48960178784](https://github.com/armanpreet-singh/meowCord/actions/runs/48960178784), 278/278 steps passed.
+- **Head:** `3978e8d8d05a13173a12d60725bdec5f1845fd33`.
+- **Artifact:** [16611306246](https://github.com/armanpreet-singh/meowCord/actions/runs/48960178784/artifacts/16611306246), 13,567,439 bytes, SHA-256 `ca2aa32533efc235ab63524f3dea9d8ffe389ea9d2973bee0b778ae2a864387b`.
+- **Artifact inspection:** downloaded ZIP integrity passed; SHA-256 matches the GitHub Actions artifact digest. The archive contains the rspolib published crate, normalized/original manifests, Cargo VCS JSON, package tree, upstream source crosswalk, source license path probes and per-file SHA-256 manifests.
+- **Generated package-review queue:** 839 rows total. The `rspolib 0.1.2` row remains `P2 / STANDARD_IDENTITY_MISSING_EVIDENCE / OPEN`, SPDX validation `VALID`, `CandidateEvidenceCount=0`, and broad `HasNativeBuildSignal=True` because a custom build script exists. All 839 rows remain OPEN.
 
-The P0.17 `rspolib 0.1.2` row remains `P2 / STANDARD_IDENTITY_MISSING_EVIDENCE / OPEN`. The declared MIT expression and upstream root LICENSE are evidence leads, not proof that the published crate archive contains all required license/notice text. Do not close the review row or infer legal clearance or redistribution approval.
+## Implementation scope
 
-## 6. Next action
+P0.76 adds a published archive exporter and fixture, an archive-pinned source exporter and fixture, an orchestrator, a selected-package Windows inventory step and this evidence report. It does not change Cargo manifests, Cargo.lock, dependency version/selection, runtime behavior or distribution configuration.
 
-Complete the exact-head Windows workflow. Inspect the published archive's actual VCS commit/path and file list, verify all source crosswalk rows against the pinned Git tree, and record the exact artifact digest. Keep the P0.17 row OPEN pending human review.
+## Disposition
+
+Keep the P0.17 `rspolib 0.1.2` row `P2 / STANDARD_IDENTITY_MISSING_EVIDENCE / OPEN`. The package declares MIT but the published archive contains no package-local license/notice candidate. The upstream MIT LICENSE is repository context outside the published `rust/` package path. Human review must determine whether the published distribution has adequate license and notice coverage. Evidence collection is not legal clearance or redistribution approval.
+

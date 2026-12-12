@@ -62,4 +62,4 @@ No Cargo manifest, Cargo.lock, dependency version, dependency selection, runtime
 
 Both P0.17 rows remain `P2 / STANDARD_IDENTITY_MISSING_EVIDENCE / OPEN`. All 839 generated package-review rows remain OPEN. No legal clearance or redistribution approval is implied.
 
-The completed P0.75 implementation merged through PR #91. The post-merge main inventory and artifact have both been verified. The next untouched P0.17 candidate is `slint-tokio / rspolib 0.1.2`, Cargo.lock SHA-256 `4fda9a7796aff63a7b1b39ccc93fffaaf65e20042984b4843041a49ca4677535`. P0.56 `profiling 1.0.18` already has a separate completed but unmerged evidence branch and must not be duplicated.
+The completed P0.75 implementation merged through PR #91 and the post-merge main inventory/artifact are verified. P0.76 `slint-tokio / rspolib 0.1.2` archive/source evidence is completed on `audit/p0-76-rspolib-0-1-2-evidence-mainline`; see `docs/P0-76_RSPOLIB_0_1_2_LICENSE_EVIDENCE.md`. Do not duplicate P0.56 `profiling 1.0.18`, which has a separate completed evidence branch.
