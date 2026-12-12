@@ -14,7 +14,7 @@ $required = @(
     "VcsPathMetadataStatus",
     "CargoLockChecksumSha256",
     "Cargo.toml.orig",
-    "$originalManifest",
+    '$originalManifest',
     "LicenseFileDeclared",
     "LICENSE_OR_NOTICE_FILE",
     "BuildScriptClassification",
