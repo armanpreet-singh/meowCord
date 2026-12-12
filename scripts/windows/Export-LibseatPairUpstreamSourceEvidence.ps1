@@ -62,13 +62,24 @@ try {
         if ([string]::IsNullOrWhiteSpace($identity.Path)) {
             $readmeDestination = Join-Path $OutputDirectory "upstream-context/libseat-root-README.md"
             $readmeResult = Get-PinnedGitSourceFile -Repository "PolyMeilex/libseat-rs" -Commit $identity.Commit -Path $readmeRelative -Destination $readmeDestination
+            $readmeArchiveRow = @($rows | Where-Object { $_.ArchiveRelativePath -ceq "README.md" })
+            $readmeMatch = "SOURCE_CONTEXT_ONLY_NOT_IN_ARCHIVE"
+            $readmeArchivePath = ""
+            if ($readmeArchiveRow.Count -eq 1) {
+                if (([string]$readmeArchiveRow[0].Sha256).ToLowerInvariant() -cne $readmeResult.Sha256 -or
+                    [int64]$readmeArchiveRow[0].SizeBytes -ne $readmeResult.SizeBytes) {
+                    throw "Published libseat README bytes do not match the pinned upstream README."
+                }
+                $readmeMatch = "BYTE_MATCHED"
+                $readmeArchivePath = "README.md"
+            }
             $sourceRows.Add([pscustomobject]@{
                 Project = $archive.Project; Package = $archive.Package; Version = $archive.Version
                 EvidenceType = "UPSTREAM_README_CONTEXT"; SourceRepository = "PolyMeilex/libseat-rs"
                 SourceCommit = $identity.Commit; SourcePath = $readmeRelative
                 GitBlobSha1 = $readmeResult.ActualGitBlobSha1; SizeBytes = $readmeResult.SizeBytes; Sha256 = $readmeResult.Sha256
-                ArchivePath = "package-tree/$($archive.Package)-$($archive.Version)/README.md"
-                ArchiveSourceMatch = "BYTE_MATCHED"
+                ArchivePath = $readmeArchivePath
+                ArchiveSourceMatch = $readmeMatch
             })
         }
 
