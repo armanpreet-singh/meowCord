@@ -21,6 +21,8 @@ $required = @(
     "VcsCommit",
     "VcsPathInRepository",
     '$archive.VcsPathInRepository',
+    "UPSTREAM_REPOSITORY_LICENSE_CONTEXT",
+    "NOT_IN_PUBLISHED_CRATE",
     "README.md",
     "Cargo.toml.orig",
     "ArchiveMatchesPinnedSource",
@@ -40,6 +42,11 @@ if ($source -notmatch 'SourceCommit\s*=\s*\$commit' -or
     $source -notmatch '\$source\.Sha256 -cne \$archiveSha' -or
     $source -notmatch '\$source\.SizeBytes -ne \[int64\]\$row\.SizeBytes') {
     throw "The source crosswalk must derive the exact commit/path from archive evidence and compare source bytes."
+}
+
+if (-not $source.Contains('Get-PinnedGitSourceFile -Repository "mondeja/rspolib" -Commit $commit -Path "LICENSE"') -or
+    -not $source.Contains('ArchiveSourceMatch = "NOT_IN_PUBLISHED_CRATE"')) {
+    throw "The root repository license must be captured as context and explicitly excluded from the published package."
 }
 if ($source -notmatch 'Resolve-RepositoryPath \$packagePath \$readmeInManifest' -or
     $source -notmatch 'Resolve-RepositoryPath \$packagePath "Cargo.toml"') {
