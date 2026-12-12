@@ -36,6 +36,10 @@ if ($source -notmatch 'libseat-sys/\$name' -or $source -notmatch 'foreach \(\$na
 if (-not $source.Contains('foreach ($row in $rows)') -or -not $source.Contains('CARGO_MANIFEST_ORIGINAL')) {
     throw "Source crosswalk must include all archive source files and map original manifests to the pinned package manifest."
 }
+
+if (-not $source.Contains('SOURCE_CONTEXT_ONLY_NOT_IN_ARCHIVE') -or -not $source.Contains('BYTE_MATCHED')) {
+    throw "README evidence must distinguish upstream context from a README actually present in the published crate."
+}
 Write-Host "[PASS] libseat and libseat-sys have separate commit/path pins and archive-to-source checks."
 Write-Host "[PASS] Source files are retrieved by immutable commit and verified using Git blob SHA-1 and SHA-256."
 Write-Host "[PASS] License path probe results are recorded as evidence, not legal conclusions."
