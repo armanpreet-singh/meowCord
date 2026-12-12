@@ -13,6 +13,8 @@ $required = @(
     ".cargo_vcs_info.json",
     "VcsPathMetadataStatus",
     "CargoLockChecksumSha256",
+    "Cargo.toml.orig",
+    "$originalManifest",
     "LicenseFileDeclared",
     "LICENSE_OR_NOTICE_FILE",
     "BuildScriptClassification",
