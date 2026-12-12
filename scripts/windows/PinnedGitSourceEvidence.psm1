@@ -34,7 +34,7 @@ function Assert-PinnedGitPath {
 }
 
 function Get-GitBlobSha1FromBytes {
-    param([Parameter(Mandatory = $true)][byte[]]$Bytes)
+    param([Parameter(Mandatory = $true)][AllowEmptyCollection()][byte[]]$Bytes)
     $prefix = [System.Text.Encoding]::UTF8.GetBytes(("blob {0}" -f $Bytes.Length) + [char]0)
     $payload = New-Object byte[] ($prefix.Length + $Bytes.Length)
     [System.Buffer]::BlockCopy($prefix, 0, $payload, 0, $prefix.Length)
