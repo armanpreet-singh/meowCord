@@ -100,5 +100,5 @@ All 839 generated package-review queue rows remain OPEN. Evidence collection doe
 
 ## Next action
 
-P0.74 is complete and merged, and the post-merge main inventory passed 276/276. The next selected evidence task is the paired `slint-tokio / libseat 0.2.4` and `libseat-sys 0.2.0` records. Verify each published archive checksum and embedded Cargo VCS metadata independently, establish each package's immutable source commit and workspace path, then inspect native build/link behavior and package/source license and notice candidates. Preserve both P0.17 rows as OPEN pending human review.
+P0.74 and the paired P0.75 `libseat` archive/source evidence capture are complete. The next untouched P0.17 candidate is `slint-tokio / rspolib 0.1.2`, Cargo.lock SHA-256 `4fda9a7796aff63a7b1b39ccc93fffaaf65e20042984b4843041a49ca4677535`. The earlier P0.56 `profiling 1.0.18` capture already has completed evidence on a separate, unmerged branch and must not be duplicated. Keep all selected review rows OPEN pending human review.
 

@@ -53,6 +53,8 @@ on:
       - audit/p0-72-drm-fourcc-2-2-0-evidence-mainline-rebased
       - audit/p0-73-gl-generator-0-14-0-evidence-mainline-rebased
       - audit/p0-74-khronos-api-3-1-0-evidence-mainline
+      - audit/p0-75-libseat-pair-evidence-mainline
+      - audit/p0-75-libseat-pair-evidence-mainline-rebased
     paths:
       - "poc/slint-tokio-windows/Cargo.toml"
       - "poc/livekit-windows/Cargo.toml"
@@ -282,6 +284,12 @@ on:
       - "scripts/windows/Export-KhronosApi310UpstreamSourceEvidence.ps1"
       - "scripts/windows/Test-KhronosApi310UpstreamSourceEvidence.ps1"
       - "scripts/windows/Invoke-KhronosApi310Evidence.ps1"
+      - "scripts/windows/Export-LibseatPairCrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-LibseatPairCrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-LibseatPairUpstreamSourceEvidence.ps1"
+      - "scripts/windows/Test-LibseatPairUpstreamSourceEvidence.ps1"
+      - "scripts/windows/Invoke-LibseatPairEvidence.ps1"
+      - "docs/P0-75_LIBSEAT_LIBSEAT_SYS_LICENSE_EVIDENCE.md"
       - "docs/P0-74_KHRONOS_API_3_1_0_LICENSE_EVIDENCE.md"
       - "docs/P0-17_STANDARD_SPDX_SOURCE_REVIEW.md"
       - "ROADMAP.md"
@@ -479,6 +487,12 @@ on:
       - "scripts/windows/Export-KhronosApi310UpstreamSourceEvidence.ps1"
       - "scripts/windows/Test-KhronosApi310UpstreamSourceEvidence.ps1"
       - "scripts/windows/Invoke-KhronosApi310Evidence.ps1"
+      - "scripts/windows/Export-LibseatPairCrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-LibseatPairCrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-LibseatPairUpstreamSourceEvidence.ps1"
+      - "scripts/windows/Test-LibseatPairUpstreamSourceEvidence.ps1"
+      - "scripts/windows/Invoke-LibseatPairEvidence.ps1"
+      - "docs/P0-75_LIBSEAT_LIBSEAT_SYS_LICENSE_EVIDENCE.md"
       - "docs/P0-74_KHRONOS_API_3_1_0_LICENSE_EVIDENCE.md"
       - "docs/P0-17_STANDARD_SPDX_SOURCE_REVIEW.md"
       - "ROADMAP.md"
@@ -559,6 +573,12 @@ on:
       - "scripts/windows/Export-KhronosApi310UpstreamSourceEvidence.ps1"
       - "scripts/windows/Test-KhronosApi310UpstreamSourceEvidence.ps1"
       - "scripts/windows/Invoke-KhronosApi310Evidence.ps1"
+      - "scripts/windows/Export-LibseatPairCrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-LibseatPairCrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-LibseatPairUpstreamSourceEvidence.ps1"
+      - "scripts/windows/Test-LibseatPairUpstreamSourceEvidence.ps1"
+      - "scripts/windows/Invoke-LibseatPairEvidence.ps1"
+      - "docs/P0-75_LIBSEAT_LIBSEAT_SYS_LICENSE_EVIDENCE.md"
       - "docs/P0-74_KHRONOS_API_3_1_0_LICENSE_EVIDENCE.md"
       - "docs/P0-17_STANDARD_SPDX_SOURCE_REVIEW.md"
       - "ROADMAP.md"
@@ -576,6 +596,8 @@ on:
       - audit/p0-72-drm-fourcc-2-2-0-evidence-mainline-rebased
       - audit/p0-73-gl-generator-0-14-0-evidence-mainline-rebased
       - audit/p0-74-khronos-api-3-1-0-evidence-mainline
+      - audit/p0-75-libseat-pair-evidence-mainline
+      - audit/p0-75-libseat-pair-evidence-mainline-rebased
       - audit/p0-48-objc2-core-location-0-2-2-evidence
       - audit/p0-49-objc2-link-presentation-0-2-2-evidence
       - audit/p0-50-objc2-metal-0-2-2-evidence
@@ -663,6 +685,12 @@ on:
       - "scripts/windows/Export-KhronosApi310UpstreamSourceEvidence.ps1"
       - "scripts/windows/Test-KhronosApi310UpstreamSourceEvidence.ps1"
       - "scripts/windows/Invoke-KhronosApi310Evidence.ps1"
+      - "scripts/windows/Export-LibseatPairCrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-LibseatPairCrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-LibseatPairUpstreamSourceEvidence.ps1"
+      - "scripts/windows/Test-LibseatPairUpstreamSourceEvidence.ps1"
+      - "scripts/windows/Invoke-LibseatPairEvidence.ps1"
+      - "docs/P0-75_LIBSEAT_LIBSEAT_SYS_LICENSE_EVIDENCE.md"
       - "docs/P0-74_KHRONOS_API_3_1_0_LICENSE_EVIDENCE.md"
       - "docs/P0-17_STANDARD_SPDX_SOURCE_REVIEW.md"
       - "ROADMAP.md"
@@ -860,6 +888,16 @@ jobs:
           [void][scriptblock]::Create($khronosApi310SourceTestText)
           $khronosApi310InvokeText = Get-Content -LiteralPath scripts/windows/Invoke-KhronosApi310Evidence.ps1 -Raw
           [void][scriptblock]::Create($khronosApi310InvokeText)
+          $libseatPairArchiveText = Get-Content -LiteralPath scripts/windows/Export-LibseatPairCrateArchiveEvidence.ps1 -Raw
+          [void][scriptblock]::Create($libseatPairArchiveText)
+          $libseatPairArchiveTestText = Get-Content -LiteralPath scripts/windows/Test-LibseatPairCrateArchiveEvidence.ps1 -Raw
+          [void][scriptblock]::Create($libseatPairArchiveTestText)
+          $libseatPairSourceText = Get-Content -LiteralPath scripts/windows/Export-LibseatPairUpstreamSourceEvidence.ps1 -Raw
+          [void][scriptblock]::Create($libseatPairSourceText)
+          $libseatPairSourceTestText = Get-Content -LiteralPath scripts/windows/Test-LibseatPairUpstreamSourceEvidence.ps1 -Raw
+          [void][scriptblock]::Create($libseatPairSourceTestText)
+          $libseatPairInvokeText = Get-Content -LiteralPath scripts/windows/Invoke-LibseatPairEvidence.ps1 -Raw
+          [void][scriptblock]::Create($libseatPairInvokeText)
           $spdxScriptText = Get-Content -LiteralPath scripts/windows/Validate-DependencyLicenseExpressions.ps1 -Raw
           [void][scriptblock]::Create($spdxScriptText)
           $queueScriptText = Get-Content -LiteralPath scripts/windows/New-PackageLicenseReviewQueue.ps1 -Raw
@@ -6592,6 +6630,11 @@ jobs:
         shell: pwsh
         run: |
           ./scripts/windows/Invoke-KhronosApi310Evidence.ps1 -LiveKitCargoLockPath "poc/livekit-windows/Cargo.lock" -SlintCargoLockPath "poc/slint-tokio-windows/Cargo.lock" -OutputRoot "$env:RUNNER_TEMP/meowCord-license-inventory"
+
+      - name: Capture and verify libseat 0.2.4 and libseat-sys 0.2.0 archive/source evidence
+        shell: pwsh
+        run: |
+          ./scripts/windows/Invoke-LibseatPairEvidence.ps1 -LiveKitCargoLockPath "poc/livekit-windows/Cargo.lock" -SlintCargoLockPath "poc/slint-tokio-windows/Cargo.lock" -OutputRoot "$env:RUNNER_TEMP/meowCord-license-inventory"
 
       - name: Validate SPDX license expressions
 

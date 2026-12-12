@@ -1,18 +1,15 @@
 # meowCord Roadmap
 
 **Last reviewed:** 2026-12-12
-**Last completed implementation task:** P0.74 `slint-tokio / khronos_api 3.1.0`, merged through PR [#89](https://github.com/armanpreet-singh/meowCord/pull/89) as `4426a949716b9c46d5370c84a4c2483259d9a65d`.
-**Latest governance correction:** PR [#87](https://github.com/armanpreet-singh/meowCord/pull/87) merged on 2026-12-11 as `ebf0f034fb12c9f7778e0fea7708ad7a132fb6d8`; MergeGuard's exact-owner/current-head authorization remains in force.
-**Latest merged implementation:** PR [#89](https://github.com/armanpreet-singh/meowCord/pull/89), merged on 2026-12-12 at 07:36:45 UTC as `4426a949716b9c46d5370c84a4c2483259d9a65d`.
-**Latest verified main:** `4426a949716b9c46d5370c84a4c2483259d9a65d`.
-**PR #89 exact-head CI:** Dependency License Inventory [48864038986](https://github.com/armanpreet-singh/meowCord/actions/runs/48864038986) passed 276/276; LiveKit Windows [48864038926](https://github.com/armanpreet-singh/meowCord/actions/runs/48864038926) passed 30/30; MergeGuard exact-head run [48869599602](https://github.com/armanpreet-singh/meowCord/actions/runs/48869599602) completed successfully.
-**P0.74 inventory artifact:** [16564847408](https://github.com/armanpreet-singh/meowCord/actions/runs/48864038986/artifacts/16564847408), 13,273,384 bytes, SHA-256 `19878e77586a494b475cb42b399f4da988e8401aa316d0e4aea84b72a82bfdae`; independently verified.
-**P0.74 LiveKit artifacts:** native payload [16565790469](https://github.com/armanpreet-singh/meowCord/actions/runs/48864038926/artifacts/16565790469), 243,727,163 bytes, SHA-256 `856a0d75b838f1431be1dc0baab3d3756dbbef2b8581fc31bff6b5627101189e`; WebRTC provenance audit [16565154333](https://github.com/armanpreet-singh/meowCord/actions/runs/48864038926/artifacts/16565154333), 11,067,411 bytes, SHA-256 `401b206f14b11db59e6da9726150f7a4936ce14b6fa7936e4784509388540739`; both ZIP digests independently verified.
-**Post-merge main inventory:** [48947861514](https://github.com/armanpreet-singh/meowCord/actions/runs/48947861514) passed 276/276 on merge commit `4426a949716b9c46d5370c84a4c2483259d9a65d`. Artifact [16605139800](https://github.com/armanpreet-singh/meowCord/actions/runs/48947861514/artifacts/16605139800), 13,273,384 bytes, SHA-256 `c7e9b0c8708a536c081415a2989b1d44e3f7330b8db4c4e379f7c92e45debb61`, was downloaded and verified; all 839 review rows remain OPEN.
-**Current implementation PRs:** none; P0.74 is merged. Post-merge documentation reconciliation is staged on `docs/p0-74-post-merge-reconciliation`.
-**Current task candidate:** P0.75, paired Slint lockfile records `libseat 0.2.4` and `libseat-sys 0.2.0`, both MIT with native build/link signals. They share the upstream repository `PolyMeilex/libseat-rs`; each archive's exact VCS commit and package path must be established independently before source capture.
-**Evidence status:** the P0.74 `khronos_api 3.1.0` P0.17 row remains P2 / STANDARD_IDENTITY_MISSING_EVIDENCE / OPEN because the published archive contains no package-local license/notice candidate and source payload notices require human scope review. All 839 generated package-review rows remain OPEN. Evidence is not legal clearance or redistribution approval.
-**Phase 0 status:** automated MergeGuard owner authorization is merged and tested. P0.2/P0.3 physical Windows acceptance, complete WebRTC/native third-party notice review and P0.4 combined validation remain open/blocked.
+**Last completed merged implementation task:** P0.74 `slint-tokio / khronos_api 3.1.0`, merged through PR [#89](https://github.com/armanpreet-singh/meowCord/pull/89) as `4426a949716b9c46d5370c84a4c2483259d9a65d`.
+**Latest merged documentation checkpoint:** PR [#90](https://github.com/armanpreet-singh/meowCord/pull/90), merged as `0140b3e77d63ac04452688be34a5eee417633768`.
+**Latest verified main:** `0140b3e77d63ac04452688be34a5eee417633768`.
+**P0.74 validation:** Dependency License Inventory [48864038986](https://github.com/armanpreet-singh/meowCord/actions/runs/48864038986) passed 276/276; LiveKit Windows [48864038926](https://github.com/armanpreet-singh/meowCord/actions/runs/48864038926) passed 30/30; post-merge inventory [48947861514](https://github.com/armanpreet-singh/meowCord/actions/runs/48947861514) passed 276/276. Post-merge artifact [16605139800](https://github.com/armanpreet-singh/meowCord/actions/runs/48947861514/artifacts/16605139800), SHA-256 `c7e9b0c8708a536c081415a2989b1d44e3f7330b8db4c4e379f7c92e45debb61`, was verified.
+**P0.75 validation:** [48951693360](https://github.com/armanpreet-singh/meowCord/actions/runs/48951693360) passed 277/277 on the original branch. Artifact [16606509330](https://github.com/armanpreet-singh/meowCord/actions/runs/48951693360/artifacts/16606509330), SHA-256 `71b4b618686122de160241bae148cb097678591e156971fd02fcf3439244a0b9`, was downloaded and verified. Both archives and embedded VCS pins match; 15/15 source crosswalk rows passed; 28 selected source license-path probes are absent; both archives have zero license/notice candidates.
+**Current review branch:** `audit/p0-75-libseat-pair-evidence-mainline-rebased`, based on current main. Rebased exact-head workflow is pending.
+**P0.75 disposition:** both P0.17 records remain P2 / STANDARD_IDENTITY_MISSING_EVIDENCE / OPEN; all 839 package-review rows remain OPEN.
+**Next untouched queue candidate:** P0.76 `slint-tokio / rspolib 0.1.2`, Cargo.lock checksum `4fda9a7796aff63a7b1b39ccc93fffaaf65e20042984b4843041a49ca4677535`. P0.56 `profiling 1.0.18` already has completed evidence on a separate unmerged branch and must not be duplicated.
+**Evidence and project gates:** evidence capture is not legal clearance or redistribution approval. Physical Windows GUI/audio acceptance, complete WebRTC/native third-party notice review, Slint distribution-license choice and P0.4 combined validation remain open/blocked.
 
 ## Product direction
 
@@ -477,11 +474,20 @@ Cross-platform support is a future target, not a current implementation claim.
 - **Queue:** the selected P0.17 `khronos_api 3.1.0` row remains P2 / STANDARD_IDENTITY_MISSING_EVIDENCE / OPEN. The published package contains zero LICENSE/NOTICE filename candidates. All 839 generated package-review rows remain OPEN. Evidence capture is not legal clearance or redistribution approval.
 - **Evidence:** `docs/P0-74_KHRONOS_API_3_1_0_LICENSE_EVIDENCE.md`.
 
-## P0.75: libseat 0.2.4 and libseat-sys 0.2.0 archive/source evidence candidate
+## P0.75: libseat 0.2.4 and libseat-sys 0.2.0 archive/source evidence
 
-- **Selection basis:** these are the next two unresolved Slint P0.17 rows after `khronos_api 3.1.0` in the review table. Both Cargo declarations are MIT and both have native build/link signals.
-- **Lock identities:** `libseat 0.2.4`, checksum `6656c69b6e0366ffb83faa232f3e4fda5fc91161722d140f2c95ce2e90b1ef31`; `libseat-sys 0.2.0`, checksum `e8a484fa48be5f62a8d3ffed767779d0ab808cfead91de98ef4362d469097dfb`. Both are in `poc/slint-tokio-windows/Cargo.lock`.
-- **Upstream lead:** P0.17 identifies `PolyMeilex/libseat-rs` and the package manifests for both crate paths. Prior inspection did not find authoritative license text at the checked repository root paths. Treat that as an unresolved evidence gap, not license clearance.
-- **Required first step:** download each exact crates.io archive, verify its separate Cargo.lock checksum and embedded Cargo VCS metadata, then pin the package-specific source commit and package path independently for both crates. Inspect build scripts, native library detection/link behavior, package-local license/notice candidates and all source-derived notice files before classifying evidence.
-- **Status:** Selected candidate only; implementation and source pinning have not started. Preserve both P0.17 rows as P2 / STANDARD_IDENTITY_MISSING_EVIDENCE / OPEN.
+- **Status:** Original implementation branch exact-head Windows inventory [48951693360](https://github.com/armanpreet-singh/meowCord/actions/runs/48951693360) passed 277/277; rebased review branch repeats CI after PR #90.
+- **Selected identities:** `libseat 0.2.4`, checksum `6656c69b6e0366ffb83faa232f3e4fda5fc91161722d140f2c95ce2e90b1ef31`; `libseat-sys 0.2.0`, checksum `e8a484fa48be5f62a8d3ffed767779d0ab808cfead91de98ef4362d469097dfb`. Both MIT with native build/link signals.
+- **Confirmed VCS:** root `libseat` commit `00a7f14ae1cac8e475ec90bfdfb05884f53e1d0c`, empty path; nested `libseat-sys` commit `cfc67eeb449b5a034a192a2fa8d23ca44d59832d`, path `libseat-sys`.
+- **Source crosswalk:** 15/15 published payload rows match immutable Git by SHA-256 and Git blob SHA-1. The two Cargo.lock files are archive-generated context; normalized manifest identity is checked separately.
+- **License/notice boundary:** zero published archive filename candidates for each package; 28 immutable source filename probes are absent. Both P0.17 rows stay OPEN pending human review.
+- **Artifact:** [16606509330](https://github.com/armanpreet-singh/meowCord/actions/runs/48951693360/artifacts/16606509330), SHA-256 `71b4b618686122de160241bae148cb097678591e156971fd02fcf3439244a0b9`, 13,328,190 bytes; independently downloaded and verified. Queue remains 839/839 OPEN.
+- **Disposition:** P0.75 evidence capture is complete. No legal clearance or redistribution approval is implied.
+
+## P0.76: rspolib 0.1.2 archive/source evidence candidate
+
+- **Selection basis:** next untouched P0.17 Slint row after the completed P0.56 profiling evidence and P0.75 libseat pair.
+- **Lock identity:** `slint-tokio / rspolib 0.1.2`, Cargo.lock SHA-256 `4fda9a7796aff63a7b1b39ccc93fffaaf65e20042984b4843041a49ca4677535`, SPDX MIT, native-build signal custom-build.
+- **Source identity:** P0.17 has not established a reliable upstream repository or package license file. Start by inspecting the exact published crate archive and its embedded Cargo VCS metadata, then establish the immutable upstream repository, commit and package path. Do not infer a legal conclusion from the MIT declaration.
+- **Status:** selected candidate only; implementation and archive/source capture have not started. Keep the P0.17 row P2 / STANDARD_IDENTITY_MISSING_EVIDENCE / OPEN.
 
