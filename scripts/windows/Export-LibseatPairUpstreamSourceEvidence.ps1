@@ -156,3 +156,4 @@ $manifestRows | Export-Csv -LiteralPath $manifestPath -NoTypeInformation -Encodi
 Write-Host "[PASS] libseat and libseat-sys archive files match their separate pinned Git commits and package paths."
 Write-Host "[PASS] Both package manifest sources, package file crosswalks and source SHA-256 records are captured."
 Write-Host "[PASS] Root and libseat-sys license/notice path probes are recorded without legal conclusions."
+Write-Host "[PASS] Source provenance is evidence only; P0.17 rows remain OPEN."
