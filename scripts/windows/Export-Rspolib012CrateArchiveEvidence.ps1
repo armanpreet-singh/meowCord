@@ -138,24 +138,28 @@ if (@(Get-ChildItem -LiteralPath $packageDirectory -Force -Recurse | Where-Objec
 }
 
 $manifestPath = Join-Path $packageDirectory "Cargo.toml"
+$originalManifestPath = Join-Path $packageDirectory "Cargo.toml.orig"
 $vcsPath = Join-Path $packageDirectory ".cargo_vcs_info.json"
 $buildPath = Join-Path $packageDirectory "build.rs"
 $libPath = Join-Path (Join-Path $packageDirectory "src") "lib.rs"
-foreach ($required in @($manifestPath, $vcsPath, $buildPath, $libPath)) {
+foreach ($required in @($manifestPath, $originalManifestPath, $vcsPath, $buildPath, $libPath)) {
     if (-not (Test-Path -LiteralPath $required -PathType Leaf)) {
         throw "Required published rspolib package file is missing: $required"
     }
 }
 $manifest = Get-Content -LiteralPath $manifestPath -Raw
-if ((Get-TomlString $manifest "name") -cne "rspolib" -or
-    (Get-TomlString $manifest "version") -cne "0.1.2" -or
-    (Get-TomlString $manifest "license") -cne "MIT" -or
-    (Get-TomlString $manifest "repository") -cne $expected.RepositoryUrl) {
-    throw "Published rspolib manifest identity, version, MIT declaration or repository mismatch."
+$originalManifest = Get-Content -LiteralPath $originalManifestPath -Raw
+foreach ($candidateManifest in @($manifest, $originalManifest)) {
+    if ((Get-TomlString $candidateManifest "name") -cne "rspolib" -or
+        (Get-TomlString $candidateManifest "version") -cne "0.1.2" -or
+        (Get-TomlString $candidateManifest "license") -cne "MIT" -or
+        (Get-TomlString $candidateManifest "repository") -cne $expected.RepositoryUrl) {
+        throw "Published rspolib manifest identity, version, MIT declaration or repository mismatch."
+    }
 }
-$licenseFileDeclared = Get-TomlString $manifest "license-file"
-$readmePath = Get-TomlString $manifest "readme"
-if ([string]::IsNullOrWhiteSpace($readmePath)) { throw "Published rspolib Cargo.toml does not identify its README input." }
+$licenseFileDeclared = Get-TomlString $originalManifest "license-file"
+$readmePath = Get-TomlString $originalManifest "readme"
+if ([string]::IsNullOrWhiteSpace($readmePath)) { throw "Published Cargo.toml.orig does not identify its original README input." }
 
 $vcs = Get-Content -LiteralPath $vcsPath -Raw | ConvertFrom-Json
 $commit = ([string]$vcs.git.sha1).ToLowerInvariant()
@@ -212,6 +216,7 @@ foreach ($candidate in $candidates) {
 }
 Add-FileRecord $evidenceFiles "PUBLISHED_CRATE_ARCHIVE" "crate-archives/$archiveName" $archiveCopy
 Add-FileRecord $evidenceFiles "PUBLISHED_PACKAGE_MANIFEST" "package-tree/$($expected.PackageRoot)/Cargo.toml" $manifestPath
+Add-FileRecord $evidenceFiles "PUBLISHED_ORIGINAL_CARGO_MANIFEST" "package-tree/$($expected.PackageRoot)/Cargo.toml.orig" $originalManifestPath
 Add-FileRecord $evidenceFiles "PUBLISHED_CARGO_VCS_PROVENANCE" "vcs-provenance/rspolib-0.1.2-cargo-vcs-info.json" $vcsCopy
 Add-FileRecord $evidenceFiles "PUBLISHED_BUILD_SCRIPT" "package-tree/$($expected.PackageRoot)/build.rs" $buildPath
 Add-FileRecord $evidenceFiles "PUBLISHED_LIBRARY_SOURCE" "package-tree/$($expected.PackageRoot)/src/lib.rs" $libPath
