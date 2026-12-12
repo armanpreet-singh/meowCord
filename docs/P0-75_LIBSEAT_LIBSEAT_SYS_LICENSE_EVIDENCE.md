@@ -1,6 +1,6 @@
 # P0.75 libseat 0.2.4 and libseat-sys 0.2.0 archive/source evidence
 
-**Status:** Archive/source evidence capture completed on the original implementation branch `audit/p0-75-libseat-pair-evidence-mainline`. Exact-head Windows Dependency License Inventory [48951693360](https://github.com/armanpreet-singh/meowCord/actions/runs/48951693360) passed 277/277 on head `40dba0d24820e43072c28648b68413a02b246eb6`. The review branch `audit/p0-75-libseat-pair-evidence-mainline-rebased` repeats exact-head CI after incorporating current main `0140b3e77d63ac04452688be34a5eee417633768`.
+**Status:** Completed and merged through PR [#91](https://github.com/armanpreet-singh/meowCord/pull/91) as merge commit `a6a32f1a7f6cd5d2016489fb5f28e68ca6116509`. Rebased exact-head Dependency License Inventory [48953343511](https://github.com/armanpreet-singh/meowCord/actions/runs/48953343511) passed 277/277; LiveKit Windows [48954116779](https://github.com/armanpreet-singh/meowCord/actions/runs/48954116779) passed 31/31; MergeGuard [48955720852](https://github.com/armanpreet-singh/meowCord/actions/runs/48955720852) passed.
 
 ## 1. Exact package identities
 
@@ -46,10 +46,11 @@ The SPDX expression remains `MIT` for each package, as declared by the published
 
 ## 5. Exact-head CI and artifact
 
-- Exact-head Dependency License Inventory: [run 48951693360](https://github.com/armanpreet-singh/meowCord/actions/runs/48951693360), **277/277 steps passed** on `40dba0d24820e43072c28648b68413a02b246eb6`.
+- Rebased exact-head Dependency License Inventory: [run 48953343511](https://github.com/armanpreet-singh/meowCord/actions/runs/48953343511), **277/277 steps passed** on `fe8137d4374c93d48614aace4723f564ca6896cc`.
 - P0.75 archive/source gate passed, followed by SPDX expression validation, source-license checks, native-build footprint validation, package-review queue generation and queue tests.
 - Artifact [16606509330](https://github.com/armanpreet-singh/meowCord/actions/runs/48951693360/artifacts/16606509330), 13,328,190 bytes, SHA-256 `71b4b618686122de160241bae148cb097678591e156971fd02fcf3439244a0b9`, was downloaded. Its ZIP digest matches GitHub artifact metadata. The artifact contains 2,328 entries.
-- The generated package-review queue contains 839 rows, all `OPEN`. The selected `libseat` and `libseat-sys` P0.17 rows remain P2 / STANDARD_IDENTITY_MISSING_EVIDENCE / OPEN, each with zero candidate license/notice files.
+- The generated package-review queue contains 839 rows, all `OPEN`.
+- Post-merge main Dependency License Inventory: [run 48955732476](https://github.com/armanpreet-singh/meowCord/actions/runs/48955732476), **277/277 steps passed** on `a6a32f1a7f6cd5d2016489fb5f28e68ca6116509`. Artifact [16609112928](https://github.com/armanpreet-singh/meowCord/actions/runs/48955732476/artifacts/16609112928), 13,328,190 bytes, SHA-256 `d17605593e827177ef06c75b8c3ae0842ff5593e8d71ba132b39da28d0132b32`, was independently downloaded and verified; all 839 queue rows remain OPEN. The selected `libseat` and `libseat-sys` P0.17 rows remain P2 / STANDARD_IDENTITY_MISSING_EVIDENCE / OPEN, each with zero candidate license/notice files.
 
 ## 6. Implementation scope
 
@@ -61,4 +62,4 @@ No Cargo manifest, Cargo.lock, dependency version, dependency selection, runtime
 
 Both P0.17 rows remain `P2 / STANDARD_IDENTITY_MISSING_EVIDENCE / OPEN`. All 839 generated package-review rows remain OPEN. No legal clearance or redistribution approval is implied.
 
-The rebased review branch repeats the exact-head workflow against current main before the draft PR is opened. The next untouched P0.17 candidate is `slint-tokio / rspolib 0.1.2`, Cargo.lock SHA-256 `4fda9a7796aff63a7b1b39ccc93fffaaf65e20042984b4843041a49ca4677535`. P0.56 `profiling 1.0.18` already has a separate completed but unmerged evidence branch and must not be duplicated.
+The completed P0.75 implementation merged through PR #91 and the post-merge main inventory/artifact are verified. P0.76 `slint-tokio / rspolib 0.1.2` archive/source evidence is completed on `audit/p0-76-rspolib-0-1-2-evidence-mainline`; see `docs/P0-76_RSPOLIB_0_1_2_LICENSE_EVIDENCE.md`. Do not duplicate P0.56 `profiling 1.0.18`, which has a separate completed evidence branch.
