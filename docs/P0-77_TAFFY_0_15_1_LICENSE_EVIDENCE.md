@@ -1,6 +1,6 @@
 # P0.77: taffy 0.15.1 Archive and Source License Evidence
 
-**Status:** Evidence exporters and CI integration are staged on `audit/p0-77-taffy-0-15-1-evidence-mainline-rebased`. Draft PR [#94](https://github.com/armanpreet-singh/meowCord/pull/94) is based directly on `main` after P0.76 PR #92 merged. Windows archive/source validation is pending.
+**Status:** Published archive and source evidence completed in Windows inventory run [49024522831](https://github.com/armanpreet-singh/meowCord/actions/runs/49024522831). Draft PR [#94](https://github.com/armanpreet-singh/meowCord/pull/94) is based directly on `main` after P0.76 PR #92 merged. The separate LiveKit Release check is still running.
 
 ## Package identity
 
@@ -11,7 +11,7 @@
 - Upstream repository: [DioxusLabs/taffy](https://github.com/DioxusLabs/taffy)
 - Release tag: [v0.15.1](https://github.com/DioxusLabs/taffy/tree/v0.15.1)
 - Tag commit: `0064bd54cbe38bf1d8bcd6ec6ab0704d45fb048a`
-- Package path in upstream repository: repository root, to be confirmed from the published archive's `.cargo_vcs_info.json`.
+- Package path in upstream repository: repository root, confirmed from the published archive's `.cargo_vcs_info.json` (`path_in_vcs` is empty).
 
 The lockfile check requires exactly one registry-sourced `taffy 0.15.1` row in the Slint PoC and no matching row in the LiveKit PoC. The exporter requires the exact checksum above before examining the cached crate archive.
 
@@ -33,7 +33,7 @@ The pinned manifest declares `license = "MIT"`, identifies the DioxusLabs/taffy 
 - `Cargo.toml`
 - `README.md`
 
-The include list does not explicitly name a LICENSE file. The repository-root LICENSE exists at the tag and contains MIT license text. **Do not infer published archive contents from the include list alone.** The Windows exporter scans the actual checksum-matched .crate archive, inventories every package file, and reports explicitly whether a root LICENSE or any other license/notice candidate was included.
+The include list does not explicitly name a LICENSE file. The repository-root LICENSE exists at the tag and contains MIT license text. **The published archive was scanned directly:** it contains 67 regular files and zero package-local LICENSE/NOTICE candidates. Its root MIT LICENSE is not included. The root LICENSE is retained as separate source-context evidence, not as a package member.
 
 The pinned tag has no root `build.rs`; the archive exporter independently checks the published package for one. Build-script presence and native-link classification are recorded separately from manifest license metadata.
 
@@ -50,8 +50,19 @@ The P0.77 scripts:
 7. Probe root, `src/` and `examples/` license/notice paths and the source-tree `build.rs` path.
 8. Generate compact SHA-256 manifests and validate each recorded evidence file.
 
-**Validation status:** Waiting for the P0.77 Windows workflow run. No archive size, package-local license count or source crosswalk count is asserted until that run succeeds.
+## Verified Windows evidence
+
+- Inventory workflow: [49024522831](https://github.com/armanpreet-singh/meowCord/actions/runs/49024522831), completed successfully, 279/279 steps.
+- Artifact: [16638107770](https://github.com/armanpreet-singh/meowCord/actions/runs/49024522831/artifacts/16638107770), 14,486,039 bytes, SHA-256 `c740339765f3331823e2e3eabf4c00644e05e9fada051bebfe36d55665f6593d`.
+- Published archive: 270,945 bytes; SHA-256 matches the unique Slint Cargo.lock row exactly.
+- Package files: 67; package-local LICENSE/NOTICE candidates: 0.
+- Source crosswalk: 64/64 files match the archive-pinned commit by file size, SHA-256 and Git blob SHA-1.
+- Source-license path probes: 28 total, with the root `LICENSE` present, 26 other named candidate paths absent, and `build.rs` absent.
+- The upstream root MIT LICENSE is present at the pinned source commit but is not in the published crate.
+- ZIP integrity, the outer GitHub artifact digest and both internal evidence SHA-256 manifests were verified after download.
+
+The PR's separate LiveKit Release workflow [49024523300](https://github.com/armanpreet-singh/meowCord/actions/runs/49024523300) is still running; P0.77 should not be marked fully CI-complete until that result is green.
 
 ## Review disposition
 
-The P0.17 `taffy 0.15.1` package-review row remains **OPEN**. The upstream manifest's MIT expression and root license are evidence inputs, not a legal compatibility conclusion or redistribution approval. All 839 package-review queue rows remain OPEN pending the required human review.
+The P0.17 `taffy 0.15.1` package-review row remains **OPEN**. The upstream manifest's MIT expression and root license are evidence inputs, not a legal compatibility conclusion or redistribution approval. All 839 package-review queue rows remain OPEN pending the required human review. The `taffy 0.15.1` row remains P2 / STANDARD_IDENTITY_MISSING_EVIDENCE / OPEN because no package-local license/notice file is in the published archive.
