@@ -5,6 +5,14 @@ $ErrorActionPreference = "Stop"
 $path = Join-Path $PSScriptRoot "Export-Rspolib012UpstreamSourceEvidence.ps1"
 if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "rspolib source exporter is missing." }
 $source = Get-Content -LiteralPath $path -Raw
+$helperPath = Join-Path $PSScriptRoot "PinnedGitSourceEvidence.psm1"
+if (-not (Test-Path -LiteralPath $helperPath -PathType Leaf)) { throw "Pinned Git source helper is missing." }
+$helper = Get-Content -LiteralPath $helperPath -Raw
+if (-not $helper.Contains('$bytes.Length -eq 0') -or
+    -not $helper.Contains('("blob {0}" -f 0) + [char]0') -or
+    -not $helper.Contains('ComputeHash($emptyBlobHeader)')) {
+    throw "Pinned Git source helper must hash zero-byte files using the Git empty-blob object header."
+}
 $required = @(
     "mondeja/rspolib",
     "Get-PinnedGitSourceFile",
