@@ -33,7 +33,7 @@ if ($source -notmatch 'Status = "ABSENT"' -or $source -notmatch 'Status = "PRESE
 if ($source -notmatch 'libseat-sys/\$name' -or $source -notmatch 'foreach \(\$name in \$candidateNames\)') {
     throw "Both repository-root and libseat-sys subtree license paths must be probed for each pinned commit."
 }
-if (-not $source.Contains('foreach ($row in $rows)') -or -not $source.Contains('Cargo.toml.orig')) {
+if (-not $source.Contains('foreach ($row in $rows)') -or -not $source.Contains('CARGO_MANIFEST_ORIGINAL')) {
     throw "Source crosswalk must include all archive source files and map original manifests to the pinned package manifest."
 }
 Write-Host "[PASS] libseat and libseat-sys have separate commit/path pins and archive-to-source checks."
