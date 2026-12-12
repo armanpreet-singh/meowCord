@@ -152,6 +152,18 @@ try {
     }
 
     if ($sourceFileCount -eq 0) { throw "No rspolib published source files were crosswalked." }
+
+    # Preserve the repository-root MIT license as separate context. It is outside the published rust/ package path.
+    $rootLicenseDestination = Join-Path (Join-Path $OutputDirectory "upstream-context") "repository-root-LICENSE"
+    $rootLicenseSource = Get-PinnedGitSourceFile -Repository "mondeja/rspolib" -Commit $commit -Path "LICENSE" -Destination $rootLicenseDestination
+    $sourceEvidence.Add([pscustomobject]@{
+        Project = $archive.Project; Package = $archive.Package; Version = $archive.Version
+        EvidenceType = "UPSTREAM_REPOSITORY_LICENSE_CONTEXT"; SourceRepository = "mondeja/rspolib"
+        SourceCommit = $commit; PackagePathInRepository = $packagePath; SourcePath = "LICENSE"
+        GitBlobSha1 = $rootLicenseSource.ActualGitBlobSha1; SizeBytes = $rootLicenseSource.SizeBytes
+        Sha256 = $rootLicenseSource.Sha256; ArchivePath = ""; ArchiveSourceMatch = "NOT_IN_PUBLISHED_CRATE"
+    })
+
     $candidateNames = @("LICENSE", "LICENSE.txt", "LICENSE-MIT", "LICENSE-APACHE", "COPYING", "COPYRIGHT", "NOTICE", "PATENTS", "AUTHORS")
     $probePaths = [System.Collections.Generic.List[string]]::new()
     foreach ($name in $candidateNames) {
