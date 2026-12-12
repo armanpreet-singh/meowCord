@@ -32,6 +32,7 @@ New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
 $sourceRows = [System.Collections.Generic.List[object]]::new()
 $crosswalkRows = [System.Collections.Generic.List[object]]::new()
 $probeRows = [System.Collections.Generic.List[object]]::new()
+$packageContextRows = [System.Collections.Generic.List[object]]::new()
 $sourceCommits = @{}
 
 try {
@@ -86,6 +87,35 @@ try {
         foreach ($row in $rows) {
             if ($row.Role -eq "CARGO_MANIFEST_NORMALIZED" -or $row.Role -eq "CARGO_VCS_METADATA") { continue }
             $archiveRelative = [string]$row.ArchiveRelativePath
+            if ($archiveRelative -ceq "Cargo.lock") {
+                $packageLockSourcePath = if ([string]::IsNullOrWhiteSpace($identity.Path)) { "Cargo.lock" } else { "$($identity.Path)/Cargo.lock" }
+                $lockSourceStatus = "NOT_TRACKED_IN_UPSTREAM_TREE"
+                try {
+                    [void](Get-PinnedGitBlobSha1 -Repository "PolyMeilex/libseat-rs" -Commit $identity.Commit -Path $packageLockSourcePath)
+                    throw "Published package Cargo.lock unexpectedly exists in the pinned upstream Git tree: $packageLockSourcePath"
+                }
+                catch {
+                    if ($_.Exception.Message -notmatch "has no regular blob") { throw }
+                }
+                $packageContextRows.Add([pscustomobject]@{
+                    Project = $archive.Project; Package = $archive.Package; Version = $archive.Version
+                    ContextType = "PACKAGE_GENERATED_LOCKFILE_CONTEXT"
+                    ArchivePath = $archiveRelative; ArchiveSizeBytes = [int64]$row.SizeBytes
+                    ArchiveSha256 = ([string]$row.Sha256).ToLowerInvariant()
+                    ExpectedUpstreamPath = $packageLockSourcePath
+                    UpstreamRepository = "PolyMeilex/libseat-rs"; UpstreamCommit = $identity.Commit
+                    UpstreamGitTreeStatus = $lockSourceStatus
+                })
+                $sourceRows.Add([pscustomobject]@{
+                    Project = $archive.Project; Package = $archive.Package; Version = $archive.Version
+                    EvidenceType = "PACKAGE_GENERATED_LOCKFILE_CONTEXT"
+                    SourceRepository = "PolyMeilex/libseat-rs"; SourceCommit = $identity.Commit
+                    SourcePath = $packageLockSourcePath; GitBlobSha1 = ""
+                    SizeBytes = [int64]$row.SizeBytes; Sha256 = ([string]$row.Sha256).ToLowerInvariant()
+                    ArchivePath = $archiveRelative; ArchiveSourceMatch = "NOT_TRACKED_IN_UPSTREAM_TREE"
+                })
+                continue
+            }
             if ($row.Role -eq "CARGO_MANIFEST_ORIGINAL") {
                 $sourcePath = if ([string]::IsNullOrWhiteSpace($identity.Path)) { "Cargo.toml" } else { "$($identity.Path)/Cargo.toml" }
             }
@@ -156,6 +186,7 @@ if ($sourceCommits.Count -ne 2 -or $crosswalkRows.Count -eq 0 -or @($crosswalkRo
 $sourceRows | Export-Csv -LiteralPath (Join-Path $OutputDirectory "libseat-pair-source-evidence.csv") -NoTypeInformation -Encoding UTF8
 $crosswalkRows | Export-Csv -LiteralPath (Join-Path $OutputDirectory "libseat-pair-source-crosswalk.csv") -NoTypeInformation -Encoding UTF8
 $probeRows | Export-Csv -LiteralPath (Join-Path $OutputDirectory "libseat-pair-source-license-path-probes.csv") -NoTypeInformation -Encoding UTF8
+$packageContextRows | Export-Csv -LiteralPath (Join-Path $OutputDirectory "libseat-pair-package-context-probes.csv") -NoTypeInformation -Encoding UTF8
 
 $manifestPath = Join-Path $OutputDirectory "libseat-pair-source-sha256.csv"
 $manifestRows = [System.Collections.Generic.List[object]]::new()
