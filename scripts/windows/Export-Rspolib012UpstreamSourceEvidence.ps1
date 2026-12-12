@@ -114,7 +114,98 @@ try {
 
         $safeName = "rspolib-" + ($relative -replace '[^A-Za-z0-9_.-]', '_')
         $destination = Join-Path (Join-Path $OutputDirectory "upstream-files") $safeName
-        $source = Get-PinnedGitSourceFile -Repository "mondeja/rspolib" -Commit $commit -Path $sourcePath -Destination $destination
+        try {
+            $source = Get-PinnedGitSourceFile -Repository "mondeja/rspolib" -Commit $commit -Path $sourcePath -Destination $destination
+        }
+        catch {
+            $licenseName = [System.IO.Path]::GetFileName($relative)
+            $isLicenseContext = $licenseName -match '^(?i:LICENSE|LICENCE|COPYING|COPYRIGHT|NOTICE|PATENTS|UNLICENSE|AUTHORS?)(?:[-_.].*)?
+        if ($source.Sha256 -cne $archiveSha -or $source.SizeBytes -ne [int64]$row.SizeBytes) {
+            throw "Published rspolib archive bytes do not match pinned source at $sourcePath for archive member $relative."
+        }
+        if ($source.ExpectedGitBlobSha1 -cne $source.ActualGitBlobSha1) {
+            throw "Published rspolib source Git blob identity mismatch at $sourcePath."
+        }
+        $crosswalk.Add([pscustomobject]@{
+            Project = $row.Project; Package = $row.Package; Version = $row.Version
+            ArchivePath = $relative; SourceRepository = "mondeja/rspolib"; SourceCommit = $commit
+            PackagePathInRepository = $packagePath; SourcePath = $sourcePath; Role = $row.Role
+            ArchiveSizeBytes = [int64]$row.SizeBytes; SourceSizeBytes = $source.SizeBytes
+            ArchiveSha256 = $archiveSha; SourceSha256 = $source.Sha256
+            GitBlobSha1 = $source.ActualGitBlobSha1; ArchiveMatchesPinnedSource = "True"
+        })
+        $sourceEvidence.Add([pscustomobject]@{
+            Project = $row.Project; Package = $row.Package; Version = $row.Version
+            EvidenceType = "PUBLISHED_ARCHIVE_SOURCE_FILE"; SourceRepository = "mondeja/rspolib"
+            SourceCommit = $commit; PackagePathInRepository = $packagePath; SourcePath = $sourcePath
+            GitBlobSha1 = $source.ActualGitBlobSha1; SizeBytes = $source.SizeBytes; Sha256 = $source.Sha256
+            ArchivePath = $relative; ArchiveSourceMatch = "True"
+        })
+        $sourceFileCount++
+    }
+
+    if ($sourceFileCount -eq 0) { throw "No rspolib published source files were crosswalked." }
+    $candidateNames = @("LICENSE", "LICENSE.txt", "LICENSE-MIT", "LICENSE-APACHE", "COPYING", "COPYRIGHT", "NOTICE", "PATENTS", "AUTHORS")
+    $probePaths = [System.Collections.Generic.List[string]]::new()
+    foreach ($name in $candidateNames) {
+        $probePaths.Add($name)
+        $probePaths.Add("$packagePath/$name")
+    }
+    foreach ($probePath in $probePaths) {
+        try {
+            $blob = Get-PinnedGitBlobSha1 -Repository "mondeja/rspolib" -Commit $commit -Path $probePath
+            Add-PathRecord $probes "SOURCE_LICENSE_NOTICE_PATH_PROBE" $probePath "PRESENT" $blob
+        }
+        catch {
+            if ($_.Exception.Message -notmatch "has no regular blob") { throw }
+            Add-PathRecord $probes "SOURCE_LICENSE_NOTICE_PATH_PROBE" $probePath "ABSENT" ""
+        }
+    }
+}
+finally {
+    Clear-PinnedGitSourceStores
+}
+$global:LASTEXITCODE = 0
+if ($crosswalk.Count -ne $sourceFileCount -or @($crosswalk | Where-Object ArchiveMatchesPinnedSource -ne "True").Count -ne 0) {
+    throw "rspolib source crosswalk did not verify every published archive source file."
+}
+
+$sourceEvidence | Export-Csv -LiteralPath (Join-Path $OutputDirectory "rspolib-source-evidence.csv") -NoTypeInformation -Encoding UTF8
+$crosswalk | Export-Csv -LiteralPath (Join-Path $OutputDirectory "rspolib-source-crosswalk.csv") -NoTypeInformation -Encoding UTF8
+$probes | Export-Csv -LiteralPath (Join-Path $OutputDirectory "rspolib-source-license-path-probes.csv") -NoTypeInformation -Encoding UTF8
+$packageContext | Export-Csv -LiteralPath (Join-Path $OutputDirectory "rspolib-package-context.csv") -NoTypeInformation -Encoding UTF8
+$summary = @(
+    "# P0.76 rspolib 0.1.2 Pinned Source Evidence", "",
+    "- Exact published archive Cargo VCS commit: $commit.",
+    "- Exact published archive package path: $packagePath.",
+    "- Published source files crosswalked to immutable Git: $sourceFileCount.",
+    "- Source/license candidate paths probed: $($probes.Count).",
+    "- Source file bytes are matched by size, SHA-256 and Git blob SHA-1.",
+    "- The P0.17 rspolib record remains OPEN; evidence is not legal clearance."
+)
+Set-Content -LiteralPath (Join-Path $OutputDirectory "rspolib-source-summary.md") -Value $summary -Encoding UTF8
+
+$manifestPath = Join-Path $OutputDirectory "rspolib-source-evidence-sha256.csv"
+$manifestRows = [System.Collections.Generic.List[object]]::new()
+foreach ($file in @(Get-ChildItem -LiteralPath $OutputDirectory -File -Recurse -Force | Where-Object { $_.FullName -ne $manifestPath } | Sort-Object FullName)) {
+    $relative = $file.FullName.Substring($OutputDirectory.Length).TrimStart([char[]]@([IO.Path]::DirectorySeparatorChar, [IO.Path]::AltDirectorySeparatorChar)).Replace("\", "/")
+    $manifestRows.Add([pscustomobject]@{
+        RelativePath = $relative
+        SizeBytes = [int64]$file.Length
+        Sha256 = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+    })
+}
+$manifestRows | Export-Csv -LiteralPath $manifestPath -NoTypeInformation -Encoding UTF8
+Write-Host "[PASS] Published rspolib files match the exact archive-derived immutable Git commit and package path."
+Write-Host "[PASS] All archive/source byte comparisons match by size, SHA-256 and Git blob SHA-1."
+Write-Host "[PASS] Root and package-subtree license/notice paths are recorded separately."
+Write-Host "[PASS] P0.17 rspolib review remains OPEN; no legal conclusion is inferred."
+
+            if ($_.Exception.Message -notmatch "has no regular blob" -or -not $isLicenseContext -or $sourcePath -ceq $relative) { throw }
+            $rootCandidate = $relative
+            $source = Get-PinnedGitSourceFile -Repository "mondeja/rspolib" -Commit $commit -Path $rootCandidate -Destination $destination
+            $sourcePath = $rootCandidate
+        }
         $archiveSha = ([string]$row.Sha256).ToLowerInvariant()
         if ($source.Sha256 -cne $archiveSha -or $source.SizeBytes -ne [int64]$row.SizeBytes) {
             throw "Published rspolib archive bytes do not match pinned source at $sourcePath for archive member $relative."
