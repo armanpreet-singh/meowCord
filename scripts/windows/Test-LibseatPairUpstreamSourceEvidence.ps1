@@ -40,6 +40,16 @@ if (-not $source.Contains('foreach ($row in $rows)') -or -not $source.Contains('
 if (-not $source.Contains('SOURCE_CONTEXT_ONLY_NOT_IN_ARCHIVE') -or -not $source.Contains('BYTE_MATCHED')) {
     throw "README evidence must distinguish upstream context from a README actually present in the published crate."
 }
+
+if (-not $source.Contains('PACKAGE_GENERATED_LOCKFILE_CONTEXT') -or
+    -not $source.Contains('NOT_TRACKED_IN_UPSTREAM_TREE') -or
+    -not $source.Contains('libseat-pair-package-context-probes.csv') -or
+    -not $source.Contains('Cargo.lock')) {
+    throw "Published Cargo.lock files must be recorded as package context when absent from the pinned upstream Git tree."
+}
+if (-not $source.Contains('Get-PinnedGitBlobSha1 -Repository "PolyMeilex/libseat-rs" -Commit $identity.Commit -Path $packageLockSourcePath')) {
+    throw "Package Cargo.lock context must be confirmed absent at the exact pinned source commit."
+}
 Write-Host "[PASS] libseat and libseat-sys have separate commit/path pins and archive-to-source checks."
 Write-Host "[PASS] Source files are retrieved by immutable commit and verified using Git blob SHA-1 and SHA-256."
 Write-Host "[PASS] License path probe results are recorded as evidence, not legal conclusions."
