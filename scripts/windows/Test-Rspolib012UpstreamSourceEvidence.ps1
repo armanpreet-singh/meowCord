@@ -42,6 +42,11 @@ if ($source -notmatch 'SOURCE_LICENSE_NOTICE_PATH_PROBE' -or
     $source -notmatch 'Status = "PRESENT"') {
     throw "Present and absent root/package-subtree license probes must be recorded explicitly."
 }
+
+if (-not $source.Contains('$rootCandidate = $relative') -or -not $source.Contains('isLicenseContext')) {
+    throw "A packaged repository-root license copied from outside the Rust workspace path must be mapped explicitly."
+}
+
 Write-Host "[PASS] Source identity is derived from published .cargo_vcs_info.json, not guessed from the default branch."
 Write-Host "[PASS] Published files are byte-matched to immutable Git source by SHA-256 and Git blob SHA-1."
 Write-Host "[PASS] Manifest-relative README mapping and package-subtree license probes are tested."
