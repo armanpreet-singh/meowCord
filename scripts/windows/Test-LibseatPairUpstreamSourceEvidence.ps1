@@ -22,7 +22,7 @@ if ($source -notmatch '"libseat"\s*=\s*@\{\s*Commit\s*=\s*"00a7f14ae1cac8e475ec9
     $source -notmatch '"libseat-sys"\s*=\s*@\{\s*Commit\s*=\s*"cfc67eeb449b5a034a192a2fa8d23ca44d59832d"\s*;\s*Path\s*=\s*"libseat-sys"') {
     throw "The two archive/source identities must use separate immutable commits and paths."
 }
-if ($source -notmatch 'if \(\$source\.Sha256 -ceq \(\[string\]\$row\.Sha256\)\.ToLowerInvariant\(\)' -or
+if ($source -notmatch '\$source\.Sha256 -ceq \(\[string\]\$row\.Sha256\)\.ToLowerInvariant\(\)' -or
     $source -notmatch 'Get-PinnedGitSourceFile -Repository "PolyMeilex/libseat-rs"') {
     throw "Published archive files must be byte-crosswalked against exact pinned Git source."
 }
