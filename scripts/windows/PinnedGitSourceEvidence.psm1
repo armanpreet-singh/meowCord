@@ -34,7 +34,7 @@ function Assert-PinnedGitPath {
 }
 
 function Get-GitBlobSha1FromBytes {
-    param([Parameter(Mandatory = $true)][byte[]]$Bytes)
+    param([Parameter(Mandatory = $true)][AllowEmptyCollection()][byte[]]$Bytes)
     $prefix = [System.Text.Encoding]::UTF8.GetBytes(("blob {0}" -f $Bytes.Length) + [char]0)
     $payload = New-Object byte[] ($prefix.Length + $Bytes.Length)
     [System.Buffer]::BlockCopy($prefix, 0, $payload, 0, $prefix.Length)
@@ -121,7 +121,20 @@ function Get-PinnedGitSourceFile {
     New-Item -ItemType Directory -Path (Split-Path -Parent $Destination) -Force | Out-Null
     Invoke-WebRequest -Uri $rawUrl -OutFile $Destination -UseBasicParsing
     $bytes = [System.IO.File]::ReadAllBytes($Destination)
-    $actualBlob = Get-GitBlobSha1FromBytes -Bytes $bytes
+    if ($bytes.Length -eq 0) {
+        # Git represents an empty regular file as the SHA-1 of the "blob 0\\0" header.
+        $emptyBlobHeader = [System.Text.Encoding]::UTF8.GetBytes(("blob {0}" -f 0) + [char]0)
+        $emptyBlobHasher = [System.Security.Cryptography.SHA1]::Create()
+        try {
+            $actualBlob = ([System.BitConverter]::ToString($emptyBlobHasher.ComputeHash($emptyBlobHeader))).Replace("-", "").ToLowerInvariant()
+        }
+        finally {
+            $emptyBlobHasher.Dispose()
+        }
+    }
+    else {
+        $actualBlob = Get-GitBlobSha1FromBytes -Bytes $bytes
+    }
     if ($actualBlob -cne $expectedBlob) {
         throw "Pinned Git blob mismatch for $Repository/$Path at commit $Commit. Expected $expectedBlob, found $actualBlob."
     }
