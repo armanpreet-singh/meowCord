@@ -85,8 +85,8 @@ try {
             $safeName = ($archive.Package + "-" + ($archiveRelative -replace '[^A-Za-z0-9_.-]', '_'))
             $destination = Join-Path (Join-Path $OutputDirectory "upstream-files") $safeName
             $source = Get-PinnedGitSourceFile -Repository "PolyMeilex/libseat-rs" -Commit $identity.Commit -Path $sourcePath -Destination $destination
-            $matches = $source.Sha256 -ceq ([string]$row.Sha256).ToLowerInvariant() -and $source.SizeBytes -eq [int64]$row.SizeBytes
-            if (-not $matches) {
+            $bytesMatch = $source.Sha256 -ceq ([string]$row.Sha256).ToLowerInvariant() -and $source.SizeBytes -eq [int64]$row.SizeBytes
+            if (-not $bytesMatch) {
                 throw "Published package/source byte mismatch for $($archive.Package) archive path '$archiveRelative' and upstream '$sourcePath'."
             }
             $record = [pscustomobject]@{
