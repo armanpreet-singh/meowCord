@@ -72,13 +72,15 @@ if ($LASTEXITCODE -ne 0) { throw "libseat pair source fixture failed with exit c
 $sourceCrosswalkPath = Join-Path $sourceRoot "libseat-pair-source-crosswalk.csv"
 $sourceEvidencePath = Join-Path $sourceRoot "libseat-pair-source-evidence.csv"
 $sourceProbesPath = Join-Path $sourceRoot "libseat-pair-source-license-path-probes.csv"
+$packageContextPath = Join-Path $sourceRoot "libseat-pair-package-context-probes.csv"
 $sourceManifest = Join-Path $sourceRoot "libseat-pair-source-sha256.csv"
-foreach ($path in @($sourceCrosswalkPath, $sourceEvidencePath, $sourceProbesPath, $sourceManifest)) {
+foreach ($path in @($sourceCrosswalkPath, $sourceEvidencePath, $sourceProbesPath, $packageContextPath, $sourceManifest)) {
     if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Required libseat source evidence output is missing: $path" }
 }
 $sourceCrosswalk = @(Import-Csv -LiteralPath $sourceCrosswalkPath)
 $sourceRecords = @(Import-Csv -LiteralPath $sourceEvidencePath)
 $probes = @(Import-Csv -LiteralPath $sourceProbesPath)
+$packageContext = @(Import-Csv -LiteralPath $packageContextPath)
 $libseatRows = @($sourceCrosswalk | Where-Object Package -eq "libseat")
 $sysRows = @($sourceCrosswalk | Where-Object Package -eq "libseat-sys")
 if ($libseatRows.Count -eq 0 -or $sysRows.Count -eq 0 -or
@@ -86,9 +88,18 @@ if ($libseatRows.Count -eq 0 -or $sysRows.Count -eq 0 -or
     throw "Both package source crosswalks must be non-empty and every archive/source byte comparison must pass."
 }
 if ($probes.Count -ne 28) { throw "Expected 28 root and libseat-sys license/notice source-path probes; found $($probes.Count)." }
+if ($packageContext.Count -ne 2 -or @($packageContext | Where-Object ContextType -ne "PACKAGE_GENERATED_LOCKFILE_CONTEXT").Count -ne 0 -or
+    @($packageContext | Where-Object UpstreamGitTreeStatus -ne "NOT_TRACKED_IN_UPSTREAM_TREE").Count -ne 0) {
+    throw "Expected two package Cargo.lock context records, both absent from their exact pinned upstream Git trees."
+}
+if (@($packageContext | Where-Object Package -eq "libseat").Count -ne 1 -or
+    @($packageContext | Where-Object Package -eq "libseat-sys").Count -ne 1) {
+    throw "Generated Cargo.lock context must be recorded separately for each published package."
+}
 $sourceFileCount = Assert-FileManifest $sourceRoot $sourceManifest "Pinned libseat upstream source"
 Write-Host "[PASS] Two exact Cargo.lock archive rows and embedded Cargo VCS commit pins are distinct and verified."
 Write-Host "[PASS] Both package archives were reconciled against immutable upstream files by Git blob and SHA-256."
 Write-Host "[PASS] Native build scripts, source package boundaries and 28 root/subcrate license path probes are recorded."
-Write-Host "[PASS] Archive manifest entries=$archiveFileCount; source manifest entries=$sourceFileCount; source crosswalk rows=$($sourceCrosswalk.Count)."
+Write-Host "[PASS] Two published Cargo.lock files are captured as package context and confirmed untracked in the pinned source trees."
+Write-Host "[PASS] Archive manifest entries=$archiveFileCount; source manifest entries=$sourceFileCount; source crosswalk rows=$($sourceCrosswalk.Count); package context records=$($packageContext.Count)."
 Write-Host "[PASS] P0.17 libseat rows remain OPEN; evidence collection is not legal clearance."
