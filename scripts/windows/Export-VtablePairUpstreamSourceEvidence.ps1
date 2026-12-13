@@ -65,6 +65,20 @@ try {
         $rows = @($packageRows | Where-Object { $_.Package -ceq $name -and $_.Version -ceq $identity.Version })
         if ($rows.Count -eq 0) { throw "No package file inventory exists for $name." }
         $sourceFileCounts[$name] = 0
+        $licenseSymlinkTargets = @{
+            "vtable|LICENSES/MIT.txt" = [pscustomobject]@{
+                TargetPath = "LICENSES/MIT.txt"; LinkBlobSha1 = "311c4dbf056ba54aed69fe3c0cd72b83c5509ef3"
+            }
+            "vtable|LICENSES/Apache-2.0.txt" = [pscustomobject]@{
+                TargetPath = "LICENSES/Apache-2.0.txt"; LinkBlobSha1 = "85e6c3285921194baed55143030c30b46f66ba61"
+            }
+            "vtable-macro|LICENSES/MIT.txt" = [pscustomobject]@{
+                TargetPath = "LICENSES/MIT.txt"; LinkBlobSha1 = "93480b448d2eb89cc71022532c371cefd21514fb"
+            }
+            "vtable-macro|LICENSES/Apache-2.0.txt" = [pscustomobject]@{
+                TargetPath = "LICENSES/Apache-2.0.txt"; LinkBlobSha1 = "9f0f8ffdbe41352a0e120edb0b7431c09e5a75b9"
+            }
+        }
         foreach ($row in $rows) {
             $relative = ([string]$row.ArchiveRelativePath).Replace("\", "/")
             if ($row.Role -eq "CARGO_MANIFEST_NORMALIZED" -or $row.Role -eq "CARGO_VCS_METADATA") {
@@ -77,8 +91,35 @@ try {
                 })
                 continue
             }
+            if ($relative -eq "Cargo.lock") {
+                $packageContext.Add([pscustomobject]@{
+                    Project = $row.Project; Package = $name; Version = $identity.Version
+                    ArchivePath = $relative; Role = "PACKAGE_GENERATED_LOCKFILE_CONTEXT"
+                    Status = "GENERATED_PACKAGE_LOCKFILE_NOT_UPSTREAM_SOURCE"
+                    SourceRepository = $identity.Repository; SourceCommit = $commit
+                    PackagePathInRepository = $packagePath
+                    ArchiveSizeBytes = [int64]$row.SizeBytes; ArchiveSha256 = ([string]$row.Sha256).ToLowerInvariant()
+                })
+                continue
+            }
+
             $sourceRelative = if ($relative -eq "Cargo.toml.orig") { "Cargo.toml" } else { $relative }
             $sourcePath = "$packagePath/$sourceRelative"
+            $sourcePathKind = "REGULAR_FILE"
+            $symlinkPath = ""
+            $symlinkBlobSha1 = ""
+            $licenseKey = "$name|$relative"
+            if ($licenseSymlinkTargets.ContainsKey($licenseKey)) {
+                $link = $licenseSymlinkTargets[$licenseKey]
+                $symlinkPath = "$packagePath/$relative"
+                $symlinkBlobSha1 = Get-PinnedGitBlobSha1 -Repository $identity.Repository -Commit $commit -Path $symlinkPath
+                if ($symlinkBlobSha1 -cne $link.LinkBlobSha1) {
+                    throw "Pinned $name license symlink identity mismatch at $symlinkPath. Expected $($link.LinkBlobSha1), found $symlinkBlobSha1."
+                }
+                $sourcePath = $link.TargetPath
+                $sourcePathKind = "GIT_SYMLINK_TARGET"
+            }
+
             $safeName = $name + "-" + ($relative -replace '[^A-Za-z0-9_.-]', '_')
             $destination = Join-Path (Join-Path $OutputDirectory "upstream-files") $safeName
             $source = Get-PinnedGitSourceFile -Repository $identity.Repository -Commit $commit -Path $sourcePath -Destination $destination
@@ -93,16 +134,19 @@ try {
                 Project = $row.Project; Package = $name; Version = $identity.Version
                 ArchivePath = $relative; SourceRepository = $identity.Repository; SourceCommit = $commit
                 PackagePathInRepository = $packagePath; SourcePath = $sourcePath; Role = $row.Role
+                SourcePathKind = $sourcePathKind; SourceLinkPath = $symlinkPath; SourceLinkGitBlobSha1 = $symlinkBlobSha1
                 ArchiveSizeBytes = [int64]$row.SizeBytes; SourceSizeBytes = $source.SizeBytes
                 ArchiveSha256 = $archiveSha; SourceSha256 = $source.Sha256
                 GitBlobSha1 = $source.ActualGitBlobSha1; ArchiveMatchesPinnedSource = "True"
             })
             $sourceEvidence.Add([pscustomobject]@{
                 Project = $row.Project; Package = $name; Version = $identity.Version
-                EvidenceType = "PUBLISHED_ARCHIVE_SOURCE_FILE"; SourceRepository = $identity.Repository
-                SourceCommit = $commit; PackagePathInRepository = $packagePath; SourcePath = $sourcePath
+                EvidenceType = if ($sourcePathKind -eq "GIT_SYMLINK_TARGET") { "PUBLISHED_ARCHIVE_SYMLINK_TARGET_FILE" } else { "PUBLISHED_ARCHIVE_SOURCE_FILE" }
+                SourceRepository = $identity.Repository; SourceCommit = $commit
+                PackagePathInRepository = $packagePath; SourcePath = $sourcePath
                 GitBlobSha1 = $source.ActualGitBlobSha1; SizeBytes = $source.SizeBytes; Sha256 = $source.Sha256
                 ArchivePath = $relative; ArchiveSourceMatch = "True"
+                SourcePathKind = $sourcePathKind; SourceLinkPath = $symlinkPath; SourceLinkGitBlobSha1 = $symlinkBlobSha1
             })
             $sourceFileCounts[$name]++
         }
@@ -180,7 +224,9 @@ $summary = @(
     "- Both archives derive from slint-ui/slint commit e436f546f71481d786cbc2a74316b1be1ef678c1.",
     "- vtable package path: helper_crates/vtable; published source files matched: $($sourceFileCounts['vtable']).",
     "- vtable-macro package path: helper_crates/vtable/macro; published source files matched: $($sourceFileCounts['vtable-macro']).",
-    "- Each published source file was matched by size, SHA-256 and Git blob SHA-1.",
+    "- Published Cargo.lock files are recorded as generated package context rather than falsely crosswalked to upstream source.",
+    "- Package LICENSES symlink pointers are verified by Git blob SHA-1; their published archive bytes are crosswalked to the resolved root LICENSES target files.",
+    "- Each published source file is matched by size, SHA-256 and target Git blob SHA-1.",
     "- Both package-local LICENSES/MIT.txt and LICENSES/Apache-2.0.txt files are crosswalked from the actual crate archives.",
     "- Root LICENSE.md, workspace Cargo.toml and canonical MIT/Apache texts are retained as separate repository context, not substituted for package members.",
     "- The P0.17 rows remain OPEN; evidence is not legal clearance."
