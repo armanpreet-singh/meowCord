@@ -132,12 +132,38 @@ $contextRows = @(Import-Csv -LiteralPath $contextPath)
 if ($sourceCrosswalk.Count -eq 0 -or @($sourceCrosswalk | Where-Object ArchiveMatchesPinnedSource -ne "True").Count -ne 0) {
     throw "Every published vtable pair source file must match pinned Git by size, SHA-256 and Git blob SHA-1."
 }
+$generatedLocks = @($contextRows | Where-Object {
+    $_.Role -eq "PACKAGE_GENERATED_LOCKFILE_CONTEXT" -and
+    $_.Status -eq "GENERATED_PACKAGE_LOCKFILE_NOT_UPSTREAM_SOURCE" -and
+    $_.ArchivePath -eq "Cargo.lock"
+})
+if ($generatedLocks.Count -ne 2) {
+    throw "Both package-generated Cargo.lock files must be retained as archive-only context, not source crosswalk rows."
+}
 foreach ($name in @("vtable", "vtable-macro")) {
     $matches = @($sourceCrosswalk | Where-Object Package -ceq $name)
     if ($matches.Count -eq 0) { throw "No pinned source files were crosswalked for $name." }
-    foreach ($path in @("LICENSES/MIT.txt", "LICENSES/Apache-2.0.txt")) {
-        if (@($matches | Where-Object { $_.ArchivePath -ceq $path -and $_.SourcePath -ceq "$($expected[$name].Path)/$path" }).Count -ne 1) {
-            throw "$name package-local license text was not crosswalked to its exact upstream source path."
+    $expectedSourceCount = if ($name -eq "vtable") { 10 } else { 4 }
+    if ($matches.Count -ne $expectedSourceCount) {
+        throw "$name source crosswalk count mismatch. Expected $expectedSourceCount, found $($matches.Count)."
+    }
+    $licenseLinkHashes = @{
+        "vtable|LICENSES/MIT.txt" = "311c4dbf056ba54aed69fe3c0cd72b83c5509ef3"
+        "vtable|LICENSES/Apache-2.0.txt" = "85e6c3285921194baed55143030c30b46f66ba61"
+        "vtable-macro|LICENSES/MIT.txt" = "93480b448d2eb89cc71022532c371cefd21514fb"
+        "vtable-macro|LICENSES/Apache-2.0.txt" = "9f0f8ffdbe41352a0e120edb0b7431c09e5a75b9"
+    }
+    foreach ($licensePath in @("LICENSES/MIT.txt", "LICENSES/Apache-2.0.txt")) {
+        $linkHash = $licenseLinkHashes["$name|$licensePath"]
+        $licenseCrosswalk = @($matches | Where-Object {
+            $_.ArchivePath -ceq $licensePath -and
+            $_.SourcePath -ceq $licensePath -and
+            $_.SourcePathKind -ceq "GIT_SYMLINK_TARGET" -and
+            $_.SourceLinkPath -ceq "$($expected[$name].Path)/$licensePath" -and
+            $_.SourceLinkGitBlobSha1 -ceq $linkHash
+        })
+        if ($licenseCrosswalk.Count -ne 1) {
+            throw "$name/$licensePath must crosswalk the published bytes to the root license target and verify the exact package symlink blob."
         }
     }
     if (@($probes | Where-Object { $_.Package -ceq $name -and $_.SourcePath -ceq "$($expected[$name].Path)/build.rs" -and $_.Status -eq "ABSENT" }).Count -ne 1) {
