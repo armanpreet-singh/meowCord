@@ -33,14 +33,14 @@ $expectedPackages = @(
         Project = "slint-tokio"; Name = "vtable"; Version = "0.5.1"
         Checksum = "b61cfbcacfc3669ee9afb88566e2b5eb7de86ebcf7b81409c3f8a767e0e0e7ce"
         License = "MIT OR Apache-2.0"; RepositoryUrl = "https://github.com/slint-ui/slint"
-        SourceRepository = "slint-ui/slint"; SourceCommit = "5d235f5fbf237c74d18c1c6af4dd1821fe46acd0"
+        SourceRepository = "slint-ui/slint"; SourceCommit = "e436f546f71481d786cbc2a74316b1be1ef678c1"
         PackagePath = "helper_crates/vtable"; PackageRoot = "vtable-0.5.1"
     },
     [pscustomobject]@{
         Project = "slint-tokio"; Name = "vtable-macro"; Version = "0.5.1"
         Checksum = "66a8daeaea1a2d710306a00be752bda09b11011e4aa0e816ad768348491a1ab6"
         License = "MIT OR Apache-2.0"; RepositoryUrl = "https://github.com/slint-ui/slint"
-        SourceRepository = "slint-ui/slint"; SourceCommit = "5d235f5fbf237c74d18c1c6af4dd1821fe46acd0"
+        SourceRepository = "slint-ui/slint"; SourceCommit = "e436f546f71481d786cbc2a74316b1be1ef678c1"
         PackagePath = "helper_crates/vtable/macro"; PackageRoot = "vtable-macro-0.5.1"
     }
 )
@@ -257,7 +257,7 @@ $summary = @(
     "# P0.78 vtable 0.5.1 Package-Pair Archive Evidence", "",
     "- Two unique crates (vtable and vtable-macro) were checked against their Slint Cargo.lock checksums; LiveKit occurrences must be zero.",
     "- Both published Cargo manifests declare MIT OR Apache-2.0 and identify slint-ui/slint.",
-    "- Cargo VCS metadata must resolve to immutable commit 5d235f5fbf237c74d18c1c6af4dd1821fe46acd0 and the exact package paths.",
+    "- Cargo VCS metadata must resolve to immutable commit e436f546f71481d786cbc2a74316b1be1ef678c1 and the exact package paths.",
     "- Package-local LICENSES directory contents are inventoried from the actual published .crate bytes, not inferred from repository files.",
     "- Build-script presence and native-link signals are recorded independently from SPDX metadata.",
     "",

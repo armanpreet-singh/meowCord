@@ -14,7 +14,7 @@ if (-not $helper.Contains('Get-PinnedGitSourceFile') -or -not $helper.Contains('
 }
 $required = @(
     "slint-ui/slint",
-    "5d235f5fbf237c74d18c1c6af4dd1821fe46acd0",
+    "e436f546f71481d786cbc2a74316b1be1ef678c1",
     "helper_crates/vtable",
     "helper_crates/vtable/macro",
     "Get-PinnedGitSourceFile",
@@ -43,9 +43,9 @@ if ($source -notmatch '\$source\.Sha256 -cne \$archiveSha' -or
     $source -notmatch 'ExpectedGitBlobSha1 -cne \$source\.ActualGitBlobSha1') {
     throw "The source crosswalk must compare published archive bytes and Git blob identities."
 }
-if (-not $source.Contains('Get-PinnedGitSourceFile -Repository "slint-ui/slint" -Commit "5d235f5fbf237c74d18c1c6af4dd1821fe46acd0" -Path $context.Path')) {
+if (-not $source.Contains('Get-PinnedGitSourceFile -Repository "slint-ui/slint" -Commit "e436f546f71481d786cbc2a74316b1be1ef678c1" -Path $context.Path')) {
     throw "Workspace and root license context must be fetched at the immutable release commit."
 }
-Write-Host "[PASS] Source identity is derived from archive VCS metadata and checked against the immutable Slint v1.19.1 commit."
+Write-Host "[PASS] Source identity is derived from archive VCS metadata and checked against the immutable Slint v1.19.0 commit."
 Write-Host "[PASS] Published source files match pinned Git by size, SHA-256 and Git blob SHA-1."
 Write-Host "[PASS] Both package-local license texts and root/workspace context are captured separately."
