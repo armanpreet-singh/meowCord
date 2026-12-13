@@ -56,6 +56,7 @@ on:
       - audit/p0-75-libseat-pair-evidence-mainline
       - audit/p0-75-libseat-pair-evidence-mainline-rebased
       - audit/p0-76-rspolib-0-1-2-evidence-mainline
+      - audit/p0-77-taffy-0-15-1-evidence-mainline
     paths:
       - "poc/slint-tokio-windows/Cargo.toml"
       - "poc/livekit-windows/Cargo.toml"
@@ -621,6 +622,7 @@ on:
       - audit/p0-75-libseat-pair-evidence-mainline
       - audit/p0-75-libseat-pair-evidence-mainline-rebased
       - audit/p0-76-rspolib-0-1-2-evidence-mainline
+      - audit/p0-77-taffy-0-15-1-evidence-mainline
       - audit/p0-48-objc2-core-location-0-2-2-evidence
       - audit/p0-49-objc2-link-presentation-0-2-2-evidence
       - audit/p0-50-objc2-metal-0-2-2-evidence
@@ -938,6 +940,16 @@ jobs:
           [void][scriptblock]::Create($rspolib012SourceTestText)
           $rspolib012InvokeText = Get-Content -LiteralPath scripts/windows/Invoke-Rspolib012Evidence.ps1 -Raw
           [void][scriptblock]::Create($rspolib012InvokeText)
+          $taffy0151ArchiveText = Get-Content -LiteralPath scripts/windows/Export-Taffy015CrateArchiveEvidence.ps1 -Raw
+          [void][scriptblock]::Create($taffy0151ArchiveText)
+          $taffy0151ArchiveTestText = Get-Content -LiteralPath scripts/windows/Test-Taffy015CrateArchiveEvidence.ps1 -Raw
+          [void][scriptblock]::Create($taffy0151ArchiveTestText)
+          $taffy0151SourceText = Get-Content -LiteralPath scripts/windows/Export-Taffy015UpstreamSourceEvidence.ps1 -Raw
+          [void][scriptblock]::Create($taffy0151SourceText)
+          $taffy0151SourceTestText = Get-Content -LiteralPath scripts/windows/Test-Taffy015UpstreamSourceEvidence.ps1 -Raw
+          [void][scriptblock]::Create($taffy0151SourceTestText)
+          $taffy0151InvokeText = Get-Content -LiteralPath scripts/windows/Invoke-Taffy015Evidence.ps1 -Raw
+          [void][scriptblock]::Create($taffy0151InvokeText)
           $spdxScriptText = Get-Content -LiteralPath scripts/windows/Validate-DependencyLicenseExpressions.ps1 -Raw
           [void][scriptblock]::Create($spdxScriptText)
           $queueScriptText = Get-Content -LiteralPath scripts/windows/New-PackageLicenseReviewQueue.ps1 -Raw
@@ -6680,6 +6692,11 @@ jobs:
         shell: pwsh
         run: |
           ./scripts/windows/Invoke-Rspolib012Evidence.ps1 -LiveKitCargoLockPath "poc/livekit-windows/Cargo.lock" -SlintCargoLockPath "poc/slint-tokio-windows/Cargo.lock" -OutputRoot "$env:RUNNER_TEMP/meowCord-license-inventory"
+
+      - name: Capture and verify taffy 0.15.1 archive and pinned source evidence
+        shell: pwsh
+        run: |
+          ./scripts/windows/Invoke-Taffy015Evidence.ps1 -LiveKitCargoLockPath "poc/livekit-windows/Cargo.lock" -SlintCargoLockPath "poc/slint-tokio-windows/Cargo.lock" -OutputRoot "$env:RUNNER_TEMP/meowCord-license-inventory"
 
       - name: Validate SPDX license expressions
 
