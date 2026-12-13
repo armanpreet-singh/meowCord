@@ -1,6 +1,6 @@
 # P0.78: vtable 0.5.1 and vtable-macro 0.5.1 Package-Pair Evidence
 
-**Status:** Archive/source exporters, regression guards, orchestration and Windows inventory workflow integration are committed on `audit/p0-78-vtable-pair-0-5-1-evidence-mainline`. Published archive and source crosswalk validation are pending Windows CI.
+**Status:** The first Windows inventory run [49088674161](https://github.com/armanpreet-singh/meowCord/actions/runs/49088674161) exposed an incorrect source pin. Both published archives embed Slint commit `e436f546f71481d786cbc2a74316b1be1ef678c1` (v1.19.0), not the initially expected v1.19.1 commit. The failed-run artifact [16665457953](https://github.com/armanpreet-singh/meowCord/actions/runs/49088674161/artifacts/16665457953) was downloaded and both `.cargo_vcs_info.json` files inspected. Exporters and regression guards are corrected to use the archive-derived commit; fresh Windows validation is pending.
 
 ## Target pair
 
@@ -16,8 +16,9 @@ The lockfile validation requires each registry package exactly once in the Slint
 ## Pinned upstream source
 
 - Repository: [slint-ui/slint](https://github.com/slint-ui/slint)
-- Tag: [v1.19.1](https://github.com/slint-ui/slint/tree/v1.19.1)
-- Immutable tag commit: `5d235f5fbf237c74d18c1c6af4dd1821fe46acd0`
+- Tag: [v1.19.0](https://github.com/slint-ui/slint/tree/v1.19.0)
+- Immutable tag commit: `e436f546f71481d786cbc2a74316b1be1ef678c1`
+- Archive-derived Cargo VCS metadata in both published crates records this exact commit, with paths `helper_crates/vtable` and `helper_crates/vtable/macro`.
 - `helper_crates/vtable/Cargo.toml` Git blob: `ac22ef9d08f3e7b5f42fe3bcbf662976e838b57c`
 - `helper_crates/vtable/macro/Cargo.toml` Git blob: `cddae7fe8d097ab374649a6429f9a0027642942f`
 
@@ -43,7 +44,7 @@ The Windows collector:
 7. Probes package-local MIT/Apache license paths, repository license context and `build.rs`.
 8. Produces evidence CSVs and SHA-256 manifests, then verifies every recorded file and manifest.
 
-**Validation status:** The exact archive/source capture has not run yet. No archive size, package-local license-file count or source crosswalk count is asserted at this checkpoint.
+**Failed-run diagnosis:** The exact Cargo.lock archive checksums were reached and accepted. The archive exporter then failed closed because its source expectation was pinned to v1.19.1 (`5d235f5...`), while `vtable 0.5.1` embeds v1.19.0 (`e436f546...`). Both `.crate` archives in artifact 16665457953 were inspected and both contain the same v1.19.0 commit with their correct package paths. The package manifest and package-local MIT/Apache text blobs are identical between the two Slint tags, but the published package crosswalk must use the commit actually embedded in the crates. The exporter and regression tests now pin v1.19.0; successful fresh archive/source validation is still pending.
 
 ## Review disposition
 
