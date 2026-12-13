@@ -61,7 +61,12 @@ foreach ($path in @($archiveCsv, $crosswalkCsv, $evidenceCsv, $packageCsv, $arch
     if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Required vtable-pair archive evidence output is missing: $path" }
 }
 $archiveRows = @(Import-Csv -LiteralPath $archiveCsv)
-if ($archiveRows.Count -ne 2) { throw "Expected exactly two vtable pair archive identity rows." }
+$archiveNames = @($archiveRows | Select-Object -ExpandProperty Package -Unique)
+if ($archiveRows.Count -ne 2 -or $archiveNames.Count -ne 2 -or
+    @($archiveRows | Where-Object Package -ceq "vtable").Count -ne 1 -or
+    @($archiveRows | Where-Object Package -ceq "vtable-macro").Count -ne 1) {
+    throw "Expected exactly one vtable and one vtable-macro archive identity row."
+}
 $expected = @{
     "vtable" = @{
         Checksum = "b61cfbcacfc3669ee9afb88566e2b5eb7de86ebcf7b81409c3f8a767e0e0e7ce"
@@ -80,7 +85,7 @@ foreach ($archive in $archiveRows) {
         $archive.CargoLockChecksumSha256 -ne $identity.Checksum -or $archive.ArchiveSha256 -ne $identity.Checksum -or
         $archive.ArchiveChecksumMatchesCargoLock -ne "True" -or $archive.ProjectLockfileCount -ne "1" -or
         $archive.LicenseExpression -ne "MIT OR Apache-2.0" -or $archive.RepositoryUrl -ne "https://github.com/slint-ui/slint" -or
-        $archive.SourceRepository -ne "slint-ui/slint" -or $archive.VcsCommit -ne "e436f546f71481d786cbc2a74316b1be1ef678c1" -or
+        $archive.SourceRepository -ne "slint-ui/slint" -or $archive.VcsCommit -ne "5d235f5fbf237c74d18c1c6af4dd1821fe46acd0" -or
         $archive.VcsPathInRepository -ne $identity.Path -or $archive.VcsPathMetadataStatus -ne "RECORDED" -or
         $archive.BuildScriptPresent -ne "False" -or $archive.NativeLinkSignalPresent -ne "False") {
         throw "vtable pair archive identity, lock checksum, Cargo VCS source or build classification mismatch for $name."
@@ -100,7 +105,7 @@ foreach ($name in @("vtable", "vtable-macro")) {
     }
 }
 $crosswalkRows = @(Import-Csv -LiteralPath $crosswalkCsv)
-if ($crosswalkRows.Count -ne 2 -or @($crosswalkRows | Where-Object { $_.VcsCommit -ne "e436f546f71481d786cbc2a74316b1be1ef678c1" }).Count -ne 0) {
+if ($crosswalkRows.Count -ne 2 -or @($crosswalkRows | Where-Object { $_.VcsCommit -ne "5d235f5fbf237c74d18c1c6af4dd1821fe46acd0" }).Count -ne 0) {
     throw "vtable pair project/lockfile crosswalk did not reconcile."
 }
 $evidenceRows = @(Import-Csv -LiteralPath $evidenceCsv)

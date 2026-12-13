@@ -6,12 +6,14 @@ $path = Join-Path $PSScriptRoot "Export-VtablePairCrateArchiveEvidence.ps1"
 if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "vtable-pair archive exporter is missing." }
 $source = Get-Content -LiteralPath $path -Raw
 $required = @(
-    "vtable 0.5.1",
-    "vtable-macro 0.5.1",
+    'Name = "vtable"',
+    'Name = "vtable-macro"',
+    'Version = "0.5.1"',
+    "v1.19.1",
     "b61cfbcacfc3669ee9afb88566e2b5eb7de86ebcf7b81409c3f8a767e0e0e7ce",
     "66a8daeaea1a2d710306a00be752bda09b11011e4aa0e816ad768348491a1ab6",
     "slint-ui/slint",
-    "e436f546f71481d786cbc2a74316b1be1ef678c1",
+    "5d235f5fbf237c74d18c1c6af4dd1821fe46acd0",
     "helper_crates/vtable",
     "helper_crates/vtable/macro",
     "registry+https://github.com/rust-lang/crates.io-index",

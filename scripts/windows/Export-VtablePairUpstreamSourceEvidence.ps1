@@ -21,17 +21,22 @@ foreach ($path in @($archiveCsv, $packageCsv)) {
 }
 $archiveRows = @(Import-Csv -LiteralPath $archiveCsv)
 $packageRows = @(Import-Csv -LiteralPath $packageCsv)
-if ($archiveRows.Count -ne 2) { throw "Expected exactly two published package identity rows for vtable 0.5.1 and vtable-macro 0.5.1." }
+$archiveNames = @($archiveRows | Select-Object -ExpandProperty Package -Unique)
+if ($archiveRows.Count -ne 2 -or $archiveNames.Count -ne 2 -or
+    @($archiveRows | Where-Object Package -ceq "vtable").Count -ne 1 -or
+    @($archiveRows | Where-Object Package -ceq "vtable-macro").Count -ne 1) {
+    throw "Expected exactly one published archive identity row for vtable and one for vtable-macro."
+}
 
 $expected = @{
     "vtable" = [pscustomobject]@{
         Version = "0.5.1"; Repository = "slint-ui/slint"
-        Commit = "e436f546f71481d786cbc2a74316b1be1ef678c1"; PackagePath = "helper_crates/vtable"
+        Commit = "5d235f5fbf237c74d18c1c6af4dd1821fe46acd0"; PackagePath = "helper_crates/vtable"
         Checksum = "b61cfbcacfc3669ee9afb88566e2b5eb7de86ebcf7b81409c3f8a767e0e0e7ce"
     }
     "vtable-macro" = [pscustomobject]@{
         Version = "0.5.1"; Repository = "slint-ui/slint"
-        Commit = "e436f546f71481d786cbc2a74316b1be1ef678c1"; PackagePath = "helper_crates/vtable/macro"
+        Commit = "5d235f5fbf237c74d18c1c6af4dd1821fe46acd0"; PackagePath = "helper_crates/vtable/macro"
         Checksum = "66a8daeaea1a2d710306a00be752bda09b11011e4aa0e816ad768348491a1ab6"
     }
 }
@@ -142,11 +147,11 @@ try {
     )
     foreach ($context in $rootContextFiles) {
         $destination = Join-Path (Join-Path $OutputDirectory "upstream-context") ($context.Path -replace '/', '_')
-        $file = Get-PinnedGitSourceFile -Repository "slint-ui/slint" -Commit "e436f546f71481d786cbc2a74316b1be1ef678c1" -Path $context.Path -Destination $destination
+        $file = Get-PinnedGitSourceFile -Repository "slint-ui/slint" -Commit "5d235f5fbf237c74d18c1c6af4dd1821fe46acd0" -Path $context.Path -Destination $destination
         $sourceEvidence.Add([pscustomobject]@{
             Project = "slint-tokio"; Package = "vtable/vtable-macro"; Version = "0.5.1"
             EvidenceType = $context.Role; SourceRepository = "slint-ui/slint"
-            SourceCommit = "e436f546f71481d786cbc2a74316b1be1ef678c1"
+            SourceCommit = "5d235f5fbf237c74d18c1c6af4dd1821fe46acd0"
             PackagePathInRepository = ""; SourcePath = $context.Path
             GitBlobSha1 = $file.ActualGitBlobSha1; SizeBytes = $file.SizeBytes
             Sha256 = $file.Sha256; ArchivePath = ""; ArchiveSourceMatch = "REPOSITORY_CONTEXT_NOT_PACKAGE_MEMBER"
@@ -154,7 +159,7 @@ try {
         $packageContext.Add([pscustomobject]@{
             Project = "slint-tokio"; Package = "vtable/vtable-macro"; Version = "0.5.1"
             ArchivePath = ""; Role = $context.Role; Status = "OUTSIDE_PUBLISHED_PACKAGE_ROOT"
-            SourceRepository = "slint-ui/slint"; SourceCommit = "e436f546f71481d786cbc2a74316b1be1ef678c1"
+            SourceRepository = "slint-ui/slint"; SourceCommit = "5d235f5fbf237c74d18c1c6af4dd1821fe46acd0"
             PackagePathInRepository = ""; ArchiveSizeBytes = $file.SizeBytes; ArchiveSha256 = $file.Sha256
         })
     }
@@ -172,7 +177,7 @@ $probes | Export-Csv -LiteralPath (Join-Path $OutputDirectory "vtable-pair-sourc
 $packageContext | Export-Csv -LiteralPath (Join-Path $OutputDirectory "vtable-pair-package-context.csv") -NoTypeInformation -Encoding UTF8
 $summary = @(
     "# P0.78 vtable 0.5.1 Package-Pair Pinned Source Evidence", "",
-    "- Both archives derive from slint-ui/slint commit e436f546f71481d786cbc2a74316b1be1ef678c1.",
+    "- Both archives derive from slint-ui/slint commit 5d235f5fbf237c74d18c1c6af4dd1821fe46acd0.",
     "- vtable package path: helper_crates/vtable; published source files matched: $($sourceFileCounts['vtable']).",
     "- vtable-macro package path: helper_crates/vtable/macro; published source files matched: $($sourceFileCounts['vtable-macro']).",
     "- Each published source file was matched by size, SHA-256 and Git blob SHA-1.",
