@@ -18,8 +18,7 @@ $required = @(
     "helper_crates/vtable/macro",
     "registry+https://github.com/rust-lang/crates.io-index",
     ".cargo_vcs_info.json",
-    "LICENSES/MIT.txt",
-    "LICENSES/Apache-2.0.txt",
+    "PACKAGE_LICENSE_NOTICE_TEXT",
     "Cargo.toml.orig",
     "ArchiveChecksumMatchesCargoLock",
     "CandidateLicenseNoticeFileCount",
@@ -42,8 +41,9 @@ if ($source -notmatch 'VcsPathInRepository = \$vcsPathValue' -or
 if ($source -notmatch 'Get-ChildItem -LiteralPath \$packageDirectory -File -Recurse -Force') {
     throw "Full published archive file inventory must include hidden files."
 }
-if (-not $source.Contains("(?i)(^|/)LICENSES?/")) {
-    throw "Package-local LICENSES folder files must be included in license/notice candidate detection."
+if (-not $source.Contains("'(?i)(^|/)LICENSES?/'") -or
+    -not $source.Contains('$relative -match ''(?i)(^|/)LICENSES?/''')) {
+    throw "Package-local LICENSES folder contents must be scanned and classified as license/notice text."
 }
 Write-Host "[PASS] Archive exporter pins both vtable 0.5.1 lock checksums, SPDX expressions and immutable source paths."
 Write-Host "[PASS] Published LICENSES folder contents and Cargo VCS identities are captured from both crate archives."
