@@ -163,9 +163,13 @@ foreach ($expected in $expectedPackages) {
     }
     $licenseFileDeclared = Get-TomlString $originalManifest "license-file"
     $includeMatch = [regex]::Match($originalManifest, '(?ms)^include\s*=\s*\[(?<body>.*?)\]')
-    $includeSpecification = if ($includeMatch.Success) {
-        (@([regex]::Matches($includeMatch.Groups["body"].Value, '"(?<v>[^"]+)"') | ForEach-Object { [string]$_.Groups["v"].Value }) -join ";"
-    } else { "CARGO_DEFAULT_PACKAGE_SELECTION" }
+    $includeSpecification = "CARGO_DEFAULT_PACKAGE_SELECTION"
+    if ($includeMatch.Success) {
+        $includeMatches = [regex]::Matches($includeMatch.Groups["body"].Value, '\x22(?<v>[^\x22]+)\x22')
+        $includePaths = @($includeMatches | ForEach-Object { [string]$_.Groups["v"].Value })
+        if ($includePaths.Count -eq 0) { throw "Published package include list could not be parsed." }
+        $includeSpecification = $includePaths -join ";"
+    }
 
     $vcs = Get-Content -LiteralPath $vcsPath -Raw | ConvertFrom-Json
     $commit = ([string]$vcs.git.sha1).ToLowerInvariant()
