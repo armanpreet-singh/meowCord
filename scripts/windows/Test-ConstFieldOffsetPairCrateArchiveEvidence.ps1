@@ -30,7 +30,7 @@ foreach ($needle in $required) {
     if (-not $source.Contains($needle)) { throw "const-field-offset-pair archive exporter is missing required control: $needle" }
 }
 if ($source -notmatch 'Name = "const-field-offset"' -or $source -notmatch 'Name = "const-field-offset-macro"' -or
-    $source -notmatch 'Version = "0\.5\.1"' -or $source -notmatch 'License = "MIT OR Apache-2\.0"') {
+    $source -notmatch 'Version = "0\.2\.1"' -or $source -notmatch 'License = "MIT OR Apache-2\.0"') {
     throw "The archive exporter must pin both exact package names, version and full SPDX expression."
 }
 if ($source -notmatch 'VcsPathInRepository = \$vcsPathValue' -or
