@@ -12,7 +12,7 @@
 **Package review:** The post-merge inventory contains 839 package-review rows, all OPEN. Archive/source evidence is not legal clearance or redistribution approval.
 **Outstanding project gates:** Physical Windows UI acceptance (P0.2), physical device/two-client voice acceptance (P0.3), combined acceptance (P0.4), full WebRTC/native notice review, and the Slint distribution-license decision remain open or blocked.
 **Testing and performance:** P0.79 has independent offline archive-hash and Git-blob checks only. PowerShell/Windows CI is not yet verified. No performance benchmark was run; P0.79 changes evidence tooling, not runtime code.
-**Exact next action:** Obtain an actual PR-head inventory job, execute the P0.79 PowerShell regression/source-evidence gates on Windows, fix any actual failures, and record exact-head check results before merge.
+**Exact next action:** Verify that PR #96 now starts real inventory, LiveKit Windows and MergeGuard checks; fix any actual failures and record exact-head results before merge.
 
 ## 1. Repository checkpoint
 
@@ -23,7 +23,7 @@
 - Active development branch: `audit/p0-79-const-field-offset-pair-0-2-1-evidence`, implementation commit `f71cd55ce146f4b659ec851e882dbe06c13ddb9b`.
 - P0.78's exact-head inventory, LiveKit Windows and MergeGuard checks passed; the post-merge inventory artifact 16668018101 was downloaded and verified.
 - P0.79 changes eight tracked files: six PowerShell scripts, the dependency-license workflow, and `docs/P0-79_CONST_FIELD_OFFSET_PAIR_0_2_1_LICENSE_EVIDENCE.md`. The current documentation reconciliation updates the handoff, roadmap, changelog and P0.78 evidence note.
-- P0.79 push run 49224816338 failed without jobs/check runs. This does not show that the Windows scripts failed. The next action is to obtain real PR-head checks.
+- The first P0.79 push run 49224816338 had no jobs because of a malformed YAML path-list line. PR #96 includes the correction and explicit P0.79 pull_request path filters. Actual Windows validation remains pending.
 - The current package-review inventory contains 839 rows, all OPEN. Choose subsequent packages from a freshly verified inventory and inspect existing branches before creating work.
 
 ## 2. Required project records

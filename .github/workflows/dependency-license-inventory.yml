@@ -77,7 +77,8 @@ on:
       - "scripts/windows/Test-SlintHelperCrateArchiveEvidence.ps1"
       - "scripts/windows/Export-SlintHelperWorkspaceSourceEvidence.ps1"
       - "scripts/windows/Test-SlintHelperWorkspaceSourceEvidence.ps1"
-      - "docs/P0-30_SLINT_HELPER_CRATE_LICENSE_EVIDENCE.md"      - "scripts/windows/Export-ConstFieldOffsetPairCrateArchiveEvidence.ps1"
+      - "docs/P0-30_SLINT_HELPER_CRATE_LICENSE_EVIDENCE.md"
+      - "scripts/windows/Export-ConstFieldOffsetPairCrateArchiveEvidence.ps1"
       - "scripts/windows/Test-ConstFieldOffsetPairCrateArchiveEvidence.ps1"
       - "scripts/windows/Export-ConstFieldOffsetPairUpstreamSourceEvidence.ps1"
       - "scripts/windows/Test-ConstFieldOffsetPairUpstreamSourceEvidence.ps1"
@@ -453,6 +454,13 @@ on:
       - "ROADMAP.md"
       - "CHANGELOG.md"
       - "docs/DEVELOPMENT_HANDOFF.md"
+      - "scripts/windows/Export-ConstFieldOffsetPairCrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-ConstFieldOffsetPairCrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-ConstFieldOffsetPairUpstreamSourceEvidence.ps1"
+      - "scripts/windows/Test-ConstFieldOffsetPairUpstreamSourceEvidence.ps1"
+      - "scripts/windows/Invoke-ConstFieldOffsetPairEvidence.ps1"
+      - "scripts/windows/Test-ConstFieldOffsetPairEvidenceScripts.ps1"
+      - "docs/P0-79_CONST_FIELD_OFFSET_PAIR_0_2_1_LICENSE_EVIDENCE.md"
   workflow_dispatch:
 
 permissions:
