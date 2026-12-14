@@ -58,6 +58,7 @@ on:
       - audit/p0-76-rspolib-0-1-2-evidence-mainline
       - audit/p0-77-taffy-0-15-1-evidence-mainline
       - audit/p0-78-vtable-pair-0-5-1-evidence-mainline
+      - audit/p0-79-const-field-offset-pair-0-2-1-evidence
     paths:
       - "poc/slint-tokio-windows/Cargo.toml"
       - "poc/livekit-windows/Cargo.toml"
@@ -77,6 +78,13 @@ on:
       - "scripts/windows/Export-SlintHelperWorkspaceSourceEvidence.ps1"
       - "scripts/windows/Test-SlintHelperWorkspaceSourceEvidence.ps1"
       - "docs/P0-30_SLINT_HELPER_CRATE_LICENSE_EVIDENCE.md"
+      - "scripts/windows/Export-ConstFieldOffsetPairCrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-ConstFieldOffsetPairCrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-ConstFieldOffsetPairUpstreamSourceEvidence.ps1"
+      - "scripts/windows/Test-ConstFieldOffsetPairUpstreamSourceEvidence.ps1"
+      - "scripts/windows/Invoke-ConstFieldOffsetPairEvidence.ps1"
+      - "scripts/windows/Test-ConstFieldOffsetPairEvidenceScripts.ps1"
+      - "docs/P0-79_CONST_FIELD_OFFSET_PAIR_0_2_1_LICENSE_EVIDENCE.md"
       - "scripts/windows/Export-JniCrateArchiveEvidence.ps1"
       - "scripts/windows/Test-JniCrateArchiveEvidence.ps1"
       - "scripts/windows/Export-JniWorkspaceSourceEvidence.ps1"
@@ -341,6 +349,7 @@ on:
       - audit/p0-76-rspolib-0-1-2-evidence-mainline
       - audit/p0-77-taffy-0-15-1-evidence-mainline
       - audit/p0-78-vtable-pair-0-5-1-evidence-mainline
+      - audit/p0-79-const-field-offset-pair-0-2-1-evidence
       - audit/p0-48-objc2-core-location-0-2-2-evidence
       - audit/p0-49-objc2-link-presentation-0-2-2-evidence
       - audit/p0-50-objc2-metal-0-2-2-evidence
@@ -445,6 +454,13 @@ on:
       - "ROADMAP.md"
       - "CHANGELOG.md"
       - "docs/DEVELOPMENT_HANDOFF.md"
+      - "scripts/windows/Export-ConstFieldOffsetPairCrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-ConstFieldOffsetPairCrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-ConstFieldOffsetPairUpstreamSourceEvidence.ps1"
+      - "scripts/windows/Test-ConstFieldOffsetPairUpstreamSourceEvidence.ps1"
+      - "scripts/windows/Invoke-ConstFieldOffsetPairEvidence.ps1"
+      - "scripts/windows/Test-ConstFieldOffsetPairEvidenceScripts.ps1"
+      - "docs/P0-79_CONST_FIELD_OFFSET_PAIR_0_2_1_LICENSE_EVIDENCE.md"
   workflow_dispatch:
 
 permissions:
@@ -679,6 +695,18 @@ jobs:
           [void][scriptblock]::Create($vtablePairInvokeText)
           $vtablePairScriptsTestText = Get-Content -LiteralPath scripts/windows/Test-VtablePairEvidenceScripts.ps1 -Raw
           [void][scriptblock]::Create($vtablePairScriptsTestText)
+          $constFieldOffsetPairArchiveText = Get-Content -LiteralPath scripts/windows/Export-ConstFieldOffsetPairCrateArchiveEvidence.ps1 -Raw
+          [void][scriptblock]::Create($constFieldOffsetPairArchiveText)
+          $constFieldOffsetPairArchiveTestText = Get-Content -LiteralPath scripts/windows/Test-ConstFieldOffsetPairCrateArchiveEvidence.ps1 -Raw
+          [void][scriptblock]::Create($constFieldOffsetPairArchiveTestText)
+          $constFieldOffsetPairSourceText = Get-Content -LiteralPath scripts/windows/Export-ConstFieldOffsetPairUpstreamSourceEvidence.ps1 -Raw
+          [void][scriptblock]::Create($constFieldOffsetPairSourceText)
+          $constFieldOffsetPairSourceTestText = Get-Content -LiteralPath scripts/windows/Test-ConstFieldOffsetPairUpstreamSourceEvidence.ps1 -Raw
+          [void][scriptblock]::Create($constFieldOffsetPairSourceTestText)
+          $constFieldOffsetPairInvokeText = Get-Content -LiteralPath scripts/windows/Invoke-ConstFieldOffsetPairEvidence.ps1 -Raw
+          [void][scriptblock]::Create($constFieldOffsetPairInvokeText)
+          $constFieldOffsetPairScriptsTestText = Get-Content -LiteralPath scripts/windows/Test-ConstFieldOffsetPairEvidenceScripts.ps1 -Raw
+          [void][scriptblock]::Create($constFieldOffsetPairScriptsTestText)
           $spdxScriptText = Get-Content -LiteralPath scripts/windows/Validate-DependencyLicenseExpressions.ps1 -Raw
           [void][scriptblock]::Create($spdxScriptText)
           $queueScriptText = Get-Content -LiteralPath scripts/windows/New-PackageLicenseReviewQueue.ps1 -Raw
@@ -6432,6 +6460,12 @@ jobs:
         run: |
           ./scripts/windows/Test-VtablePairEvidenceScripts.ps1
           ./scripts/windows/Invoke-VtablePairEvidence.ps1 -LiveKitCargoLockPath "poc/livekit-windows/Cargo.lock" -SlintCargoLockPath "poc/slint-tokio-windows/Cargo.lock" -OutputRoot "$env:RUNNER_TEMP/meowCord-license-inventory"
+
+      - name: Capture and verify const-field-offset 0.2.1 package pair archive and pinned source evidence
+        shell: pwsh
+        run: |
+          ./scripts/windows/Test-ConstFieldOffsetPairEvidenceScripts.ps1
+          ./scripts/windows/Invoke-ConstFieldOffsetPairEvidence.ps1 -LiveKitCargoLockPath "poc/livekit-windows/Cargo.lock" -SlintCargoLockPath "poc/slint-tokio-windows/Cargo.lock" -OutputRoot "$env:RUNNER_TEMP/meowCord-license-inventory"
 
       - name: Validate SPDX license expressions
 
