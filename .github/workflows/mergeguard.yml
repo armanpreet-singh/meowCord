@@ -3,8 +3,6 @@ name: MergeGuard Auto-Merge
 on:
   pull_request:
     types: [opened, reopened, synchronize, ready_for_review, edited]
-  issue_comment:
-    types: [created]
   workflow_run:
     workflows:
       - Slint + Tokio Windows PoC
@@ -16,12 +14,10 @@ permissions:
   actions: read
   checks: read
   contents: read
-  issues: read
   pull-requests: read
 
 jobs:
   merge:
-    if: github.event_name == 'pull_request' || github.event_name == 'issue_comment' || (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -35,7 +31,6 @@ jobs:
             const repositoryName = owner + '/' + repo;
             const { data: repository } = await github.rest.repos.get({ owner, repo });
             const defaultBranch = repository.default_branch;
-            const ownerLogin = repository.owner.login;
             const allowedWorkflows = new Set([
               'Slint + Tokio Windows PoC',
               'LiveKit Windows Audio PoC',
@@ -53,28 +48,6 @@ jobs:
               }
               headSha = payloadPr.head.sha;
               candidateNumbers = [payloadPr.number];
-            } else if (context.eventName === 'issue_comment') {
-              const issue = context.payload.issue;
-              const comment = context.payload.comment;
-              if (!issue?.pull_request) {
-                core.info('MergeGuard ignores comments on ordinary issues.');
-                return;
-              }
-              if (comment?.user?.login !== ownerLogin) {
-                core.info('MergeGuard only processes authorization comments authored by the repository owner.');
-                return;
-              }
-              candidateNumbers = [issue.number];
-              const { data: current } = await github.rest.pulls.get({ owner, repo, pull_number: issue.number });
-              if (current.state !== 'open' || current.draft || current.head.repo?.full_name !== repositoryName || current.base.ref !== defaultBranch) {
-                core.info('The owner comment does not target an open, ready, same-repository PR on the default branch.');
-                return;
-              }
-              headSha = current.head.sha;
-              if (!/^[0-9a-f]{40}$/.test(headSha) || comment.body !== '/merge ' + headSha) {
-                core.info('Owner authorization must be exactly /merge followed by the current full 40-character head SHA.');
-                return;
-              }
             } else {
               const sourceRun = context.payload.workflow_run;
               if (
@@ -125,75 +98,50 @@ jobs:
             const allowedConclusions = new Set(['success', 'neutral', 'skipped']);
             const advisoryApps = new Set(['coderabbitai']);
 
-            function hasExactHeadOwnerAuthorization(comments, expectedHeadSha) {
-              const expectedBody = '/merge ' + expectedHeadSha;
-              return comments.some(comment =>
-                comment.user?.login === ownerLogin &&
-                typeof comment.body === 'string' &&
-                comment.body === expectedBody
+            function isEligiblePullRequest(pr, expectedHeadSha) {
+              return Boolean(
+                pr &&
+                pr.state === 'open' &&
+                !pr.draft &&
+                pr.head?.sha === expectedHeadSha &&
+                pr.base?.ref === defaultBranch &&
+                pr.head.repo?.full_name === repositoryName
               );
             }
 
-            // Keep the authorization predicate executable and regression-tested in
-            // the workflow itself, without relying on PR-controlled source files.
-            const authorizationFixtureSha = '0123456789abcdef0123456789abcdef01234567';
-            const authorizationFixtures = [
-              {
-                name: 'repository owner with the exact head SHA',
-                comments: [{ user: { login: ownerLogin }, body: '/merge ' + authorizationFixtureSha }],
-                expected: true
-              },
-              {
-                name: 'different user with the exact head SHA',
-                comments: [{ user: { login: 'contributor' }, body: '/merge ' + authorizationFixtureSha }],
-                expected: false
-              },
-              {
-                name: 'repository owner with a stale SHA',
-                comments: [{ user: { login: ownerLogin }, body: '/merge ' + 'f'.repeat(40) }],
-                expected: false
-              },
-              {
-                name: 'repository owner with extra text',
-                comments: [{ user: { login: ownerLogin }, body: '/merge ' + authorizationFixtureSha + '\napproved' }],
-                expected: false
-              }
-              ,{
-                name: 'repository owner with leading whitespace',
-                comments: [{ user: { login: ownerLogin }, body: ' /merge ' + authorizationFixtureSha }],
-                expected: false
-              }
+            // Exercise every eligibility boundary before using the predicate
+            // against live PR state. Merge authorization comes from published
+            // exact-head CI, not a separate repository-owner comment.
+            const eligibilityFixtureSha = '0123456789abcdef0123456789abcdef01234567';
+            const validFixture = {
+              state: 'open',
+              draft: false,
+              head: { sha: eligibilityFixtureSha, repo: { full_name: repositoryName } },
+              base: { ref: defaultBranch }
+            };
+            const eligibilityFixtures = [
+              { name: 'open same-repository PR on the default branch with the exact head', pr: validFixture, expected: true },
+              { name: 'closed PR', pr: { ...validFixture, state: 'closed' }, expected: false },
+              { name: 'draft PR', pr: { ...validFixture, draft: true }, expected: false },
+              { name: 'stale head SHA', pr: { ...validFixture, head: { ...validFixture.head, sha: 'f'.repeat(40) } }, expected: false },
+              { name: 'non-default base branch', pr: { ...validFixture, base: { ref: 'release' } }, expected: false },
+              { name: 'fork PR', pr: { ...validFixture, head: { ...validFixture.head, repo: { full_name: 'contributor/meowCord' } } }, expected: false },
+              { name: 'missing head repository', pr: { ...validFixture, head: { sha: eligibilityFixtureSha, repo: null } }, expected: false }
             ];
-            for (const fixture of authorizationFixtures) {
-              if (hasExactHeadOwnerAuthorization(fixture.comments, authorizationFixtureSha) !== fixture.expected) {
-                core.setFailed('MergeGuard authorization fixture failed: ' + fixture.name);
+            for (const fixture of eligibilityFixtures) {
+              if (isEligiblePullRequest(fixture.pr, eligibilityFixtureSha) !== fixture.expected) {
+                core.setFailed('MergeGuard PR-eligibility fixture failed: ' + fixture.name);
                 return;
               }
             }
-            core.info('MergeGuard owner-authorization fixtures passed (exact owner/head required; stale and non-owner commands rejected).');
+            core.info('MergeGuard PR-eligibility fixtures passed (exact head, open, non-draft, same repository, default branch).');
 
             for (const prNumber of candidateNumbers) {
               const { data: current } = await github.rest.pulls.get({
                 owner, repo, pull_number: prNumber
               });
-              if (
-                current.state !== 'open' ||
-                current.draft ||
-                current.head.sha !== headSha ||
-                current.base.ref !== defaultBranch ||
-                current.head.repo?.full_name !== repositoryName
-              ) {
+              if (!isEligiblePullRequest(current, headSha)) {
                 core.info('PR #' + prNumber + ' is closed, draft, stale, fork-based, or does not target ' + defaultBranch + '. Skipping.');
-                continue;
-              }
-
-              const ownerComments = await github.paginate(
-                github.rest.issues.listComments,
-                { owner, repo, issue_number: prNumber, per_page: 100 }
-              );
-              if (!hasExactHeadOwnerAuthorization(ownerComments, headSha)) {
-                core.info('PR #' + prNumber + ' remains open: repository owner @' + ownerLogin +
-                  ' must comment exactly "/merge ' + headSha + '" before MergeGuard can merge.');
                 continue;
               }
 
@@ -250,13 +198,7 @@ jobs:
               const { data: refreshed } = await github.rest.pulls.get({
                 owner, repo, pull_number: prNumber
               });
-              if (
-                refreshed.head.sha !== headSha ||
-                refreshed.state !== 'open' ||
-                refreshed.draft ||
-                refreshed.base.ref !== defaultBranch ||
-                refreshed.head.repo?.full_name !== repositoryName
-              ) {
+              if (!isEligiblePullRequest(refreshed, headSha)) {
                 core.info('PR #' + prNumber + ' changed or is no longer eligible while checks were evaluated; skipping stale result.');
                 continue;
               }
@@ -281,16 +223,8 @@ jobs:
               }
 
               const { data: finalPr } = await github.rest.pulls.get({ owner, repo, pull_number: prNumber });
-              if (finalPr.state !== 'open' || finalPr.draft || finalPr.head.sha !== headSha || finalPr.base.ref !== defaultBranch || finalPr.head.repo?.full_name !== repositoryName) {
+              if (!isEligiblePullRequest(finalPr, headSha)) {
                 core.warning('PR #' + prNumber + ' changed or is no longer eligible immediately before merge.');
-                continue;
-              }
-              const finalOwnerComments = await github.paginate(
-                github.rest.issues.listComments,
-                { owner, repo, issue_number: prNumber, per_page: 100 }
-              );
-              if (!hasExactHeadOwnerAuthorization(finalOwnerComments, headSha)) {
-                core.warning('PR #' + prNumber + ' owner authorization is missing or was removed before merge.');
                 continue;
               }
 
