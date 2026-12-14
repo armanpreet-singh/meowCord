@@ -1,6 +1,6 @@
 # P0.78: vtable 0.5.1 and vtable-macro 0.5.1 Package-Pair Evidence
 
-**Status:** The first Windows inventory run [49088674161](https://github.com/armanpreet-singh/meowCord/actions/runs/49088674161) exposed an incorrect source pin. Both published archives embed Slint commit `e436f546f71481d786cbc2a74316b1be1ef678c1` (v1.19.0), not the initially expected v1.19.1 commit. The failed-run artifact [16665457953](https://github.com/armanpreet-singh/meowCord/actions/runs/49088674161/artifacts/16665457953) was downloaded and both `.cargo_vcs_info.json` files inspected. The pin is corrected. A second source-model correction now excludes package-generated Cargo.lock files from upstream source crosswalks and verifies the four package LICENSES symlink objects separately from their resolved root license-text targets. Fresh CI is in progress.
+**Status:** Completed and merged through PR [#95](https://github.com/armanpreet-singh/meowCord/pull/95) as `056ce0b3db3cc4bfdaa9acd13e1eccfbe5f1487e` on 2026-12-13. Exact-head Dependency License Inventory [49092038204](https://github.com/armanpreet-singh/meowCord/actions/runs/49092038204), LiveKit Windows [49092038231](https://github.com/armanpreet-singh/meowCord/actions/runs/49092038231), and MergeGuard [49092038224](https://github.com/armanpreet-singh/meowCord/actions/runs/49092038224) all passed. Post-merge inventory [49094386494](https://github.com/armanpreet-singh/meowCord/actions/runs/49094386494) passed and artifact [16668018101](https://github.com/armanpreet-singh/meowCord/actions/runs/49094386494/artifacts/16668018101) passed ZIP and SHA-256 verification.
 
 ## Target pair
 
@@ -44,7 +44,7 @@ The Windows collector:
 7. Probes package-local MIT/Apache license paths, repository license context and `build.rs`.
 8. Produces evidence CSVs and SHA-256 manifests, then verifies every recorded file and manifest.
 
-**Failed-run diagnosis and independent archive inspection:** The exact Cargo.lock checksums were reached and accepted. The source pin was corrected from v1.19.1 (`5d235f5...`) to archive-embedded v1.19.0 (`e436f546...`). Inspection of both raw `.crate` files in artifact 16665457953 found `vtable` (20,780 bytes, 13 regular members) and `vtable-macro` (12,942 bytes, 7 regular members); both contain package-local MIT and Apache-2.0 files. Each package has three generated metadata files (`Cargo.toml`, `.cargo_vcs_info.json`, `Cargo.lock`) and respectively 10 and 4 source members. An independent Git-blob calculation confirmed all 10/10 and 4/4 source member contents match the v1.19.0 tree after resolving the four license symlinks to the canonical root license-text files. The exporter and regression guards now encode this distinction. Fresh Windows CI must still reproduce these results and emit the final evidence artifact.
+**Verified Windows evidence and independent archive inspection:** Both exact PR-head Windows workflows and MergeGuard passed. The post-merge artifact 16668018101 was downloaded and its digest and ZIP integrity verified. The archive-derived v1.19.0 source pin, generated Cargo.lock classification, package LICENSES symlink pointer identities, and resolved target content were validated by the final workflow. All 839 package-review rows remain OPEN.
 
 ## Review disposition
 

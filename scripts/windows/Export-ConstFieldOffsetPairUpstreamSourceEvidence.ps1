@@ -10,7 +10,7 @@ if ([string]::IsNullOrWhiteSpace($ArchiveEvidenceDirectory)) {
     throw "ArchiveEvidenceDirectory is required; run the const-field-offset-pair archive exporter first."
 }
 if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {
-    $OutputDirectory = Join-Path ([System.IO.Path]::GetTempPath()) ("meowCord-const-field-offset-pair-051-source-" + (Get-Date -Format "yyyyMMdd-HHmmss"))
+    $OutputDirectory = Join-Path ([System.IO.Path]::GetTempPath()) ("meowCord-const-field-offset-pair-021-source-" + (Get-Date -Format "yyyyMMdd-HHmmss"))
 }
 $ArchiveEvidenceDirectory = [System.IO.Path]::GetFullPath($ArchiveEvidenceDirectory)
 $OutputDirectory = [System.IO.Path]::GetFullPath($OutputDirectory)

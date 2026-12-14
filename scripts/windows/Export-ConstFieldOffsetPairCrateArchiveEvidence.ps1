@@ -15,7 +15,7 @@ if ([string]::IsNullOrWhiteSpace($RegistryCacheRoot)) {
     $RegistryCacheRoot = Join-Path $cargoHome "registry\cache"
 }
 if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {
-    $OutputDirectory = Join-Path ([System.IO.Path]::GetTempPath()) ("meowCord-const-field-offset-pair-051-crate-" + (Get-Date -Format "yyyyMMdd-HHmmss"))
+    $OutputDirectory = Join-Path ([System.IO.Path]::GetTempPath()) ("meowCord-const-field-offset-pair-021-crate-" + (Get-Date -Format "yyyyMMdd-HHmmss"))
 }
 $LiveKitCargoLockPath = [System.IO.Path]::GetFullPath($LiveKitCargoLockPath)
 $SlintCargoLockPath = [System.IO.Path]::GetFullPath($SlintCargoLockPath)
