@@ -58,3 +58,10 @@ The new Windows workflow must establish all of the following on the exact PR hea
 7. The package license rows remain `OPEN`; no compatibility or redistribution conclusion is inferred.
 
 **Current evidence boundary:** independent offline blob checks passed 7/7 and 4/4. The new Windows exact-head inventory run, LiveKit validation and MergeGuard result are pending. All 839 package-review rows remain OPEN pending human license/notice review.
+
+
+## Merge governance and validation status
+
+MergeGuard is aligned in commit `616b83e40b649b680082a37dd7e2c321734c0f77` with the project's current policy: same-repository, open, non-draft PRs targeting the default branch can be merged automatically after all published exact-head checks succeed and GitHub confirms clean mergeability. The dedicated `FunctionFox-star` bot identity remains mandatory. Forks, stale heads, pending/failed checks, and conflicts are rejected. No separate repository-owner comment is required.
+
+The earlier MergeGuard run for PR #96 passed its own workflow but logged that the then-current owner-comment requirement prevented the merge. The updated workflow has to pass on the current exact PR head, together with Dependency License Inventory and LiveKit Windows, before P0.79 can merge.
