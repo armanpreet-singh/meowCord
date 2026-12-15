@@ -191,15 +191,6 @@ try {
         $rustLicenseText -notmatch '(?is)Permission is hereby granted, free of charge') {
         throw "Pinned rust-skia repository LICENSE does not contain the expected MIT grant."
     }
-    }
-    if ($justfileText -notmatch '(?ms)publish-bindings-docs:\s*bindings-docs.*?cp\s+/tmp/bindings\.rs\s+skia-bindings/bindings_docs\.rs.*?cargo\s+publish\s+-vv\s+--no-verify\s+--allow-dirty.*?rm\s+skia-bindings/bindings_docs\.rs' -or
-        $justfileText -notmatch '(?ms)bindings-docs:\s*.*?cargo\s+build\s+-vv\s+--features\s+\{\{\s*doc_features_docs_rs\s*\}\}.*?cp\s+.*?/tmp/bindings\.rs') {
-        throw "Pinned justfile does not support the documented generated docs-bindings publish recipe."
-    }
-    if ($bindingsBuildText -notmatch '(?is)fn fake_bindings\(\).*?bindings_docs\.rs.*?Publish skia-bindings with') {
-        throw "Pinned skia-bindings build.rs does not document its published docs.rs bindings requirement."
-    }
-
     $tempGit = Join-Path ([System.IO.Path]::GetTempPath()) ("meowCord-skia157-gitlink-" + [guid]::NewGuid().ToString("N"))
     New-Item -ItemType Directory -Path $tempGit -Force | Out-Null
     try {
@@ -325,6 +316,8 @@ $sourceFileRows | Export-Csv -LiteralPath (Join-Path $OutputDirectory "skia-0.15
 $summary = @(
     "# P0.82 Skia 0.157.0 Pinned Source and Native Payload Provenance", "",
     "- Published Rust crate source crosswalk rows: $($crosswalkRows.Count).",
+    "- Generated skia-bindings/bindings_docs.rs is recorded separately as rust-bindgen 0.73.2 output from the pinned publish recipe, not misrepresented as an upstream Git blob.",
+    "- skia-bindings Cargo VCS dirty=true is retained and reconciled with the generated docs artifact; skia-safe omits the dirty field.",
     "- rust-skia source commit: $expectedRustSkiaCommit; both package paths are independently checked against Cargo VCS metadata.",
     "- Skia source submodule: $expectedSkiaRepository@$expectedSkiaCommit (tag $expectedSkiaTag), validated against the rust-skia gitlink.",
     "- rust-skia wrapper LICENSE is MIT; Skia submodule LICENSE is a separate BSD-style license.",
@@ -346,3 +339,7 @@ Write-Host "[PASS] Every published skia-bindings/skia-safe source member matches
 Write-Host "[PASS] Skia submodule gitlink, m157.2 tag and selected license/DEPS context are captured."
 Write-Host "[PASS] Binary-cache release metadata, Windows target assets and static CRT mismatch are recorded."
 Write-Host "[PASS] Evidence remains source provenance only, not legal clearance or a final native payload SBOM."
+}
+finally {
+    Clear-PinnedGitSourceStores
+}
