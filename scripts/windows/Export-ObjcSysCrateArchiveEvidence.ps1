@@ -187,7 +187,7 @@ $exceptionSource = Test-Path -LiteralPath (Join-Path $packageDirectory "extern\e
 if (-not $ccOptional -or -not $exceptionFeature -or -not $emitObjc -or -not $emitObjfw -or -not $ccCompile -or -not $exceptionSource) {
     throw "The published objc-sys archive did not preserve the expected optional Objective-C build/link signals."
 }
-if (Get-TomlString $originalManifest "license" -cne "MIT") { throw "objc-sys package manifest must directly declare MIT." }
+if ((Get-TomlString $originalManifest "license") -cne "MIT") { throw "objc-sys package manifest must directly declare MIT." }
 
 $packageFiles = [System.Collections.Generic.List[object]]::new()
 $candidatePattern = '^(?i:LICENSE|LICENCE|COPYING|COPYRIGHT|NOTICE|PATENTS|UNLICENSE|AUTHORS?|MIT|Apache[-_.]2(?:\.0)?|BSD(?:[-_.].*)?|MPL(?:[-_.].*)?|GPL(?:[-_.].*)?|LGPL(?:[-_.].*)?)(?i:\.(?:txt|md|rst|html|spdx))?$'

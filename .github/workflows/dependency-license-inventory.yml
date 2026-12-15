@@ -59,6 +59,7 @@ on:
       - audit/p0-77-taffy-0-15-1-evidence-mainline
       - audit/p0-78-vtable-pair-0-5-1-evidence-mainline
       - audit/p0-79-const-field-offset-pair-0-2-1-evidence
+      - audit/p0-80-objc-sys-0-3-5-evidence
     paths:
       - "poc/slint-tokio-windows/Cargo.toml"
       - "poc/livekit-windows/Cargo.toml"
@@ -85,6 +86,13 @@ on:
       - "scripts/windows/Invoke-ConstFieldOffsetPairEvidence.ps1"
       - "scripts/windows/Test-ConstFieldOffsetPairEvidenceScripts.ps1"
       - "docs/P0-79_CONST_FIELD_OFFSET_PAIR_0_2_1_LICENSE_EVIDENCE.md"
+      - "scripts/windows/Export-ObjcSysCrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-ObjcSysCrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-ObjcSysUpstreamSourceEvidence.ps1"
+      - "scripts/windows/Test-ObjcSysUpstreamSourceEvidence.ps1"
+      - "scripts/windows/Invoke-ObjcSys035Evidence.ps1"
+      - "scripts/windows/Test-ObjcSysEvidenceScripts.ps1"
+      - "docs/P0-80_OBJC_SYS_0_3_5_LICENSE_EVIDENCE.md"
       - "scripts/windows/Export-JniCrateArchiveEvidence.ps1"
       - "scripts/windows/Test-JniCrateArchiveEvidence.ps1"
       - "scripts/windows/Export-JniWorkspaceSourceEvidence.ps1"
@@ -350,6 +358,7 @@ on:
       - audit/p0-77-taffy-0-15-1-evidence-mainline
       - audit/p0-78-vtable-pair-0-5-1-evidence-mainline
       - audit/p0-79-const-field-offset-pair-0-2-1-evidence
+      - audit/p0-80-objc-sys-0-3-5-evidence
       - audit/p0-48-objc2-core-location-0-2-2-evidence
       - audit/p0-49-objc2-link-presentation-0-2-2-evidence
       - audit/p0-50-objc2-metal-0-2-2-evidence
@@ -461,6 +470,13 @@ on:
       - "scripts/windows/Invoke-ConstFieldOffsetPairEvidence.ps1"
       - "scripts/windows/Test-ConstFieldOffsetPairEvidenceScripts.ps1"
       - "docs/P0-79_CONST_FIELD_OFFSET_PAIR_0_2_1_LICENSE_EVIDENCE.md"
+      - "scripts/windows/Export-ObjcSysCrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-ObjcSysCrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-ObjcSysUpstreamSourceEvidence.ps1"
+      - "scripts/windows/Test-ObjcSysUpstreamSourceEvidence.ps1"
+      - "scripts/windows/Invoke-ObjcSys035Evidence.ps1"
+      - "scripts/windows/Test-ObjcSysEvidenceScripts.ps1"
+      - "docs/P0-80_OBJC_SYS_0_3_5_LICENSE_EVIDENCE.md"
   workflow_dispatch:
 
 permissions:
@@ -707,6 +723,18 @@ jobs:
           [void][scriptblock]::Create($constFieldOffsetPairInvokeText)
           $constFieldOffsetPairScriptsTestText = Get-Content -LiteralPath scripts/windows/Test-ConstFieldOffsetPairEvidenceScripts.ps1 -Raw
           [void][scriptblock]::Create($constFieldOffsetPairScriptsTestText)
+          $objcSysArchiveText = Get-Content -LiteralPath scripts/windows/Export-ObjcSysCrateArchiveEvidence.ps1 -Raw
+          [void][scriptblock]::Create($objcSysArchiveText)
+          $objcSysArchiveTestText = Get-Content -LiteralPath scripts/windows/Test-ObjcSysCrateArchiveEvidence.ps1 -Raw
+          [void][scriptblock]::Create($objcSysArchiveTestText)
+          $objcSysSourceText = Get-Content -LiteralPath scripts/windows/Export-ObjcSysUpstreamSourceEvidence.ps1 -Raw
+          [void][scriptblock]::Create($objcSysSourceText)
+          $objcSysSourceTestText = Get-Content -LiteralPath scripts/windows/Test-ObjcSysUpstreamSourceEvidence.ps1 -Raw
+          [void][scriptblock]::Create($objcSysSourceTestText)
+          $objcSysInvokeText = Get-Content -LiteralPath scripts/windows/Invoke-ObjcSys035Evidence.ps1 -Raw
+          [void][scriptblock]::Create($objcSysInvokeText)
+          $objcSysScriptsTestText = Get-Content -LiteralPath scripts/windows/Test-ObjcSysEvidenceScripts.ps1 -Raw
+          [void][scriptblock]::Create($objcSysScriptsTestText)
           $spdxScriptText = Get-Content -LiteralPath scripts/windows/Validate-DependencyLicenseExpressions.ps1 -Raw
           [void][scriptblock]::Create($spdxScriptText)
           $queueScriptText = Get-Content -LiteralPath scripts/windows/New-PackageLicenseReviewQueue.ps1 -Raw
@@ -904,6 +932,14 @@ jobs:
           [void][scriptblock]::Create($objc2LegacySourceText)
           $objc2LegacySourceTestText = Get-Content -LiteralPath scripts/windows/Test-Objc2LegacyUpstreamSourceEvidence.ps1 -Raw
           [void][scriptblock]::Create($objc2LegacySourceTestText)
+          $objcSysArchiveText = Get-Content -LiteralPath scripts/windows/Export-ObjcSysCrateArchiveEvidence.ps1 -Raw
+          [void][scriptblock]::Create($objcSysArchiveText)
+          $objcSysArchiveTestText = Get-Content -LiteralPath scripts/windows/Test-ObjcSysCrateArchiveEvidence.ps1 -Raw
+          [void][scriptblock]::Create($objcSysArchiveTestText)
+          $objcSysSourceText = Get-Content -LiteralPath scripts/windows/Export-ObjcSysUpstreamSourceEvidence.ps1 -Raw
+          [void][scriptblock]::Create($objcSysSourceText)
+          $objcSysSourceTestText = Get-Content -LiteralPath scripts/windows/Test-ObjcSysUpstreamSourceEvidence.ps1 -Raw
+          [void][scriptblock]::Create($objcSysSourceTestText)
           $objc2FrameworkArchiveText = Get-Content -LiteralPath scripts/windows/Export-Objc2FrameworkCrateArchiveEvidence.ps1 -Raw
           [void][scriptblock]::Create($objc2FrameworkArchiveText)
           $objc2FrameworkArchiveTestText = Get-Content -LiteralPath scripts/windows/Test-Objc2FrameworkCrateArchiveEvidence.ps1 -Raw
@@ -6466,6 +6502,12 @@ jobs:
         run: |
           ./scripts/windows/Test-ConstFieldOffsetPairEvidenceScripts.ps1
           ./scripts/windows/Invoke-ConstFieldOffsetPairEvidence.ps1 -LiveKitCargoLockPath "poc/livekit-windows/Cargo.lock" -SlintCargoLockPath "poc/slint-tokio-windows/Cargo.lock" -OutputRoot "$env:RUNNER_TEMP/meowCord-license-inventory"
+
+      - name: Capture and verify objc-sys 0.3.5 archive and pinned source evidence
+        shell: pwsh
+        run: |
+          ./scripts/windows/Test-ObjcSysEvidenceScripts.ps1
+          ./scripts/windows/Invoke-ObjcSys035Evidence.ps1 -LiveKitCargoLockPath "poc/livekit-windows/Cargo.lock" -SlintCargoLockPath "poc/slint-tokio-windows/Cargo.lock" -OutputRoot "$env:RUNNER_TEMP/meowCord-license-inventory"
 
       - name: Validate SPDX license expressions
 

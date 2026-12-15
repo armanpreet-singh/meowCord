@@ -28,6 +28,9 @@ function Invoke-ExpectedFailure([scriptblock]$Action, [string]$Description) {
     if (-not $failed) { throw "Negative fixture did not reject $Description." }
 }
 $temp = Join-Path ([System.IO.Path]::GetTempPath()) ("meowCord-objc-sys-0.3.5-archive-test-" + [guid]::NewGuid().ToString("N"))
+$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
+$liveKitLock = Join-Path $RepoRoot "poc\livekit-windows\Cargo.lock"
+if (-not (Test-Path -LiteralPath $liveKitLock -PathType Leaf)) { throw "LiveKit Cargo.lock is required for project crosswalk validation." }
 $cache = Join-Path $temp "registry-cache"
 $source = Join-Path $temp "source"
 $output = Join-Path $temp "output"
@@ -70,7 +73,7 @@ fn main() {
     if ($LASTEXITCODE -ne 0) { throw "Could not create objc-sys archive fixture." }
     $checksum = Get-Sha256 (Join-Path $cache "objc-sys-0.3.5.crate")
     Write-Utf8 $lock (New-Lock $checksum)
-    & $exporter -LiveKitCargoLockPath $lock -SlintCargoLockPath $lock -RegistryCacheRoot $cache -OutputDirectory $output
+    & $exporter -LiveKitCargoLockPath $liveKitLock -SlintCargoLockPath $lock -RegistryCacheRoot $cache -OutputDirectory $output
     if ($LASTEXITCODE -ne 0) { throw "Archive exporter returned a non-zero exit code." }
     $rows = @(Import-Csv -LiteralPath (Join-Path $output "objc-sys-0.3.5-crate-archives.csv"))
     if ($rows.Count -ne 1) { throw "Expected one archive output row." }
@@ -92,7 +95,7 @@ fn main() {
     }
     Write-Utf8 $badLock (New-Lock ("0" * 64))
     Invoke-ExpectedFailure -Description "a Cargo.lock checksum that differs from the published archive" -Action {
-        & $exporter -LiveKitCargoLockPath $badLock -SlintCargoLockPath $badLock -RegistryCacheRoot $cache -OutputDirectory (Join-Path $temp "bad-output")
+        & $exporter -LiveKitCargoLockPath $liveKitLock -SlintCargoLockPath $badLock -RegistryCacheRoot $cache -OutputDirectory (Join-Path $temp "bad-output")
     }
     Write-Host "[PASS] Synthetic objc-sys 0.3.5 archive matches a unique Slint Cargo.lock row."
     Write-Host "[PASS] MIT, links=objc_0_3, build.rs and optional Objective-C compilation facts are retained."
