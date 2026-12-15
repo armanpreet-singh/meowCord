@@ -11,7 +11,7 @@ $SourceEvidenceDirectory = [System.IO.Path]::GetFullPath($SourceEvidenceDirector
 $expectedCommit = "30669978c3f39a73e8a7ac74eead8d414eb1891d"
 $expectedSkiaCommit = "6a8fe80eadfac737c12e64229a1b9530bc78f3d1"
 $expectedAsset = "skia-binaries-30669978c3f39a73e8a7-x86_64-pc-windows-msvc-d3d-ganesh-gl-jpegd-jpege-pdf.tar.gz"
-$expectedDigest = "sha256:68983371dd59129d771ba798e0e5ed280a7ce5c470f4f4ef40bc4f532daf4ebd"
+$expectedDigest = "sha256:5428b8b4b9eadf5fa583d1d583d07e137e239500248531d5366857ee065576d5"
 
 foreach ($name in @("skia-bindings", "skia-safe")) {
     $archiveCsv = Join-Path (Join-Path $ArchiveEvidenceDirectory $name) "crate-archive.csv"
@@ -117,7 +117,7 @@ $assets = @(Import-Csv -LiteralPath $assetCsvPath)
 $candidate = @($assets | Where-Object AssetName -ceq $expectedAsset)
 $staticAssets = @($assets | Where-Object StaticCrtKey -ceq "True")
 if ($release.tag_name -cne "0.157.0" -or $candidate.Count -ne 1 -or
-    $candidate[0].Digest -cne $expectedDigest -or $candidate[0].SizeBytes -ne "9857451" -or
+    $candidate[0].Digest -cne $expectedDigest -or $candidate[0].SizeBytes -ne "10163094" -or
     $staticAssets.Count -ne 0 -or @($assets | Where-Object DownloadedInP082 -cne "False").Count -gt 0) {
     throw "Skia binary release asset metadata or explicit non-download scope validation failed."
 }
