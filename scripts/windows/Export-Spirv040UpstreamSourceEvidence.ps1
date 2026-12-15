@@ -139,9 +139,147 @@ try {
         })
     }
     $gitmodules = Get-Content -LiteralPath $gitmodulesPath -Raw
-    if ($gitmodules -notmatch '(?m)^\s*url\s*=\s*https://github\.com/KhronosGroup/SPIRV-Headers\.git\s*$') {
+    if ($gitmodules -notmatch '(?m)^\s*url\s*=\s*https://github\.com/KhronosGroup/SPIRV-Headers\.git\s*    $khronosPaths = @(
+        "LICENSE",
+        "include/spirv/unified1/spirv.core.grammar.json",
+        "include/spirv/unified1/extinst.arm.motion-engine.100.grammar.json",
+        "include/spirv/unified1/extinst.debuginfo.grammar.json",
+        "include/spirv/unified1/extinst.glsl.std.450.grammar.json",
+        "include/spirv/unified1/extinst.nonsemantic.clspvreflection.grammar.json",
+        "include/spirv/unified1/extinst.nonsemantic.debugbreak.grammar.json",
+        "include/spirv/unified1/extinst.nonsemantic.debugprintf.grammar.json",
+        "include/spirv/unified1/extinst.nonsemantic.shader.debuginfo.100.grammar.json",
+        "include/spirv/unified1/extinst.nonsemantic.vkspreflection.grammar.json",
+        "include/spirv/unified1/extinst.opencl.debuginfo.100.grammar.json",
+        "include/spirv/unified1/extinst.opencl.std.100.grammar.json",
+        "include/spirv/unified1/extinst.spv-amd-gcn-shader.grammar.json",
+        "include/spirv/unified1/extinst.spv-amd-shader-ballot.grammar.json",
+        "include/spirv/unified1/extinst.spv-amd-shader-explicit-vertex-parameter.grammar.json",
+        "include/spirv/unified1/extinst.spv-amd-shader-trinary-minmax.grammar.json",
+        "include/spirv/unified1/extinst.tosa.001000.1.grammar.json"
+    )
+    foreach ($path in $khronosPaths) {
+        $safeName = $path -replace '[^A-Za-z0-9_.-]', '_'
+        $destination = Join-Path $khronosRoot $safeName
+        $source = Get-PinnedGitSourceFile -Repository $khronosRepository -Commit $khronosCommit -Path $path -Destination $destination
+        $evidenceRows.Add([pscustomobject]@{
+            EvidenceType = if ($path -eq "LICENSE") { "KHRONOS_SUBMODULE_LICENSE_CONTEXT" } else { "KHRONOS_GENERATOR_INPUT_CONTEXT" }
+            Repository = $khronosRepository
+            Commit = $khronosCommit
+            Path = $path
+            RelativePath = "khronos-submodule-context/$safeName"
+            SizeBytes = $source.SizeBytes
+            Sha256 = $source.Sha256
+            GitBlobSha1 = $source.ActualGitBlobSha1
+        })
+    }
+
+    $contextRows | Export-Csv -LiteralPath (Join-Path $OutputDirectory "spirv-0.4.0-package-context.csv") -NoTypeInformation -Encoding UTF8
+    $crosswalkRows | Export-Csv -LiteralPath (Join-Path $OutputDirectory "spirv-0.4.0-source-crosswalk.csv") -NoTypeInformation -Encoding UTF8
+    $evidenceRows | Export-Csv -LiteralPath (Join-Path $OutputDirectory "spirv-0.4.0-upstream-evidence.csv") -NoTypeInformation -Encoding UTF8
+    $summary = @(
+        "# P0.81 spirv 0.4.0+sdk-1.4.341.0 Pinned Source Evidence",
+        "",
+        "- Published source members crosswalked to gfx-rs/rspirv@$expectedCommit by size, SHA-256 and Git blob SHA-1: $($crosswalkRows.Count).",
+        "- The exact release source manifest directly declares Apache-2.0 and repository gfx-rs/rspirv.",
+        "- Repository-root LICENSE and the SPIRV-Headers submodule are captured separately from published crate members.",
+        "- SPIRV-Headers submodule commit recorded: $khronosCommit; pinned LICENSE and unified1 core plus extended-instruction grammar inputs are captured.",
+        "- The generator source identifies the grammar input and its class-field modification; generated Rust is not treated as a byte-for-byte grammar copy.",
+        "- Evidence capture is not a legal conclusion about all generated material or redistribution approval."
+    )
+    Set-Content -LiteralPath (Join-Path $OutputDirectory "spirv-0.4.0-source-summary.md") -Value $summary -Encoding UTF8
+    $manifestPath = Join-Path $OutputDirectory "spirv-0.4.0-source-evidence-sha256.csv"
+    $manifestRows = [System.Collections.Generic.List[object]]::new()
+    foreach ($file in @(Get-ChildItem -LiteralPath $OutputDirectory -File -Recurse -Force | Where-Object { $_.FullName -ne $manifestPath } | Sort-Object FullName)) {
+        $relative = $file.FullName.Substring($OutputDirectory.Length).TrimStart([char[]]@([IO.Path]::DirectorySeparatorChar, [IO.Path]::AltDirectorySeparatorChar)).Replace("\", "/")
+        $manifestRows.Add([pscustomobject]@{ RelativePath = $relative; SizeBytes = [int64]$file.Length; Sha256 = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant() })
+    }
+    $manifestRows | Export-Csv -LiteralPath $manifestPath -NoTypeInformation -Encoding UTF8
+    Write-Host "[PASS] Every published spirv source member matches the immutable gfx-rs/rspirv release source."
+    Write-Host "[PASS] Pinned RSPIRV generator, repository license, submodule declaration and Khronos grammar inputs are captured separately."
+}
+finally {
+    Clear-PinnedGitSourceStores
+}
+) {
         throw "Pinned rspirv .gitmodules does not declare the expected Khronos SPIRV-Headers source."
     }
+
+    $gitProbeRoot = Join-Path $OutputDirectory "gitlink-verification"
+    New-Item -ItemType Directory -Path $gitProbeRoot -Force | Out-Null
+    & git -C $gitProbeRoot init --quiet
+    if ($LASTEXITCODE -ne 0) { throw "Could not initialize the RSPIRV gitlink verification store." }
+    & git -C $gitProbeRoot fetch --quiet --no-tags --depth 1 "https://github.com/gfx-rs/rspirv.git" $expectedCommit
+    if ($LASTEXITCODE -ne 0) { throw "Could not fetch the exact RSPIRV release commit for submodule verification." }
+    $gitlinkLines = @(& git -C $gitProbeRoot ls-tree $expectedCommit -- "autogen/external/SPIRV-Headers" 2>&1)
+    if ($LASTEXITCODE -ne 0 -or $gitlinkLines.Count -ne 1) { throw "Could not resolve the SPIRV-Headers submodule gitlink from the exact RSPIRV release commit." }
+    $gitlink = [regex]::Match([string]$gitlinkLines[0], '^160000 commit (?<sha>[0-9a-f]{40})\s+autogen/external/SPIRV-Headers    $khronosPaths = @(
+        "LICENSE",
+        "include/spirv/unified1/spirv.core.grammar.json",
+        "include/spirv/unified1/extinst.arm.motion-engine.100.grammar.json",
+        "include/spirv/unified1/extinst.debuginfo.grammar.json",
+        "include/spirv/unified1/extinst.glsl.std.450.grammar.json",
+        "include/spirv/unified1/extinst.nonsemantic.clspvreflection.grammar.json",
+        "include/spirv/unified1/extinst.nonsemantic.debugbreak.grammar.json",
+        "include/spirv/unified1/extinst.nonsemantic.debugprintf.grammar.json",
+        "include/spirv/unified1/extinst.nonsemantic.shader.debuginfo.100.grammar.json",
+        "include/spirv/unified1/extinst.nonsemantic.vkspreflection.grammar.json",
+        "include/spirv/unified1/extinst.opencl.debuginfo.100.grammar.json",
+        "include/spirv/unified1/extinst.opencl.std.100.grammar.json",
+        "include/spirv/unified1/extinst.spv-amd-gcn-shader.grammar.json",
+        "include/spirv/unified1/extinst.spv-amd-shader-ballot.grammar.json",
+        "include/spirv/unified1/extinst.spv-amd-shader-explicit-vertex-parameter.grammar.json",
+        "include/spirv/unified1/extinst.spv-amd-shader-trinary-minmax.grammar.json",
+        "include/spirv/unified1/extinst.tosa.001000.1.grammar.json"
+    )
+    foreach ($path in $khronosPaths) {
+        $safeName = $path -replace '[^A-Za-z0-9_.-]', '_'
+        $destination = Join-Path $khronosRoot $safeName
+        $source = Get-PinnedGitSourceFile -Repository $khronosRepository -Commit $khronosCommit -Path $path -Destination $destination
+        $evidenceRows.Add([pscustomobject]@{
+            EvidenceType = if ($path -eq "LICENSE") { "KHRONOS_SUBMODULE_LICENSE_CONTEXT" } else { "KHRONOS_GENERATOR_INPUT_CONTEXT" }
+            Repository = $khronosRepository
+            Commit = $khronosCommit
+            Path = $path
+            RelativePath = "khronos-submodule-context/$safeName"
+            SizeBytes = $source.SizeBytes
+            Sha256 = $source.Sha256
+            GitBlobSha1 = $source.ActualGitBlobSha1
+        })
+    }
+
+    $contextRows | Export-Csv -LiteralPath (Join-Path $OutputDirectory "spirv-0.4.0-package-context.csv") -NoTypeInformation -Encoding UTF8
+    $crosswalkRows | Export-Csv -LiteralPath (Join-Path $OutputDirectory "spirv-0.4.0-source-crosswalk.csv") -NoTypeInformation -Encoding UTF8
+    $evidenceRows | Export-Csv -LiteralPath (Join-Path $OutputDirectory "spirv-0.4.0-upstream-evidence.csv") -NoTypeInformation -Encoding UTF8
+    $summary = @(
+        "# P0.81 spirv 0.4.0+sdk-1.4.341.0 Pinned Source Evidence",
+        "",
+        "- Published source members crosswalked to gfx-rs/rspirv@$expectedCommit by size, SHA-256 and Git blob SHA-1: $($crosswalkRows.Count).",
+        "- The exact release source manifest directly declares Apache-2.0 and repository gfx-rs/rspirv.",
+        "- Repository-root LICENSE and the SPIRV-Headers submodule are captured separately from published crate members.",
+        "- SPIRV-Headers submodule commit recorded: $khronosCommit; pinned LICENSE and unified1 core plus extended-instruction grammar inputs are captured.",
+        "- The generator source identifies the grammar input and its class-field modification; generated Rust is not treated as a byte-for-byte grammar copy.",
+        "- Evidence capture is not a legal conclusion about all generated material or redistribution approval."
+    )
+    Set-Content -LiteralPath (Join-Path $OutputDirectory "spirv-0.4.0-source-summary.md") -Value $summary -Encoding UTF8
+    $manifestPath = Join-Path $OutputDirectory "spirv-0.4.0-source-evidence-sha256.csv"
+    $manifestRows = [System.Collections.Generic.List[object]]::new()
+    foreach ($file in @(Get-ChildItem -LiteralPath $OutputDirectory -File -Recurse -Force | Where-Object { $_.FullName -ne $manifestPath } | Sort-Object FullName)) {
+        $relative = $file.FullName.Substring($OutputDirectory.Length).TrimStart([char[]]@([IO.Path]::DirectorySeparatorChar, [IO.Path]::AltDirectorySeparatorChar)).Replace("\", "/")
+        $manifestRows.Add([pscustomobject]@{ RelativePath = $relative; SizeBytes = [int64]$file.Length; Sha256 = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant() })
+    }
+    $manifestRows | Export-Csv -LiteralPath $manifestPath -NoTypeInformation -Encoding UTF8
+    Write-Host "[PASS] Every published spirv source member matches the immutable gfx-rs/rspirv release source."
+    Write-Host "[PASS] Pinned RSPIRV generator, repository license, submodule declaration and Khronos grammar inputs are captured separately."
+}
+finally {
+    Clear-PinnedGitSourceStores
+}
+)
+    if (-not $gitlink.Success -or $gitlink.Groups["sha"].Value -cne $khronosCommit) {
+        throw "RSPIRV release submodule pointer does not match the pinned Khronos SPIRV-Headers commit."
+    }
+    Remove-Item -LiteralPath $gitProbeRoot -Recurse -Force
 
     $khronosPaths = @(
         "LICENSE",
