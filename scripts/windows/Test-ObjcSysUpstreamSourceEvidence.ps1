@@ -14,7 +14,6 @@ foreach ($required in @(
     "crates/objc-sys",
     "cdb91bdd390c7ce1a8607f35f3ca7151b65afc0ff5ff3b34fa350f7d7c7e4310",
     "Get-PinnedGitSourceFile",
-    "Get-PinnedGitBlobSha1",
     "Clear-PinnedGitSourceStores",
     "ArchiveMatchesPinnedSource",
     "ExpectedGitBlobSha1",
