@@ -22,8 +22,8 @@ $expectedSkiaCommit = "6a8fe80eadfac737c12e64229a1b9530bc78f3d1"
 $expectedSkiaTag = "m157.2"
 $releaseTag = "0.157.0"
 $expectedWindowsAsset = "skia-binaries-30669978c3f39a73e8a7-x86_64-pc-windows-msvc-d3d-ganesh-gl-jpegd-jpege-pdf.tar.gz"
-$expectedWindowsAssetSize = [int64]9857451
-$expectedWindowsAssetSha256 = "68983371dd59129d771ba798e0e5ed280a7ce5c470f4f4ef40bc4f532daf4ebd"
+$expectedWindowsAssetSize = [int64]10163094
+$expectedWindowsAssetSha256 = "5428b8b4b9eadf5fa583d1d583d07e137e239500248531d5366857ee065576d5"
 
 $archiveRows = [System.Collections.Generic.List[object]]::new()
 $packageRowsByName = @{}
