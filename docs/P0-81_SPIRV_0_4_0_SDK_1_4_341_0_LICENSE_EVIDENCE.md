@@ -1,6 +1,6 @@
 # P0.81 spirv 0.4.0+sdk-1.4.341.0 Archive and Source Evidence
 
-**Status:** Implementation and workflow integration are committed on audit/p0-81-spirv-0-4-0-sdk-1-4-341-0-evidence. Exact-head Dependency License Inventory validation is pending. Do not mark the package-review row closed from this evidence task.
+**Status:** Exact PR-head Dependency License Inventory passed 283/283 on 2026-12-15 in run [49595473785](https://github.com/armanpreet-singh/meowCord/actions/runs/49595473785). Artifact [16907146874](https://github.com/armanpreet-singh/meowCord/actions/runs/49595473785/artifacts/16907146874) was downloaded, digest-verified and ZIP-tested. All 15 archive-manifest and 39 source/context-manifest entries match recorded sizes and SHA-256. LiveKit Windows run [49595473800](https://github.com/armanpreet-singh/meowCord/actions/runs/49595473800) is still completing its final native binary/WebRTC artifact upload. PR [#98](https://github.com/armanpreet-singh/meowCord/pull/98) is open and unmerged. Keep the package-review row OPEN.
 
 ## 1. Scope and exact package identity
 
@@ -59,7 +59,7 @@ The workflow executes:
 - Test-Spirv040UpstreamSourceEvidence.ps1 for pinned-source controls and Git blob mutation fixture.
 - Invoke-Spirv040Evidence.ps1 for end-to-end archive, source crosswalk, submodule gitlink, and evidence-manifest verification.
 
-Each evidence manifest is re-read and every recorded file is checked for exact byte size and SHA-256. The final workflow must pass on the exact PR head before the task can be considered CI-verified.
+Exact-head Dependency License Inventory run [49595473785](https://github.com/armanpreet-singh/meowCord/actions/runs/49595473785) passed all 283 steps, including the P0.81 capture, SPDX validation, source-license checks, native-footprint inventory, review-queue generation and queue tests. Its artifact [16907146874](https://github.com/armanpreet-singh/meowCord/actions/runs/49595473785/artifacts/16907146874) is 15,045,769 bytes with SHA-256 `720ea57dd40fa6ee2aef8ffca62d772eea097d231af5acd0bfc744cf3a1044fd`. The ZIP digest matched GitHub's digest and ZIP integrity passed. The archive evidence manifest contains 15 records and the source/context manifest contains 39 records; every referenced file matched its recorded byte size and SHA-256. The exact `.crate` archive is 41,285 bytes and its SHA-256 matches the Slint Cargo.lock checksum. All five published source members match the pinned RSPIRV source by byte size, SHA-256 and Git blob SHA-1. The upstream evidence CSV records 34 items, including the RSPIRV license/generator context and Khronos LICENSE plus 16 grammar inputs pinned to the submodule commit. The package archive has zero package-local license/notice filename candidates and no build.rs or Cargo native-build signal. LiveKit Windows run [49595473800](https://github.com/armanpreet-singh/meowCord/actions/runs/49595473800) has passed 28 steps and reached its final native binary/WebRTC artifact upload; its final conclusion remains pending. PR #98 remains open and unmerged.
 
 No Cargo manifest, Cargo.lock, application source, runtime dependency, or license metadata is changed by this task. No performance measurement is applicable because this is evidence tooling only.
 
