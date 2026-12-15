@@ -2,10 +2,10 @@
 
 **Last reviewed:** 2026-12-15
 **Current phase:** Phase 0, Windows technical validation, dependency provenance, and merge-governance hardening.
-**Current task:** Reconcile the post-merge P0.81 handoff, roadmap and changelog records, then select the next package evidence task from the regenerated main inventory.
+**Current task:** Merge the post-merge P0.81 documentation reconciliation and confirm the post-merge main inventory; then select the next package evidence task from the regenerated main inventory.
 **Active documentation branch:** audit/p0-81-spirv-0-4-0-sdk-1-4-341-0-evidence.
-**Latest feature-branch documentation checkpoint:** d1e31223ac42dcdda1cf864fe58ffa74c1843512. This head includes documentation corrections made immediately after PR #98 merged; those commits are not part of merge commit 4cfcfbc900a951a75e7512899de1bc506d66b968 and must be merged through a follow-up documentation PR.
-**Last completed task:** P0.81, spirv 0.4.0+sdk-1.4.341.0 archive and generated-source provenance evidence, merged through PR #98 as 4cfcfbc900a951a75e7512899de1bc506d66b968 on 2026-12-15 at 17:05:29 UTC.
+**Latest feature-branch documentation checkpoint:** a692183e78690c605a07ce2d58c0ea40756c53a9.
+**Last completed implementation task:** P0.81, spirv 0.4.0+sdk-1.4.341.0 archive and generated-source provenance evidence, merged through PR #98 as 4cfcfbc900a951a75e7512899de1bc506d66b968 on 2026-12-15 at 17:05:29 UTC.
 **Latest verified mainline commit:** 4cfcfbc900a951a75e7512899de1bc506d66b968.
 
 ## 1. Verified repository checkpoint
@@ -21,7 +21,7 @@
 - PR #98 exact-head dependency inventory artifact [16907146874](https://github.com/armanpreet-singh/meowCord/actions/runs/49595473785/artifacts/16907146874) is 15,045,769 bytes with SHA-256 720ea57dd40fa6ee2aef8ffca62d772eea097d231af5acd0bfc744cf3a1044fd.
 - The artifact ZIP digest matched GitHub's digest and ZIP integrity passed. All 15 archive-manifest and 39 source/context-manifest file entries matched their recorded byte sizes and SHA-256 values. The 41,285-byte spirv archive matched the exact Slint Cargo.lock checksum. All five published source members matched the pinned RSPIRV source by byte size, SHA-256 and Git blob SHA-1.
 - The upstream evidence export recorded 34 files. It includes RSPIRV repository/generator context and the Khronos SPIRV-Headers LICENSE plus 16 unified1 grammar inputs, all pinned to submodule commit 04f10f650d514df88b76d25e83db360142c7b174.
-- Post-merge main Dependency License Inventory run [49597827578](https://github.com/armanpreet-singh/meowCord/actions/runs/49597827578) was triggered against merge commit 4cfcfbc900a951a75e7512899de1bc506d66b968 and was still in progress at the last inspection. Do not claim post-merge inventory success until its conclusion and artifact are inspected.
+- Post-merge main Dependency License Inventory run [49597827578](https://github.com/armanpreet-singh/meowCord/actions/runs/49597827578) was still in progress at the last inspection on merge commit 4cfcfbc900a951a75e7512899de1bc506d66b968. Its conclusion and artifact must be inspected before post-merge validation is marked complete.
 
 ## 2. Completed P0.80 and P0.81 work
 
@@ -47,15 +47,16 @@ Both tasks are complete as engineering evidence capture only. Neither task close
 | Khronos submodule | KhronosGroup/SPIRV-Headers |
 | Khronos submodule commit | 04f10f650d514df88b76d25e83db360142c7b174 |
 
-## 4. Documentation reconciliation still required
+## 4. Documentation reconciliation
 
-The P0.81 implementation was merged in PR #98 at 4cfcfbc900a951a75e7512899de1bc506d66b968. Four documentation updates were committed to the feature branch after the merge:
+PR #98 merged the P0.81 implementation at 4cfcfbc900a951a75e7512899de1bc506d66b968. The following documentation corrections were committed to the feature branch after the merge, so they are not yet part of main:
 - docs/P0-81_SPIRV_0_4_0_SDK_1_4_341_0_LICENSE_EVIDENCE.md
 - docs/P0-17_STANDARD_SPDX_SOURCE_REVIEW.md
 - ROADMAP.md
 - CHANGELOG.md
+- docs/DEVELOPMENT_HANDOFF.md
 
-The handoff is also being refreshed on this same branch. The follow-up branch currently contains documentation-only commits after the merged P0.81 merge commit. Open a new documentation-only PR to main from this branch. Verify that the PR diff contains only these documentation paths. The P0.81 code and workflow changes are already merged; do not recreate them or include new code modifications.
+The current branch head a692183e78690c605a07ce2d58c0ea40756c53a9 is therefore ahead of main only by these documentation corrections. Open a documentation-only follow-up PR to main from this branch. Verify that the PR diff contains exactly these five documentation paths. The P0.81 code and workflow changes are already merged; do not recreate them or include new code modifications.
 
 ## 5. Package-review and product acceptance boundaries
 
@@ -68,8 +69,8 @@ The handoff is also being refreshed on this same branch. The follow-up branch cu
 
 ## 6. Exact next action
 
-1. Finish this handoff update and open a documentation-only PR to main from the current feature branch. Confirm that its changed files are only the handoff, roadmap, changelog, P0.81 evidence note and P0.17 source-review note.
-2. Let the exact-head checks and MergeGuard complete. Do not bypass pending or failed checks.
+1. Open a documentation-only PR to main from the current feature branch. Confirm that its changed files are exactly the five documentation paths above.
+2. Let the PR's published exact-head checks and MergeGuard complete. Do not bypass pending or failed checks.
 3. Inspect post-merge main Dependency License Inventory run [49597827578](https://github.com/armanpreet-singh/meowCord/actions/runs/49597827578), confirm its conclusion and independently verify its artifact.
 4. Use the regenerated main inventory and existing P0.17 review evidence to select the next not-yet-captured package task. Do not assume the next task ID or package name without checking current inventory records and existing evidence branches.
 5. Keep all package-review rows OPEN pending human license, notice, compatibility and distribution review.
