@@ -139,7 +139,25 @@ try {
         })
     }
     $gitmodules = Get-Content -LiteralPath $gitmodulesPath -Raw
-    if ($gitmodules -notmatch '(?m)^\s*url\s*=\s*https://github\.com/KhronosGroup/SPIRV-Headers\.git\s*    $khronosPaths = @(
+    if ($gitmodules -notmatch '(?m)^\s*url\s*=\s*https://github\.com/KhronosGroup/SPIRV-Headers\.git\s*$') {
+        throw "Pinned rspirv .gitmodules does not declare the expected Khronos SPIRV-Headers source."
+    }
+
+    $gitProbeRoot = Join-Path $OutputDirectory "gitlink-verification"
+    New-Item -ItemType Directory -Path $gitProbeRoot -Force | Out-Null
+    & git -C $gitProbeRoot init --quiet
+    if ($LASTEXITCODE -ne 0) { throw "Could not initialize the RSPIRV gitlink verification store." }
+    & git -C $gitProbeRoot fetch --quiet --no-tags --depth 1 "https://github.com/gfx-rs/rspirv.git" $expectedCommit
+    if ($LASTEXITCODE -ne 0) { throw "Could not fetch the exact RSPIRV release commit for submodule verification." }
+    $gitlinkLines = @(& git -C $gitProbeRoot ls-tree $expectedCommit -- "autogen/external/SPIRV-Headers" 2>&1)
+    if ($LASTEXITCODE -ne 0 -or $gitlinkLines.Count -ne 1) { throw "Could not resolve the SPIRV-Headers submodule gitlink from the exact RSPIRV release commit." }
+    $gitlink = [regex]::Match([string]$gitlinkLines[0], '^160000 commit (?<sha>[0-9a-f]{40})\s+autogen/external/SPIRV-Headers$')
+    if (-not $gitlink.Success -or $gitlink.Groups["sha"].Value -cne $khronosCommit) {
+        throw "RSPIRV release submodule pointer does not match the pinned Khronos SPIRV-Headers commit."
+    }
+    Remove-Item -LiteralPath $gitProbeRoot -Recurse -Force
+
+    $khronosPaths = @(
         "LICENSE",
         "include/spirv/unified1/spirv.core.grammar.json",
         "include/spirv/unified1/extinst.arm.motion-engine.100.grammar.json",
