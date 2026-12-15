@@ -1,0 +1,110 @@
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory = $true)][string]$ArchiveEvidenceDirectory,
+    [Parameter(Mandatory = $true)][string]$SourceEvidenceDirectory
+)
+Set-StrictMode -Version Latest
+$ErrorActionPreference = "Stop"
+$ArchiveEvidenceDirectory = [System.IO.Path]::GetFullPath($ArchiveEvidenceDirectory)
+$SourceEvidenceDirectory = [System.IO.Path]::GetFullPath($SourceEvidenceDirectory)
+
+$expectedCommit = "30669978c3f39a73e8a7ac74eead8d414eb1891d"
+$expectedSkiaCommit = "6a8fe80eadfac737c12e64229a1b9530bc78f3d1"
+$expectedAsset = "skia-binaries-30669978c3f39a73e8a7-x86_64-pc-windows-msvc-d3d-ganesh-gl-jpegd-jpege-pdf.tar.gz"
+$expectedDigest = "sha256:68983371dd59129d771ba798e0e5ed280a7ce5c470f4f4ef40bc4f532daf4ebd"
+
+foreach ($name in @("skia-bindings", "skia-safe")) {
+    $archiveCsv = Join-Path (Join-Path $ArchiveEvidenceDirectory $name) "crate-archive.csv"
+    $packageCsv = Join-Path (Join-Path $ArchiveEvidenceDirectory $name) "package-files.csv"
+    if (-not (Test-Path -LiteralPath $archiveCsv -PathType Leaf) -or -not (Test-Path -LiteralPath $packageCsv -PathType Leaf)) {
+        throw "Skia archive evidence is missing for $name."
+    }
+    $archive = @(Import-Csv -LiteralPath $archiveCsv)
+    $packageFiles = @(Import-Csv -LiteralPath $packageCsv)
+    if ($archive.Count -ne 1 -or $archive[0].ArchiveChecksumMatchesCargoLock -cne "True" -or
+        $archive[0].VcsCommit -cne $expectedCommit -or $archive[0].LicenseExpression -cne "MIT" -or
+        $archive[0].CandidateLicenseNoticeFileCount -ne "0" -or $packageFiles.Count -eq 0) {
+        throw "Skia archive record assertions failed for $name."
+    }
+}
+$archivePackageFiles = @()
+foreach ($name in @("skia-bindings", "skia-safe")) {
+    $archivePackageFiles += @(Import-Csv -LiteralPath (Join-Path (Join-Path $ArchiveEvidenceDirectory $name) "package-files.csv"))
+}
+$expectedCrosswalkCount = @($archivePackageFiles | Where-Object Role -notin @("CARGO_MANIFEST_NORMALIZED", "CARGO_VCS_METADATA", "PACKAGE_GENERATED_LOCKFILE_CONTEXT")).Count
+$crosswalkPath = Join-Path $SourceEvidenceDirectory "skia-0.157.0-source-crosswalk.csv"
+$crosswalk = @(Import-Csv -LiteralPath $crosswalkPath)
+if ($crosswalk.Count -ne $expectedCrosswalkCount -or
+    @($crosswalk | Where-Object { $_.ArchiveMatchesPinnedSource -cne "True" -or $_.SourceCommit -cne $expectedCommit -or $_.ExpectedGitBlobSha1 -cne $_.ActualGitBlobSha1 }).Count -gt 0) {
+    throw "Skia package source crosswalk is incomplete or mismatched."
+}
+foreach ($name in @("skia-bindings", "skia-safe")) {
+    $packageCrosswalk = @($crosswalk | Where-Object Package -ceq $name)
+    $packageExpected = @($archivePackageFiles | Where-Object { $_.Package -ceq $name -and $_.Role -notin @("CARGO_MANIFEST_NORMALIZED", "CARGO_VCS_METADATA", "PACKAGE_GENERATED_LOCKFILE_CONTEXT") }).Count
+    if ($packageCrosswalk.Count -ne $packageExpected) { throw "Incomplete package-specific source crosswalk for $name." }
+}
+
+$evidencePath = Join-Path $SourceEvidenceDirectory "skia-0.157.0-upstream-evidence.csv"
+$evidence = @(Import-Csv -LiteralPath $evidencePath)
+foreach ($requiredType in @(
+    "RUST_SKIA_MIT_LICENSE_CONTEXT",
+    "SKIA_SUBMODULE_DECLARATION",
+    "SKIA_SUBMODULE_BSD_LICENSE_CONTEXT",
+    "SKIA_EXTERNAL_DEPENDENCY_MANIFEST",
+    "SKIA_THIRDPARTY_NOTICE_POLICY",
+    "SKIA_THIRDPARTY_LICENSE_CANDIDATE",
+    "SKIA_NATIVE_LINK_CONFIGURATION",
+    "SKIA_BINARY_CACHE_DOWNLOAD_SOURCE",
+    "SKIA_BINARY_CACHE_ENVIRONMENT_OVERRIDES"
+)) {
+    if (@($evidence | Where-Object EvidenceType -ceq $requiredType).Count -eq 0) {
+        throw "Required Skia upstream evidence type is missing: $requiredType"
+    }
+}
+if (@($evidence | Where-Object { $_.Commit -eq $expectedCommit -and $_.Repository -eq "rust-skia/rust-skia" }).Count -lt 10 -or
+    @($evidence | Where-Object { $_.Commit -eq $expectedSkiaCommit -and $_.Repository -eq "rust-skia/skia" }).Count -lt 10) {
+    throw "Pinned rust-skia or Skia submodule context evidence is incomplete."
+}
+$gitlinkPath = Join-Path $SourceEvidenceDirectory "submodule-gitlink-verification.txt"
+if (-not (Test-Path -LiteralPath $gitlinkPath -PathType Leaf)) { throw "Skia submodule gitlink verification record is missing." }
+$gitlinkText = Get-Content -LiteralPath $gitlinkPath -Raw
+if ($gitlinkText -notmatch [regex]::Escape($expectedSkiaCommit) -or $gitlinkText -notmatch 'refs/tags/m157\.2') {
+    throw "Skia submodule revision/tag crosswalk is invalid."
+}
+
+$releaseJsonPath = Join-Path $SourceEvidenceDirectory "binary-release\rust-skia-binaries-release-0.157.0.json"
+$assetCsvPath = Join-Path $SourceEvidenceDirectory "binary-release\windows-x64-msvc-assets.csv"
+if (-not (Test-Path -LiteralPath $releaseJsonPath -PathType Leaf) -or -not (Test-Path -LiteralPath $assetCsvPath -PathType Leaf)) {
+    throw "Pinned Skia binary release metadata is missing."
+}
+$release = Get-Content -LiteralPath $releaseJsonPath -Raw | ConvertFrom-Json
+$assets = @(Import-Csv -LiteralPath $assetCsvPath)
+$candidate = @($assets | Where-Object AssetName -ceq $expectedAsset)
+$staticAssets = @($assets | Where-Object StaticCrtKey -ceq "True")
+if ($release.tag_name -cne "0.157.0" -or $candidate.Count -ne 1 -or
+    $candidate[0].Digest -cne $expectedDigest -or $candidate[0].SizeBytes -ne "9857451" -or
+    $staticAssets.Count -ne 0 -or @($assets | Where-Object DownloadedInP082 -cne "False").Count -gt 0) {
+    throw "Skia binary release asset metadata or explicit non-download scope validation failed."
+}
+
+$manifestPath = Join-Path $SourceEvidenceDirectory "skia-0.157.0-source-evidence-sha256.csv"
+if (-not (Test-Path -LiteralPath $manifestPath -PathType Leaf)) { throw "Skia source evidence SHA-256 manifest is missing." }
+$manifest = @(Import-Csv -LiteralPath $manifestPath)
+if ($manifest.Count -eq 0) { throw "Skia source evidence manifest is empty." }
+$rootPrefix = $SourceEvidenceDirectory.TrimEnd([char[]]@([IO.Path]::DirectorySeparatorChar, [IO.Path]::AltDirectorySeparatorChar)) + [IO.Path]::DirectorySeparatorChar
+foreach ($record in $manifest) {
+    $file = [System.IO.Path]::GetFullPath((Join-Path $SourceEvidenceDirectory $record.RelativePath.Replace("/", [IO.Path]::DirectorySeparatorChar)))
+    if (-not $file.StartsWith($rootPrefix, [System.StringComparison]::OrdinalIgnoreCase) -or -not (Test-Path -LiteralPath $file -PathType Leaf)) {
+        throw "Skia source evidence manifest path is missing or escapes output directory: $file"
+    }
+    if ((Get-Item -LiteralPath $file).Length -ne [int64]$record.SizeBytes -or
+        (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant() -cne $record.Sha256.ToLowerInvariant()) {
+        throw "Skia source evidence manifest hash/size mismatch: $file"
+    }
+}
+
+Write-Host "[PASS] Both Skia crate identities and every published source member match the pinned Rust-Skia source."
+Write-Host "[PASS] rust-skia MIT license and separate Skia BSD license contexts are present."
+Write-Host "[PASS] Skia third-party DEPS and selected license/provenance context are present."
+Write-Host "[PASS] Binary release metadata validates the documented non-static Windows asset and records no static CRT match."
+Write-Host "[PASS] All $($manifest.Count) captured source/release metadata files match their SHA-256 manifest."
