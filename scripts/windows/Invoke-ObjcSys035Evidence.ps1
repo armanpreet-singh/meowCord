@@ -35,6 +35,7 @@ function Assert-FileManifest([string]$Root, [string]$ManifestPath, [string]$Labe
 if ($LASTEXITCODE -ne 0) { throw "objc-sys archive exporter returned a non-zero exit code." }
 & (Join-Path $PSScriptRoot "Test-ObjcSysCrateArchiveEvidence.ps1")
 if ($LASTEXITCODE -ne 0) { throw "objc-sys archive regression fixture failed." }
+
 $archiveCsv = Join-Path $archiveRoot "objc-sys-0.3.5-crate-archives.csv"
 $packageCsv = Join-Path $archiveRoot "objc-sys-0.3.5-package-files.csv"
 $archiveManifest = Join-Path $archiveRoot "objc-sys-0.3.5-crate-evidence-sha256.csv"
@@ -46,9 +47,12 @@ $files = @(Import-Csv -LiteralPath $packageCsv)
 if ($archives.Count -ne 1 -or $archives[0].Package -cne "objc-sys" -or $archives[0].Version -cne "0.3.5" -or
     $archives[0].CargoLockChecksumSha256 -cne "cdb91bdd390c7ce1a8607f35f3ca7151b65afc0ff5ff3b34fa350f7d7c7e4310" -or
     $archives[0].ArchiveSha256 -cne "cdb91bdd390c7ce1a8607f35f3ca7151b65afc0ff5ff3b34fa350f7d7c7e4310" -or
-    $archives[0].ArchiveChecksumMatchesCargoLock -cne "True" -or $archives[0].CandidateLicenseNoticeFileCount -ne "0" -or
-    $archives[0].LicenseExpression -cne "MIT" -or $archives[0].Links -cne "objc_0_3" -or
-    $archives[0].Build -cne "build.rs" -or $archives[0].BuildScriptPresent -cne "True" -or
+    $archives[0].ArchiveChecksumMatchesCargoLock -cne "True" -or
+    $archives[0].CandidateLicenseNoticeFileCount -ne "0" -or
+    $archives[0].LicenseExpression -cne "MIT" -or
+    $archives[0].Links -cne "objc_0_3" -or
+    $archives[0].Build -cne "build.rs" -or
+    $archives[0].BuildScriptPresent -cne "True" -or
     $archives[0].NativeBuildSignalPresent -cne "True" -or
     $archives[0].VcsCommit -cne "4fc083f1c6d6784577e38b0ee8dbd344481e2fd2" -or
     $archives[0].VcsPathInRepository -cne "crates/objc-sys") {
@@ -65,6 +69,7 @@ if (@($files | Where-Object ArchiveRelativePath -ceq "build.rs").Count -ne 1 -or
 if ($LASTEXITCODE -ne 0) { throw "objc-sys pinned source exporter returned a non-zero exit code." }
 & (Join-Path $PSScriptRoot "Test-ObjcSysUpstreamSourceEvidence.ps1")
 if ($LASTEXITCODE -ne 0) { throw "objc-sys pinned source regression guard failed." }
+
 $crosswalkPath = Join-Path $sourceRoot "objc-sys-0.3.5-source-crosswalk.csv"
 $sourceManifest = Join-Path $sourceRoot "objc-sys-0.3.5-source-evidence-sha256.csv"
 $contextPath = Join-Path $sourceRoot "objc-sys-0.3.5-package-context.csv"
@@ -72,7 +77,10 @@ foreach ($path in @($crosswalkPath, $sourceManifest, $contextPath)) {
     if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Required objc-sys source output is missing: $path" }
 }
 $crosswalk = @(Import-Csv -LiteralPath $crosswalkPath)
-if ($crosswalk.Count -ne ($files | Where-Object Role -notin @("CARGO_MANIFEST_NORMALIZED", "CARGO_VCS_METADATA", "PACKAGE_GENERATED_LOCKFILE_CONTEXT")).Count -or
+$crosswalkableFiles = @($files | Where-Object {
+    $_.Role -notin @("CARGO_MANIFEST_NORMALIZED", "CARGO_VCS_METADATA", "PACKAGE_GENERATED_LOCKFILE_CONTEXT")
+})
+if ($crosswalk.Count -ne $crosswalkableFiles.Count -or
     @($crosswalk | Where-Object ArchiveMatchesPinnedSource -ne "True").Count -ne 0) {
     throw "Not every published objc-sys source member was crosswalked to pinned Git."
 }
@@ -81,7 +89,11 @@ if (@($crosswalk | Where-Object ArchivePath -ceq "build.rs").Count -ne 1 -or
     throw "Pinned source crosswalk is missing build.rs or extern/exception.m."
 }
 $context = @(Import-Csv -LiteralPath $contextPath)
-if (@($context | Where-Object { $_.SourcePath -ceq "LICENSE.txt" -and $_.Role -eq "UPSTREAM_REPOSITORY_MIT_LICENSE_CONTEXT" -and $_.Status -eq "OUTSIDE_PUBLISHED_PACKAGE_ROOT" }).Count -ne 1) {
+if (@($context | Where-Object {
+    $_.SourcePath -ceq "LICENSE.txt" -and
+    $_.Role -eq "UPSTREAM_REPOSITORY_MIT_LICENSE_CONTEXT" -and
+    $_.Status -eq "OUTSIDE_PUBLISHED_PACKAGE_ROOT"
+}).Count -ne 1) {
     throw "Repository-root LICENSE.txt was not retained as out-of-package context."
 }
 [void](Assert-FileManifest -Root $sourceRoot -ManifestPath $sourceManifest -Label "objc-sys source")
