@@ -61,6 +61,7 @@ on:
       - audit/p0-79-const-field-offset-pair-0-2-1-evidence
       - audit/p0-80-objc-sys-0-3-5-evidence
       - audit/p0-81-spirv-0-4-0-sdk-1-4-341-0-evidence
+      - audit/p0-82-skia-0-157-0-crate-native-payload-evidence
     paths:
       - "poc/slint-tokio-windows/Cargo.toml"
       - "poc/livekit-windows/Cargo.toml"
@@ -101,6 +102,13 @@ on:
       - "scripts/windows/Invoke-Spirv040Evidence.ps1"
       - "scripts/windows/Test-Spirv040EvidenceScripts.ps1"
       - "docs/P0-81_SPIRV_0_4_0_SDK_1_4_341_0_LICENSE_EVIDENCE.md"
+      - "scripts/windows/Export-Skia157CrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-Skia157CrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-Skia157UpstreamSourceEvidence.ps1"
+      - "scripts/windows/Test-Skia157UpstreamSourceEvidence.ps1"
+      - "scripts/windows/Invoke-Skia157Evidence.ps1"
+      - "scripts/windows/Test-Skia157EvidenceScripts.ps1"
+      - "docs/P0-82_SKIA_0_157_0_CRATE_NATIVE_PAYLOAD_EVIDENCE.md"
       - "scripts/windows/Export-JniCrateArchiveEvidence.ps1"
       - "scripts/windows/Test-JniCrateArchiveEvidence.ps1"
       - "scripts/windows/Export-JniWorkspaceSourceEvidence.ps1"
@@ -6554,6 +6562,15 @@ jobs:
         run: |
           ./scripts/windows/Test-Spirv040EvidenceScripts.ps1
           ./scripts/windows/Invoke-Spirv040Evidence.ps1 -SlintCargoLockPath "poc/slint-tokio-windows/Cargo.lock" -OutputRoot "$env:RUNNER_TEMP/meowCord-license-inventory"
+
+      - name: Fetch Skia registry archives for exact P0.82 evidence
+        shell: pwsh
+        run: cargo fetch --manifest-path "poc/slint-tokio-windows/Cargo.toml" --locked
+
+      - name: Capture and verify Skia 0.157.0 crates, pinned source and native payload provenance
+        shell: pwsh
+        run: |
+          ./scripts/windows/Invoke-Skia157Evidence.ps1 -SlintCargoLockPath "poc/slint-tokio-windows/Cargo.lock" -OutputRoot "$env:RUNNER_TEMP/meowCord-license-inventory/skia-0.157.0"
 
       - name: Validate SPDX license expressions
 
