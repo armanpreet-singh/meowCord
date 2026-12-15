@@ -968,6 +968,18 @@ jobs:
           [void][scriptblock]::Create($objcSysSourceText)
           $objcSysSourceTestText = Get-Content -LiteralPath scripts/windows/Test-ObjcSysUpstreamSourceEvidence.ps1 -Raw
           [void][scriptblock]::Create($objcSysSourceTestText)
+          $spirvArchiveText = Get-Content -LiteralPath scripts/windows/Export-Spirv040ArchiveEvidence.ps1 -Raw
+          [void][scriptblock]::Create($spirvArchiveText)
+          $spirvArchiveTestText = Get-Content -LiteralPath scripts/windows/Test-Spirv040ArchiveEvidence.ps1 -Raw
+          [void][scriptblock]::Create($spirvArchiveTestText)
+          $spirvSourceText = Get-Content -LiteralPath scripts/windows/Export-Spirv040UpstreamSourceEvidence.ps1 -Raw
+          [void][scriptblock]::Create($spirvSourceText)
+          $spirvSourceTestText = Get-Content -LiteralPath scripts/windows/Test-Spirv040UpstreamSourceEvidence.ps1 -Raw
+          [void][scriptblock]::Create($spirvSourceTestText)
+          $spirvInvokeText = Get-Content -LiteralPath scripts/windows/Invoke-Spirv040Evidence.ps1 -Raw
+          [void][scriptblock]::Create($spirvInvokeText)
+          $spirvScriptsTestText = Get-Content -LiteralPath scripts/windows/Test-Spirv040EvidenceScripts.ps1 -Raw
+          [void][scriptblock]::Create($spirvScriptsTestText)
           $objc2FrameworkArchiveText = Get-Content -LiteralPath scripts/windows/Export-Objc2FrameworkCrateArchiveEvidence.ps1 -Raw
           [void][scriptblock]::Create($objc2FrameworkArchiveText)
           $objc2FrameworkArchiveTestText = Get-Content -LiteralPath scripts/windows/Test-Objc2FrameworkCrateArchiveEvidence.ps1 -Raw
