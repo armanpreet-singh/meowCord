@@ -2,17 +2,18 @@
 
 **Last reviewed:** 2026-12-15
 **Current phase:** Phase 0, Windows technical validation, dependency provenance, and merge-governance hardening.
-**Current task:** Merge the post-merge P0.81 documentation reconciliation and confirm the post-merge main inventory; then select the next package evidence task from the regenerated main inventory.
-**Active documentation branch:** audit/p0-81-spirv-0-4-0-sdk-1-4-341-0-evidence.
-**Latest feature-branch documentation checkpoint:** a692183e78690c605a07ce2d58c0ea40756c53a9.
+**Current task:** P0.82 paired Skia `0.157.0` crate archive, source/submodule and conditional native payload provenance. Scripts and workflow integration are committed on the active feature branch; exact-head CI and artifact review remain pending.
+**Active branch:** `audit/p0-82-skia-0-157-0-crate-native-payload-evidence`.
+**Branch base:** PR #99 merge commit `297ce2ed5667582046008abb2bb0173cf157aae1`.
 **Last completed implementation task:** P0.81, spirv 0.4.0+sdk-1.4.341.0 archive and generated-source provenance evidence, merged through PR #98 as 4cfcfbc900a951a75e7512899de1bc506d66b968 on 2026-12-15 at 17:05:29 UTC.
-**Latest verified mainline commit:** 4cfcfbc900a951a75e7512899de1bc506d66b968.
+**Latest verified mainline commit:** 297ce2ed5667582046008abb2bb0173cf157aae1.
 
 ## 1. Verified repository checkpoint
 
 - Repository: https://github.com/armanpreet-singh/meowCord
 - Default branch: main.
 - Latest main: 4cfcfbc900a951a75e7512899de1bc506d66b968.
+- PR [#99](https://github.com/armanpreet-singh/meowCord/pull/99), the P0.81 documentation reconciliation, merged as `297ce2ed5667582046008abb2bb0173cf157aae1`. Exact-head Inventory [49599559564](https://github.com/armanpreet-singh/meowCord/actions/runs/49599559564), LiveKit Windows [49599559790](https://github.com/armanpreet-singh/meowCord/actions/runs/49599559790), and MergeGuard [49599600420](https://github.com/armanpreet-singh/meowCord/actions/runs/49599600420) passed.
 - P0.80 PR #97 merged as 346c56ba6f59534064c3ec3cf3e3442da4b10c6a.
 - P0.81 PR [#98](https://github.com/armanpreet-singh/meowCord/pull/98) merged at 2026-12-15 17:05:29 UTC as 4cfcfbc900a951a75e7512899de1bc506d66b968.
 - PR #98 exact-head Dependency License Inventory [49595473785](https://github.com/armanpreet-singh/meowCord/actions/runs/49595473785) passed all 283 steps. This included P0.81 archive/source capture, SPDX validation, source-license verification, native-build footprint verification, package-review queue generation and queue tests.
@@ -47,16 +48,31 @@ Both tasks are complete as engineering evidence capture only. Neither task close
 | Khronos submodule | KhronosGroup/SPIRV-Headers |
 | Khronos submodule commit | 04f10f650d514df88b76d25e83db360142c7b174 |
 
-## 4. Documentation reconciliation
+## 4. P0.82 current task
 
-PR #98 merged the P0.81 implementation at 4cfcfbc900a951a75e7512899de1bc506d66b968. The following documentation corrections were committed to the feature branch after the merge, so they are not yet part of main:
-- docs/P0-81_SPIRV_0_4_0_SDK_1_4_341_0_LICENSE_EVIDENCE.md
-- docs/P0-17_STANDARD_SPDX_SOURCE_REVIEW.md
-- ROADMAP.md
-- CHANGELOG.md
-- docs/DEVELOPMENT_HANDOFF.md
+P0.82 is being implemented on `audit/p0-82-skia-0-157-0-crate-native-payload-evidence`, based on main commit `297ce2ed5667582046008abb2bb0173cf157aae1`.
 
-The current branch is ahead of main only by these documentation corrections. Documentation-only follow-up PR [#99](https://github.com/armanpreet-singh/meowCord/pull/99) is open from this branch. Its diff has been verified to contain exactly these five documentation paths. The P0.81 code and workflow changes are already merged; do not recreate them or include new code modifications.
+Exact Slint lockfile identities:
+
+| Package | Version | Cargo.lock SHA-256 | Direct manifest license |
+|---|---:|---|---|
+| `skia-bindings` | `0.157.0` | `3930c7f5e8d813364d74c3b17b227f3bb3a84504f93bb1f8c222d8fd5a7d9c6f` | MIT |
+| `skia-safe` | `0.157.0` | `dc1c946dbc1a10b6b1ace7e368ea71f96c81448bbf55effcad0a9a3a392358eb` | MIT |
+
+Both packages point to `rust-skia/rust-skia`; tag `0.157.0` resolves to `30669978c3f39a73e8a7ac74eead8d414eb1891d`. Cargo VCS metadata must crosswalk both package paths to that commit. The bindings package has `build.rs`, `links = "skia"`, default `binary-cache`, `embed-icudtl` and `pdf` features, and metadata `skia = "m157.2"`. The exact rust-skia tree pins `rust-skia/skia` at `6a8fe80eadfac737c12e64229a1b9530bc78f3d1`, tag `m157.2`.
+
+The rust-skia wrapper root LICENSE is MIT. The Skia source submodule root LICENSE is separate BSD-style material. The submodule `DEPS`, third-party README and selected license/provenance candidates are separate context, not evidence that every candidate is compiled or included in a binary. The binary-cache source uses a release asset key containing repository hash, target, features and a `static` token when CRT static is requested. The published `0.157.0` Windows x64 MSVC asset candidate is non-static; current meowCord `.cargo/config.toml` requests `+crt-static`. Do not claim that candidate is the selected matching asset. No binary release archive bytes are downloaded by P0.82.
+
+The current Slint PoC manifest continues to use `renderer-software` and does not enable `renderer-skia`. Treat this as a conditional dependency/native-build path, not current executable payload.
+
+Added:
+- Dual-package Cargo archive verification and positive/negative checksum fixtures.
+- Pinned Rust-Skia package source crosswalk, submodule gitlink/tag check and selected Skia third-party source/notice capture.
+- Skia binary release metadata inspection and explicit static-CRT mismatch capture.
+- Evidence orchestrator, syntax guard and Dependency License Inventory workflow integration.
+- Dedicated P0.82 evidence note and P0.17/roadmap/changelog/handoff updates.
+
+**Validation state:** P0.82 workflow execution and artifact inspection are pending. Do not mark the P0.17 rows complete. All 839 package-review rows remain OPEN; no legal clearance or redistribution approval is inferred.
 
 ## 5. Package-review and product acceptance boundaries
 
@@ -69,7 +85,8 @@ The current branch is ahead of main only by these documentation corrections. Doc
 
 ## 6. Exact next action
 
-1. Complete PR [#99](https://github.com/armanpreet-singh/meowCord/pull/99), the documentation-only follow-up. Its changed-file list has been verified to contain exactly the five documentation paths above. Let the exact-head Inventory and MergeGuard complete; do not bypass pending or failed checks.
-2. Post-merge main Dependency License Inventory [49597827578](https://github.com/armanpreet-singh/meowCord/actions/runs/49597827578) passed 283/283, and its artifact [16907288658](https://github.com/armanpreet-singh/meowCord/actions/runs/49597827578/artifacts/16907288658) passed independent digest/ZIP verification and P0.81 queue checks.
-4. Use the regenerated main inventory and existing P0.17 review evidence to select the next not-yet-captured package task. Do not assume the next task ID or package name without checking current inventory records and existing evidence branches.
-5. Keep all package-review rows OPEN pending human license, notice, compatibility and distribution review.
+1. Run the exact-head Dependency License Inventory for the P0.82 branch. Fix all script parsing, archive fixture, source crosswalk, binary-release metadata or manifest integrity failures. Do not bypass a failed check.
+2. Verify the two crate archives match the exact Slint Cargo.lock checksums and every published source file matches the pinned rust-skia commit by size, SHA-256 and Git blob SHA-1.
+3. Verify the rust-skia gitlink and `m157.2` tag resolve to the same Skia commit. Review the Skia `DEPS`, third-party license candidates and binary release metadata. Preserve the static-CRT mismatch as an unresolved native payload selection issue.
+4. Independently inspect the P0.82 workflow artifact, ZIP integrity, archive/source manifests and all 839 review queue statuses. Keep the two P0.17 Skia package rows OPEN pending human license and complete third-party notice review.
+5. Open the P0.82 PR against `main` only after exact-head evidence is complete. Let MergeGuard perform its normal eligibility, exact-head checks and merge process. After merge, verify the main workflow and artifact before selecting another queue item.
