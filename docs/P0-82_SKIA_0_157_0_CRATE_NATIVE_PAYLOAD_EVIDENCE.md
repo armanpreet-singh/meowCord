@@ -99,8 +99,8 @@ The inspected [rust-skia/skia-binaries release](https://github.com/rust-skia/ski
 A published non-static Windows x64 MSVC candidate is:
 
 - Asset: `skia-binaries-30669978c3f39a73e8a7-x86_64-pc-windows-msvc-d3d-ganesh-gl-jpegd-jpege-pdf.tar.gz`
-- Size: 9,857,451 bytes
-- GitHub asset digest: `sha256:68983371dd59129d771ba798e0e5ed280a7ce5c470f4f4ef40bc4f532daf4ebd`
+- Size: 10,163,094 bytes
+- GitHub asset digest: `sha256:5428b8b4b9eadf5fa583d1d583d07e137e239500248531d5366857ee065576d5`
 
 The current repository `.cargo/config.toml` requests `-C target-feature=+crt-static` for `x86_64-pc-windows-msvc` and `aarch64-pc-windows-msvc`. Upstream key generation adds `static` when CRT static is active. The inspected release list contains no Windows x64 MSVC asset with that static-key suffix. Accordingly, the published non-static candidate is not asserted to match this repository's current target configuration. The default build logic can fall back to source compilation; the actual result also depends on build environment variables, system library settings and any configured URL override.
 
