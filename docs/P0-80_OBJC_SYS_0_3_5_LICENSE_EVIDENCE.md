@@ -1,6 +1,12 @@
 # P0.80 objc-sys 0.3.5 Published Archive and Source Evidence
 
-**Status:** PR [#97](https://github.com/armanpreet-singh/meowCord/pull/97) is open on branch `audit/p0-80-objc-sys-0-3-5-evidence`; current head is `f66b162cadb114d778bcde1045a7224fbb7d8dcb`. An initial push run failed at PowerShell syntax validation on `$archiveName:`; commit `b68ad998` fixes the interpolation. The LiveKit Windows branch/path filters were added in `f66b162`. Fresh exact-head Windows validation is pending.
+**Status:** PR [#97](https://github.com/armanpreet-singh/meowCord/pull/97) is open on branch `audit/p0-80-objc-sys-0-3-5-evidence`; current branch head at this update is `adde5bcceb32c8be6b4350d3733586e7dcdb91a1`. Inventory run [49563900525](https://github.com/armanpreet-singh/meowCord/actions/runs/49563900525) passed archive checksum, Cargo VCS identity, MIT/native signals, zero package-local notice scan, full pinned source crosswalk and archive fixtures, then failed because generated-metadata CSV rows caused `Export-Csv` to omit the later `SourcePath` column. Commit `adde5bc` aligns the CSV schema, makes optional-property checks safe under StrictMode, and adds heterogeneous-row and CSV round-trip regression fixtures. Fresh exact-head Windows checks are pending.
+
+## 0. CI failure and regression correction
+
+The last Windows inventory execution passed the actual published archive checksum/VCS checks, package manifest MIT declaration, native `links`/`build.rs` assertions, zero package-local notice scan, complete source-member byte crosswalk, and positive/negative archive fixtures. It then failed in `Invoke-ObjcSys035Evidence.ps1` because package-context rows have two shapes: generated Cargo metadata rows and repository-context rows. The first generated row omitted `SourcePath`, so `Export-Csv` did not emit that later column. Accessing `SourcePath` under StrictMode raised a missing-property error.
+
+The correction gives generated metadata rows an explicit empty `SourcePath` (and aligned hash/size columns), makes the orchestrator guard optional properties before reading them, and adds regression checks for both mixed-shape filtering and CSV schema round-trip. No license-review status is closed by this fix.
 
 ## 1. Exact package identity
 
