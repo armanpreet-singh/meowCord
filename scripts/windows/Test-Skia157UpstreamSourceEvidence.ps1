@@ -93,7 +93,7 @@ if (@($evidence | Where-Object { $_.Commit -eq $expectedCommit -and $_.Repositor
     @($evidence | Where-Object { $_.Commit -eq $expectedSkiaCommit -and $_.Repository -eq "rust-skia/skia" }).Count -lt 10) {
     throw "Pinned rust-skia or Skia submodule context evidence is incomplete."
 }
-$justfilePath = Join-Path $SourceEvidenceDirectory "upstream-context\\rust-skia-justfile"
+$justfilePath = Join-Path (Join-Path $SourceEvidenceDirectory "upstream-context") "rust-skia-justfile"
 if (-not (Test-Path -LiteralPath $justfilePath -PathType Leaf)) { throw "Pinned Rust-Skia justfile publish recipe evidence is missing." }
 $justfileText = Get-Content -LiteralPath $justfilePath -Raw
 if ($justfileText -notmatch '(?ms)publish-bindings-docs:\\s*bindings-docs.*?cp\\s+/tmp/bindings\\.rs\\s+skia-bindings/bindings_docs\\.rs.*?cargo\\s+publish\\s+-vv\\s+--no-verify\\s+--allow-dirty.*?rm\\s+skia-bindings/bindings_docs\\.rs' -or
