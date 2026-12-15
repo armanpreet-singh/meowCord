@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feature/livekit-windows-poc
+      - audit/p0-80-objc-sys-0-3-5-evidence
     paths:
       - "poc/livekit-windows/**"
       - ".cargo/config.toml"
@@ -30,6 +31,13 @@ on:
       - "docs/P0-24_WEBRTC_SELECTED_SOURCE_EVIDENCE.md"
       - "docs/P0-23_WEBRTC_SELECTED_SOURCE_EDGE_CROSSWALK.md"
       - "docs/windows-native-import-baseline.csv"
+      - "scripts/windows/Export-ObjcSysCrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-ObjcSysCrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-ObjcSysUpstreamSourceEvidence.ps1"
+      - "scripts/windows/Test-ObjcSysUpstreamSourceEvidence.ps1"
+      - "scripts/windows/Invoke-ObjcSys035Evidence.ps1"
+      - "scripts/windows/Test-ObjcSysEvidenceScripts.ps1"
+      - "docs/P0-80_OBJC_SYS_0_3_5_LICENSE_EVIDENCE.md"
   pull_request:
     paths:
       - "poc/livekit-windows/**"
@@ -53,6 +61,13 @@ on:
       - "docs/DEVELOPMENT_HANDOFF.md"
       - "ROADMAP.md"
       - "CHANGELOG.md"
+      - "scripts/windows/Export-ObjcSysCrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-ObjcSysCrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-ObjcSysUpstreamSourceEvidence.ps1"
+      - "scripts/windows/Test-ObjcSysUpstreamSourceEvidence.ps1"
+      - "scripts/windows/Invoke-ObjcSys035Evidence.ps1"
+      - "scripts/windows/Test-ObjcSysEvidenceScripts.ps1"
+      - "docs/P0-80_OBJC_SYS_0_3_5_LICENSE_EVIDENCE.md"
   workflow_dispatch:
 
 permissions:
