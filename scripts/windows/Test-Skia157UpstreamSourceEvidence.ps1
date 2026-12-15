@@ -21,17 +21,27 @@ foreach ($name in @("skia-bindings", "skia-safe")) {
     }
     $archive = @(Import-Csv -LiteralPath $archiveCsv)
     $packageFiles = @(Import-Csv -LiteralPath $packageCsv)
+    $expectedDirty = if ($name -eq "skia-bindings") { "True" } else { "UNRECORDED" }
     if ($archive.Count -ne 1 -or $archive[0].ArchiveChecksumMatchesCargoLock -cne "True" -or
         $archive[0].VcsCommit -cne $expectedCommit -or $archive[0].LicenseExpression -cne "MIT" -or
+        $archive[0].VcsDirty -cne $expectedDirty -or
         $archive[0].CandidateLicenseNoticeFileCount -ne "0" -or $packageFiles.Count -eq 0) {
         throw "Skia archive record assertions failed for $name."
+    }
+    if ($name -eq "skia-bindings") {
+        $generated = @($packageFiles | Where-Object { $_.ArchiveRelativePath -ceq "bindings_docs.rs" -and $_.Role -ceq "GENERATED_PUBLISHED_BINDINGS_DOCS" })
+        if ($generated.Count -ne 1 -or $generated[0].SizeBytes -ne "1890413" -or
+            $generated[0].Sha256 -cne "13a3c68dfba1897b596cc592e52c1cf53393557a23aeb33ef7466cdd0799ee05") {
+            throw "Generated Skia docs bindings archive member identity is missing or changed."
+        }
     }
 }
 $archivePackageFiles = @()
 foreach ($name in @("skia-bindings", "skia-safe")) {
     $archivePackageFiles += @(Import-Csv -LiteralPath (Join-Path (Join-Path $ArchiveEvidenceDirectory $name) "package-files.csv"))
 }
-$expectedCrosswalkCount = @($archivePackageFiles | Where-Object Role -notin @("CARGO_MANIFEST_NORMALIZED", "CARGO_VCS_METADATA", "PACKAGE_GENERATED_LOCKFILE_CONTEXT")).Count
+$crosswalkExcludedRoles = @("CARGO_MANIFEST_NORMALIZED", "CARGO_VCS_METADATA", "PACKAGE_GENERATED_LOCKFILE_CONTEXT", "GENERATED_PUBLISHED_BINDINGS_DOCS")
+$expectedCrosswalkCount = @($archivePackageFiles | Where-Object Role -notin $crosswalkExcludedRoles).Count
 $crosswalkPath = Join-Path $SourceEvidenceDirectory "skia-0.157.0-source-crosswalk.csv"
 $crosswalk = @(Import-Csv -LiteralPath $crosswalkPath)
 if ($crosswalk.Count -ne $expectedCrosswalkCount -or
@@ -40,14 +50,28 @@ if ($crosswalk.Count -ne $expectedCrosswalkCount -or
 }
 foreach ($name in @("skia-bindings", "skia-safe")) {
     $packageCrosswalk = @($crosswalk | Where-Object Package -ceq $name)
-    $packageExpected = @($archivePackageFiles | Where-Object { $_.Package -ceq $name -and $_.Role -notin @("CARGO_MANIFEST_NORMALIZED", "CARGO_VCS_METADATA", "PACKAGE_GENERATED_LOCKFILE_CONTEXT") }).Count
+    $packageExpected = @($archivePackageFiles | Where-Object { $_.Package -ceq $name -and $_.Role -notin $crosswalkExcludedRoles }).Count
     if ($packageCrosswalk.Count -ne $packageExpected) { throw "Incomplete package-specific source crosswalk for $name." }
+}
+$packageContextPath = Join-Path $SourceEvidenceDirectory "skia-0.157.0-package-context.csv"
+$packageContext = @(Import-Csv -LiteralPath $packageContextPath)
+$generatedContext = @($packageContext | Where-Object {
+    $_.Package -ceq "skia-bindings" -and $_.ArchivePath -ceq "bindings_docs.rs" -and
+    $_.Role -ceq "GENERATED_PUBLISHED_BINDINGS_DOCS" -and
+    $_.Status -ceq "GENERATED_BY_PINNED_PUBLISH_RECIPE_NOT_UPSTREAM_GIT_BLOB"
+})
+if ($generatedContext.Count -ne 1 -or $generatedContext[0].GeneratedBy -cne "rust-bindgen" -or
+    $generatedContext[0].GeneratorVersion -cne "0.73.2" -or $generatedContext[0].VcsDirty -cne "True" -or
+    $generatedContext[0].ArchiveSizeBytes -ne "1890413" -or
+    $generatedContext[0].ArchiveSha256 -cne "13a3c68dfba1897b596cc592e52c1cf53393557a23aeb33ef7466cdd0799ee05") {
+    throw "Generated bindings_docs.rs provenance context does not match the exact published archive identity."
 }
 
 $evidencePath = Join-Path $SourceEvidenceDirectory "skia-0.157.0-upstream-evidence.csv"
 $evidence = @(Import-Csv -LiteralPath $evidencePath)
 foreach ($requiredType in @(
     "RUST_SKIA_MIT_LICENSE_CONTEXT",
+    "SKIA_DOCS_BINDINGS_PUBLISH_WORKFLOW",
     "SKIA_SUBMODULE_DECLARATION",
     "SKIA_SUBMODULE_BSD_LICENSE_CONTEXT",
     "SKIA_EXTERNAL_DEPENDENCY_MANIFEST",
@@ -68,6 +92,13 @@ foreach ($requiredType in @(
 if (@($evidence | Where-Object { $_.Commit -eq $expectedCommit -and $_.Repository -eq "rust-skia/rust-skia" }).Count -lt 10 -or
     @($evidence | Where-Object { $_.Commit -eq $expectedSkiaCommit -and $_.Repository -eq "rust-skia/skia" }).Count -lt 10) {
     throw "Pinned rust-skia or Skia submodule context evidence is incomplete."
+}
+$justfilePath = Join-Path $SourceEvidenceDirectory "upstream-context\\rust-skia-justfile"
+if (-not (Test-Path -LiteralPath $justfilePath -PathType Leaf)) { throw "Pinned Rust-Skia justfile publish recipe evidence is missing." }
+$justfileText = Get-Content -LiteralPath $justfilePath -Raw
+if ($justfileText -notmatch '(?ms)publish-bindings-docs:\\s*bindings-docs.*?cp\\s+/tmp/bindings\\.rs\\s+skia-bindings/bindings_docs\\.rs.*?cargo\\s+publish\\s+-vv\\s+--no-verify\\s+--allow-dirty.*?rm\\s+skia-bindings/bindings_docs\\.rs' -or
+    $justfileText -notmatch '(?ms)bindings-docs:\\s*.*?cargo\\s+build\\s+-vv\\s+--features\\s+\\{\\{\\s*doc_features_docs_rs\\s*\\}\\}.*?cp\\s+.*?/tmp/bindings\\.rs') {
+    throw "Pinned Rust-Skia justfile does not explain the published generated docs bindings recipe."
 }
 $gitlinkPath = Join-Path $SourceEvidenceDirectory "submodule-gitlink-verification.txt"
 if (-not (Test-Path -LiteralPath $gitlinkPath -PathType Leaf)) { throw "Skia submodule gitlink verification record is missing." }
