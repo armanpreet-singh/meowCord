@@ -261,7 +261,7 @@ try {
         "Candidate asset: $expectedWindowsAsset",
         "Candidate size: $expectedWindowsAssetSize bytes",
         "Candidate GitHub digest: sha256:$expectedWindowsAssetSha256",
-        "Windows assets with a -static key suffix: $($staticAssets.Count)",
+        "Windows assets with a static CRT key component: $($staticAssets.Count)",
         "Current meowCord x86_64-pc-windows-msvc rustflags request +crt-static in .cargo/config.toml.",
         "The binary-cache key includes a static suffix when target_crt_static() is true. The non-static candidate is not represented as a matching prebuilt payload for this repository configuration.",
         "No release binary bytes were downloaded in P0.82; this is release metadata only."
