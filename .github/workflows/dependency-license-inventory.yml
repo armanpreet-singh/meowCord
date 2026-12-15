@@ -60,6 +60,7 @@ on:
       - audit/p0-78-vtable-pair-0-5-1-evidence-mainline
       - audit/p0-79-const-field-offset-pair-0-2-1-evidence
       - audit/p0-80-objc-sys-0-3-5-evidence
+      - audit/p0-81-spirv-0-4-0-sdk-1-4-341-0-evidence
     paths:
       - "poc/slint-tokio-windows/Cargo.toml"
       - "poc/livekit-windows/Cargo.toml"
@@ -93,6 +94,13 @@ on:
       - "scripts/windows/Invoke-ObjcSys035Evidence.ps1"
       - "scripts/windows/Test-ObjcSysEvidenceScripts.ps1"
       - "docs/P0-80_OBJC_SYS_0_3_5_LICENSE_EVIDENCE.md"
+      - "scripts/windows/Export-Spirv040ArchiveEvidence.ps1"
+      - "scripts/windows/Test-Spirv040ArchiveEvidence.ps1"
+      - "scripts/windows/Export-Spirv040UpstreamSourceEvidence.ps1"
+      - "scripts/windows/Test-Spirv040UpstreamSourceEvidence.ps1"
+      - "scripts/windows/Invoke-Spirv040Evidence.ps1"
+      - "scripts/windows/Test-Spirv040EvidenceScripts.ps1"
+      - "docs/P0-81_SPIRV_0_4_0_SDK_1_4_341_0_LICENSE_EVIDENCE.md"
       - "scripts/windows/Export-JniCrateArchiveEvidence.ps1"
       - "scripts/windows/Test-JniCrateArchiveEvidence.ps1"
       - "scripts/windows/Export-JniWorkspaceSourceEvidence.ps1"
@@ -735,6 +743,18 @@ jobs:
           [void][scriptblock]::Create($objcSysInvokeText)
           $objcSysScriptsTestText = Get-Content -LiteralPath scripts/windows/Test-ObjcSysEvidenceScripts.ps1 -Raw
           [void][scriptblock]::Create($objcSysScriptsTestText)
+          $spirvArchiveText = Get-Content -LiteralPath scripts/windows/Export-Spirv040ArchiveEvidence.ps1 -Raw
+          [void][scriptblock]::Create($spirvArchiveText)
+          $spirvArchiveTestText = Get-Content -LiteralPath scripts/windows/Test-Spirv040ArchiveEvidence.ps1 -Raw
+          [void][scriptblock]::Create($spirvArchiveTestText)
+          $spirvSourceText = Get-Content -LiteralPath scripts/windows/Export-Spirv040UpstreamSourceEvidence.ps1 -Raw
+          [void][scriptblock]::Create($spirvSourceText)
+          $spirvSourceTestText = Get-Content -LiteralPath scripts/windows/Test-Spirv040UpstreamSourceEvidence.ps1 -Raw
+          [void][scriptblock]::Create($spirvSourceTestText)
+          $spirvInvokeText = Get-Content -LiteralPath scripts/windows/Invoke-Spirv040Evidence.ps1 -Raw
+          [void][scriptblock]::Create($spirvInvokeText)
+          $spirvScriptsTestText = Get-Content -LiteralPath scripts/windows/Test-Spirv040EvidenceScripts.ps1 -Raw
+          [void][scriptblock]::Create($spirvScriptsTestText)
           $spdxScriptText = Get-Content -LiteralPath scripts/windows/Validate-DependencyLicenseExpressions.ps1 -Raw
           [void][scriptblock]::Create($spdxScriptText)
           $queueScriptText = Get-Content -LiteralPath scripts/windows/New-PackageLicenseReviewQueue.ps1 -Raw
@@ -6508,6 +6528,12 @@ jobs:
         run: |
           ./scripts/windows/Test-ObjcSysEvidenceScripts.ps1
           ./scripts/windows/Invoke-ObjcSys035Evidence.ps1 -LiveKitCargoLockPath "poc/livekit-windows/Cargo.lock" -SlintCargoLockPath "poc/slint-tokio-windows/Cargo.lock" -OutputRoot "$env:RUNNER_TEMP/meowCord-license-inventory"
+
+      - name: Capture and verify spirv 0.4.0 SPIR-V SDK 1.4.341.0 archive and source evidence
+        shell: pwsh
+        run: |
+          ./scripts/windows/Test-Spirv040EvidenceScripts.ps1
+          ./scripts/windows/Invoke-Spirv040Evidence.ps1 -SlintCargoLockPath "poc/slint-tokio-windows/Cargo.lock" -OutputRoot "$env:RUNNER_TEMP/meowCord-license-inventory"
 
       - name: Validate SPDX license expressions
 
