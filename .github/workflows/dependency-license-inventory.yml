@@ -61,7 +61,6 @@ on:
       - audit/p0-79-const-field-offset-pair-0-2-1-evidence
       - audit/p0-80-objc-sys-0-3-5-evidence
       - audit/p0-81-spirv-0-4-0-sdk-1-4-341-0-evidence
-      - audit/p0-81-spirv-0-4-0-sdk-1-4-341-0-evidence
     paths:
       - "poc/slint-tokio-windows/Cargo.toml"
       - "poc/livekit-windows/Cargo.toml"
@@ -95,13 +94,6 @@ on:
       - "scripts/windows/Invoke-ObjcSys035Evidence.ps1"
       - "scripts/windows/Test-ObjcSysEvidenceScripts.ps1"
       - "docs/P0-80_OBJC_SYS_0_3_5_LICENSE_EVIDENCE.md"
-      - "scripts/windows/Export-Spirv040ArchiveEvidence.ps1"
-      - "scripts/windows/Test-Spirv040ArchiveEvidence.ps1"
-      - "scripts/windows/Export-Spirv040UpstreamSourceEvidence.ps1"
-      - "scripts/windows/Test-Spirv040UpstreamSourceEvidence.ps1"
-      - "scripts/windows/Invoke-Spirv040Evidence.ps1"
-      - "scripts/windows/Test-Spirv040EvidenceScripts.ps1"
-      - "docs/P0-81_SPIRV_0_4_0_SDK_1_4_341_0_LICENSE_EVIDENCE.md"
       - "scripts/windows/Export-Spirv040ArchiveEvidence.ps1"
       - "scripts/windows/Test-Spirv040ArchiveEvidence.ps1"
       - "scripts/windows/Export-Spirv040UpstreamSourceEvidence.ps1"
@@ -375,6 +367,7 @@ on:
       - audit/p0-78-vtable-pair-0-5-1-evidence-mainline
       - audit/p0-79-const-field-offset-pair-0-2-1-evidence
       - audit/p0-80-objc-sys-0-3-5-evidence
+      - audit/p0-81-spirv-0-4-0-sdk-1-4-341-0-evidence
       - audit/p0-48-objc2-core-location-0-2-2-evidence
       - audit/p0-49-objc2-link-presentation-0-2-2-evidence
       - audit/p0-50-objc2-metal-0-2-2-evidence
@@ -493,6 +486,13 @@ on:
       - "scripts/windows/Invoke-ObjcSys035Evidence.ps1"
       - "scripts/windows/Test-ObjcSysEvidenceScripts.ps1"
       - "docs/P0-80_OBJC_SYS_0_3_5_LICENSE_EVIDENCE.md"
+      - "scripts/windows/Export-Spirv040ArchiveEvidence.ps1"
+      - "scripts/windows/Test-Spirv040ArchiveEvidence.ps1"
+      - "scripts/windows/Export-Spirv040UpstreamSourceEvidence.ps1"
+      - "scripts/windows/Test-Spirv040UpstreamSourceEvidence.ps1"
+      - "scripts/windows/Invoke-Spirv040Evidence.ps1"
+      - "scripts/windows/Test-Spirv040EvidenceScripts.ps1"
+      - "docs/P0-81_SPIRV_0_4_0_SDK_1_4_341_0_LICENSE_EVIDENCE.md"
   workflow_dispatch:
 
 permissions:
