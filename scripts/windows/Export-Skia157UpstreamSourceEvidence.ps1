@@ -346,7 +346,3 @@ Write-Host "[PASS] Every published skia-bindings/skia-safe source member matches
 Write-Host "[PASS] Skia submodule gitlink, m157.2 tag and selected license/DEPS context are captured."
 Write-Host "[PASS] Binary-cache release metadata, Windows target assets and static CRT mismatch are recorded."
 Write-Host "[PASS] Evidence remains source provenance only, not legal clearance or a final native payload SBOM."
-}
-finally {
-    Clear-PinnedGitSourceStores
-}
