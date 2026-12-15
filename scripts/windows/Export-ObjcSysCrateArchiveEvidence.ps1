@@ -138,7 +138,7 @@ $verbose = @(& $tarCommand.Source -tvzf $archiveFile.FullName 2>&1 | ForEach-Obj
 if ($LASTEXITCODE -ne 0 -or $verbose.Count -eq 0) { throw "Could not inspect $archiveName archive entry types." }
 foreach ($entry in $verbose) {
     if ($entry.Length -gt 0 -and $entry[0] -notin @("-", "d")) {
-        throw "Non-regular archive member in $archiveName: $entry"
+        throw "Non-regular archive member in ${archiveName}: $entry"
     }
 }
 & $tarCommand.Source -xzf $archiveFile.FullName -C $treeRoot | Out-Null
