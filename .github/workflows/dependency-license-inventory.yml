@@ -501,6 +501,13 @@ on:
       - "scripts/windows/Invoke-Spirv040Evidence.ps1"
       - "scripts/windows/Test-Spirv040EvidenceScripts.ps1"
       - "docs/P0-81_SPIRV_0_4_0_SDK_1_4_341_0_LICENSE_EVIDENCE.md"
+      - "scripts/windows/Export-Skia157CrateArchiveEvidence.ps1"
+      - "scripts/windows/Test-Skia157CrateArchiveEvidence.ps1"
+      - "scripts/windows/Export-Skia157UpstreamSourceEvidence.ps1"
+      - "scripts/windows/Test-Skia157UpstreamSourceEvidence.ps1"
+      - "scripts/windows/Invoke-Skia157Evidence.ps1"
+      - "scripts/windows/Test-Skia157EvidenceScripts.ps1"
+      - "docs/P0-82_SKIA_0_157_0_CRATE_NATIVE_PAYLOAD_EVIDENCE.md"
   workflow_dispatch:
 
 permissions:
