@@ -128,9 +128,13 @@ try {
         [pscustomobject]@{ Path = "skia-safe/Cargo.toml"; Type = "SKIA_SAFE_ORIGINAL_MANIFEST_CONTEXT" },
         [pscustomobject]@{ Path = "skia-bindings/build.rs"; Type = "SKIA_BUILD_SCRIPT_CONTEXT" },
         [pscustomobject]@{ Path = "skia-bindings/build_support/binaries_config.rs"; Type = "SKIA_NATIVE_LINK_CONFIGURATION" },
+        [pscustomobject]@{ Path = "skia-bindings/build_support/cargo.rs"; Type = "SKIA_CARGO_TARGET_AND_CRT_MODE" },
+        [pscustomobject]@{ Path = "skia-bindings/build_support/features.rs"; Type = "SKIA_FEATURE_KEY_DEFINITIONS" },
         [pscustomobject]@{ Path = "skia-bindings/build_support/binary_cache.rs"; Type = "SKIA_BINARY_CACHE_MODULE" },
+        [pscustomobject]@{ Path = "skia-bindings/build_support/binary_cache/binaries.rs"; Type = "SKIA_BINARY_CACHE_KEY_AND_ARCHIVE_LAYOUT" },
         [pscustomobject]@{ Path = "skia-bindings/build_support/binary_cache/download.rs"; Type = "SKIA_BINARY_CACHE_DOWNLOAD_SOURCE" },
         [pscustomobject]@{ Path = "skia-bindings/build_support/binary_cache/env.rs"; Type = "SKIA_BINARY_CACHE_ENVIRONMENT_OVERRIDES" },
+        [pscustomobject]@{ Path = "skia-bindings/build_support/binary_cache/git.rs"; Type = "SKIA_BINARY_CACHE_GIT_REVISION" },
         [pscustomobject]@{ Path = "skia-bindings/build_support/binary_cache/utils.rs"; Type = "SKIA_BINARY_CACHE_DOWNLOAD_IMPLEMENTATION" }
     )
     $rustContextByPath = @{}
