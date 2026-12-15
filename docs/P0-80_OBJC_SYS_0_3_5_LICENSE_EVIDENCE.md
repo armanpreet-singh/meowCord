@@ -1,6 +1,6 @@
 # P0.80 objc-sys 0.3.5 Published Archive and Source Evidence
 
-**Status:** Implementation and workflow integration are committed on `audit/p0-80-objc-sys-0-3-5-evidence` through `4a6b849f4ea393594ee5fb695ade3351b052cac0`. PR #97 is the next operation; exact-head Windows validation has not started.
+**Status:** PR [#97](https://github.com/armanpreet-singh/meowCord/pull/97) is open on branch `audit/p0-80-objc-sys-0-3-5-evidence`; current head is `f66b162cadb114d778bcde1045a7224fbb7d8dcb`. An initial push run failed at PowerShell syntax validation on `$archiveName:`; commit `b68ad998` fixes the interpolation. The LiveKit Windows branch/path filters were added in `f66b162`. Fresh exact-head Windows validation is pending.
 
 ## 1. Exact package identity
 
