@@ -61,7 +61,7 @@ try {
 fn main() {
     println!("cargo:rustc-link-lib=dylib=objc");
     println!("cargo:rustc-link-lib=dylib=objfw-rt");
-    let _builder = cc::Build::new();
+    let mut builder = cc::Build::new();
     builder.file("extern/exception.m");
 }
 '@
