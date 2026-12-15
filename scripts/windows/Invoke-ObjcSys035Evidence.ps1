@@ -89,11 +89,18 @@ if (@($crosswalk | Where-Object ArchivePath -ceq "build.rs").Count -ne 1 -or
     throw "Pinned source crosswalk is missing build.rs or extern/exception.m."
 }
 $context = @(Import-Csv -LiteralPath $contextPath)
-if (@($context | Where-Object {
-    $_.SourcePath -ceq "LICENSE.txt" -and
-    $_.Role -eq "UPSTREAM_REPOSITORY_MIT_LICENSE_CONTEXT" -and
-    $_.Status -eq "OUTSIDE_PUBLISHED_PACKAGE_ROOT"
-}).Count -ne 1) {
+$licenseContextRows = @($context | Where-Object {
+    $sourcePathProperty = $_.PSObject.Properties["SourcePath"]
+    $roleProperty = $_.PSObject.Properties["Role"]
+    $statusProperty = $_.PSObject.Properties["Status"]
+    $null -ne $sourcePathProperty -and
+    $null -ne $roleProperty -and
+    $null -ne $statusProperty -and
+    $sourcePathProperty.Value -ceq "LICENSE.txt" -and
+    $roleProperty.Value -eq "UPSTREAM_REPOSITORY_MIT_LICENSE_CONTEXT" -and
+    $statusProperty.Value -eq "OUTSIDE_PUBLISHED_PACKAGE_ROOT"
+})
+if ($licenseContextRows.Count -ne 1) {
     throw "Repository-root LICENSE.txt was not retained as out-of-package context."
 }
 [void](Assert-FileManifest -Root $sourceRoot -ManifestPath $sourceManifest -Label "objc-sys source")

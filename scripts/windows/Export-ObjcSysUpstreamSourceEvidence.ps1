@@ -87,8 +87,12 @@ try {
                 SourceRepository = $expectedRepository
                 SourceCommit = $expectedCommit
                 PackagePathInRepository = $expectedPackagePath
+                SourcePath = ""
+                GitBlobSha1 = ""
                 ArchiveSizeBytes = [int64]$row.SizeBytes
                 ArchiveSha256 = ([string]$row.Sha256).ToLowerInvariant()
+                SizeBytes = ""
+                Sha256 = ""
             })
             continue
         }
