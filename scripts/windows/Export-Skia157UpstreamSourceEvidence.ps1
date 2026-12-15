@@ -120,6 +120,7 @@ try {
                     Status = $status; SourceRepository = $expectedRustSkiaRepository; SourceCommit = $expectedRustSkiaCommit
                     PackagePathInRepository = $archiveRow.VcsPathInRepository; SourcePath = ""
                     GitBlobSha1 = ""; ArchiveSizeBytes = [int64]$row.SizeBytes; ArchiveSha256 = ([string]$row.Sha256).ToLowerInvariant()
+                    GeneratedBy = ""; GeneratorVersion = ""; VcsDirty = $archiveRow.VcsDirty
                 })
                 continue
             }
