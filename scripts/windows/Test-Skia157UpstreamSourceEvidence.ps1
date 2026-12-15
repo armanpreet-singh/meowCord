@@ -54,8 +54,12 @@ foreach ($requiredType in @(
     "SKIA_THIRDPARTY_NOTICE_POLICY",
     "SKIA_THIRDPARTY_LICENSE_CANDIDATE",
     "SKIA_NATIVE_LINK_CONFIGURATION",
+    "SKIA_CARGO_TARGET_AND_CRT_MODE",
+    "SKIA_FEATURE_KEY_DEFINITIONS",
+    "SKIA_BINARY_CACHE_KEY_AND_ARCHIVE_LAYOUT",
     "SKIA_BINARY_CACHE_DOWNLOAD_SOURCE",
-    "SKIA_BINARY_CACHE_ENVIRONMENT_OVERRIDES"
+    "SKIA_BINARY_CACHE_ENVIRONMENT_OVERRIDES",
+    "SKIA_BINARY_CACHE_GIT_REVISION"
 )) {
     if (@($evidence | Where-Object EvidenceType -ceq $requiredType).Count -eq 0) {
         throw "Required Skia upstream evidence type is missing: $requiredType"
