@@ -73,13 +73,13 @@ fn main() {
     if ($LASTEXITCODE -ne 0) { throw "Could not create objc-sys archive fixture." }
     $checksum = Get-Sha256 (Join-Path $cache "objc-sys-0.3.5.crate")
     Write-Utf8 $lock (New-Lock $checksum)
-    & $exporter -LiveKitCargoLockPath $liveKitLock -SlintCargoLockPath $lock -RegistryCacheRoot $cache -OutputDirectory $output
+    & $exporter -LiveKitCargoLockPath $liveKitLock -SlintCargoLockPath $lock -RegistryCacheRoot $cache -OutputDirectory $output -ExpectedArchiveChecksumForFixture $checksum
     if ($LASTEXITCODE -ne 0) { throw "Archive exporter returned a non-zero exit code." }
     $rows = @(Import-Csv -LiteralPath (Join-Path $output "objc-sys-0.3.5-crate-archives.csv"))
     if ($rows.Count -ne 1) { throw "Expected one archive output row." }
     $row = $rows[0]
     if ($row.Package -cne "objc-sys" -or $row.Version -cne "0.3.5" -or
-        $row.ArchiveSha256 -cne $checksum -or $row.ArchiveChecksumMatchesCargoLock -cne "True" -or
+        $row.CargoLockChecksumSha256 -cne $checksum -or $row.ArchiveSha256 -cne $checksum -or $row.ArchiveChecksumMatchesCargoLock -cne "True" -or
         $row.LicenseExpression -cne "MIT" -or $row.Links -cne "objc_0_3" -or $row.Build -cne "build.rs" -or
         $row.BuildScriptPresent -cne "True" -or $row.NativeBuildSignalPresent -cne "True" -or
         $row.EmitsObjcDynamicLink -cne "True" -or $row.EmitsObjfwDynamicLink -cne "True" -or
@@ -95,7 +95,7 @@ fn main() {
     }
     Write-Utf8 $badLock (New-Lock ("0" * 64))
     Invoke-ExpectedFailure -Description "a Cargo.lock checksum that differs from the published archive" -Action {
-        & $exporter -LiveKitCargoLockPath $liveKitLock -SlintCargoLockPath $badLock -RegistryCacheRoot $cache -OutputDirectory (Join-Path $temp "bad-output")
+        & $exporter -LiveKitCargoLockPath $liveKitLock -SlintCargoLockPath $badLock -RegistryCacheRoot $cache -OutputDirectory (Join-Path $temp "bad-output") -ExpectedArchiveChecksumForFixture $checksum
     }
     Write-Host "[PASS] Synthetic objc-sys 0.3.5 archive matches a unique Slint Cargo.lock row."
     Write-Host "[PASS] MIT, links=objc_0_3, build.rs and optional Objective-C compilation facts are retained."
