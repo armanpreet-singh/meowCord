@@ -270,9 +270,14 @@ try {
     $windowsAssets = @($release.assets | Where-Object { $_.name -like "skia-binaries-30669978c3f39a73e8a7-x86_64-pc-windows-msvc-*.tar.gz" } | Sort-Object name)
     if ($windowsAssets.Count -eq 0) { throw "No pinned Windows x64 MSVC Skia binary release assets were found." }
     $candidate = @($windowsAssets | Where-Object { $_.name -ceq $expectedWindowsAsset })
-    if ($candidate.Count -ne 1 -or [int64]$candidate[0].size -ne $expectedWindowsAssetSize -or
-        ([string]$candidate[0].digest).ToLowerInvariant() -cne "sha256:$expectedWindowsAssetSha256") {
-        throw "Published candidate Windows Skia binary asset metadata mismatch."
+    $candidateSize = if ($candidate.Count -eq 1) { [int64]$candidate[0].size } else { -1L }
+    $candidateDigest = if ($candidate.Count -eq 1) { ([string]$candidate[0].digest).ToLowerInvariant() } else { "" }
+    $expectedCandidateDigest = "sha256:$expectedWindowsAssetSha256"
+    if ($candidate.Count -ne 1 -or $candidateSize -ne $expectedWindowsAssetSize -or
+        $candidateDigest -cne $expectedCandidateDigest) {
+        throw ("Published candidate Windows Skia binary asset metadata mismatch. " +
+            "Matches=$($candidate.Count); SizeBytes=$candidateSize (expected $expectedWindowsAssetSize); " +
+            "Digest='$candidateDigest' (expected '$expectedCandidateDigest').")
     }
     $staticAssets = @($windowsAssets | Where-Object { $_.name -match '-static(?:-|\.tar\.gz$)' })
     $releaseDirectory = Join-Path $OutputDirectory "binary-release"
