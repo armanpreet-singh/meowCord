@@ -103,20 +103,29 @@ function Add-FileRecord(
     })
 }
 
-$allLocks = @(
-    Get-LockRows -Path $LiveKitCargoLockPath -Project "livekit-windows"
-    Get-LockRows -Path $SlintCargoLockPath -Project "slint-tokio"
-)
-$matching = @($allLocks | Where-Object {
-    $_.Name -ceq $expected.Name -and
-    $_.Version -ceq $expected.Version -and
+$liveKitRows = @(Get-LockRows -Path $LiveKitCargoLockPath -Project "livekit-windows")
+$slintRows = @(Get-LockRows -Path $SlintCargoLockPath -Project "slint-tokio")
+$liveKitMatches = @($liveKitRows | Where-Object {
+    $_.Name -ceq $expected.Name -and $_.Version -ceq $expected.Version
+})
+if ($liveKitMatches.Count -ne 0) {
+    throw "objc-sys 0.3.5 unexpectedly appears in the LiveKit Cargo.lock: $($liveKitMatches.Count) row(s)."
+}
+$slintPackageRows = @($slintRows | Where-Object {
+    $_.Name -ceq $expected.Name -and $_.Version -ceq $expected.Version
+})
+if ($slintPackageRows.Count -ne 1) {
+    throw "Expected one slint-tokio objc-sys 0.3.5 Cargo.lock row; found $($slintPackageRows.Count)."
+}
+$matching = @($slintPackageRows | Where-Object {
     $_.Source -ceq "registry+https://github.com/rust-lang/crates.io-index"
 })
-if ($matching.Count -ne 1 -or $matching[0].Project -cne $expected.Project -or $matching[0].Checksum -cne $expected.Checksum) {
-    throw "Expected one slint-tokio objc-sys 0.3.5 Cargo.lock row with checksum $($expected.Checksum); found $($matching.Count)."
+if ($matching.Count -ne 1) {
+    throw "objc-sys 0.3.5 Slint lock row is not a crates.io registry package; source='$($slintPackageRows[0].Source)'."
 }
-if (@($allLocks | Where-Object { $_.Project -eq "livekit-windows" -and $_.Name -ceq $expected.Name -and $_.Version -ceq $expected.Version }).Count -ne 0) {
-    throw "objc-sys 0.3.5 unexpectedly appears in the LiveKit Cargo.lock."
+$lockRow = $matching[0]
+if ($lockRow.Project -cne "slint-tokio" -or $lockRow.Checksum -cne $expected.Checksum) {
+    throw "objc-sys 0.3.5 Slint lock crosswalk mismatch: project='$($lockRow.Project)', checksum='$($lockRow.Checksum)', expectedProject='slint-tokio', expectedChecksum='$($expected.Checksum)'."
 }
 
 $archiveName = "$($expected.Name)-$($expected.Version).crate"
