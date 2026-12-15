@@ -237,7 +237,7 @@ try {
         ([string]$candidate[0].digest).ToLowerInvariant() -cne "sha256:$expectedWindowsAssetSha256") {
         throw "Published candidate Windows Skia binary asset metadata mismatch."
     }
-    $staticAssets = @($windowsAssets | Where-Object { $_.name -match '-static\.tar\.gz$' })
+    $staticAssets = @($windowsAssets | Where-Object { $_.name -match '-static(?:-|\.tar\.gz$)' })
     $releaseDirectory = Join-Path $OutputDirectory "binary-release"
     New-Item -ItemType Directory -Path $releaseDirectory -Force | Out-Null
     $releaseJsonPath = Join-Path $releaseDirectory "rust-skia-binaries-release-0.157.0.json"
@@ -248,7 +248,7 @@ try {
             ReleaseTag = $release.tag_name; ReleasePublishedAt = $release.published_at
             AssetName = $asset.name; SizeBytes = [int64]$asset.size; Digest = [string]$asset.digest
             BrowserDownloadUrl = [string]$asset.browser_download_url
-            StaticCrtKey = [string]($asset.name -match '-static\.tar\.gz$')
+            StaticCrtKey = [string]($asset.name -match '-static(?:-|\.tar\.gz$)')
             IsDocumentedCandidate = [string]($asset.name -ceq $expectedWindowsAsset)
             DownloadedInP082 = "False"
         })
