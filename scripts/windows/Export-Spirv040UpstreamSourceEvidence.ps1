@@ -196,6 +196,7 @@ try {
     if (-not $gitlink.Success -or $gitlink.Groups["sha"].Value -cne $khronosCommit) {
         throw "RSPIRV release gitlink does not match the pinned Khronos SPIRV-Headers commit."
     }
+    Remove-Item -LiteralPath $gitProbeRoot -Recurse -Force
 
     $khronosPaths = @(
         "LICENSE",
