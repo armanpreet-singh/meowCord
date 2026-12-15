@@ -67,6 +67,13 @@ function Add-SourceRecord([string]$Repository, [string]$Commit, [string]$Path, [
         ArchiveSha256 = $ArchiveSha256; ArchiveMatchesSource = if (-not [string]::IsNullOrWhiteSpace($ArchiveSha256)) { "True" } else { "CONTEXT_ONLY" }
         RawUrl = $source.RawUrl; EvidencePath = $Destination
     })
+    $upstreamEvidenceRows.Add([pscustomobject]@{
+        EvidenceType = $EvidenceType; Repository = $Repository; Commit = $Commit; SourcePath = $Path
+        Package = $PackageName; ArchivePath = $ArchivePath; SizeBytes = $source.SizeBytes
+        Sha256 = $source.Sha256; GitBlobSha1 = $source.ActualGitBlobSha1
+        ArchiveMatchesSource = if (-not [string]::IsNullOrWhiteSpace($ArchiveSha256)) { "True" } else { "CONTEXT_ONLY" }
+        RawUrl = $source.RawUrl
+    })
     if (-not [string]::IsNullOrWhiteSpace($ArchiveSha256)) {
         if ($source.Sha256 -cne $ArchiveSha256 -or $source.SizeBytes -ne [int64]$ArchiveSize) {
             throw "Published package member '$ArchivePath' does not match pinned source '$Repository/$Path'."
