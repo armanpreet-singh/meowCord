@@ -61,18 +61,21 @@ Exact Slint lockfile identities:
 
 Both packages point to `rust-skia/rust-skia`; tag `0.157.0` resolves to `30669978c3f39a73e8a7ac74eead8d414eb1891d`. Cargo VCS metadata must crosswalk both package paths to that commit. The bindings package has `build.rs`, `links = "skia"`, default `binary-cache`, `embed-icudtl` and `pdf` features, and metadata `skia = "m157.2"`. The exact rust-skia tree pins `rust-skia/skia` at `6a8fe80eadfac737c12e64229a1b9530bc78f3d1`, tag `m157.2`.
 
+The first archive capture confirmed one intentionally generated published file that is not in the upstream Git tree: `skia-bindings/bindings_docs.rs`. The pinned Rust-Skia `justfile` recipe `bindings-docs` builds the docs.rs feature set, then `publish-bindings-docs` copies the output to this path, runs `cargo publish -vv --no-verify --allow-dirty`, and removes the generated file. The pinned `skia-bindings/build.rs` requires it for docs.rs' network-isolated fake-bindings build. The file header identifies rust-bindgen 0.73.2; the observed crate member is 1,890,413 bytes with SHA-256 `13a3c68dfba1897b596cc592e52c1cf53393557a23aeb33ef7466cdd0799ee05`. Cargo VCS metadata records `dirty=true` for `skia-bindings`; `skia-safe` has no dirty field. The archive exporter records this generated member separately with its exact hash, generator version and dirty flag. The source exporter crosswalks every true upstream source member and separately verifies this generated artifact against the pinned publish recipe, rather than pretending it is a Git blob.
+
 The rust-skia wrapper root LICENSE is MIT. The Skia source submodule root LICENSE is separate BSD-style material. The submodule `DEPS`, third-party README and selected license/provenance candidates are separate context, not evidence that every candidate is compiled or included in a binary. The binary-cache source uses a release asset key containing repository hash, target, features and a `static` token when CRT static is requested. The capture includes `binary_cache/binaries.rs` (key constructor), `binary_cache/git.rs` (revision helper), `build_support/cargo.rs` (target/CRT detection) and `build_support/features.rs` (feature-key encoding), all pinned to the Rust-Skia commit. The published `0.157.0` Windows x64 MSVC asset candidate is non-static; current meowCord `.cargo/config.toml` requests `+crt-static`. A regression fixture checks the static token before an optional debug token. Do not claim that the non-static candidate is the selected matching asset. No binary release archive bytes are downloaded by P0.82.
 
 The current Slint PoC manifest continues to use `renderer-software` and does not enable `renderer-skia`. Treat this as a conditional dependency/native-build path, not current executable payload.
 
 Added:
 - Dual-package Cargo archive verification and positive/negative checksum fixtures.
+- Generated `bindings_docs.rs` docs.rs artifact classification, archive hash and Cargo VCS dirty-state verification against the pinned `justfile` publish recipe and `build.rs` behavior.
 - Pinned Rust-Skia package source crosswalk, submodule gitlink/tag check and selected Skia third-party source/notice capture.
 - Skia binary release metadata inspection and explicit static-CRT mismatch capture.
 - Evidence orchestrator, syntax guard and Dependency License Inventory workflow integration.
 - Dedicated P0.82 evidence note and P0.17/roadmap/changelog/handoff updates.
 
-**Validation state:** P0.82 workflow execution and artifact inspection are pending. Do not mark the P0.17 rows complete. All 839 package-review rows remain OPEN; no legal clearance or redistribution approval is inferred.
+**Validation state:** The first exact-head run verified both crate archives and fixtures but stopped when the generated `bindings_docs.rs` member was incorrectly treated as an upstream Git blob. The exporter and source validation have now been corrected to classify the intentional generated docs artifact separately and verify its pinned publish recipe; a fresh exact-head run and artifact inspection are pending. Do not mark the P0.17 rows complete. All 839 package-review rows remain OPEN; no legal clearance or redistribution approval is inferred.
 
 ## 5. Package-review and product acceptance boundaries
 
