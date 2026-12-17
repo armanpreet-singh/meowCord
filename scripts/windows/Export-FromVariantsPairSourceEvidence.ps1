@@ -64,12 +64,12 @@ foreach ($name in $expectedPackages) {
     }
     $archive = $archiveRows[0]
     $repoSlug = "TedDriggs/from_variants"
-    if ($archive.Repository -cne "https://github.com/$repoSlug") { throw "Unexpected upstream repository for $name: $($archive.Repository)" }
+    if ($archive.Repository -cne "https://github.com/$repoSlug") { throw ("Unexpected upstream repository for " + $name + ": " + $archive.Repository) }
     if ($archive.VcsCommit -notmatch '^[0-9a-f]{40}$') { throw "Invalid immutable Cargo VCS commit for $name." }
     $commit = $archive.VcsCommit.ToLowerInvariant()
     $packagePath = ([string]$archive.VcsPathInRepository).Replace("\", "/").Trim("/")
     if ($packagePath -match '(^|/)\.\.?(/|$)' -or $packagePath.StartsWith("/") -or $packagePath.Contains(":")) {
-        throw "Unsafe Cargo VCS path for $name: '$packagePath'."
+        throw ("Unsafe Cargo VCS path for " + $name + ": '" + $packagePath + "'.")
     }
 
     $packageTree = Join-Path (Join-Path $packageArchiveRoot "package-tree") "$name-1.0.2"
