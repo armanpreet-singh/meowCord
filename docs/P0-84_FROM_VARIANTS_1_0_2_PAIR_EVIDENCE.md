@@ -1,10 +1,16 @@
 # P0.84: from_variants 1.0.2 Archive and Source Evidence
 
-**Status:** In progress. The paired archive/source exporters, regression fixtures and Dependency License Inventory workflow integration are staged on the P0.84 branch. Exact Windows CI and independent artifact inspection are pending.
+**Status:** Complete as exact-head engineering evidence capture. PR #102 merged to main as `4f70f227c0c04012a58ae07fe0c73dc83ca8b2fa`. Exact-head Inventory, LiveKit Windows and MergeGuard passed; the PR artifact passed independent digest/ZIP and manifest verification. Post-merge main inventory remains in progress.
 
 **Branch:** `audit/p0-84-from-variants-1-0-2-pair-evidence`
 
 **Base:** P0.83 documentation merge `1aff2a06c855ff1cde14c264e2bebae0910a1b81`.
+
+**Merge:** PR [#102](https://github.com/armanpreet-singh/meowCord/pull/102), merge commit `4f70f227c0c04012a58ae07fe0c73dc83ca8b2fa`.
+
+**Exact-head checks:** Inventory [49954835950](https://github.com/armanpreet-singh/meowCord/actions/runs/49954835950), LiveKit Windows [49954836102](https://github.com/armanpreet-singh/meowCord/actions/runs/49954836102), and MergeGuard [49956209225](https://github.com/armanpreet-singh/meowCord/actions/runs/49956209225) passed.
+
+**PR artifact:** [17071501810](https://github.com/armanpreet-singh/meowCord/actions/runs/49954835950/artifacts/17071501810), 18,266,080 bytes, SHA-256 `1ec1b45de747dcb7635b4f7558d7bb962e3223df609a5a61aec3ecb20cc3c746`; independently digest, ZIP, archive, crosswalk and source manifest verified.
 
 ## 1. Exact queue and package identity
 
@@ -29,10 +35,16 @@ The P0.84 scripts:
 6. Probe the pinned repository root and package path for license/notice and related context files. Keep upstream repository evidence separate from files actually included in the published crate.
 7. Preserve the raw `MIT/Apache-2.0` value in all evidence. Do not normalize it to SPDX `OR` or otherwise select a license option as part of this evidence-only task.
 
-## 3. Validation and review boundary
+## 3. Validation result and review boundary
 
-The Dependency License Inventory workflow runs positive and negative archive fixtures, PowerShell syntax validation, locked crate fetching, exact archive checks, pinned source crosswalks and the existing SPDX/queue regression gates. The workflow artifact must then be independently checked for its GitHub digest, ZIP integrity, archive checksums, source-file manifests and crosswalk rows.
+P0.84 is complete as an exact-head engineering evidence capture:
 
-Both records remain `P1 / LEGACY_SEPARATOR_MISSING_EVIDENCE / OPEN` until exact archive/source evidence and the human license/notice review are complete. The legacy slash syntax is not itself evidence of a chosen license option.
+1. Exact PR-head Dependency License Inventory passed all 288 steps. LiveKit Windows passed all 31 steps, and MergeGuard merged the exact PR head.
+2. The PR artifact passed independent GitHub SHA-256 and ZIP integrity verification. Both published `.crate` files match the exact LiveKit Cargo.lock checksums.
+3. Both packages identify upstream commit `5ced1950ed3f5bc01b10cf8c036588ac4b02558a`; `from_variants` maps to repository root and `from_variants_impl` maps to `from_variants_impl`.
+4. The archive crosswalk has 21 rows: 16 true published-source members and five generated Cargo metadata records. Every true source member matches pinned source by size, SHA-256 and Git blob SHA-1. The source manifest has 25 records.
+5. All 33 source license/context probes were retained. Five non-license context files were found (README and Cargo manifests); no probed LICENSE/COPYING/NOTICE/AUTHORS file exists at the pinned root or package paths. Both crate archives contain zero package-local license/notice candidates.
 
-P0.84 does not change Cargo manifests or lockfiles, does not modify the generated package-review queue, and does not grant legal clearance or redistribution approval. The separate P0.83 decision for meowCord-owned PoC packages remains blocked on an explicit project-owner rights and distribution decision.
+The two generated queue rows remain `P1 / LEGACY_SEPARATOR_MISSING_EVIDENCE / OPEN`, with `CandidateEvidenceCount=0`. The original `MIT/Apache-2.0` value remains unchanged and unresolved. This task does not choose a license option, close the rows, or approve redistribution.
+
+The post-merge main Dependency License Inventory run [49956080804](https://github.com/armanpreet-singh/meowCord/actions/runs/49956080804) passed all 288 steps. Post-merge artifact [17073050008](https://github.com/armanpreet-singh/meowCord/actions/runs/49956080804/artifacts/17073050008), 18,266,073 bytes, SHA-256 `530d96f1b38cc76f525d4228faab9d15ca07fde14d04a2e05bdd502c53a300f4`, passed independent digest and ZIP integrity verification. Both crate archive checksums, the 21-row source crosswalk, 25-row source manifest and two OPEN queue rows were independently checked.
