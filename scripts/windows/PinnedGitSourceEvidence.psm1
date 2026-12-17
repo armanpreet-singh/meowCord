@@ -82,8 +82,27 @@ function Get-PinnedGitBlobSha1 {
         try {
             & git -C $gitDirectory init --quiet
             if ($LASTEXITCODE -ne 0) { throw "Could not initialize the isolated pinned-source Git object store." }
-            & git -C $gitDirectory fetch --quiet --no-tags --depth=1 $GitRemoteUrl $Commit
-            if ($LASTEXITCODE -ne 0) { throw "Could not fetch immutable commit $Commit from $GitRemoteUrl using Git transport." }
+            $fetchSucceeded = $false
+            $fetchOutput = @()
+            for ($attempt = 1; $attempt -le 4; $attempt++) {
+                $fetchOutput = @(& git -C $gitDirectory fetch --quiet --no-tags --depth=1 $GitRemoteUrl $Commit 2>&1 | ForEach-Object { $_.ToString() })
+                $fetchExitCode = $LASTEXITCODE
+                if ($fetchExitCode -eq 0) {
+                    $fetchSucceeded = $true
+                    break
+                }
+                $fetchMessage = $fetchOutput -join [Environment]::NewLine
+                $transientTransportFailure = $fetchMessage -match '(?i)empty reply from server|remote end hung up unexpectedly|early EOF|connection reset|failed to connect|operation timed out|timed out|HTTP/2 stream .* was not closed cleanly|TLS connection was non-properly terminated|HTTP 429|HTTP 502|HTTP 503|HTTP 504'
+                if (-not $transientTransportFailure -or $attempt -eq 4) {
+                    throw "Could not fetch immutable commit $Commit from $GitRemoteUrl using Git transport (exit $fetchExitCode). $fetchMessage"
+                }
+                $delaySeconds = 5 * $attempt
+                Write-Warning "Transient Git transport failure fetching pinned $Repository@$Commit (attempt $attempt/4). Retrying in $delaySeconds seconds."
+                Start-Sleep -Seconds $delaySeconds
+            }
+            if (-not $fetchSucceeded) {
+                throw "Could not fetch immutable commit $Commit from $GitRemoteUrl after four Git transport attempts. $($fetchOutput -join [Environment]::NewLine)"
+            }
             $script:PinnedGitStores[$key] = $gitDirectory
         }
         catch {

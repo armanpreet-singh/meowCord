@@ -82,8 +82,27 @@ function Get-PinnedGitBlobSha1 {
         New-Item -ItemType Directory -Path $script:GitObjectDirectory -Force | Out-Null
         & git -C $script:GitObjectDirectory init --quiet
         if ($LASTEXITCODE -ne 0) { throw "Could not initialize the temporary upstream Git object store." }
-        & git -C $script:GitObjectDirectory fetch --quiet --no-tags --depth=1 "https://github.com/$Repository.git" $Commit
-        if ($LASTEXITCODE -ne 0) { throw "Could not fetch immutable upstream commit $Commit from $Repository using Git transport." }
+        $fetchSucceeded = $false
+        $fetchOutput = @()
+        for ($attempt = 1; $attempt -le 4; $attempt++) {
+            $fetchOutput = @(& git -C $script:GitObjectDirectory fetch --quiet --no-tags --depth=1 "https://github.com/$Repository.git" $Commit 2>&1 | ForEach-Object { $_.ToString() })
+            $fetchExitCode = $LASTEXITCODE
+            if ($fetchExitCode -eq 0) {
+                $fetchSucceeded = $true
+                break
+            }
+            $fetchMessage = $fetchOutput -join [Environment]::NewLine
+            $transientTransportFailure = $fetchMessage -match '(?i)empty reply from server|remote end hung up unexpectedly|early EOF|connection reset|failed to connect|operation timed out|timed out|HTTP/2 stream .* was not closed cleanly|TLS connection was non-properly terminated|HTTP 429|HTTP 502|HTTP 503|HTTP 504'
+            if (-not $transientTransportFailure -or $attempt -eq 4) {
+                throw "Could not fetch immutable upstream commit $Commit from $Repository using Git transport (exit $fetchExitCode). $fetchMessage"
+            }
+            $delaySeconds = 5 * $attempt
+            Write-Warning "Transient Git transport failure fetching pinned $Repository@$Commit (attempt $attempt/4). Retrying in $delaySeconds seconds."
+            Start-Sleep -Seconds $delaySeconds
+        }
+        if (-not $fetchSucceeded) {
+            throw "Could not fetch immutable upstream commit $Commit from $Repository after four Git transport attempts. $($fetchOutput -join [Environment]::NewLine)"
+        }
         $script:GitObjectCommit = $Commit
     }
     elseif ($script:GitObjectCommit -cne $Commit) {
