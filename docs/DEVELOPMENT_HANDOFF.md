@@ -2,11 +2,11 @@
 
 **Last reviewed:** 2026-12-17
 **Current phase:** Phase 0, Windows technical validation, dependency provenance, and merge-governance hardening.
-**Current task:** P0.84, paired `from_variants 1.0.2` and `from_variants_impl 1.0.2` exact archive and pinned source evidence. P0.83 remains blocked on the project-owner license/distribution decision.
-**Active branch:** `audit/p0-84-from-variants-1-0-2-pair-evidence`.
-**Branch base:** PR #101 merge commit `1aff2a06c855ff1cde14c264e2bebae0910a1b81`.
-**Last completed implementation task:** P0.82, paired Skia 0.157.0 archive/source and conditional native-payload provenance, merged through PR #100 as `298ed969d71bb7b161b333f148120fe4bf3e2051`; PR #101 reconciled documentation and merged as `1aff2a06c855ff1cde14c264e2bebae0910a1b81`.
-**Latest verified mainline commit:** `1aff2a06c855ff1cde14c264e2bebae0910a1b81`.
+**Current task:** P0.85, exact archive and pinned-source evidence for `fnv 1.0.7`. P0.83 remains blocked on the project-owner rights and distribution decision.
+**Active branch:** `audit/p0-85-fnv-1-0-7-archive-source-evidence`.
+**Branch base:** P0.84 merge commit `4f70f227c0c04012a58ae07fe0c73dc83ca8b2fa`.
+**Last completed evidence task:** P0.84, `from_variants 1.0.2` and `from_variants_impl 1.0.2`, merged through PR #102 as `4f70f227c0c04012a58ae07fe0c73dc83ca8b2fa.
+**Latest verified mainline commit:** `4f70f227c0c04012a58ae07fe0c73dc83ca8b2fa`.
 **P0.82 exact-head CI:** Dependency License Inventory [49948661960](https://github.com/armanpreet-singh/meowCord/actions/runs/49948661960), LiveKit Windows [49948662043](https://github.com/armanpreet-singh/meowCord/actions/runs/49948662043), and MergeGuard [49948661975](https://github.com/armanpreet-singh/meowCord/actions/runs/49948661975) all passed.
 **P0.82 artifact:** [17068541970](https://github.com/armanpreet-singh/meowCord/actions/runs/49948661960/artifacts/17068541970), 18,211,781 bytes, SHA-256 `1538249e6cad8ea98152b5203dc3e0dcbba10f3edb150f9c9a720f90577afa5a`; independently digest, ZIP, archive/source manifest and source-crosswalk checks passed.
 
@@ -14,7 +14,7 @@
 
 - Repository: https://github.com/armanpreet-singh/meowCord
 - Default branch: main.
-- Latest main: `1aff2a06c855ff1cde14c264e2bebae0910a1b81`.
+- Latest main: `4f70f227c0c04012a58ae07fe0c73dc83ca8b2fa`.
 - PR [#101](https://github.com/armanpreet-singh/meowCord/pull/101) reconciled the post-P0.82 roadmap, source review and handoff; it merged as `1aff2a06c855ff1cde14c264e2bebae0910a1b81` after exact-head Inventory, LiveKit Windows and MergeGuard all passed.
 - P0.80 PR #97 merged as 346c56ba6f59534064c3ec3cf3e3442da4b10c6a.
 - P0.81 PR [#98](https://github.com/armanpreet-singh/meowCord/pull/98) merged at 2026-12-15 17:05:29 UTC as 4cfcfbc900a951a75e7512899de1bc506d66b968.
@@ -59,7 +59,15 @@ Both published crate archives match their exact Cargo.lock SHA-256 values. The R
 Exact-head Dependency License Inventory [49948661960](https://github.com/armanpreet-singh/meowCord/actions/runs/49948661960), LiveKit Windows MSVC [49948662043](https://github.com/armanpreet-singh/meowCord/actions/runs/49948662043), and MergeGuard [49948661975](https://github.com/armanpreet-singh/meowCord/actions/runs/49948661975) passed. Artifact [17068541970](https://github.com/armanpreet-singh/meowCord/actions/runs/49948661960/artifacts/17068541970) is 18,211,781 bytes with SHA-256 `1538249e6cad8ea98152b5203dc3e0dcbba10f3edb150f9c9a720f90577afa5a`. Independent checks confirmed the GitHub digest, ZIP integrity, both crate checksums, all 422 Skia archive/source manifest records and all 373 source crosswalk rows.
 
 P0.82 does **not** download or hash the Skia binary release payload itself. It records release metadata and the static-CRT mismatch. The current PoC selects `renderer-software`; no claim is made that Skia belongs to the current executable. Both Skia P0.17 rows remain P2 / STANDARD_IDENTITY_MISSING_EVIDENCE / OPEN. The 839-row generated queue remains OPEN in full. This evidence is not legal clearance or redistribution approval.
-## 5. Package-review and product acceptance boundaries
+## 5. P0.84 completed evidence checkpoint
+
+P0.84 captured the exact `from_variants 1.0.2` and `from_variants_impl 1.0.2` crates.io archives for the LiveKit Windows project. PR [#102](https://github.com/armanpreet-singh/meowCord/pull/102) merged as `4f70f227c0c04012a58ae07fe0c73dc83ca8b2fa`.
+
+The archives are 4,357 and 3,745 bytes respectively and match their Cargo.lock SHA-256 values. Their Cargo VCS metadata identifies upstream commit `5ced1950ed3f5bc01b10cf8c036588ac4b02558a`, with package paths repository-root and `from_variants_impl`. All 16 published source files match the pinned source by byte size, SHA-256 and Git blob SHA-1; the 21-row crosswalk also classifies five generated Cargo metadata members separately. The source evidence manifest contains 25 records, and the source-license probe contains 33 paths. Five non-license context files were found (README and Cargo manifests); no probed LICENSE/COPYING/NOTICE/AUTHORS file exists at the pinned root or package paths. Neither crate archive contains a package-local license/notice candidate.
+
+Exact-head Inventory [49954835950](https://github.com/armanpreet-singh/meowCord/actions/runs/49954835950), LiveKit Windows [49954836102](https://github.com/armanpreet-singh/meowCord/actions/runs/49954836102), and MergeGuard [49956209225](https://github.com/armanpreet-singh/meowCord/actions/runs/49956209225) passed. PR artifact [17071501810](https://github.com/armanpreet-singh/meowCord/actions/runs/49954835950/artifacts/17071501810), 18,266,080 bytes, SHA-256 `1ec1b45de747dcb7635b4f7558d7bb962e3223df609a5a61aec3ecb20cc3c746`, passed independent digest, ZIP, archive, crosswalk and source-manifest checks. Both queue rows remain `P1 / LEGACY_SEPARATOR_MISSING_EVIDENCE / OPEN`; the original `MIT/Apache-2.0` expression is unchanged. Post-merge main Inventory [49956080804](https://github.com/armanpreet-singh/meowCord/actions/runs/49956080804) was still running at the time this handoff was updated.
+
+## 6. Package-review and product acceptance boundaries
 
 - The latest generated package-review queue contains 839 rows. All 839 remain OPEN.
 - The P0.81 spirv row and both P0.82 Skia rows remain P2 / STANDARD_IDENTITY_MISSING_EVIDENCE / OPEN.
@@ -68,12 +76,12 @@ P0.82 does **not** download or hash the Skia binary release payload itself. It r
 - No performance measurement is applicable to the evidence-only task.
 - Physical Windows UI acceptance (P0.2), physical device/two-client voice acceptance (P0.3), combined validation (P0.4), native/WebRTC notice review and the Slint distribution-license decision remain open or blocked.
 
-## 6. Exact next action
+## 7. Exact next action
 
-P0.84 captures the two LiveKit Windows queue records `from_variants 1.0.2` and `from_variants_impl 1.0.2`. Their Cargo.lock SHA-256 values are `4e859c8f2057687618905dbe99fc76e836e0a69738865ef90e46fc214a41bbf2` and `55a5e644a80e6d96b2b4910fa7993301d7b7926c045b475b62202b20a36ce69e`. Both carry the original legacy metadata `MIT/Apache-2.0`; the evidence pipeline preserves that string and does not normalize it to SPDX `OR`.
+P0.85 is the current task. It captures LiveKit Windows registry package `fnv 1.0.7` with Cargo.lock SHA-256 `3f9eec918d3f24069decb9af1554cad7c880e2da24a9afd88aca000531ab82c1`. The original Cargo license value is `Apache-2.0 / MIT`; the queue classifies it as `P1 / LEGACY_SEPARATOR_SOURCE_TEXT / OPEN`. The prior inventory contains both package-local license texts, but their presence alone does not decide whether the intended grant is a choice.
 
-Branch `audit/p0-84-from-variants-1-0-2-pair-evidence` contains archive/source exporters, positive/negative archive fixtures, orchestration and inventory workflow integration. The exact archive checks, source commit/path discovery from each archive's Cargo VCS metadata, published-source Git blob crosswalk, and pinned root/package license probes still need Windows CI and artifact verification. Keep both P1 / LEGACY_SEPARATOR_MISSING_EVIDENCE / OPEN until the full evidence and human license/notice review are complete.
+Branch `audit/p0-85-fnv-1-0-7-archive-source-evidence` contains archive and source exporters, positive/negative fixtures, orchestration, syntax validation and Dependency License Inventory integration. Exact archive capture, Cargo VCS source commit/path, immutable source crosswalk and upstream license probes still need Windows CI and artifact verification. Preserve the legacy slash string and keep the row OPEN until human review.
 
-P0.83 remains a separate owner decision blocker. The two meowCord-owned PoC package manifests still lack declared license metadata. Do not add license expressions or license text until the project owner selects the rights and distribution model. See `docs/P0-83_REPOSITORY_OWNED_POC_LICENSE_DECISION.md`.
+P0.83 remains blocked on an explicit project-owner licensing decision for the two meowCord-owned PoC packages. Do not add license expressions or license text until the project owner selects the rights and distribution model. See `docs/P0-83_REPOSITORY_OWNED_POC_LICENSE_DECISION.md`.
 
-Full P0.84 scope and boundaries are in `docs/P0-84_FROM_VARIANTS_1_0_2_PAIR_EVIDENCE.md`.
+Full P0.85 scope is in `docs/P0-85_FNV_1_0_7_LICENSE_SOURCE_EVIDENCE.md`.
