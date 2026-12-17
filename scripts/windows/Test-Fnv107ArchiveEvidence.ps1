@@ -39,14 +39,15 @@ try{
  $a=New-FnvArchive $root $cache "Apache-2.0 / MIT"
  $hash=Hash $a
  $lock=Join-Path $temp "Cargo.lock"
- Write-Utf8 $lock (@"
+ $lockText = @"
 [[package]]
 name = "fnv"
 version = "1.0.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "$hash"
 
-"@)
+"@
+ Write-Utf8 $lock $lockText
  & $exporter -CargoLockPath $lock -RegistryCacheRoot $cache -OutputDirectory $out -ExpectedChecksumForFixture @{fnv=$hash}
  if($LASTEXITCODE -ne 0){throw "Positive fnv archive fixture failed."}
  $record=@(Import-Csv (Join-Path $out "fnv-crate-archive.csv"))
@@ -60,7 +61,8 @@ checksum = "$hash"
  $wrong=New-FnvArchive (Join-Path $temp "wrong-src") $wrongCache "Apache-2.0 OR MIT"
  $wrongHash=Hash $wrong
  $wrongLock=Join-Path $temp "wrong.lock"
- Write-Utf8 $wrongLock ((Get-Content -LiteralPath $lock -Raw) -replace [regex]::Escape($hash),$wrongHash)
+ $wrongLockText = (Get-Content -LiteralPath $lock -Raw) -replace [regex]::Escape($hash),$wrongHash
+ Write-Utf8 $wrongLock $wrongLockText
  ExpectFailure {& $exporter -CargoLockPath $wrongLock -RegistryCacheRoot $wrongCache -OutputDirectory (Join-Path $temp "wrong") -ExpectedChecksumForFixture @{fnv=$wrongHash}} "a changed original license string"
  Write-Host "[PASS] fnv positive archive fixture captures both license files and raw slash metadata."
  Write-Host "[PASS] fnv negative fixtures reject checksum and license metadata drift."
