@@ -96,8 +96,8 @@ if (@($evidence | Where-Object { $_.Commit -eq $expectedCommit -and $_.Repositor
 $justfilePath = Join-Path (Join-Path $SourceEvidenceDirectory "upstream-context") "rust-skia-justfile"
 if (-not (Test-Path -LiteralPath $justfilePath -PathType Leaf)) { throw "Pinned Rust-Skia justfile publish recipe evidence is missing." }
 $justfileText = Get-Content -LiteralPath $justfilePath -Raw
-if ($justfileText -notmatch '(?ms)publish-bindings-docs:\\s*bindings-docs.*?cp\\s+/tmp/bindings\\.rs\\s+skia-bindings/bindings_docs\\.rs.*?cargo\\s+publish\\s+-vv\\s+--no-verify\\s+--allow-dirty.*?rm\\s+skia-bindings/bindings_docs\\.rs' -or
-    $justfileText -notmatch '(?ms)bindings-docs:\\s*.*?cargo\\s+build\\s+-vv\\s+--features\\s+\\{\\{\\s*doc_features_docs_rs\\s*\\}\\}.*?cp\\s+.*?/tmp/bindings\\.rs') {
+if ($justfileText -notmatch '(?ms)publish-bindings-docs:\s*bindings-docs.*?cp\s+/tmp/bindings\.rs\s+skia-bindings/bindings_docs\.rs.*?cargo\s+publish\s+-vv\s+--no-verify\s+--allow-dirty.*?rm\s+skia-bindings/bindings_docs\.rs' -or
+    $justfileText -notmatch '(?ms)bindings-docs:\s*.*?cargo\s+build\s+-vv\s+--features\s+\{\{\s*doc_features_docs_rs\s*\}\}.*?cp\s+.*?/tmp/bindings\.rs') {
     throw "Pinned Rust-Skia justfile does not explain the published generated docs bindings recipe."
 }
 $gitlinkPath = Join-Path $SourceEvidenceDirectory "submodule-gitlink-verification.txt"
