@@ -360,3 +360,12 @@ The P0.82 inventory artifact regenerated 839 package-review records and identifi
 - `slint-tokio / meowcord-slint-tokio-poc 0.1.0`.
 
 Both Cargo manifests omit `license` and `license-file`, both declare `publish = false`, and neither package has package-local license/notice evidence. The repository tree has no root Cargo.toml or root LICENSE/COPYING/NOTICE file. The Slint PoC has a custom-build signal that requires separate native-build and third-party notice review. No project license choice should be inferred or added automatically. P0.83 is blocked pending the project owner's explicit rights and distribution decision. See `docs/P0-83_REPOSITORY_OWNED_POC_LICENSE_DECISION.md`.
+
+
+## P0.84 selected pair: from_variants 1.0.2
+
+The P0.82 regenerated 839-row queue identifies two LiveKit Windows P1 records: `from_variants 1.0.2` and `from_variants_impl 1.0.2`. Their Cargo.lock SHA-256 values are `4e859c8f2057687618905dbe99fc76e836e0a69738865ef90e46fc214a41bbf2` and `55a5e644a80e6d96b2b4910fa7993301d7b7926c045b475b62202b20a36ce69e`. The queue retains the raw Cargo metadata `MIT/Apache-2.0`, category `LEGACY_SEPARATOR_MISSING_EVIDENCE`, and zero candidate evidence for both rows.
+
+P0.84 is in progress on branch `audit/p0-84-from-variants-1-0-2-pair-evidence`. The archive exporter checks the exact crates.io archives against Cargo.lock, captures all published members and package-local license/notice candidates, and reads each package's immutable Cargo VCS metadata. The source exporter crosswalks published source members to the pinned Git commit and separately probes package/repository license context. The raw slash expression is kept verbatim and remains unresolved; no `OR` interpretation is asserted.
+
+Exact-head Windows CI and independent artifact inspection are pending. Both rows remain `P1 / LEGACY_SEPARATOR_MISSING_EVIDENCE / OPEN`. This engineering evidence is not license selection, legal clearance or redistribution approval. P0.83 remains blocked on the separate project-owner licensing decision.
