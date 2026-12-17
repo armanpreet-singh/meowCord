@@ -28,7 +28,7 @@ The prior inventory already captured two actual package-local license files:
 | File | Size | SHA-256 |
 |---|---:|---|
 | `LICENSE-APACHE` | 10,847 bytes | `a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2` |
-| `LICENSE-MIT` | 1,056 bytes | `65fdb6c76cd61612070c066eec9ecdb30ee74fb2782789b6f499fd0c3e` |
+| `LICENSE-MIT` | 1,056 bytes | `65fdb6c76cd61612070c066eec9ecdb30ee74fb27859d0d9af58b9f499fd0c3e` |
 
 The evidence exporter independently captures these files from the exact archive, hashes every package member and checks the full source tree against the archive-derived immutable commit.
 
