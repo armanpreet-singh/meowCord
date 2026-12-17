@@ -33,7 +33,7 @@ $fixedChecksum = "3f9eec918d3f24069decb9af1554cad7c880e2da24a9afd88aca000531ab82
 
 $lockText = Get-Content -LiteralPath $CargoLockPath -Raw
 $blocks = [regex]::Matches($lockText, '(?ms)^\[\[package\]\]\s*(?<body>.*?)(?=^\[\[package\]\]|\z)')
-$matches = @()
+$lockMatches = @()
 foreach ($block in $blocks) {
     $body = [string]$block.Groups["body"].Value
     $n = [regex]::Match($body, '(?m)^name\s*=\s*"(?<v>[^"]+)"\s*$')
@@ -42,16 +42,16 @@ foreach ($block in $blocks) {
     $sum = [regex]::Match($body, '(?m)^checksum\s*=\s*"(?<v>[0-9a-fA-F]{64})"\s*$')
     if ($n.Success -and $v.Success -and $n.Groups["v"].Value -ceq $packageName -and $v.Groups["v"].Value -ceq $version -and
         $src.Success -and $src.Groups["v"].Value -ceq "registry+https://github.com/rust-lang/crates.io-index" -and $sum.Success) {
-        $matches += [pscustomobject]@{ Checksum = $sum.Groups["v"].Value.ToLowerInvariant() }
+        $lockMatches += [pscustomobject]@{ Checksum = $sum.Groups["v"].Value.ToLowerInvariant() }
     }
 }
-if ($matches.Count -ne 1) { throw "Expected exactly one locked fnv 1.0.7 crates.io row; found $($matches.Count)." }
+if ($lockMatches.Count -ne 1) { throw "Expected exactly one locked fnv 1.0.7 crates.io row; found $($lockMatches.Count)." }
 $expectedChecksum = $fixedChecksum
 if ($null -ne $ExpectedChecksumForFixture -and $ExpectedChecksumForFixture.ContainsKey($packageName)) {
     $expectedChecksum = ([string]$ExpectedChecksumForFixture[$packageName]).ToLowerInvariant()
 }
-if ($expectedChecksum -notmatch '^[0-9a-f]{64}$' -or $matches[0].Checksum -cne $expectedChecksum) {
-    throw "fnv Cargo.lock checksum mismatch. Expected $expectedChecksum; found $($matches[0].Checksum)."
+if ($expectedChecksum -notmatch '^[0-9a-f]{64}$' -or $lockMatches[0].Checksum -cne $expectedChecksum) {
+    throw "fnv Cargo.lock checksum mismatch. Expected $expectedChecksum; found $($lockMatches[0].Checksum)."
 }
 
 function Get-Sha256([string]$Path) { return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant() }
@@ -148,7 +148,7 @@ if ($rows.Count -eq 0) { throw "No fnv archive members recorded." }
 $rows | Export-Csv -LiteralPath (Join-Path $OutputDirectory "fnv-package-files.csv") -NoTypeInformation -Encoding UTF8
 $archiveRow = [pscustomobject]@{
     Project="livekit-windows";Package=$packageName;Version=$version;RegistryArchive=$archiveName
-    CargoLockSha256=$matches[0].Checksum;ArchiveSha256=(Get-Sha256 $savedArchive)
+    CargoLockSha256=$lockMatches[0].Checksum;ArchiveSha256=(Get-Sha256 $savedArchive)
     ArchiveSizeBytes=[int64](Get-Item -LiteralPath $savedArchive).Length
     ArchiveChecksumMatchesCargoLock="True";LicenseExpressionOriginal=$actualLicense
     LicenseExpressionInterpretation="UNRESOLVED_LEGACY_SLASH";Repository=$actualRepository
@@ -158,7 +158,7 @@ $archiveRow = [pscustomobject]@{
 $archiveRow | Export-Csv -LiteralPath (Join-Path $OutputDirectory "fnv-crate-archive.csv") -NoTypeInformation -Encoding UTF8
 $summary=@(
     "# fnv 1.0.7 Archive Evidence","",
-    "- Cargo.lock SHA-256: $($matches[0].Checksum)",
+    "- Cargo.lock SHA-256: $($lockMatches[0].Checksum)",
     "- Published archive SHA-256: $($archiveRow.ArchiveSha256)",
     "- Archive size: $($archiveRow.ArchiveSizeBytes) bytes",
     "- Original Cargo license value: $actualLicense",
