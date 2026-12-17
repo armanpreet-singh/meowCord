@@ -63,6 +63,7 @@ on:
       - audit/p0-81-spirv-0-4-0-sdk-1-4-341-0-evidence
       - audit/p0-82-skia-0-157-0-crate-native-payload-evidence
       - audit/p0-84-from-variants-1-0-2-pair-evidence
+      - audit/p0-85-fnv-1-0-7-archive-source-evidence
     paths:
       - "poc/slint-tokio-windows/Cargo.toml"
       - "poc/livekit-windows/Cargo.toml"
@@ -116,6 +117,12 @@ on:
       - "scripts/windows/Invoke-FromVariantsPairEvidence.ps1"
       - "scripts/windows/Test-FromVariantsPairEvidenceScripts.ps1"
       - "docs/P0-84_FROM_VARIANTS_1_0_2_PAIR_EVIDENCE.md"
+      - "scripts/windows/Export-Fnv107ArchiveEvidence.ps1"
+      - "scripts/windows/Test-Fnv107ArchiveEvidence.ps1"
+      - "scripts/windows/Export-Fnv107SourceEvidence.ps1"
+      - "scripts/windows/Invoke-Fnv107Evidence.ps1"
+      - "scripts/windows/Test-Fnv107EvidenceScripts.ps1"
+      - "docs/P0-85_FNV_1_0_7_LICENSE_SOURCE_EVIDENCE.md"
       - "scripts/windows/Export-JniCrateArchiveEvidence.ps1"
       - "scripts/windows/Test-JniCrateArchiveEvidence.ps1"
       - "scripts/windows/Export-JniWorkspaceSourceEvidence.ps1"
@@ -521,6 +528,12 @@ on:
       - "scripts/windows/Invoke-FromVariantsPairEvidence.ps1"
       - "scripts/windows/Test-FromVariantsPairEvidenceScripts.ps1"
       - "docs/P0-84_FROM_VARIANTS_1_0_2_PAIR_EVIDENCE.md"
+      - "scripts/windows/Export-Fnv107ArchiveEvidence.ps1"
+      - "scripts/windows/Test-Fnv107ArchiveEvidence.ps1"
+      - "scripts/windows/Export-Fnv107SourceEvidence.ps1"
+      - "scripts/windows/Invoke-Fnv107Evidence.ps1"
+      - "scripts/windows/Test-Fnv107EvidenceScripts.ps1"
+      - "docs/P0-85_FNV_1_0_7_LICENSE_SOURCE_EVIDENCE.md"
   workflow_dispatch:
 
 permissions:
@@ -6604,6 +6617,15 @@ jobs:
         shell: pwsh
         run: |
           ./scripts/windows/Invoke-FromVariantsPairEvidence.ps1 -CargoLockPath "poc/livekit-windows/Cargo.lock" -OutputRoot "$env:RUNNER_TEMP/meowCord-license-inventory/from-variants-1.0.2"
+
+      - name: Test fnv 1.0.7 archive and source evidence scripts
+        shell: pwsh
+        run: ./scripts/windows/Test-Fnv107EvidenceScripts.ps1
+
+      - name: Capture and verify fnv 1.0.7 archive and pinned source evidence
+        shell: pwsh
+        run: |
+          ./scripts/windows/Invoke-Fnv107Evidence.ps1 -CargoLockPath "poc/livekit-windows/Cargo.lock" -OutputRoot "$env:RUNNER_TEMP/meowCord-license-inventory/fnv-1.0.7"
 
       - name: Validate SPDX license expressions
 
