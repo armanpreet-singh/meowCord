@@ -1,12 +1,14 @@
 # meowCord Development Handoff
 
-**Last reviewed:** 2026-12-15
+**Last reviewed:** 2026-12-17
 **Current phase:** Phase 0, Windows technical validation, dependency provenance, and merge-governance hardening.
-**Current task:** P0.82 paired Skia `0.157.0` crate archive, source/submodule and conditional native payload provenance. Scripts and workflow integration are committed on the active feature branch; exact-head CI and artifact review remain pending.
-**Active branch:** `audit/p0-82-skia-0-157-0-crate-native-payload-evidence`.
-**Branch base:** PR #99 merge commit `297ce2ed5667582046008abb2bb0173cf157aae1`.
-**Last completed implementation task:** P0.81, spirv 0.4.0+sdk-1.4.341.0 archive and generated-source provenance evidence, merged through PR #98 as 4cfcfbc900a951a75e7512899de1bc506d66b968 on 2026-12-15 at 17:05:29 UTC.
-**Latest verified mainline commit:** 297ce2ed5667582046008abb2bb0173cf157aae1.
+**Current task:** P0.83, repository-owned licensing decision for the two Windows PoC workspace packages. Evidence is complete; implementation is blocked pending the project owner's explicit choice. See `docs/P0-83_REPOSITORY_OWNED_POC_LICENSE_DECISION.md`.
+**Documentation branch:** `docs/p0-82-completion-p0-83-license-decision`.
+**Branch base:** P0.82 merge commit `298ed969d71bb7b161b333f148120fe4bf3e2051`.
+**Last completed implementation task:** P0.82, paired Skia 0.157.0 archive/source and conditional native-payload provenance, merged through PR #100 as `298ed969d71bb7b161b333f148120fe4bf3e2051` on 2026-12-17 at 01:25:49 UTC.
+**Latest verified mainline commit:** `298ed969d71bb7b161b333f148120fe4bf3e2051`.
+**P0.82 exact-head CI:** Dependency License Inventory [49948661960](https://github.com/armanpreet-singh/meowCord/actions/runs/49948661960), LiveKit Windows [49948662043](https://github.com/armanpreet-singh/meowCord/actions/runs/49948662043), and MergeGuard [49948661975](https://github.com/armanpreet-singh/meowCord/actions/runs/49948661975) all passed.
+**P0.82 artifact:** [17068541970](https://github.com/armanpreet-singh/meowCord/actions/runs/49948661960/artifacts/17068541970), 18,211,781 bytes, SHA-256 `1538249e6cad8ea98152b5203dc3e0dcbba10f3edb150f9c9a720f90577afa5a`; independently digest, ZIP, archive/source manifest and source-crosswalk checks passed.
 
 ## 1. Verified repository checkpoint
 
@@ -48,48 +50,31 @@ Both tasks are complete as engineering evidence capture only. Neither task close
 | Khronos submodule | KhronosGroup/SPIRV-Headers |
 | Khronos submodule commit | 04f10f650d514df88b76d25e83db360142c7b174 |
 
-## 4. P0.82 current task
+## 4. P0.82 completed evidence checkpoint
 
-P0.82 is being implemented on `audit/p0-82-skia-0-157-0-crate-native-payload-evidence`, based on main commit `297ce2ed5667582046008abb2bb0173cf157aae1`.
+P0.82 captured the paired Slint dependencies `skia-bindings 0.157.0` and `skia-safe 0.157.0`. PR [#100](https://github.com/armanpreet-singh/meowCord/pull/100) merged as `298ed969d71bb7b161b333f148120fe4bf3e2051`.
 
-Exact Slint lockfile identities:
+Both published crate archives match their exact Cargo.lock SHA-256 values. The Rust-Skia source tag resolves to commit `30669978c3f39a73e8a7ac74eead8d414eb1891d`; all 373 published upstream source-member crosswalk rows match the pinned Git source. The Skia source submodule is pinned to `6a8fe80eadfac737c12e64229a1b9530bc78f3d1`. The generated `bindings_docs.rs` member is separately identified as a rust-bindgen 0.73.2 publish artifact, not a missing upstream Git blob.
 
-| Package | Version | Cargo.lock SHA-256 | Direct manifest license |
-|---|---:|---|---|
-| `skia-bindings` | `0.157.0` | `3930c7f5e8d813364d74c3b17b227f3bb3a84504f93bb1f8c222d8fd5a7d9c6f` | MIT |
-| `skia-safe` | `0.157.0` | `dc1c946dbc1a10b6b1ace7e368ea71f96c81448bbf55effcad0a9a3a392358eb` | MIT |
+Exact-head Dependency License Inventory [49948661960](https://github.com/armanpreet-singh/meowCord/actions/runs/49948661960), LiveKit Windows MSVC [49948662043](https://github.com/armanpreet-singh/meowCord/actions/runs/49948662043), and MergeGuard [49948661975](https://github.com/armanpreet-singh/meowCord/actions/runs/49948661975) passed. Artifact [17068541970](https://github.com/armanpreet-singh/meowCord/actions/runs/49948661960/artifacts/17068541970) is 18,211,781 bytes with SHA-256 `1538249e6cad8ea98152b5203dc3e0dcbba10f3edb150f9c9a720f90577afa5a`. Independent checks confirmed the GitHub digest, ZIP integrity, both crate checksums, all 422 Skia archive/source manifest records and all 373 source crosswalk rows.
 
-Both packages point to `rust-skia/rust-skia`; tag `0.157.0` resolves to `30669978c3f39a73e8a7ac74eead8d414eb1891d`. Cargo VCS metadata must crosswalk both package paths to that commit. The bindings package has `build.rs`, `links = "skia"`, default `binary-cache`, `embed-icudtl` and `pdf` features, and metadata `skia = "m157.2"`. The exact rust-skia tree pins `rust-skia/skia` at `6a8fe80eadfac737c12e64229a1b9530bc78f3d1`, tag `m157.2`.
-
-The first archive capture confirmed one intentionally generated published file that is not in the upstream Git tree: `skia-bindings/bindings_docs.rs`. The pinned Rust-Skia `justfile` recipe `bindings-docs` builds the docs.rs feature set, then `publish-bindings-docs` copies the output to this path, runs `cargo publish -vv --no-verify --allow-dirty`, and removes the generated file. The pinned `skia-bindings/build.rs` requires it for docs.rs' network-isolated fake-bindings build. The file header identifies rust-bindgen 0.73.2; the observed crate member is 1,890,413 bytes with SHA-256 `13a3c68dfba1897b596cc592e52c1cf53393557a23aeb33ef7466cdd0799ee05`. Cargo VCS metadata records `dirty=true` for `skia-bindings`; `skia-safe` has no dirty field. The archive exporter records this generated member separately with its exact hash, generator version and dirty flag. The source exporter crosswalks every true upstream source member and separately verifies this generated artifact against the pinned publish recipe, rather than pretending it is a Git blob.
-
-The rust-skia wrapper root LICENSE is MIT. The Skia source submodule root LICENSE is separate BSD-style material. The submodule `DEPS`, third-party README and selected license/provenance candidates are separate context, not evidence that every candidate is compiled or included in a binary. The binary-cache source uses a release asset key containing repository hash, target, features and a `static` token when CRT static is requested. The capture includes `binary_cache/binaries.rs` (key constructor), `binary_cache/git.rs` (revision helper), `build_support/cargo.rs` (target/CRT detection) and `build_support/features.rs` (feature-key encoding), all pinned to the Rust-Skia commit. The published `0.157.0` Windows x64 MSVC asset candidate is non-static; current meowCord `.cargo/config.toml` requests `+crt-static`. A regression fixture checks the static token before an optional debug token. Do not claim that the non-static candidate is the selected matching asset. No binary release archive bytes are downloaded by P0.82.
-
-The current Slint PoC manifest continues to use `renderer-software` and does not enable `renderer-skia`. Treat this as a conditional dependency/native-build path, not current executable payload.
-
-Added:
-- Dual-package Cargo archive verification and positive/negative checksum fixtures.
-- Generated `bindings_docs.rs` docs.rs artifact classification, archive hash and Cargo VCS dirty-state verification against the pinned `justfile` publish recipe and `build.rs` behavior.
-- Pinned Rust-Skia package source crosswalk, submodule gitlink/tag check and selected Skia third-party source/notice capture.
-- Skia binary release metadata inspection and explicit static-CRT mismatch capture.
-- Evidence orchestrator, syntax guard and Dependency License Inventory workflow integration.
-- Dedicated P0.82 evidence note and P0.17/roadmap/changelog/handoff updates.
-
-**Validation state:** The first exact-head run verified both crate archives and fixtures but stopped when the generated `bindings_docs.rs` member was incorrectly treated as an upstream Git blob. The exporter and source validation have now been corrected to classify the intentional generated docs artifact separately and verify its pinned publish recipe; a fresh exact-head run and artifact inspection are pending. Do not mark the P0.17 rows complete. All 839 package-review rows remain OPEN; no legal clearance or redistribution approval is inferred.
-
+P0.82 does **not** download or hash the Skia binary release payload itself. It records release metadata and the static-CRT mismatch. The current PoC selects `renderer-software`; no claim is made that Skia belongs to the current executable. Both Skia P0.17 rows remain P2 / STANDARD_IDENTITY_MISSING_EVIDENCE / OPEN. The 839-row generated queue remains OPEN in full. This evidence is not legal clearance or redistribution approval.
 ## 5. Package-review and product acceptance boundaries
 
 - The latest generated package-review queue contains 839 rows. All 839 remain OPEN.
-- The P0.81 spirv row remains P2 / STANDARD_IDENTITY_MISSING_EVIDENCE / OPEN.
+- The P0.81 spirv row and both P0.82 Skia rows remain P2 / STANDARD_IDENTITY_MISSING_EVIDENCE / OPEN.
 - Evidence capture is not legal advice, license compatibility approval, a license choice, or redistribution permission.
-- P0.81 is evidence tooling only. No Cargo manifest, Cargo.lock or application runtime code was changed.
+- P0.82 is evidence tooling only. No Cargo manifest, Cargo.lock or application runtime code was changed.
 - No performance measurement is applicable to the evidence-only task.
 - Physical Windows UI acceptance (P0.2), physical device/two-client voice acceptance (P0.3), combined validation (P0.4), native/WebRTC notice review and the Slint distribution-license decision remain open or blocked.
 
 ## 6. Exact next action
 
-1. Run the exact-head Dependency License Inventory for the P0.82 branch. Fix all script parsing, archive fixture, source crosswalk, binary-release metadata or manifest integrity failures. Do not bypass a failed check.
-2. Verify the two crate archives match the exact Slint Cargo.lock checksums and every published source file matches the pinned rust-skia commit by size, SHA-256 and Git blob SHA-1.
-3. Verify the rust-skia gitlink and `m157.2` tag resolve to the same Skia commit. Review the Skia `DEPS`, third-party license candidates and binary release metadata. Preserve the static-CRT mismatch as an unresolved native payload selection issue.
-4. Independently inspect the P0.82 workflow artifact, ZIP integrity, archive/source manifests and all 839 review queue statuses. Keep the two P0.17 Skia package rows OPEN pending human license and complete third-party notice review.
-5. Open the P0.82 PR against `main` only after exact-head evidence is complete. Let MergeGuard perform its normal eligibility, exact-head checks and merge process. After merge, verify the main workflow and artifact before selecting another queue item.
+P0.83 is the next priority. The inventory found two repository-owned P0 workspace records with no declared license expression or package-local license file:
+
+- `poc/livekit-windows/Cargo.toml`, package `meowcord-livekit-windows-poc 0.1.0`.
+- `poc/slint-tokio-windows/Cargo.toml`, package `meowcord-slint-tokio-poc 0.1.0`.
+
+Neither manifest declares `license` or `license-file`; both set `publish = false`. The current repository tree has no root Cargo.toml or root LICENSE/COPYING/NOTICE file. The generated queue records both as P0 / WORKSPACE_LICENSE_DECISION / OPEN with zero package-local candidates. The Slint PoC also has a custom-build signal that remains a separate native/third-party review.
+
+**Do not add a license expression or license text until the project owner selects the intended rights and distribution model.** Once that decision is recorded, add the authoritative text and matching package metadata, verify package-scope evidence, regenerate the 839-row queue, and run the Windows CI/merge gates. Full details are in `docs/P0-83_REPOSITORY_OWNED_POC_LICENSE_DECISION.md`.
