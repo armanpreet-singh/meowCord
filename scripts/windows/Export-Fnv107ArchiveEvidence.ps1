@@ -121,7 +121,7 @@ $vcs = Get-Content -LiteralPath (Join-Path $packageDirectory ".cargo_vcs_info.js
 if ([string]$vcs.git.sha1 -notmatch '^[0-9a-fA-F]{40}$') { throw "Published fnv Cargo VCS commit is missing or invalid." }
 $commit = ([string]$vcs.git.sha1).ToLowerInvariant()
 $pathInVcs = ""
-if ($null -ne $vcs.path_in_vcs) { $pathInVcs = [string]$vcs.path_in_vcs }
+if ($null -ne $vcs.PSObject.Properties["path_in_vcs"]) { $pathInVcs = [string]$vcs.PSObject.Properties["path_in_vcs"].Value }
 $packagePath = $pathInVcs.Replace("\", "/").Trim("/")
 if ($packagePath -match '(^|/)\.\.?(/|$)' -or $packagePath.StartsWith("/") -or $packagePath.Contains(":")) { throw "Unsafe fnv Cargo VCS package path." }
 
