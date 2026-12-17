@@ -1046,6 +1046,17 @@ jobs:
         shell: pwsh
         run: cargo fetch --locked --manifest-path poc/slint-tokio-windows/Cargo.toml
 
+      # Run the focused fnv package archive/source gate immediately after the registry fetch.
+      # Keep failures isolated from the long existing inventory evidence sequence.
+      - name: Test fnv 1.0.7 archive and source evidence scripts
+        shell: pwsh
+        run: ./scripts/windows/Test-Fnv107EvidenceScripts.ps1
+
+      - name: Capture and verify fnv 1.0.7 archive and pinned source evidence
+        shell: pwsh
+        run: |
+          ./scripts/windows/Invoke-Fnv107Evidence.ps1 -CargoLockPath "poc/livekit-windows/Cargo.lock" -OutputRoot "$env:RUNNER_TEMP/meowCord-license-inventory/fnv-1.0.7"
+
       - name: Generate dependency license inventory
         shell: pwsh
         run: |
@@ -6618,14 +6629,6 @@ jobs:
         run: |
           ./scripts/windows/Invoke-FromVariantsPairEvidence.ps1 -CargoLockPath "poc/livekit-windows/Cargo.lock" -OutputRoot "$env:RUNNER_TEMP/meowCord-license-inventory/from-variants-1.0.2"
 
-      - name: Test fnv 1.0.7 archive and source evidence scripts
-        shell: pwsh
-        run: ./scripts/windows/Test-Fnv107EvidenceScripts.ps1
-
-      - name: Capture and verify fnv 1.0.7 archive and pinned source evidence
-        shell: pwsh
-        run: |
-          ./scripts/windows/Invoke-Fnv107Evidence.ps1 -CargoLockPath "poc/livekit-windows/Cargo.lock" -OutputRoot "$env:RUNNER_TEMP/meowCord-license-inventory/fnv-1.0.7"
 
       - name: Validate SPDX license expressions
 
