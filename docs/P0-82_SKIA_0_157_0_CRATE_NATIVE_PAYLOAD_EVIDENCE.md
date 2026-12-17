@@ -1,10 +1,16 @@
 # P0.82: Skia 0.157.0 Crate, Source and Conditional Native Payload Evidence
 
-**Status:** In progress. Evidence scripts and workflow integration are committed on the P0.82 feature branch. The exact-head Windows evidence run and independent artifact inspection are pending.
+**Status:** Complete as engineering provenance capture. PR #100 merged to main as `298ed969d71bb7b161b333f148120fe4bf3e2051`. Exact-head Dependency License Inventory, LiveKit Windows MSVC and MergeGuard passed; the inventory artifact was independently digest/ZIP and manifest verified. Human license and complete third-party/native notice review remain open.
 
 **Branch:** `audit/p0-82-skia-0-157-0-crate-native-payload-evidence`
 
 **Base:** PR #99 documentation merge `297ce2ed5667582046008abb2bb0173cf157aae1`.
+
+**Merge:** PR [#100](https://github.com/armanpreet-singh/meowCord/pull/100), merge commit `298ed969d71bb7b161b333f148120fe4bf3e2051`.
+
+**Exact-head checks:** Dependency License Inventory [49948661960](https://github.com/armanpreet-singh/meowCord/actions/runs/49948661960), LiveKit Windows [49948662043](https://github.com/armanpreet-singh/meowCord/actions/runs/49948662043), and MergeGuard [49948661975](https://github.com/armanpreet-singh/meowCord/actions/runs/49948661975) all passed.
+
+**Artifact:** [17068541970](https://github.com/armanpreet-singh/meowCord/actions/runs/49948661960/artifacts/17068541970), 18,211,781 bytes, SHA-256 `1538249e6cad8ea98152b5203dc3e0dcbba10f3edb150f9c9a720f90577afa5a`. Independent checks verified the GitHub digest, ZIP integrity, both crate archive checksums, 422 archive/source manifest entries and 373 source crosswalk rows.
 
 ## 1. Scope and exact Cargo identities
 
@@ -143,14 +149,19 @@ Expected artifact outputs include:
 - Pinned binary-cache key constructor, Git revision helper, target/CRT detection and feature-key source, plus Windows x64 MSVC binary release asset metadata and CRT-key match analysis.
 - SHA-256 manifests for all captured evidence files.
 
-## 7. Validation and open actions
+## 7. Validation result and remaining boundaries
 
-Before completion:
+P0.82 is complete as an engineering evidence task:
 
-1. Run the P0.82 exact-head Dependency License Inventory and resolve any script, fixture, archive, source crosswalk or release metadata failure.
-2. Inspect the generated workflow artifact independently. Verify its GitHub digest, ZIP integrity, both crate archive checksums, all per-file manifests and all source crosswalk entries.
-3. Confirm the regenerated package-review queue still contains 839 OPEN rows and both P0.17 Skia entries remain P2 / STANDARD_IDENTITY_MISSING_EVIDENCE / OPEN.
-4. Determine whether a future Skia-enabled target will use system libraries, a matching prebuilt asset, or source compilation. Capture its exact native payload and selected transitive dependencies if/when that renderer is enabled.
-5. Reconcile actual Skia binary/source contents with all applicable third-party notices before making any distribution decision.
+1. The PR-head Dependency License Inventory passed all evidence, SPDX, source-license, native-footprint and queue steps. LiveKit Windows MSVC and MergeGuard also passed on the same PR head.
+2. The uploaded inventory artifact passed independent SHA-256 verification against GitHub metadata and ZIP integrity validation. Both registry archives match their exact Cargo.lock checksums.
+3. All 422 records across the Skia archive/source evidence manifests matched their recorded relative paths, byte sizes and SHA-256 values. All 373 published source-member rows matched the pinned Rust-Skia source by size, SHA-256 and Git blob SHA-1.
+4. The regenerated package-review queue contains 839 records, all `OPEN`. Both Skia P0.17 records remain `P2 / STANDARD_IDENTITY_MISSING_EVIDENCE / OPEN`.
 
-**P0.82 is engineering evidence capture, not legal advice, legal clearance, complete native SBOM, redistribution approval or a claim that Skia is part of the current PoC executable.**
+Still unresolved:
+
+- The Skia binary release capture records release metadata only. It does not download or inspect the native archive payload bytes.
+- The inspected Windows x64 MSVC prebuilt candidate is non-static, while meowCord requests `+crt-static`. It is not asserted to match the current configuration.
+- The current Slint PoC selects `renderer-software`, not `renderer-skia`; Skia is a conditional path, not an asserted current executable payload.
+- Complete Skia third-party notice scope and human license review remain open.
+- P0.17 review and all 839 package-review rows remain OPEN. This evidence does not provide legal advice, legal clearance, a final native payload SBOM or redistribution approval.
