@@ -47,4 +47,4 @@ P0.84 is complete as an exact-head engineering evidence capture:
 
 The two generated queue rows remain `P1 / LEGACY_SEPARATOR_MISSING_EVIDENCE / OPEN`, with `CandidateEvidenceCount=0`. The original `MIT/Apache-2.0` value remains unchanged and unresolved. This task does not choose a license option, close the rows, or approve redistribution.
 
-The post-merge main Dependency License Inventory run [49956080804](https://github.com/armanpreet-singh/meowCord/actions/runs/49956080804) is still running. Verify its final result and artifact before calling the post-merge checkpoint complete.
+The post-merge main Dependency License Inventory run [49956080804](https://github.com/armanpreet-singh/meowCord/actions/runs/49956080804) passed all 288 steps. Post-merge artifact [17073050008](https://github.com/armanpreet-singh/meowCord/actions/runs/49956080804/artifacts/17073050008), 18,266,073 bytes, SHA-256 `530d96f1b38cc76f525d4228faab9d15ca07fde14d04a2e05bdd502c53a300f4`, passed independent digest and ZIP integrity verification. Both crate archive checksums, the 21-row source crosswalk, 25-row source manifest and two OPEN queue rows were independently checked.
