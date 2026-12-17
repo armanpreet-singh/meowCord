@@ -2,11 +2,11 @@
 
 **Last reviewed:** 2026-12-17
 **Current phase:** Phase 0, Windows technical validation, dependency provenance, and merge-governance hardening.
-**Current task:** P0.83, repository-owned licensing decision for the two Windows PoC workspace packages. Evidence is complete; implementation is blocked pending the project owner's explicit choice. See `docs/P0-83_REPOSITORY_OWNED_POC_LICENSE_DECISION.md`.
-**Documentation branch:** `docs/p0-82-completion-p0-83-license-decision`.
-**Branch base:** P0.82 merge commit `298ed969d71bb7b161b333f148120fe4bf3e2051`.
-**Last completed implementation task:** P0.82, paired Skia 0.157.0 archive/source and conditional native-payload provenance, merged through PR #100 as `298ed969d71bb7b161b333f148120fe4bf3e2051` on 2026-12-17 at 01:25:49 UTC.
-**Latest verified mainline commit:** `298ed969d71bb7b161b333f148120fe4bf3e2051`.
+**Current task:** P0.84, paired `from_variants 1.0.2` and `from_variants_impl 1.0.2` exact archive and pinned source evidence. P0.83 remains blocked on the project-owner license/distribution decision.
+**Active branch:** `audit/p0-84-from-variants-1-0-2-pair-evidence`.
+**Branch base:** PR #101 merge commit `1aff2a06c855ff1cde14c264e2bebae0910a1b81`.
+**Last completed implementation task:** P0.82, paired Skia 0.157.0 archive/source and conditional native-payload provenance, merged through PR #100 as `298ed969d71bb7b161b333f148120fe4bf3e2051`; PR #101 reconciled documentation and merged as `1aff2a06c855ff1cde14c264e2bebae0910a1b81`.
+**Latest verified mainline commit:** `1aff2a06c855ff1cde14c264e2bebae0910a1b81`.
 **P0.82 exact-head CI:** Dependency License Inventory [49948661960](https://github.com/armanpreet-singh/meowCord/actions/runs/49948661960), LiveKit Windows [49948662043](https://github.com/armanpreet-singh/meowCord/actions/runs/49948662043), and MergeGuard [49948661975](https://github.com/armanpreet-singh/meowCord/actions/runs/49948661975) all passed.
 **P0.82 artifact:** [17068541970](https://github.com/armanpreet-singh/meowCord/actions/runs/49948661960/artifacts/17068541970), 18,211,781 bytes, SHA-256 `1538249e6cad8ea98152b5203dc3e0dcbba10f3edb150f9c9a720f90577afa5a`; independently digest, ZIP, archive/source manifest and source-crosswalk checks passed.
 
@@ -14,8 +14,8 @@
 
 - Repository: https://github.com/armanpreet-singh/meowCord
 - Default branch: main.
-- Latest main: `297ce2ed5667582046008abb2bb0173cf157aae1`.
-- PR [#99](https://github.com/armanpreet-singh/meowCord/pull/99), the P0.81 documentation reconciliation, merged as `297ce2ed5667582046008abb2bb0173cf157aae1`. Exact-head Inventory [49599559564](https://github.com/armanpreet-singh/meowCord/actions/runs/49599559564), LiveKit Windows [49599559790](https://github.com/armanpreet-singh/meowCord/actions/runs/49599559790), and MergeGuard [49599600420](https://github.com/armanpreet-singh/meowCord/actions/runs/49599600420) passed.
+- Latest main: `1aff2a06c855ff1cde14c264e2bebae0910a1b81`.
+- PR [#101](https://github.com/armanpreet-singh/meowCord/pull/101) reconciled the post-P0.82 roadmap, source review and handoff; it merged as `1aff2a06c855ff1cde14c264e2bebae0910a1b81` after exact-head Inventory, LiveKit Windows and MergeGuard all passed.
 - P0.80 PR #97 merged as 346c56ba6f59534064c3ec3cf3e3442da4b10c6a.
 - P0.81 PR [#98](https://github.com/armanpreet-singh/meowCord/pull/98) merged at 2026-12-15 17:05:29 UTC as 4cfcfbc900a951a75e7512899de1bc506d66b968.
 - PR #98 exact-head Dependency License Inventory [49595473785](https://github.com/armanpreet-singh/meowCord/actions/runs/49595473785) passed all 283 steps. This included P0.81 archive/source capture, SPDX validation, source-license verification, native-build footprint verification, package-review queue generation and queue tests.
@@ -70,11 +70,10 @@ P0.82 does **not** download or hash the Skia binary release payload itself. It r
 
 ## 6. Exact next action
 
-P0.83 is the next priority. The inventory found two repository-owned P0 workspace records with no declared license expression or package-local license file:
+P0.84 captures the two LiveKit Windows queue records `from_variants 1.0.2` and `from_variants_impl 1.0.2`. Their Cargo.lock SHA-256 values are `4e859c8f2057687618905dbe99fc76e836e0a69738865ef90e46fc214a41bbf2` and `55a5e644a80e6d96b2b4910fa7993301d7b7926c045b475b62202b20a36ce69e`. Both carry the original legacy metadata `MIT/Apache-2.0`; the evidence pipeline preserves that string and does not normalize it to SPDX `OR`.
 
-- `poc/livekit-windows/Cargo.toml`, package `meowcord-livekit-windows-poc 0.1.0`.
-- `poc/slint-tokio-windows/Cargo.toml`, package `meowcord-slint-tokio-poc 0.1.0`.
+Branch `audit/p0-84-from-variants-1-0-2-pair-evidence` contains archive/source exporters, positive/negative archive fixtures, orchestration and inventory workflow integration. The exact archive checks, source commit/path discovery from each archive's Cargo VCS metadata, published-source Git blob crosswalk, and pinned root/package license probes still need Windows CI and artifact verification. Keep both P1 / LEGACY_SEPARATOR_MISSING_EVIDENCE / OPEN until the full evidence and human license/notice review are complete.
 
-Neither manifest declares `license` or `license-file`; both set `publish = false`. The current repository tree has no root Cargo.toml or root LICENSE/COPYING/NOTICE file. The generated queue records both as P0 / WORKSPACE_LICENSE_DECISION / OPEN with zero package-local candidates. The Slint PoC also has a custom-build signal that remains a separate native/third-party review.
+P0.83 remains a separate owner decision blocker. The two meowCord-owned PoC package manifests still lack declared license metadata. Do not add license expressions or license text until the project owner selects the rights and distribution model. See `docs/P0-83_REPOSITORY_OWNED_POC_LICENSE_DECISION.md`.
 
-**Do not add a license expression or license text until the project owner selects the intended rights and distribution model.** Once that decision is recorded, add the authoritative text and matching package metadata, verify package-scope evidence, regenerate the 839-row queue, and run the Windows CI/merge gates. Full details are in `docs/P0-83_REPOSITORY_OWNED_POC_LICENSE_DECISION.md`.
+Full P0.84 scope and boundaries are in `docs/P0-84_FROM_VARIANTS_1_0_2_PAIR_EVIDENCE.md`.
