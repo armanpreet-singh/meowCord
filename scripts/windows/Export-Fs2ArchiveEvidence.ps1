@@ -27,7 +27,7 @@ if ($null -eq $tar) { throw "tar.exe is required to inspect Cargo crate archives
 $packageName = "fs2"
 $version = "0.4.3"
 $packageRoot = "fs2-0.4.3"
-$repository = "https://github.com/servo/rust-fs2"
+$repository = "https://github.com/danburkert/fs2-rs"
 $license = "MIT/Apache-2.0"
 $fixedChecksum = "9564fc758e15025b46aa6643b1b77d047d1a56a1aea6e01002ac0c7026876213"
 
