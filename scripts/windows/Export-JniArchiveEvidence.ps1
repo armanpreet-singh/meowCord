@@ -151,6 +151,7 @@ foreach ($file in @(Get-ChildItem -LiteralPath $packageDirectory -File -Recurse 
         $licensePath = Join-Path $licenseRoot $relative
         New-Item -ItemType Directory -Path (Split-Path -Parent $licensePath) -Force | Out-Null
         Copy-Item -LiteralPath $file.FullName -Destination $licensePath -Force
+        $role = "PACKAGE_LICENSE_TEXT"
     }
     $rows.Add([pscustomobject]@{
         Package=$packageName;Version=$version;RelativePath=$relative;Role=$role
