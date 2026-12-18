@@ -187,7 +187,6 @@ $summary=@(
     "- Source identity is accepted only after complete crosswalk to the pinned 1.0.1 release tree.",
     "- Archive members: $($rows.Count)",
     "- Package-local license/notice candidates: $candidateCount",
-    "- Candidate paths: $(($candidatePaths | Sort-Object) -join ";")",
     "- Candidate paths: $(($candidatePaths | Sort-Object) -join ";")"
 )
 Set-Content -LiteralPath (Join-Path $OutputDirectory "ident_case-crate-archive-summary.md") -Value $summary -Encoding UTF8
