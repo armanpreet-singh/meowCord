@@ -25,7 +25,7 @@ if ($archive.Package -cne "jni" -or $archive.Version -cne "0.21.1" -or
     $archive.LicenseExpressionInterpretation -cne "UNRESOLVED_LEGACY_SLASH" -or
     $archive.SourceRepository -cne "jni-rs/jni-rs" -or
     $archive.LicenseNoticeCandidatePaths -cne "LICENSE-APACHE;LICENSE-MIT" -or
-    $archive.LicenseNoticeCandidateCount -cne "1") {
+    $archive.LicenseNoticeCandidateCount -cne "2") {
     throw "jni archive identity, checksum, raw license or dual-license candidate boundary failed."
 }
 
