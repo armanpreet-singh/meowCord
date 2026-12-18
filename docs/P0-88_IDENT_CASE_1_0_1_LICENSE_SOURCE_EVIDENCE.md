@@ -1,6 +1,6 @@
 # P0.88: ident_case 1.0.1 Archive and Pinned Source Evidence
 
-**Status:** In progress. The LiveKit Cargo.lock identity/checksum, upstream repository and immutable 1.0.1 version-bump commit are pinned. The pinned tree contains seven original files and a single MIT `LICENSE`. The manifest preserves `MIT/Apache-2.0`, while the README does not clarify the second license component. Exact crates.io archive capture, Cargo VCS metadata inspection, automated seven-file crosswalk, exact-head CI and final artifact verification remain pending.
+**Status:** Merged; engineering evidence complete, human license review open. PR [#107](https://github.com/armanpreet-singh/meowCord/pull/107) merged as `1ff814cd6a6703460908b761d9364a2f04310cb5`. Exact-head Inventory (294/294), LiveKit Windows MSVC (31/31), and the dedicated P0.88 archive/source workflow (9/9) passed. The 3,492-byte crates.io archive matches Cargo.lock; its `.cargo_vcs_info.json` pins the immutable v1.0.1 commit; all seven original source files crosswalk to upstream. The single MIT-only LICENSE mismatch against the `MIT/Apache-2.0` manifest remains P1/OPEN.
 
 **Branch:** `audit/p0-88-ident-case-1-0-1-archive-source-evidence`
 
@@ -68,3 +68,17 @@ No Cargo manifest, Cargo.lock, runtime source, dependency selection or license d
 ## 5. License interpretation boundary
 
 The original Cargo value `MIT/Apache-2.0` remains `UNRESOLVED_LEGACY_SLASH`. P0.88 does not rewrite it to SPDX `OR` or `AND`, select a license option, close the P1 queue row or approve distribution. The MIT-only `LICENSE` and README absence of license clarification are preserved as evidence of the mismatch. The P1 row remains OPEN pending authoritative clarification and human review.
+
+
+## 6. Exact-head and post-merge verification
+
+PR [#107](https://github.com/armanpreet-singh/meowCord/pull/107) merged on 2026-12-18 as `1ff814cd6a6703460908b761d9364a2f04310cb5`.
+
+- Exact-head Dependency License Inventory [50287515397](https://github.com/armanpreet-singh/meowCord/actions/runs/50287515397) passed all 294 steps.
+- Exact-head LiveKit Windows MSVC [50287515391](https://github.com/armanpreet-singh/meowCord/actions/runs/50287515391) passed all 31 steps.
+- Dedicated P0.88 archive/source workflow [50287515486](https://github.com/armanpreet-singh/meowCord/actions/runs/50287515486) passed all nine steps; MergeGuard [50287515393](https://github.com/armanpreet-singh/meowCord/actions/runs/50287515393) succeeded.
+- Dedicated evidence artifact [17222831584](https://github.com/armanpreet-singh/meowCord/actions/runs/50287515486/artifacts/17222831584), 23,809 bytes, SHA-256 `6810460a1b37503ac6225e30aee122577c7a9c116672982649d717896c53453f`, was downloaded and independently digest/ZIP verified. Its hidden extracted files are retained.
+- The 3,492-byte `ident_case-1.0.1.crate` checksum matches Cargo.lock. Cargo VCS metadata records the pinned upstream v1.0.1 commit and repository-root package path. All seven original published files match by byte size, SHA-256 and Git blob SHA-1; generated metadata is classified separately. The single LICENSE text is preserved with its exact pre-existing queue digest.
+- Post-merge main Dependency License Inventory [50289189360](https://github.com/armanpreet-singh/meowCord/actions/runs/50289189360) passed all 294 steps on the merge commit. Artifact [17221844302](https://github.com/armanpreet-singh/meowCord/actions/runs/50289189360/artifacts/17221844302), 18,444,578 bytes, SHA-256 `1f68a1a2ff4f5da66a4a7480d10815782e0436a5bb52743636572f4e4d48f688`, was downloaded and independently digest/ZIP verified.
+
+The P1 queue row remains OPEN. The source mismatch does not authorize narrowing the package to MIT, selecting a different license expression or approving redistribution.
