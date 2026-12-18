@@ -23,16 +23,16 @@ if($archive.Package -cne "ident_case" -or $archive.Version -cne "1.0.1" -or
    @($cross|Where-Object Result -notin @("True","GENERATED_PACKAGE_METADATA")).Count -gt 0 -or
    @($cross|Where-Object Result -eq "True").Count -ne 7){throw "Final ident_case archive/source assertions failed."}
 $summary=@(
- "# P0.87 ident_case 1.0.1 Evidence Summary","",
+ "# P0.88 ident_case 1.0.1 Evidence Summary","",
  "- Exact crates.io archive SHA-256 matches the LiveKit Cargo.lock.",
- "- The archive has no Cargo VCS metadata; source identity is based on the 1.0.1 release tag and complete ten-file crosswalk.",
- "- All seven original published source-tree files match the pinned 1.0.1 release commit by size, SHA-256 and Git blob SHA-1.",
+ "- The archive Cargo VCS metadata presence/absence is recorded; source identity is anchored by the 1.0.1 version-bump commit and complete seven-file crosswalk.",
+ "- All seven original published source-tree files match the pinned 1.0.1 version-bump commit by size, SHA-256 and Git blob SHA-1.",
  "- Original package license metadata is preserved as MIT/Apache-2.0, unresolved.",
  "- The single captured package-local LICENSE is MIT-only; no Apache license file was found in the published package.",
- "- The README does not clarify the second license component."
+ "- The README does not clarify the second license component.",
  "- Published source files are crosswalked to immutable upstream Git source by size, SHA-256 and Git blob SHA-1.",
  "- Pinned upstream license and package-context probes are separate from archive evidence.",
  "- The P1 queue row remains OPEN because source evidence shows a MIT-only LICENSE while package metadata declares MIT/Apache-2.0."
 )
 Set-Content -LiteralPath (Join-Path $OutputRoot "ident_case-1.0.1-evidence-summary.md") -Value $summary -Encoding UTF8
-Write-Host "[PASS] P0.87 ident_case 1.0.1 archive/source evidence verified."
+Write-Host "[PASS] P0.88 ident_case 1.0.1 archive/source evidence verified."
