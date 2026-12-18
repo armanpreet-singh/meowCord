@@ -12,7 +12,7 @@ function Write-Utf8([string]$Path,[string]$Text){
 function Hash([string]$Path){(Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()}
 function New-JniArchive([string]$Root,[string]$Output,[string]$License,[bool]$IncludeVcs=$true){
  $p=Join-Path $Root "jni-0.21.1"
- $manifest=@("[package]",'name = "jni"','version = "0.21.1"','repository = "https://github.com/TedDriggs/jni"',('license = "'+$License+'"')) -join [Environment]::NewLine
+ $manifest=@("[package]",'name = "jni"','version = "0.21.1"','repository = "https://github.com/jni-rs/jni-rs"',('license = "'+$License+'"')) -join [Environment]::NewLine
  $manifest += [Environment]::NewLine
  Write-Utf8 (Join-Path $p "Cargo.toml") $manifest
  Write-Utf8 (Join-Path $p "Cargo.toml.orig") $manifest
@@ -59,7 +59,7 @@ checksum = "$hash"
     $record[0].LicenseNoticeCandidateCount -ne "2" -or
     $record[0].LicenseNoticeCandidatePaths -cne "LICENSE-APACHE;LICENSE-MIT" -or
     $record[0].CargoVcsMetadataPresent -cne "True" -or
-    $record[0].VcsCommit -cne "09a5911358ffa846b5c85451c050a0e64669e863"){throw "Positive fixture failed raw license, MIT-only candidate or VCS metadata assertions."}
+    $record[0].VcsCommit -cne "09a5911358ffa846b5c85451c050a0e64669e863"){throw "Positive fixture failed raw license, both license candidates or VCS metadata assertions."}
  $bad=Join-Path $temp "bad.lock"
  Write-Utf8 $bad ((Get-Content -LiteralPath $lock -Raw) -replace [regex]::Escape($hash),("0"*64))
  ExpectFailure {& $exporter -CargoLockPath $bad -RegistryCacheRoot $cache -OutputDirectory (Join-Path $temp "bad") -ExpectedChecksumForFixture @{jni=$hash}} "a Cargo.lock checksum mismatch"
