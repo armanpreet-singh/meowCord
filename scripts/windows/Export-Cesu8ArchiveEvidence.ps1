@@ -7,11 +7,11 @@ param(
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
-$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\\..\\")).Path
-if ([string]::IsNullOrWhiteSpace($CargoLockPath)) { $CargoLockPath = Join-Path $RepoRoot "poc\\livekit-windows\\Cargo.lock" }
+$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..\")).Path
+if ([string]::IsNullOrWhiteSpace($CargoLockPath)) { $CargoLockPath = Join-Path $RepoRoot "poc\livekit-windows\Cargo.lock" }
 if ([string]::IsNullOrWhiteSpace($RegistryCacheRoot)) {
     $cargoHome = if (-not [string]::IsNullOrWhiteSpace($env:CARGO_HOME)) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE ".cargo" }
-    $RegistryCacheRoot = Join-Path $cargoHome "registry\\cache"
+    $RegistryCacheRoot = Join-Path $cargoHome "registry\cache"
 }
 if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {
     $OutputDirectory = Join-Path ([System.IO.Path]::GetTempPath()) ("meowCord-cesu8-1.1.0-archive-" + (Get-Date -Format "yyyyMMdd-HHmmss"))
@@ -33,14 +33,14 @@ $license = "Apache-2.0/MIT"
 $fixedChecksum = "6d43a04d8753f35258c91f8ec639f792891f748a1edbd759cf1dcea3382ad83c"
 
 $lockText = Get-Content -LiteralPath $CargoLockPath -Raw
-$blocks = [regex]::Matches($lockText, '(?ms)^\\[\\[package\\]\\]\\s*(?<body>.*?)(?=^\\[\\[package\\]\\]|\\z)')
+$blocks = [regex]::Matches($lockText, '(?ms)^\[\[package\]\]\s*(?<body>.*?)(?=^\[\[package\]\]|\z)')
 $lockMatches = @()
 foreach ($block in $blocks) {
     $body = [string]$block.Groups["body"].Value
-    $nameMatch = [regex]::Match($body, '(?m)^name\\s*=\\s*"(?<v>[^"]+)"\\s*$')
-    $versionMatch = [regex]::Match($body, '(?m)^version\\s*=\\s*"(?<v>[^"]+)"\\s*$')
-    $sourceMatch = [regex]::Match($body, '(?m)^source\\s*=\\s*"(?<v>[^"]+)"\\s*$')
-    $checksumMatch = [regex]::Match($body, '(?m)^checksum\\s*=\\s*"(?<v>[0-9a-fA-F]{64})"\\s*$')
+    $nameMatch = [regex]::Match($body, '(?m)^name\s*=\s*"(?<v>[^"]+)"\s*$')
+    $versionMatch = [regex]::Match($body, '(?m)^version\s*=\s*"(?<v>[^"]+)"\s*$')
+    $sourceMatch = [regex]::Match($body, '(?m)^source\s*=\s*"(?<v>[^"]+)"\s*$')
+    $checksumMatch = [regex]::Match($body, '(?m)^checksum\s*=\s*"(?<v>[0-9a-fA-F]{64})"\s*$')
     if ($nameMatch.Success -and $versionMatch.Success -and
         $nameMatch.Groups["v"].Value -ceq $packageName -and
         $versionMatch.Groups["v"].Value -ceq $version -and
@@ -63,19 +63,19 @@ function Get-Sha256([string]$Path) {
     return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()
 }
 function Get-TomlString([string]$Text, [string]$Key) {
-    $pattern = '(?m)^\\s*' + [regex]::Escape($Key) + '\\s*=\\s*"(?<v>[^"]*)"\\s*(?:#.*)?$'
+    $pattern = '(?m)^\s*' + [regex]::Escape($Key) + '\s*=\s*"(?<v>[^"]*)"\s*(?:#.*)?$'
     $match = [regex]::Match($Text, $pattern)
     if ($match.Success) { return [string]$match.Groups["v"].Value }
     return ""
 }
 function Assert-SafeEntry([string]$Entry) {
-    $normalized = $Entry.Replace("\\", "/")
+    $normalized = $Entry.Replace("\", "/")
     if ([string]::IsNullOrWhiteSpace($normalized) -or
         $normalized.StartsWith("/") -or
         $normalized -match '^[A-Za-z]:' -or
-        $normalized -match '(^|/)\\.\\.?(/|$)' -or
+        $normalized -match '(^|/)\.\.?(/|$)' -or
         $normalized.Contains(":") -or
-        $normalized -match '[\\x00-\\x1f]') {
+        $normalized -match '[\x00-\x1f]') {
         throw "Unsafe Cargo archive entry: '$Entry'."
     }
     $trimmed = $normalized.TrimEnd("/")
@@ -107,7 +107,7 @@ Copy-Item -LiteralPath $sourceArchive.FullName -Destination $savedArchive -Force
 
 $listing = @(& $tar.Source -tzf $savedArchive 2>&1 | ForEach-Object { $_.ToString() })
 if ($LASTEXITCODE -ne 0 -or $listing.Count -eq 0) { throw "Could not list cesu8 archive." }
-$duplicates = @($listing | Group-Object { $_.Replace("\\", "/").TrimEnd("/") } | Where-Object Count -gt 1)
+$duplicates = @($listing | Group-Object { $_.Replace("\", "/").TrimEnd("/") } | Where-Object Count -gt 1)
 if ($duplicates.Count -gt 0) { throw "cesu8 archive contains duplicate member paths." }
 foreach ($entry in $listing) { Assert-SafeEntry ([string]$entry) }
 
@@ -161,8 +161,8 @@ if ($vcsMetadataPresent) {
     if ($null -ne $vcs.PSObject.Properties["path_in_vcs"]) {
         $packagePath = [string]$vcs.PSObject.Properties["path_in_vcs"].Value
     }
-    $packagePath = $packagePath.Replace("\\", "/").Trim("/")
-    if ($packagePath -match '(^|/)\\.\\.?(/|$)' -or
+    $packagePath = $packagePath.Replace("\", "/").Trim("/")
+    if ($packagePath -match '(^|/)\.\.?(/|$)' -or
         $packagePath.StartsWith("/") -or $packagePath.Contains(":")) {
         throw "Unsafe cesu8 Cargo VCS package path."
     }
@@ -171,9 +171,7 @@ if ($vcsMetadataPresent) {
 $packageRows = [System.Collections.Generic.List[object]]::new()
 $candidatePaths = [System.Collections.Generic.List[string]]::new()
 foreach ($file in @(Get-ChildItem -LiteralPath $packageDirectory -File -Recurse -Force)) {
-    $relative = $file.FullName.Substring($packageDirectory.Length).
-        TrimStart([System.IO.Path]::DirectorySeparatorChar,[System.IO.Path]::AltDirectorySeparatorChar).
-        Replace("\\","/")
+    $relative = $file.FullName.Substring($packageDirectory.Length).TrimStart([System.IO.Path]::DirectorySeparatorChar,[System.IO.Path]::AltDirectorySeparatorChar).Replace("\","/")
     $leaf = [System.IO.Path]::GetFileName($relative)
     $role = "PUBLISHED_SOURCE_OR_PACKAGE_CONTEXT"
     if ($relative -in @("Cargo.lock",".cargo_vcs_info.json")) {
