@@ -13,7 +13,7 @@ $archive=Import-Csv -LiteralPath (Join-Path $ArchiveEvidenceDirectory "fs2-crate
 if(@($archive).Count -ne 1 -or $archive.ArchiveChecksumMatchesCargoLock -cne "True" -or
    $archive.LicenseExpressionOriginal -cne "MIT/Apache-2.0" -or
    $archive.LicenseExpressionInterpretation -cne "UNRESOLVED_LEGACY_SLASH"){throw "fs2 archive evidence preconditions failed."}
-$repo="servo/rust-fs2"
+$repo="danburkert/fs2-rs"
 if($archive.Repository -cne "https://github.com/$repo"){throw "Unexpected fs2 upstream repository."}
 $commit=[string]$archive.VcsCommit
 $packagePath=([string]$archive.VcsPathInRepository).Replace("\","/").Trim("/")
