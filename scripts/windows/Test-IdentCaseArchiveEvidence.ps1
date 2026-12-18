@@ -12,17 +12,17 @@ function Write-Utf8([string]$Path,[string]$Text){
 function Hash([string]$Path){(Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()}
 function New-IdentCaseArchive([string]$Root,[string]$Output,[string]$License,[bool]$IncludeVcs=$true){
  $p=Join-Path $Root "ident_case-1.0.1"
- $manifest=@("[package]",'name = "ident_case"','version = "1.0.1"','repository = "https://github.com/danburkert/ident_case-rs"',('license = "'+$License+'"')) -join [Environment]::NewLine
+ $manifest=@("[package]",'name = "ident_case"','version = "1.0.1"','repository = "https://github.com/TedDriggs/ident_case"',('license = "'+$License+'"')) -join [Environment]::NewLine
  $manifest += [Environment]::NewLine
  Write-Utf8 (Join-Path $p "Cargo.toml") $manifest
  Write-Utf8 (Join-Path $p "Cargo.toml.orig") $manifest
- Write-Utf8 (Join-Path $p "lib.rs") "pub fn fixture() {}"
  Write-Utf8 (Join-Path $p "LICENSE") "MIT fixture text"
  Write-Utf8 (Join-Path $p "README.md") "A minimal identifier case crate."
  Write-Utf8 (Join-Path $p ".gitignore") "target/`n"
  Write-Utf8 (Join-Path $p ".travis.yml") "language: rust`n"
  Write-Utf8 (Join-Path $p "CHANGELOG.md") "1.0.1`n"
  Write-Utf8 (Join-Path $p "src/lib.rs") "pub fn fixture() {}"
+ if($IncludeVcs){$vcs=@{git=@{sha1="bf0d863e3006b40a0d923a81d7b2dd2db1136c2c"}};Write-Utf8 (Join-Path $p ".cargo_vcs_info.json") (($vcs|ConvertTo-Json -Depth 4)+[Environment]::NewLine)}
  $archive=Join-Path $Output "ident_case-1.0.1.crate"
  New-Item -ItemType Directory -Path (Split-Path -Parent $archive) -Force|Out-Null
  & $tar.Source -czf $archive -C $Root "ident_case-1.0.1"
