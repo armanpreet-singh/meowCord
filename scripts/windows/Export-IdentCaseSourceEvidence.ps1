@@ -166,5 +166,5 @@ foreach ($file in @(Get-ChildItem -LiteralPath $OutputDirectory -File -Recurse -
 }
 $manifest | Export-Csv -LiteralPath $manifestPath -NoTypeInformation -Encoding UTF8
 Write-Host "[PASS] All seven published ident_case source members crosswalk to TedDriggs/ident_case@$sourceCommit by size, SHA-256 and Git blob SHA-1."
-Write-Host "[PASS] Source commit is established by the upstream v1.0.1 version commit plus a complete published-file Git blob crosswalk; the archive contains no Cargo VCS metadata."
+Write-Host "[PASS] Source identity is anchored by the 1.0.1 version-bump commit and complete published-file Git blob crosswalk; Cargo VCS metadata is corroborated when present."
 Write-Host "[PASS] The single MIT-only LICENSE text is matched to the pinned source; the published manifest still declares MIT/Apache-2.0 and the mismatch remains unresolved."
