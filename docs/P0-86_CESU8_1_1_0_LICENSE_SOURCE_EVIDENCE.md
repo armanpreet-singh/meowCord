@@ -1,6 +1,6 @@
 # P0.86: cesu8 1.1.0 Archive and Pinned Source Evidence
 
-**Status:** In progress. The real crates.io archive has been downloaded from the failed CI artifact and independently SHA-256 checked against Cargo.lock. The first CI attempt exposed two absent files that the initial exporter incorrectly required: `Cargo.toml.orig` and `.cargo_vcs_info.json`. The exporter and fixtures are being corrected to model the actual published archive. Exact-head CI and final artifact verification remain pending.
+**Status:** Merged; engineering evidence complete, human license review open. PR [#105](https://github.com/armanpreet-singh/meowCord/pull/105) merged as `a3ea480dbfb0504a6e322f1cc838f7a54fb387f6` after exact-head Dependency License Inventory, LiveKit Windows MSVC and MergeGuard checks passed. The final inventory artifact was independently SHA-256 and ZIP verified, and the complete archive/source evidence was checked.
 
 **Branch:** `audit/p0-86-cesu8-1-1-0-archive-source-evidence`
 
@@ -64,4 +64,8 @@ The original Cargo string `Apache-2.0/MIT` is retained verbatim as `UNRESOLVED_L
 
 P0.86 does not rewrite the Cargo metadata to SPDX `OR`, select a license option, close the P1 queue row or approve redistribution. The queue row remains OPEN pending review of the exact published archive, complete source crosswalk, notice scope and actual grant.
 
-The P0.86 exact-head Dependency License Inventory and LiveKit Windows workflows, followed by independent artifact verification, are required before the engineering evidence capture is marked complete.
+Exact-head Dependency License Inventory [50273220946](https://github.com/armanpreet-singh/meowCord/actions/runs/50273220946), LiveKit Windows MSVC [50273220987](https://github.com/armanpreet-singh/meowCord/actions/runs/50273220987), and MergeGuard [50273220966](https://github.com/armanpreet-singh/meowCord/actions/runs/50273220966) all passed on PR head `f9edee2f2969a79fa2f16221872b27f1337648fa`. PR [#105](https://github.com/armanpreet-singh/meowCord/pull/105) merged as `a3ea480dbfb0504a6e322f1cc838f7a54fb387f6`.
+
+The final Dependency License Inventory artifact [17216687651](https://github.com/armanpreet-singh/meowCord/actions/runs/50273220946/artifacts/17216687651) is 18,377,871 bytes with SHA-256 `3127992735b1acc061d56f0063c04de30da3be1967758acaec9df6d5932a2b23`. The downloaded ZIP matched GitHub's digest and passed ZIP integrity. The embedded 10,555-byte crates.io archive matches the LiveKit Cargo.lock checksum exactly. All seven archive files match the pinned upstream commit by byte size, SHA-256 and Git blob SHA-1. The source crosswalk records all seven rows as `True`; the `COPYRIGHT-RUST.txt` candidate matches its queue SHA-256. The archive's lack of `.cargo_vcs_info.json` and `Cargo.toml.orig` is explicitly preserved in the evidence.
+
+P0.86 is complete as engineering evidence capture only. The P1 queue row remains OPEN. No SPDX `OR` rewrite, license selection or redistribution approval is made.
