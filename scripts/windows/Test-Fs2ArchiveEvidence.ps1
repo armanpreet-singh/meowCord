@@ -10,9 +10,9 @@ function Write-Utf8([string]$Path,[string]$Text){
  [System.IO.File]::WriteAllText($Path,$Text,([System.Text.UTF8Encoding]::new($false)))
 }
 function Hash([string]$Path){(Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()}
-function New-FnvArchive([string]$Root,[string]$Output,[string]$License){
+function New-Fs2Archive([string]$Root,[string]$Output,[string]$License){
  $p=Join-Path $Root "fs2-0.4.3"
- $manifest=@("[package]",'name = "fs2"','version = "0.4.3"','repository = "https://github.com/servo/rust-fs2"',('license = "'+$License+'"')) -join [Environment]::NewLine
+ $manifest=@("[package]",'name = "fs2"','version = "0.4.3"','repository = "https://github.com/danburkert/fs2-rs"',('license = "'+$License+'"')) -join [Environment]::NewLine
  $manifest += [Environment]::NewLine
  Write-Utf8 (Join-Path $p "Cargo.toml") $manifest
  Write-Utf8 (Join-Path $p "Cargo.toml.orig") $manifest
@@ -36,7 +36,7 @@ $temp=Join-Path ([System.IO.Path]::GetTempPath()) ("meowCord-fs2107-test-"+[guid
 try{
  $root=Join-Path $temp "src";$cache=Join-Path $temp "cache";$out=Join-Path $temp "out"
  New-Item -ItemType Directory -Path $cache -Force|Out-Null
- $a=New-FnvArchive $root $cache "MIT/Apache-2.0"
+ $a=New-Fs2Archive $root $cache "MIT/Apache-2.0"
  $hash=Hash $a
  $lock=Join-Path $temp "Cargo.lock"
  $lockText = @"
@@ -58,7 +58,7 @@ checksum = "$hash"
  Write-Utf8 $bad ((Get-Content -LiteralPath $lock -Raw) -replace [regex]::Escape($hash),("0"*64))
  ExpectFailure {& $exporter -CargoLockPath $bad -RegistryCacheRoot $cache -OutputDirectory (Join-Path $temp "bad") -ExpectedChecksumForFixture @{fs2=$hash}} "a Cargo.lock checksum mismatch"
  $wrongCache=Join-Path $temp "wrong-cache";New-Item -ItemType Directory -Path $wrongCache -Force|Out-Null
- $wrong=New-FnvArchive (Join-Path $temp "wrong-src") $wrongCache "Apache-2.0 OR MIT"
+ $wrong=New-Fs2Archive (Join-Path $temp "wrong-src") $wrongCache "Apache-2.0 OR MIT"
  $wrongHash=Hash $wrong
  $wrongLock=Join-Path $temp "wrong.lock"
  $wrongLockText = (Get-Content -LiteralPath $lock -Raw) -replace [regex]::Escape($hash),$wrongHash
