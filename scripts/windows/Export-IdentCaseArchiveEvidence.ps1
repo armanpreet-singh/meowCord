@@ -27,7 +27,7 @@ if ($null -eq $tar) { throw "tar.exe is required to inspect Cargo crate archives
 $packageName = "ident_case"
 $version = "1.0.1"
 $packageRoot = "ident_case-1.0.1"
-$repository = "https://github.com/danburkert/ident_case-rs"
+$repository = "https://github.com/TedDriggs/ident_case"
 $license = "MIT/Apache-2.0"
 $fixedChecksum = "b9e0384b61958566e926dc50660321d12159025e767c18e043daf26b70104c39"
 
@@ -158,13 +158,16 @@ foreach ($file in @(Get-ChildItem -LiteralPath $packageDirectory -File -Recurse 
     })
 }
 if ($rows.Count -eq 0) { throw "No ident_case archive members recorded." }
+if ($candidateCount -ne 1 -or $candidatePaths[0] -cne "LICENSE") {
+    throw "Expected the single package-local MIT LICENSE candidate; found: $($candidatePaths -join ', ')."
+}
 $rows | Export-Csv -LiteralPath (Join-Path $OutputDirectory "ident_case-package-files.csv") -NoTypeInformation -Encoding UTF8
 $archiveRow = [pscustomobject]@{
     Project="livekit-windows";Package=$packageName;Version=$version;RegistryArchive=$archiveName
     CargoLockSha256=$lockMatches[0].Checksum;ArchiveSha256=(Get-Sha256 $savedArchive)
     ArchiveSizeBytes=[int64](Get-Item -LiteralPath $savedArchive).Length
     ArchiveChecksumMatchesCargoLock="True";LicenseExpressionOriginal=$actualLicense
-    LicenseExpressionInterpretation="UNRESOLVED_LEGACY_SLASH";Repository=$actualRepository;SourceRepository="danburkert/ident_case-rs"
+    LicenseExpressionInterpretation="UNRESOLVED_LEGACY_SLASH";Repository=$actualRepository;SourceRepository="TedDriggs/ident_case"
     CargoVcsMetadataPresent=$vcsMetadataPresent.ToString();VcsCommit=$commit;VcsPathInRepository=$packagePath
     ArchiveMemberCount=$rows.Count;LicenseNoticeCandidateCount=$candidateCount
     LicenseNoticeCandidatePaths=(($candidatePaths | Sort-Object) -join ";");NativeBuildSignal="False"
@@ -184,6 +187,7 @@ $summary=@(
     "- Source identity is accepted only after complete crosswalk to the pinned 1.0.1 release tree.",
     "- Archive members: $($rows.Count)",
     "- Package-local license/notice candidates: $candidateCount",
+    "- Candidate paths: $(($candidatePaths | Sort-Object) -join ";")",
     "- Candidate paths: $(($candidatePaths | Sort-Object) -join ";")"
 )
 Set-Content -LiteralPath (Join-Path $OutputDirectory "ident_case-crate-archive-summary.md") -Value $summary -Encoding UTF8
