@@ -21,12 +21,9 @@ function New-Cesu8Archive([string]$Root,[string]$Output,[string]$License,[bool]$
         ('license = "'+$License+'"')
     ) -join [Environment]::NewLine
     Write-Utf8 (Join-Path $package "Cargo.toml") ($manifest+[Environment]::NewLine)
-    Write-Utf8 (Join-Path $package "Cargo.toml.orig") ($manifest+[Environment]::NewLine)
     Write-Utf8 (Join-Path $package "src\lib.rs") "pub fn fixture() {}"
     Write-Utf8 (Join-Path $package "README.md") "# cesu8 fixture"
     if ($IncludeNotice) { Write-Utf8 (Join-Path $package "COPYRIGHT-RUST.txt") "Apache 2.0 or MIT at your option fixture notice." }
-    $vcs = @{ git = @{ sha1 = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" } }
-    Write-Utf8 (Join-Path $package ".cargo_vcs_info.json") (($vcs|ConvertTo-Json -Depth 4)+[Environment]::NewLine)
     $archive = Join-Path $Output "cesu8-1.1.0.crate"
     New-Item -ItemType Directory -Path (Split-Path -Parent $archive) -Force | Out-Null
     & $tar.Source -czf $archive -C $Root "cesu8-1.1.0"
@@ -64,8 +61,10 @@ try {
     if ($rows.Count -ne 1 -or $rows[0].LicenseExpressionOriginal -cne "Apache-2.0/MIT" -or
         $rows[0].LicenseExpressionInterpretation -cne "UNRESOLVED_LEGACY_SLASH" -or
         $rows[0].LicenseNoticeCandidateCount -ne "1" -or
-        $rows[0].LicenseNoticeCandidatePaths -cne "COPYRIGHT-RUST.txt") {
-        throw "Positive fixture did not preserve the exact license value and notice candidate."
+        $rows[0].LicenseNoticeCandidatePaths -cne "COPYRIGHT-RUST.txt" -or
+        $rows[0].CargoVcsMetadataPresent -cne "False" -or
+        -not [string]::IsNullOrWhiteSpace([string]$rows[0].VcsCommit)) {
+        throw "Positive fixture did not preserve the raw license/notice or represent absent Cargo VCS metadata correctly."
     }
     if (-not (Test-Path -LiteralPath (Join-Path $out "license-files\COPYRIGHT-RUST.txt") -PathType Leaf)) {
         throw "Positive fixture did not preserve COPYRIGHT-RUST.txt."
@@ -97,7 +96,7 @@ try {
         & $exporter -CargoLockPath $missingLock -RegistryCacheRoot $missingCache -OutputDirectory (Join-Path $temp "missing-notice-out") -ExpectedChecksumForFixture @{cesu8=$missingHash}
     } "a missing COPYRIGHT-RUST.txt candidate"
 
-    Write-Host "[PASS] cesu8 positive fixture preserves raw Apache-2.0/MIT metadata and COPYRIGHT-RUST.txt."
+    Write-Host "[PASS] cesu8 positive fixture preserves raw Apache-2.0/MIT metadata, COPYRIGHT-RUST.txt and absent Cargo VCS metadata."
     Write-Host "[PASS] cesu8 negative fixtures reject checksum, license metadata and notice-candidate drift."
 }
 finally {
