@@ -2,7 +2,7 @@
 
 **Last reviewed:** 2026-12-18
 **Current phase:** Phase 0, Windows technical validation, dependency provenance, and merge-governance hardening.
-**Current task:** P0.86, select the next bounded dependency-provenance target from the regenerated package-review queue after P0.85. P0.83 remains blocked on the project-owner rights and distribution decision.
+**Current task:** P0.86, capture exact archive and pinned-source provenance for LiveKit dependency `cesu8 1.1.0` (Cargo.lock SHA-256 `6d43a04d8753f35258c91f8ec639f792891f748a1edbd759cf1dcea3382ad83c`). First verify the archive checksum and archive-derived Cargo VCS commit/package path; then crosswalk source and scope `COPYRIGHT-RUST.txt`. P0.83 remains blocked on the project-owner rights and distribution decision.
 **Active branch:** `docs/p0-85-post-merge-reconciliation` (documentation reconciliation only).
 **Branch base:** P0.85 merge commit `e82e319c0bdafb55a235d6917bdd6cf9d7a3998f`.
 **Last completed evidence task:** P0.85, `fnv 1.0.7`, merged through PR #103 as `e82e319c0bdafb55a235d6917bdd6cf9d7a3998f`.
@@ -90,4 +90,4 @@ PR [#103](https://github.com/armanpreet-singh/meowCord/pull/103) merged on 2026-
 
 ## 8. Exact next action
 
-P0.86: inspect the regenerated 839-row package-review queue, preserve priority ordering and existing open evidence records, then select the next bounded package or pair whose archive/source evidence is not already captured. Confirm Cargo.lock identity and upstream VCS metadata before implementation. Do not select or rewrite license interpretations. P0.83 remains blocked until the project owner records the rights and distribution model for the two repository-owned PoC packages. Physical P0.2/P0.3 acceptance also remains outstanding.
+P0.86: capture the exact `cesu8 1.1.0` registry archive and verify SHA-256 `6d43a04d8753f35258c91f8ec639f792891f748a1edbd759cf1dcea3382ad83c` against `poc/livekit-windows/Cargo.lock`. Read `.cargo_vcs_info.json` from the archive to establish the immutable source commit and package path before fetching/crosswalking source. Preserve and scope the existing `COPYRIGHT-RUST.txt` evidence; do not interpret `Apache-2.0/MIT` as SPDX OR or close the P1 row. P0.83 remains blocked until the project owner records the rights and distribution model for the two repository-owned PoC packages. Physical P0.2/P0.3 acceptance also remains outstanding.
