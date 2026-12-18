@@ -23,16 +23,28 @@ if ($archive.Package -cne "ident_case" -or $archive.Version -cne "1.0.1" -or
     $archive.ArchiveChecksumMatchesCargoLock -cne "True" -or
     $archive.LicenseExpressionOriginal -cne "MIT/Apache-2.0" -or
     $archive.LicenseExpressionInterpretation -cne "UNRESOLVED_LEGACY_SLASH" -or
-    $archive.SourceRepository -cne "danburkert/ident_case-rs" -or
-    $archive.LicenseNoticeCandidatePaths -cne "LICENSE") {
-    throw "ident_case archive identity, checksum, raw license, notice candidate or missing-VCS-metadata boundary failed."
+    $archive.SourceRepository -cne "TedDriggs/ident_case" -or
+    $archive.LicenseNoticeCandidatePaths -cne "LICENSE" -or
+    $archive.LicenseNoticeCandidateCount -cne "1") {
+    throw "ident_case archive identity, checksum, raw license or single-MIT-license candidate boundary failed."
 }
 
 $repo = [string]$archive.SourceRepository
-# crates.io archive predates .cargo_vcs_info.json. This exact upstream v1.0.1 version-change commit
-# is an identity candidate only; it is accepted below only when every published package file matches.
-$sourceCommit = "e1d4843b7c19e3ce1ecbae92255223de31b36d3b"
-$sourceCommitBasis = "UPSTREAM_0_4_3_TAG_COMMIT_AND_COMPLETE_PUBLISHED_FILE_GIT_BLOB_CROSSWALK"
+$sourceCommit = "bf0d863e3006b40a0d923a81d7b2dd2db1136c2c"
+$archiveVcsPresent = [string]$archive.CargoVcsMetadataPresent -ceq "True"
+if ($archiveVcsPresent) {
+    if ([string]$archive.VcsCommit -cne $sourceCommit -or [string]$archive.VcsPathInRepository -cne "") {
+        throw "ident_case Cargo VCS metadata does not match the pinned 1.0.1 version-bump commit and repository-root package."
+    }
+} elseif (-not [string]::IsNullOrWhiteSpace([string]$archive.VcsCommit) -or
+          -not [string]::IsNullOrWhiteSpace([string]$archive.VcsPathInRepository)) {
+    throw "ident_case archive reports Cargo VCS fields while declaring VCS metadata absent."
+}
+$sourceCommitBasis = if ($archiveVcsPresent) {
+    "CARGO_VCS_COMMIT_CORROBORATED_BY_COMPLETE_PUBLISHED_FILE_GIT_BLOB_CROSSWALK"
+} else {
+    "UPSTREAM_1_0_1_VERSION_BUMP_COMMIT_AND_COMPLETE_PUBLISHED_FILE_GIT_BLOB_CROSSWALK"
+}
 $packagePath = ""
 $tree = Join-Path $ArchiveEvidenceDirectory "package-tree\ident_case-1.0.1"
 if (-not (Test-Path -LiteralPath $tree -PathType Container)) { throw "Extracted ident_case package tree is missing." }
@@ -99,8 +111,8 @@ try {
     }
     $generatedCount = @($crosswalk | Where-Object Result -ceq "GENERATED_PACKAGE_METADATA").Count
     $sourceCount = @($crosswalk | Where-Object Result -ceq "True").Count
-    if ($sourceCount -ne ($packageRows.Count - $generatedCount) -or $sourceCount -ne 10) {
-        throw "Expected ten exact published ident_case source-file matches; found $sourceCount true source rows across $($packageRows.Count) archive members."
+    if ($sourceCount -ne ($packageRows.Count - $generatedCount) -or $sourceCount -ne 7) {
+        throw "Expected seven exact published ident_case source-file matches; found $sourceCount true source rows across $($packageRows.Count) archive members."
     }
     $licenseRows = @($crosswalk | Where-Object { $_.ArchivePath -ceq "LICENSE" -and $_.Result -ceq "True" })
     if ($licenseRows.Count -ne 1) { throw "The single package-local ident_case LICENSE must appear exactly once and match pinned source." }
@@ -153,6 +165,6 @@ foreach ($file in @(Get-ChildItem -LiteralPath $OutputDirectory -File -Recurse -
     $manifest.Add([pscustomobject]@{RelativePath=$relative;SizeBytes=[int64]$file.Length;Sha256=(Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()})
 }
 $manifest | Export-Csv -LiteralPath $manifestPath -NoTypeInformation -Encoding UTF8
-Write-Host "[PASS] All ten published ident_case source members crosswalk to danburkert/ident_case-rs@$sourceCommit by size, SHA-256 and Git blob SHA-1."
+Write-Host "[PASS] All seven published ident_case source members crosswalk to TedDriggs/ident_case@$sourceCommit by size, SHA-256 and Git blob SHA-1."
 Write-Host "[PASS] Source commit is established by the upstream v1.0.1 version commit plus a complete published-file Git blob crosswalk; the archive contains no Cargo VCS metadata."
-Write-Host "[PASS] The single package-local LICENSE text is matched to the pinned source; the published manifest still declares MIT/Apache-2.0 and the discrepancy remains unresolved."
+Write-Host "[PASS] The single MIT-only LICENSE text is matched to the pinned source; the published manifest still declares MIT/Apache-2.0 and the mismatch remains unresolved."
