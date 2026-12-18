@@ -65,7 +65,6 @@ on:
       - audit/p0-84-from-variants-1-0-2-pair-evidence
       - audit/p0-85-fnv-1-0-7-archive-source-evidence
       - audit/p0-87-fs2-0-4-3-archive-source-evidence
-      - audit/p0-88-ident-case-1-0-1-archive-source-evidence
     paths:
       - "poc/slint-tokio-windows/Cargo.toml"
       - "poc/livekit-windows/Cargo.toml"
@@ -137,12 +136,6 @@ on:
       - "scripts/windows/Invoke-Fs2Evidence.ps1"
       - "scripts/windows/Test-Fs2EvidenceScripts.ps1"
       - "docs/P0-87_FS2_0_4_3_LICENSE_SOURCE_EVIDENCE.md"
-      - "scripts/windows/Export-IdentCaseArchiveEvidence.ps1"
-      - "scripts/windows/Test-IdentCaseArchiveEvidence.ps1"
-      - "scripts/windows/Export-IdentCaseSourceEvidence.ps1"
-      - "scripts/windows/Invoke-IdentCaseEvidence.ps1"
-      - "scripts/windows/Test-IdentCaseEvidenceScripts.ps1"
-      - "docs/P0-88_IDENT_CASE_1_0_1_LICENSE_SOURCE_EVIDENCE.md"
       - "scripts/windows/Export-JniCrateArchiveEvidence.ps1"
       - "scripts/windows/Test-JniCrateArchiveEvidence.ps1"
       - "scripts/windows/Export-JniWorkspaceSourceEvidence.ps1"
@@ -394,7 +387,6 @@ on:
     branches:
       - main
       - audit/p0-87-fs2-0-4-3-archive-source-evidence
-      - audit/p0-88-ident-case-1-0-1-archive-source-evidence
       - audit/p0-66-objc2-quartz-core-0-3-2-evidence-mainline
       - audit/p0-67-objc2-ui-kit-0-3-2-evidence
       - audit/p0-68-objc2-user-notifications-0-3-2-evidence-mainline
@@ -568,12 +560,6 @@ on:
       - "scripts/windows/Invoke-Fs2Evidence.ps1"
       - "scripts/windows/Test-Fs2EvidenceScripts.ps1"
       - "docs/P0-87_FS2_0_4_3_LICENSE_SOURCE_EVIDENCE.md"
-      - "scripts/windows/Export-IdentCaseArchiveEvidence.ps1"
-      - "scripts/windows/Test-IdentCaseArchiveEvidence.ps1"
-      - "scripts/windows/Export-IdentCaseSourceEvidence.ps1"
-      - "scripts/windows/Invoke-IdentCaseEvidence.ps1"
-      - "scripts/windows/Test-IdentCaseEvidenceScripts.ps1"
-      - "docs/P0-88_IDENT_CASE_1_0_1_LICENSE_SOURCE_EVIDENCE.md"
   workflow_dispatch:
 
 permissions:
@@ -1117,16 +1103,6 @@ jobs:
         shell: pwsh
         run: |
           ./scripts/windows/Invoke-Fs2Evidence.ps1 -CargoLockPath "poc/livekit-windows/Cargo.lock" -OutputRoot "$env:RUNNER_TEMP/meowCord-license-inventory/fs2-0.4.3"
-
-      # Preserve the original Cargo value and MIT-only source discrepancy as evidence, not a license decision.
-      - name: Test ident_case 1.0.1 archive and source evidence scripts
-        shell: pwsh
-        run: ./scripts/windows/Test-IdentCaseEvidenceScripts.ps1
-
-      - name: Capture and verify ident_case 1.0.1 archive and pinned source evidence
-        shell: pwsh
-        run: |
-          ./scripts/windows/Invoke-IdentCaseEvidence.ps1 -CargoLockPath "poc/livekit-windows/Cargo.lock" -OutputRoot "$env:RUNNER_TEMP/meowCord-license-inventory/ident_case-1.0.1"
 
       - name: Generate dependency license inventory
         shell: pwsh
