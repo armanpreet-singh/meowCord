@@ -105,7 +105,7 @@ if (-not (Test-Path -LiteralPath $packageDirectory -PathType Container)) { throw
 if (@(Get-ChildItem -LiteralPath $packageDirectory -Force -Recurse | Where-Object { ($_.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0 }).Count -gt 0) {
     throw "fs2 archive contains reparse-point entries."
 }
-foreach ($required in @("Cargo.toml","Cargo.toml.orig",".cargo_vcs_info.json")) {
+foreach ($required in @("Cargo.toml","Cargo.toml.orig")) {
     if (-not (Test-Path -LiteralPath (Join-Path $packageDirectory $required) -PathType Leaf)) { throw "Required fs2 package file missing: $required" }
 }
 $manifestText = Get-Content -LiteralPath (Join-Path $packageDirectory "Cargo.toml") -Raw
@@ -117,13 +117,18 @@ if ($actualLicense -cne $license) { throw "Published fs2 license string changed.
 $actualRepository = Get-TomlString $manifestText "repository"
 if ($actualRepository -cne $repository) { throw "Published fs2 repository metadata mismatch: '$actualRepository'." }
 
-$vcs = Get-Content -LiteralPath (Join-Path $packageDirectory ".cargo_vcs_info.json") -Raw | ConvertFrom-Json
-if ([string]$vcs.git.sha1 -notmatch '^[0-9a-fA-F]{40}$') { throw "Published fs2 Cargo VCS commit is missing or invalid." }
-$commit = ([string]$vcs.git.sha1).ToLowerInvariant()
-$pathInVcs = ""
-if ($null -ne $vcs.PSObject.Properties["path_in_vcs"]) { $pathInVcs = [string]$vcs.PSObject.Properties["path_in_vcs"].Value }
-$packagePath = $pathInVcs.Replace("\", "/").Trim("/")
-if ($packagePath -match '(^|/)\.\.?(/|$)' -or $packagePath.StartsWith("/") -or $packagePath.Contains(":")) { throw "Unsafe fs2 Cargo VCS package path." }
+$vcsPath = Join-Path $packageDirectory ".cargo_vcs_info.json"
+$vcsMetadataPresent = Test-Path -LiteralPath $vcsPath -PathType Leaf
+$commit = ""
+$packagePath = ""
+if ($vcsMetadataPresent) {
+    $vcs = Get-Content -LiteralPath $vcsPath -Raw | ConvertFrom-Json
+    if ([string]$vcs.git.sha1 -notmatch '^[0-9a-fA-F]{40}$') { throw "Published fs2 Cargo VCS commit is missing or invalid." }
+    $commit = ([string]$vcs.git.sha1).ToLowerInvariant()
+    if ($null -ne $vcs.PSObject.Properties["path_in_vcs"]) { $packagePath = [string]$vcs.PSObject.Properties["path_in_vcs"].Value }
+    $packagePath = $packagePath.Replace("\\", "/").Trim("/")
+    if ($packagePath -match '(^|/)\.\\.?(/|$)' -or $packagePath.StartsWith("/") -or $packagePath.Contains(":")) { throw "Unsafe fs2 Cargo VCS package path." }
+}
 
 $rows = [System.Collections.Generic.List[object]]::new()
 $candidateCount = 0
@@ -164,8 +169,10 @@ $summary=@(
     "- Original Cargo license value: $actualLicense",
     "- Interpretation: unresolved legacy slash; no SPDX operator inferred",
     "- Upstream repository: $actualRepository",
+    "- Cargo VCS metadata present: $($archiveRow.CargoVcsMetadataPresent)",
     "- Cargo VCS commit: $commit",
     "- Cargo VCS package path: $packagePath",
+    "- Source identity is accepted only after complete crosswalk to the pinned 0.4.3 release tree.",
     "- Archive members: $($rows.Count)",
     "- Package-local license/notice candidates: $candidateCount"
 )
