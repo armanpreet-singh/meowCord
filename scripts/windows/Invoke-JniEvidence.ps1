@@ -19,7 +19,7 @@ if($archive.Package -cne "jni" -or $archive.Version -cne "0.21.1" -or
    $archive.LicenseNoticeCandidateCount -ne "2" -or $archive.LicenseNoticeCandidatePaths -cne "LICENSE-APACHE;LICENSE-MIT" -or
    $archive.LicenseExpressionOriginal -cne "MIT/Apache-2.0" -or
    $archive.LicenseExpressionInterpretation -cne "UNRESOLVED_LEGACY_SLASH" -or
-   $archive.SourceRepository -cne "TedDriggs/jni" -or
+   $archive.SourceRepository -cne "jni-rs/jni-rs" -or
    @($cross|Where-Object Result -notin @("True","GENERATED_PACKAGE_METADATA")).Count -gt 0 -or
    @($cross|Where-Object Result -eq "True").Count -le 0 -or
    @($cross|Where-Object Result -eq "True").Count -ne @($cross|Where-Object Result -ne "GENERATED_PACKAGE_METADATA").Count){throw "Final jni archive/source assertions failed."}
@@ -27,13 +27,13 @@ $summary=@(
  "# P0.89 jni 0.21.1 Evidence Summary","",
  "- Exact crates.io archive SHA-256 matches the LiveKit Cargo.lock.",
  "- The archive Cargo VCS metadata presence/absence is recorded; source identity is anchored by the 0.21.1 release tag commit and complete seven-file crosswalk.",
- "- All seven original published source-tree files match the pinned 0.21.1 release tag commit by size, SHA-256 and Git blob SHA-1.",
+ "- All non-generated original published source-tree files match the pinned 0.21.1 release tag commit by size, SHA-256 and Git blob SHA-1.",
  "- Original package license metadata is preserved as MIT/Apache-2.0, unresolved.",
  "- Both package-local Apache and MIT license texts are captured and matched to the pinned source.",
  "- The README expressly states the package is licensed under either license at the recipient’s option; preserve this wording as source evidence without rewriting Cargo metadata.",
  "- Published source files are crosswalked to immutable upstream Git source by size, SHA-256 and Git blob SHA-1.",
  "- Pinned upstream license and package-context probes are separate from archive evidence.",
- "- The P1 queue row remains OPEN because source evidence shows a MIT-only LICENSE while package metadata declares MIT/Apache-2.0."
+ "- The P1 queue row remains OPEN pending human license review; the README's at-your-option wording is retained as source evidence, not used to rewrite the raw Cargo value."
 )
 Set-Content -LiteralPath (Join-Path $OutputRoot "jni-0.21.1-evidence-summary.md") -Value $summary -Encoding UTF8
 Write-Host "[PASS] P0.89 jni 0.21.1 archive/source evidence verified."
