@@ -131,6 +131,7 @@ if ($vcsMetadataPresent) {
 }
 $rows = [System.Collections.Generic.List[object]]::new()
 $candidateCount = 0
+$candidatePaths = [System.Collections.Generic.List[string]]::new()
 foreach ($file in @(Get-ChildItem -LiteralPath $packageDirectory -File -Recurse -Force)) {
     $relative = $file.FullName.Substring($packageDirectory.Length).TrimStart([System.IO.Path]::DirectorySeparatorChar,[System.IO.Path]::AltDirectorySeparatorChar).Replace("\","/")
     $leaf = [System.IO.Path]::GetFileName($relative)
@@ -139,6 +140,7 @@ foreach ($file in @(Get-ChildItem -LiteralPath $packageDirectory -File -Recurse 
     elseif ($relative -ceq "Cargo.toml.orig") { $role = "ORIGINAL_PUBLISHED_MANIFEST" }
     if ($leaf -match '^(?i:LICENSE|COPYING|NOTICE|COPYRIGHT|AUTHORS)([-_.].*)?$') {
         $candidateCount++
+        $candidatePaths.Add($relative)
         $licensePath = Join-Path $licenseRoot $relative
         New-Item -ItemType Directory -Path (Split-Path -Parent $licensePath) -Force | Out-Null
         Copy-Item -LiteralPath $file.FullName -Destination $licensePath -Force
@@ -157,7 +159,8 @@ $archiveRow = [pscustomobject]@{
     ArchiveChecksumMatchesCargoLock="True";LicenseExpressionOriginal=$actualLicense
     LicenseExpressionInterpretation="UNRESOLVED_LEGACY_SLASH";Repository=$actualRepository;SourceRepository="danburkert/fs2-rs"
     CargoVcsMetadataPresent=$vcsMetadataPresent.ToString();VcsCommit=$commit;VcsPathInRepository=$packagePath
-    ArchiveMemberCount=$rows.Count;LicenseNoticeCandidateCount=$candidateCount;NativeBuildSignal="False"
+    ArchiveMemberCount=$rows.Count;LicenseNoticeCandidateCount=$candidateCount
+    LicenseNoticeCandidatePaths=(($candidatePaths | Sort-Object) -join ";");NativeBuildSignal="False"
 }
 $archiveRow | Export-Csv -LiteralPath (Join-Path $OutputDirectory "fs2-crate-archive.csv") -NoTypeInformation -Encoding UTF8
 $summary=@(
