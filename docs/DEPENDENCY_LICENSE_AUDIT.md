@@ -726,7 +726,7 @@ The raw Cargo value `MIT/Apache-2.0` remains `UNRESOLVED_LEGACY_SLASH`. The pinn
 
 ## P0.88 ident_case 1.0.1 archive and pinned source evidence (merged; human review open)
 
-P0.88 captures the LiveKit Windows P1 row `ident_case 1.0.1`, Cargo.lock SHA-256 `b9e0384b61958566e926dc50660321d12159025e767c18e043daf26b70104c39`. The exact 3,492-byte crates.io archive matches Cargo.lock. Its nine package-member rows include seven original files plus normalized Cargo manifest metadata and Cargo VCS metadata. The VCS metadata pins `jni-rs/ident_case`? No: the repository is `TedDriggs/ident_case`, commit `bf0d863e3006b40a0d923a81d7b2dd2db1136c2c`, package root. All seven original files crosswalk to that immutable version-bump commit by byte size, SHA-256 and Git blob SHA-1.
+P0.88 captures the LiveKit Windows P1 row `ident_case 1.0.1`, Cargo.lock SHA-256 `b9e0384b61958566e926dc50660321d12159025e767c18e043daf26b70104c39`. The exact 3,492-byte crates.io archive matches Cargo.lock. Its nine package-member rows include seven original files plus normalized Cargo manifest metadata and Cargo VCS metadata. The VCS metadata pins `TedDriggs/ident_case`, commit `bf0d863e3006b40a0d923a81d7b2dd2db1136c2c`, package root. All seven original files crosswalk to that immutable version-bump commit by byte size, SHA-256 and Git blob SHA-1.
 
 The published manifest preserves the raw value `MIT/Apache-2.0`; the pinned tree has one MIT `LICENSE` file and no Apache license file or README license clarification. The original queue candidate `LICENSE` has SHA-256 `508a77d2e7b51d98adeed32648ad124b7b30241a8e70b2e72c99f92d8e5874d1`. This is an evidence mismatch, not proof that the package may be narrowed to MIT. Keep the P1 row OPEN.
 
