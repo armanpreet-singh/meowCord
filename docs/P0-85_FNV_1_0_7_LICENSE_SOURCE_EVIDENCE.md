@@ -1,6 +1,6 @@
 # P0.85: fnv 1.0.7 Archive and Pinned Source Evidence
 
-**Status:** In progress. Archive/source exporters, positive/negative fixtures and Dependency License Inventory workflow integration are staged on the P0.85 branch. Exact Windows CI and independent artifact inspection are pending.
+**Status:** Merged; engineering evidence capture and post-merge Dependency License Inventory verification complete. Human license review remains open.
 
 **Branch:** `audit/p0-85-fnv-1-0-7-archive-source-evidence`
 
@@ -21,7 +21,7 @@ P0.85 selects the LiveKit Windows queue record for `fnv 1.0.7`. Its identity is:
 | Native build signal | No |
 | Current review state | `OPEN` |
 
-The upstream repository recorded by the published Cargo manifest is `https://github.com/servo/rust-fnv`. The immutable source commit and package path will be read from the published archive's `.cargo_vcs_info.json`, not inferred from a branch or tag.
+The upstream repository recorded by the published Cargo manifest is `https://github.com/servo/rust-fnv`. The published archive's `.cargo_vcs_info.json` pins commit `4b4784ebfd3332dc61f0640764d6f1140e03a9ab`; the package path is the repository root.
 
 The prior inventory already captured two actual package-local license files:
 
@@ -30,7 +30,7 @@ The prior inventory already captured two actual package-local license files:
 | `LICENSE-APACHE` | 10,847 bytes | `a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2` |
 | `LICENSE-MIT` | 1,056 bytes | `65fdb6c76cd61612070c066eec9ecdb30ee74fb27859d0d9af58b9f499fd0c3e` |
 
-The evidence exporter independently captures these files from the exact archive, hashes every package member and checks the full source tree against the archive-derived immutable commit.
+The evidence exporter captured these files from the exact archive, hashes every package member and checks the published source members against the archive-derived immutable commit.
 
 ## 2. Capture and verification requirements
 
@@ -49,4 +49,4 @@ P0.85 adds:
 
 The original Cargo string `Apache-2.0 / MIT` is retained verbatim as `UNRESOLVED_LEGACY_SLASH`. The existence of both license texts establishes that both texts are present in the published archive. It does not, by itself, decide whether the intended grant is a choice or another legal arrangement. P0.85 does not rewrite the metadata to SPDX `OR`, select a license option, close the queue row or approve redistribution.
 
-The P0.85 exact-head Inventory and LiveKit Windows checks, followed by independent artifact verification, are required before the evidence capture is complete. The P1 row remains OPEN pending human review of the exact published package, its pinned source and the actual grant.
+The exact archive/source capture passed in post-merge Dependency License Inventory run [49960614772](https://github.com/armanpreet-singh/meowCord/actions/runs/49960614772), all 288 steps. Artifact [17074011898](https://github.com/armanpreet-singh/meowCord/actions/runs/49960614772/artifacts/17074011898) was downloaded; SHA-256 `2b112bcc7b16324a5a4c77f094709209a9dec4a9683798c696818137179c75d7` matches GitHub's digest and ZIP integrity passed. The post-merge MergeGuard runs [49960827705](https://github.com/armanpreet-singh/meowCord/actions/runs/49960827705) and [49961669836](https://github.com/armanpreet-singh/meowCord/actions/runs/49961669836) succeeded. No post-merge LiveKit Windows run was found for the merge SHA. The P1 row remains OPEN pending human review of the exact published package, its pinned source and the actual grant.

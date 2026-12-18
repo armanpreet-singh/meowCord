@@ -1,12 +1,12 @@
 # meowCord Development Handoff
 
-**Last reviewed:** 2026-12-17
+**Last reviewed:** 2026-12-18
 **Current phase:** Phase 0, Windows technical validation, dependency provenance, and merge-governance hardening.
-**Current task:** P0.85, exact archive and pinned-source evidence for `fnv 1.0.7`. P0.83 remains blocked on the project-owner rights and distribution decision.
-**Active branch:** `audit/p0-85-fnv-1-0-7-archive-source-evidence`.
-**Branch base:** P0.84 merge commit `4f70f227c0c04012a58ae07fe0c73dc83ca8b2fa`.
-**Last completed evidence task:** P0.84, `from_variants 1.0.2` and `from_variants_impl 1.0.2`, merged through PR #102 as `4f70f227c0c04012a58ae07fe0c73dc83ca8b2fa.
-**Latest verified mainline commit:** `4f70f227c0c04012a58ae07fe0c73dc83ca8b2fa`.
+**Current task:** P0.86, capture exact archive and pinned-source provenance for LiveKit dependency `cesu8 1.1.0` (Cargo.lock SHA-256 `6d43a04d8753f35258c91f8ec639f792891f748a1edbd759cf1dcea3382ad83c`). First verify the archive checksum and archive-derived Cargo VCS commit/package path; then crosswalk source and scope `COPYRIGHT-RUST.txt`. P0.83 remains blocked on the project-owner rights and distribution decision.
+**Active branch:** `docs/p0-85-post-merge-reconciliation` (documentation reconciliation only).
+**Branch base:** P0.85 merge commit `e82e319c0bdafb55a235d6917bdd6cf9d7a3998f`.
+**Last completed evidence task:** P0.85, `fnv 1.0.7`, merged through PR #103 as `e82e319c0bdafb55a235d6917bdd6cf9d7a3998f`.
+**Latest verified mainline commit:** `e82e319c0bdafb55a235d6917bdd6cf9d7a3998f`.
 **P0.82 exact-head CI:** Dependency License Inventory [49948661960](https://github.com/armanpreet-singh/meowCord/actions/runs/49948661960), LiveKit Windows [49948662043](https://github.com/armanpreet-singh/meowCord/actions/runs/49948662043), and MergeGuard [49948661975](https://github.com/armanpreet-singh/meowCord/actions/runs/49948661975) all passed.
 **P0.82 artifact:** [17068541970](https://github.com/armanpreet-singh/meowCord/actions/runs/49948661960/artifacts/17068541970), 18,211,781 bytes, SHA-256 `1538249e6cad8ea98152b5203dc3e0dcbba10f3edb150f9c9a720f90577afa5a`; independently digest, ZIP, archive/source manifest and source-crosswalk checks passed.
 
@@ -14,7 +14,7 @@
 
 - Repository: https://github.com/armanpreet-singh/meowCord
 - Default branch: main.
-- Latest main: `4f70f227c0c04012a58ae07fe0c73dc83ca8b2fa`.
+- Latest main: `e82e319c0bdafb55a235d6917bdd6cf9d7a3998f`.
 - PR [#101](https://github.com/armanpreet-singh/meowCord/pull/101) reconciled the post-P0.82 roadmap, source review and handoff; it merged as `1aff2a06c855ff1cde14c264e2bebae0910a1b81` after exact-head Inventory, LiveKit Windows and MergeGuard all passed.
 - P0.80 PR #97 merged as 346c56ba6f59534064c3ec3cf3e3442da4b10c6a.
 - P0.81 PR [#98](https://github.com/armanpreet-singh/meowCord/pull/98) merged at 2026-12-15 17:05:29 UTC as 4cfcfbc900a951a75e7512899de1bc506d66b968.
@@ -76,12 +76,18 @@ Exact-head Inventory [49954835950](https://github.com/armanpreet-singh/meowCord/
 - No performance measurement is applicable to the evidence-only task.
 - Physical Windows UI acceptance (P0.2), physical device/two-client voice acceptance (P0.3), combined validation (P0.4), native/WebRTC notice review and the Slint distribution-license decision remain open or blocked.
 
-## 7. Exact next action
+## 7. P0.85 post-merge verification
 
-P0.85 is the current task. It captures LiveKit Windows registry package `fnv 1.0.7` with Cargo.lock SHA-256 `3f9eec918d3f24069decb9af1554cad7c880e2da24a9afd88aca000531ab82c1`. The original Cargo license value is `Apache-2.0 / MIT`; the queue classifies it as `P1 / LEGACY_SEPARATOR_SOURCE_TEXT / OPEN`. The prior inventory contains both package-local license texts, but their presence alone does not decide whether the intended grant is a choice.
+PR [#103](https://github.com/armanpreet-singh/meowCord/pull/103) merged on 2026-12-17 as `e82e319c0bdafb55a235d6917bdd6cf9d7a3998f`.
 
-Branch `audit/p0-85-fnv-1-0-7-archive-source-evidence` contains archive and source exporters, positive/negative fixtures, orchestration, syntax validation and Dependency License Inventory integration. Exact archive capture, Cargo VCS source commit/path, immutable source crosswalk and upstream license probes still need Windows CI and artifact verification. Preserve the legacy slash string and keep the row OPEN until human review.
+- Post-merge Dependency License Inventory [49960614772](https://github.com/armanpreet-singh/meowCord/actions/runs/49960614772) passed all 288 steps on the merge commit. The P0.85 focused script fixtures and exact archive/source capture both passed.
+- Artifact [17074011898](https://github.com/armanpreet-singh/meowCord/actions/runs/49960614772/artifacts/17074011898), 18,324,340 bytes, declares SHA-256 `2b112bcc7b16324a5a4c77f094709209a9dec4a9683798c696818137179c75d7`. It was downloaded; the local SHA-256 matched GitHub's digest and ZIP integrity passed.
+- The `fnv 1.0.7` archive is 11,266 bytes and its SHA-256 exactly matches LiveKit Cargo.lock: `3f9eec918d3f24069decb9af1554cad7c880e2da24a9afd88aca000531ab82c1`.
+- Archive Cargo VCS metadata pins `servo/rust-fnv@4b4784ebfd3332dc61f0640764d6f1140e03a9ab`; the package path is the repository root. All six non-generated source members match by size, SHA-256 and Git blob SHA-1; generated Cargo metadata is explicitly classified separately.
+- Both package-local license texts are preserved: `LICENSE-APACHE` (10,847 bytes, SHA-256 `a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2`) and `LICENSE-MIT` (1,056 bytes, SHA-256 `65fdb6c76cd61612070c066eec9ecdb30ee74fb27859d0d9af58b9f499fd0c3e`). Upstream root LICENSE files are separately captured as context; LICENSE, LICENSE.txt, COPYING and NOTICE absence probes are retained.
+- The original `Apache-2.0 / MIT` string remains `UNRESOLVED_LEGACY_SLASH`. The P1 row remains OPEN pending human review. No SPDX OR rewrite or redistribution approval is inferred.
+- MergeGuard post-merge runs [49960827705](https://github.com/armanpreet-singh/meowCord/actions/runs/49960827705) and [49961669836](https://github.com/armanpreet-singh/meowCord/actions/runs/49961669836) succeeded. No post-merge LiveKit Windows run exists for this SHA in the inspected Actions run set; do not claim a post-merge LiveKit result.
 
-P0.83 remains blocked on an explicit project-owner licensing decision for the two meowCord-owned PoC packages. Do not add license expressions or license text until the project owner selects the rights and distribution model. See `docs/P0-83_REPOSITORY_OWNED_POC_LICENSE_DECISION.md`.
+## 8. Exact next action
 
-Full P0.85 scope is in `docs/P0-85_FNV_1_0_7_LICENSE_SOURCE_EVIDENCE.md`.
+P0.86: capture the exact `cesu8 1.1.0` registry archive and verify SHA-256 `6d43a04d8753f35258c91f8ec639f792891f748a1edbd759cf1dcea3382ad83c` against `poc/livekit-windows/Cargo.lock`. Read `.cargo_vcs_info.json` from the archive to establish the immutable source commit and package path before fetching/crosswalking source. Preserve and scope the existing `COPYRIGHT-RUST.txt` evidence; do not interpret `Apache-2.0/MIT` as SPDX OR or close the P1 row. P0.83 remains blocked until the project owner records the rights and distribution model for the two repository-owned PoC packages. Physical P0.2/P0.3 acceptance also remains outstanding.
