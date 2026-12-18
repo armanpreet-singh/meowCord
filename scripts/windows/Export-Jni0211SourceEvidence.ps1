@@ -113,10 +113,10 @@ try {
     $generatedCount = @($crosswalk | Where-Object Result -ceq "GENERATED_PACKAGE_METADATA").Count
     $sourceCount = @($crosswalk | Where-Object Result -ceq "True").Count
     if ($sourceCount -ne ($packageRows.Count - $generatedCount) -or $sourceCount -eq 0) {
-        throw "Expected seven exact published jni source-file matches; found $sourceCount true source rows across $($packageRows.Count) archive members."
+        throw "Expected every non-generated published jni source member to match; found $sourceCount true rows across $($packageRows.Count) archive members."
     }
     $licenseRows = @($crosswalk | Where-Object { $_.ArchivePath -in @("LICENSE-APACHE","LICENSE-MIT") -and $_.Result -ceq "True" })
-    if ($licenseRows.Count -ne 2 -or @($licenseRows | Select-Object -ExpandProperty ArchivePath -Unique).Count -ne 2) { throw "The single package-local jni LICENSE must appear exactly once and match pinned source." }
+    if ($licenseRows.Count -ne 2 -or @($licenseRows | Select-Object -ExpandProperty ArchivePath -Unique).Count -ne 2) { throw "Both package-local JNI license files must appear exactly once and match pinned source." }
 
     $probeNames = @("LICENSE","LICENSE-APACHE","LICENSE-MIT","LICENSE.txt","COPYING","NOTICE","AUTHORS","README.md","Cargo.toml")
     $probes = [System.Collections.Generic.List[object]]::new()
@@ -168,4 +168,4 @@ foreach ($file in @(Get-ChildItem -LiteralPath $OutputDirectory -File -Recurse -
 $manifest | Export-Csv -LiteralPath $manifestPath -NoTypeInformation -Encoding UTF8
 Write-Host "[PASS] All original published JNI source members crosswalk to jni-rs/jni-rs@$sourceCommit by size, SHA-256 and Git blob SHA-1."
 Write-Host "[PASS] Cargo VCS metadata pins the v0.21.1 release tag commit; all original published files match the pinned Git tree."
-Write-Host "[PASS] The single dual-license LICENSE text is matched to the pinned source; the published manifest still declares MIT/Apache-2.0 and the mismatch remains unresolved."
+Write-Host "[PASS] Both Apache and MIT license files match the pinned source; the README states they are available at the recipients option, while the Cargo slash value is preserved without normalization."
