@@ -62,5 +62,6 @@ jobs:
         with:
           name: meowcord-ident-case-1.0.1-evidence
           path: ${{ runner.temp }}/meowCord-ident-case-1.0.1
+          include-hidden-files: true
           if-no-files-found: warn
           retention-days: 14
