@@ -1,0 +1,67 @@
+name: P0.89 JNI 0.21.1 archive and source evidence
+
+on:
+  push:
+    branches:
+      - audit/p0-89-jni-0-21-1-archive-source-evidence
+    paths:
+      - ".github/workflows/p0-89-jni-0211-evidence.yml"
+      - "poc/livekit-windows/Cargo.lock"
+      - "scripts/windows/Export-Jni0211ArchiveEvidence.ps1"
+      - "scripts/windows/Export-Jni0211SourceEvidence.ps1"
+      - "scripts/windows/Invoke-Jni0211Evidence.ps1"
+      - "scripts/windows/Test-Jni0211ArchiveEvidence.ps1"
+      - "scripts/windows/Test-Jni0211EvidenceScripts.ps1"
+      - "scripts/windows/PinnedGitSourceEvidence.psm1"
+      - "docs/P0-89_JNI_0_21_1_LICENSE_SOURCE_EVIDENCE.md"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/p0-89-jni-0211-evidence.yml"
+      - "poc/livekit-windows/Cargo.lock"
+      - "scripts/windows/Export-Jni0211ArchiveEvidence.ps1"
+      - "scripts/windows/Export-Jni0211SourceEvidence.ps1"
+      - "scripts/windows/Invoke-Jni0211Evidence.ps1"
+      - "scripts/windows/Test-Jni0211ArchiveEvidence.ps1"
+      - "scripts/windows/Test-Jni0211EvidenceScripts.ps1"
+      - "scripts/windows/PinnedGitSourceEvidence.psm1"
+      - "docs/P0-89_JNI_0_21_1_LICENSE_SOURCE_EVIDENCE.md"
+
+permissions:
+  contents: read
+
+jobs:
+  jni:
+    name: Capture jni 0.21.1 archive and pinned source evidence
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@1.95.0
+
+      - name: Fetch locked LiveKit registry archives
+        shell: pwsh
+        run: cargo fetch --locked --manifest-path "poc/livekit-windows/Cargo.toml"
+
+      - name: Test JNI archive and source evidence scripts
+        shell: pwsh
+        run: ./scripts/windows/Test-Jni0211EvidenceScripts.ps1
+
+      - name: Capture and verify JNI 0.21.1 archive and pinned source evidence
+        shell: pwsh
+        run: |
+          ./scripts/windows/Invoke-Jni0211Evidence.ps1 -CargoLockPath "poc/livekit-windows/Cargo.lock" -OutputRoot "$env:RUNNER_TEMP/meowCord-jni-0.21.1"
+
+      - name: Upload JNI 0.21.1 archive and source evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: meowcord-jni-0.21.1-evidence
+          path: ${{ runner.temp }}/meowCord-jni-0.21.1
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 14
