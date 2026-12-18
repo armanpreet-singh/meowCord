@@ -69,7 +69,30 @@ checksum = "$hash"
  $wrongLockText = (Get-Content -LiteralPath $lock -Raw) -replace [regex]::Escape($hash),$wrongHash
  Write-Utf8 $wrongLock $wrongLockText
  ExpectFailure {& $exporter -CargoLockPath $wrongLock -RegistryCacheRoot $wrongCache -OutputDirectory (Join-Path $temp "wrong") -ExpectedChecksumForFixture @{ident_case=$wrongHash}} "a changed original license string"
+ $noVcsCache=Join-Path $temp "no-vcs-cache";New-Item -ItemType Directory -Path $noVcsCache -Force|Out-Null
+ $noVcs=New-IdentCaseArchive (Join-Path $temp "no-vcs-src") $noVcsCache "MIT/Apache-2.0" $false
+ $noVcsHash=Hash $noVcs
+ $noVcsLock=Join-Path $temp "no-vcs.lock"
+ $noVcsLockText=@"
+[[package]]
+name = "ident_case"
+version = "1.0.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "$noVcsHash"
+
+"@
+ Write-Utf8 $noVcsLock $noVcsLockText
+ $noVcsOut=Join-Path $temp "no-vcs-out"
+ & $exporter -CargoLockPath $noVcsLock -RegistryCacheRoot $noVcsCache -OutputDirectory $noVcsOut -ExpectedChecksumForFixture @{ident_case=$noVcsHash}
+ if($LASTEXITCODE -ne 0){throw "Positive ident_case archive fixture without Cargo VCS metadata failed."}
+ $noVcsRecord=@(Import-Csv (Join-Path $noVcsOut "ident_case-crate-archive.csv"))
+ if($noVcsRecord.Count -ne 1 -or $noVcsRecord[0].CargoVcsMetadataPresent -cne "False" -or
+    -not [string]::IsNullOrWhiteSpace([string]$noVcsRecord[0].VcsCommit) -or
+    -not [string]::IsNullOrWhiteSpace([string]$noVcsRecord[0].VcsPathInRepository)){
+    throw "Absent-VCS fixture did not preserve Cargo VCS metadata absence."
+ }
  Write-Host "[PASS] ident_case positive archive fixture captures MIT-only LICENSE and the pinned VCS commit."
+ Write-Host "[PASS] ident_case archive fixture records absent Cargo VCS metadata without inventing commit/path values."
  Write-Host "[PASS] ident_case negative fixtures reject checksum and license metadata drift."
 }
 finally{if(Test-Path -LiteralPath $temp){Remove-Item -LiteralPath $temp -Recurse -Force}}
