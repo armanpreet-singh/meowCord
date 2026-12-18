@@ -27,7 +27,7 @@ if ($null -eq $tar) { throw "tar.exe is required to inspect Cargo crate archives
 $packageName = "jni"
 $version = "0.21.1"
 $packageRoot = "jni-0.21.1"
-$repository = "https://github.com/TedDriggs/jni"
+$repository = "https://github.com/jni-rs/jni-rs"
 $license = "MIT/Apache-2.0"
 $fixedChecksum = "1a87aa2bb7d2af34197c04845522473242e1aa17c12f4935d5856491a7fb8c97"
 
@@ -167,7 +167,7 @@ $archiveRow = [pscustomobject]@{
     CargoLockSha256=$lockMatches[0].Checksum;ArchiveSha256=(Get-Sha256 $savedArchive)
     ArchiveSizeBytes=[int64](Get-Item -LiteralPath $savedArchive).Length
     ArchiveChecksumMatchesCargoLock="True";LicenseExpressionOriginal=$actualLicense
-    LicenseExpressionInterpretation="UNRESOLVED_LEGACY_SLASH";Repository=$actualRepository;SourceRepository="TedDriggs/jni"
+    LicenseExpressionInterpretation="UNRESOLVED_LEGACY_SLASH";Repository=$actualRepository;SourceRepository="jni-rs/jni-rs"
     CargoVcsMetadataPresent=$vcsMetadataPresent.ToString();VcsCommit=$commit;VcsPathInRepository=$packagePath
     ArchiveMemberCount=$rows.Count;LicenseNoticeCandidateCount=$candidateCount
     LicenseNoticeCandidatePaths=(($candidatePaths | Sort-Object) -join ";");NativeBuildSignal="False"
