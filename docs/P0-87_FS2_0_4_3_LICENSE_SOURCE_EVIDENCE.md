@@ -1,6 +1,6 @@
 # P0.87: fs2 0.4.3 Archive and Pinned Source Evidence
 
-**Status:** In progress. The exact LiveKit Cargo.lock row and checksum are pinned, the upstream 0.4.3 release commit and complete ten-file source tree are independently identified, and the two package-local license candidates have been mapped to immutable Git blobs. Exact crates.io archive capture, Cargo VCS verification, automated 10/10 crosswalk, CI and final artifact inspection remain pending.
+**Status:** In progress. The exact 13,138-byte crates.io archive matches the LiveKit Cargo.lock SHA-256. It contains 11 members, including both package-local license texts and `Cargo.toml.orig`, but no `.cargo_vcs_info.json`. The immutable `0.4.3` tag commit and complete ten-file source tree are pinned. The focused Inventory test and real archive capture/source-crosswalk steps passed on PR head `576c65ea16ef360b3e16c854c6299cc597d8c3e9` in run [50281950327](https://github.com/armanpreet-singh/meowCord/actions/runs/50281950327). Full Inventory and LiveKit Windows jobs and final artifact inspection remain pending.
 
 **Branch:** `audit/p0-87-fs2-0-4-3-archive-source-evidence`
 
@@ -43,7 +43,7 @@ At that immutable commit, the complete repository tree has ten regular source fi
 | `src/unix.rs` | 8,144 | `91867f7e3f3b91c4edd24b3353464158cdc1fd8a` |
 | `src/windows.rs` | 10,484 | `0e37c66579c0ca7eb4c8138f65d309285e438b4a` |
 
-The source exporter requires the archive-derived Cargo VCS commit and repository-root package path to match this pin, then crosswalks all ten original source files by byte size, SHA-256 and Git blob SHA-1. The published `Cargo.toml` is treated as generated Cargo package metadata; `Cargo.toml.orig` maps to the upstream `Cargo.toml`.
+The archive contains no `.cargo_vcs_info.json`, so no commit or package path is attributed to Cargo metadata. Instead, the upstream `0.4.3` tag's resolved immutable commit is used as a source candidate only, accepted because all ten original archive files match by byte size, SHA-256 and Git blob SHA-1. The normalized published `Cargo.toml` is treated as generated Cargo package metadata; `Cargo.toml.orig` maps to the upstream `Cargo.toml`.
 
 ## 3. License and notice context
 
@@ -56,7 +56,7 @@ The P0.87 scripts and Inventory workflow gates:
 1. Locate exactly one `fs2 0.4.3` crates.io row in the LiveKit Cargo.lock and require checksum `9564fc758e15025b46aa6643b1b77d047d1a56a1aea6e01002ac0c7026876213`.
 2. Capture and SHA-256 verify the exact cached crate archive.
 3. Validate archive member roots, paths, duplicates, member types and extracted-tree reparse points before recording package contents.
-4. Verify package name, version, repository and unmodified `MIT/Apache-2.0` metadata, plus Cargo VCS commit and package path.
+4. Verify package name, version, repository and unmodified `MIT/Apache-2.0` metadata; record the absence of Cargo VCS metadata and establish source identity only through the pinned tag commit plus the complete file crosswalk.
 5. Preserve both `LICENSE-APACHE` and `LICENSE-MIT` and inventory every published archive member.
 6. Require all ten original source members to match `danburkert/fs2-rs@e1d4843b7c19e3ce1ecbae92255223de31b36d3b` by size, SHA-256 and Git blob SHA-1.
 7. Capture pinned license, README and manifest context separately from crate-member evidence.
@@ -66,4 +66,4 @@ No Cargo manifest, Cargo.lock, runtime source, dependency selection or license d
 
 ## 5. License interpretation boundary
 
-The original Cargo value `MIT/Apache-2.0` remains `UNRESOLVED_LEGACY_SLASH`. P0.87 does not rewrite it to SPDX `OR` or `AND`, select a license option, close the P1 queue row or approve distribution. The two package-local texts and upstream README are preserved as evidence for human review. The review queue remains `OPEN` until an authorized human review determines the applicable grant and obligations.
+The archive contains eleven regular files: one generated normalized `Cargo.toml`, ten original source files including `Cargo.toml.orig`, and both package-local license texts. Its archive SHA-256 is `9564fc758e15025b46aa6643b1b77d047d1a56a1aea6e01002ac0c7026876213`, matching Cargo.lock. The original Cargo value `MIT/Apache-2.0` remains `UNRESOLVED_LEGACY_SLASH`. P0.87 does not rewrite it to SPDX `OR` or `AND`, select a license option, close the P1 queue row or approve distribution. The two package-local texts and upstream README are preserved as evidence for human review. The review queue remains `OPEN` until an authorized human review determines the applicable grant and obligations.
