@@ -1,5 +1,11 @@
 # Changelog
 
+
+## [Unreleased]
+- Reconciled P0.85 after PR [#103](https://github.com/armanpreet-singh/meowCord/pull/103) merged as `e82e319c0bdafb55a235d6917bdd6cf9d7a3998f`. Post-merge Dependency License Inventory [49960614772](https://github.com/armanpreet-singh/meowCord/actions/runs/49960614772) passed 288/288; artifact [17074011898](https://github.com/armanpreet-singh/meowCord/actions/runs/49960614772/artifacts/17074011898) was independently downloaded, SHA-256 verified against GitHub's digest `2b112bcc7b16324a5a4c77f094709209a9dec4a9683798c696818137179c75d7`, and ZIP tested. The fnv archive matches Cargo.lock, all six non-generated source members crosswalk to immutable upstream commit `4b4784ebfd3332dc61f0640764d6f1140e03a9ab`, and both package-local license texts are captured. Preserve `Apache-2.0 / MIT` unresolved and keep its P1 row OPEN. MergeGuard runs [49960827705](https://github.com/armanpreet-singh/meowCord/actions/runs/49960827705) and [49961669836](https://github.com/armanpreet-singh/meowCord/actions/runs/49961669836) passed; no post-merge LiveKit Windows run was found for this SHA.
+- Next evidence-selection task is P0.86: inspect the regenerated 839-row queue and select the next dependency archive/source target without inferring licensing decisions. P0.83 remains blocked on the project-owner decision for the two repository-owned PoC packages.
+
+
 All notable repository changes are recorded here. This file tracks changes that have actually landed on a development branch; it does not imply that a proof-of-concept is production-ready or released.
 
 The format is based on Keep a Changelog. No versioned release has been published yet.
