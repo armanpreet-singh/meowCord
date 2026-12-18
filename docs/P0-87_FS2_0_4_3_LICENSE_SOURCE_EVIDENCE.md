@@ -78,3 +78,8 @@ The PR-triggered Dependency License Inventory artifact [17220784304](https://git
 The same-commit push Inventory run [50282331548](https://github.com/armanpreet-singh/meowCord/actions/runs/50282331548) also passed all 294 listed steps; its artifact [17221195051](https://github.com/armanpreet-singh/meowCord/actions/runs/50282331548/artifacts/17221195051), 18,444,591 bytes, SHA-256 `914442f3801b2b86cc476944a342f163260ff80fd9d2773eb48ad6b67b6f52ac`, was independently downloaded and ZIP/digest verified.
 
 The raw `MIT/Apache-2.0` Cargo value remains unresolved. Both package-local texts and the README wording are captured, but the README refers to the terms of both licenses and does not establish an either-at-option grant. The P1 row remains OPEN; no SPDX rewrite, license selection or distribution approval is made.
+
+
+## Follow-on queue selection
+
+The post-merge package review queue continues to contain `ident_case 1.0.1` as a P1 / LEGACY_SEPARATOR_SOURCE_TEXT / OPEN row. Its original Cargo value is `MIT/Apache-2.0`, while the existing package-local `LICENSE` candidate is MIT text only. P0.88 captures the exact archive, VCS metadata and complete pinned-source crosswalk without inferring an SPDX operator or license outcome. See `docs/P0-88_IDENT_CASE_1_0_1_LICENSE_SOURCE_EVIDENCE.md`.
