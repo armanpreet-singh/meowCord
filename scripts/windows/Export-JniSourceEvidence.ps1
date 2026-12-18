@@ -23,7 +23,7 @@ if ($archive.Package -cne "jni" -or $archive.Version -cne "0.21.1" -or
     $archive.ArchiveChecksumMatchesCargoLock -cne "True" -or
     $archive.LicenseExpressionOriginal -cne "MIT/Apache-2.0" -or
     $archive.LicenseExpressionInterpretation -cne "UNRESOLVED_LEGACY_SLASH" -or
-    $archive.SourceRepository -cne "TedDriggs/jni" -or
+    $archive.SourceRepository -cne "jni-rs/jni-rs" -or
     $archive.LicenseNoticeCandidatePaths -cne "LICENSE-APACHE;LICENSE-MIT" -or
     $archive.LicenseNoticeCandidateCount -cne "2") {
     throw "jni archive identity, checksum, raw license or single-MIT-license candidate boundary failed."
@@ -163,6 +163,6 @@ foreach ($file in @(Get-ChildItem -LiteralPath $OutputDirectory -File -Recurse -
     $manifest.Add([pscustomobject]@{RelativePath=$relative;SizeBytes=[int64]$file.Length;Sha256=(Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()})
 }
 $manifest | Export-Csv -LiteralPath $manifestPath -NoTypeInformation -Encoding UTF8
-Write-Host "[PASS] All seven published jni source members crosswalk to TedDriggs/jni@$sourceCommit by size, SHA-256 and Git blob SHA-1."
+Write-Host "[PASS] All non-generated published jni source members crosswalk to jni-rs/jni-rs@$sourceCommit by size, SHA-256 and Git blob SHA-1."
 Write-Host "[PASS] Source identity is anchored by the 0.21.1 release tag commit and complete published-file Git blob crosswalk; Cargo VCS metadata is corroborated when present."
 Write-Host "[PASS] Both package-local LICENSE-APACHE and LICENSE-MIT texts match the pinned source; original slash metadata remains unchanged."
