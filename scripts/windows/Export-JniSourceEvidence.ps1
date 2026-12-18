@@ -32,13 +32,10 @@ if ($archive.Package -cne "jni" -or $archive.Version -cne "0.21.1" -or
 $repo = [string]$archive.SourceRepository
 $sourceCommit = "09a5911358ffa846b5c85451c050a0e64669e863"
 $archiveVcsPresent = [string]$archive.CargoVcsMetadataPresent -ceq "True"
-if ($archiveVcsPresent) {
-    if ([string]$archive.VcsCommit -cne $sourceCommit -or [string]$archive.VcsPathInRepository -cne "") {
-        throw "jni Cargo VCS metadata does not match the pinned 0.21.1 release tag commit and repository-root package."
-    }
-} elseif (-not [string]::IsNullOrWhiteSpace([string]$archive.VcsCommit) -or
-          -not [string]::IsNullOrWhiteSpace([string]$archive.VcsPathInRepository)) {
-    throw "jni archive reports Cargo VCS fields while declaring VCS metadata absent."
+if (-not $archiveVcsPresent -or
+    [string]$archive.VcsCommit -cne $sourceCommit -or
+    [string]$archive.VcsPathInRepository -cne "") {
+    throw "Published jni 0.21.1 archive must carry Cargo VCS metadata matching the pinned v0.21.1 release commit at repository root."
 }
 $sourceCommitBasis = "CARGO_VCS_RELEASE_TAG_COMMIT_CORROBORATED_BY_COMPLETE_PUBLISHED_FILE_GIT_BLOB_CROSSWALK"
 $packagePath = ""
