@@ -106,26 +106,99 @@ if (-not (Test-Path -LiteralPath $packageDirectory -PathType Container)) { throw
 if (@(Get-ChildItem -LiteralPath $packageDirectory -Force -Recurse | Where-Object { ($_.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0 }).Count -gt 0) {
     throw "cesu8 archive contains reparse-point entries."
 }
-foreach ($required in @("Cargo.toml","Cargo.toml.orig",".cargo_vcs_info.json")) {
-    if (-not (Test-Path -LiteralPath (Join-Path $packageDirectory $required) -PathType Leaf)) { throw "Required cesu8 package file missing: $required" }
+$manifestPath = Join-Path $packageDirectory "Cargo.toml"
+if (-not (Test-Path -LiteralPath $manifestPath -PathType Leaf)) { throw "Required cesu8 package file missing: Cargo.toml" }
+$manifestText = Get-Content -LiteralPath $manifestPath -Raw
+if ((Get-TomlString $manifestText "name") -cne $packageName -or
+    (Get-TomlString $manifestText "version") -cne $version -or
+    (Get-TomlString $manifestText "license") -cne $license -or
+    (Get-TomlString $manifestText "repository") -cne $repository) {
+    throw "Published cesu8 package identity, repository or raw license metadata mismatch."
 }
-$manifestText = Get-Content -LiteralPath (Join-Path $packageDirectory "Cargo.toml") -Raw
-$originalManifestText = Get-Content -LiteralPath (Join-Path $packageDirectory "Cargo.toml.orig") -Raw
-foreach ($candidateManifest in @($manifestText, $originalManifestText)) {
-    if ((Get-TomlString $candidateManifest "name") -cne $packageName -or
-        (Get-TomlString $candidateManifest "version") -cne $version -or
-        (Get-TomlString $candidateManifest "license") -cne $license -or
-        (Get-TomlString $candidateManifest "repository") -cne $repository) {
-        throw "Published cesu8 package identity, repository or raw license metadata mismatch."
+$originalManifestPath = Join-Path $packageDirectory "Cargo.toml.orig"
+if (Test-Path -LiteralPath $originalManifestPath -PathType Leaf) {
+    $originalManifestText = Get-Content -LiteralPath $originalManifestPath -Raw
+    if ((Get-TomlString $originalManifestText "name") -cne $packageName -or
+        (Get-TomlString $originalManifestText "version") -cne $version -or
+        (Get-TomlString $originalManifestText "license") -cne $license -or
+        (Get-TomlString $originalManifestText "repository") -cne $repository) {
+        throw "Published cesu8 original manifest identity, repository or raw license metadata mismatch."
     }
 }
-$vcs = Get-Content -LiteralPath (Join-Path $packageDirectory ".cargo_vcs_info.json") -Raw | ConvertFrom-Json
-if ([string]$vcs.git.sha1 -notmatch '^[0-9a-fA-F]{40}$') { throw "Published cesu8 Cargo VCS commit is missing or invalid." }
-$commit = ([string]$vcs.git.sha1).ToLowerInvariant()
-$pathInVcs = ""
-if ($null -ne $vcs.PSObject.Properties["path_in_vcs"]) { $pathInVcs = [string]$vcs.PSObject.Properties["path_in_vcs"].Value }
-$packagePath = $pathInVcs.Replace("\", "/").Trim("/")
-if ($packagePath -match '(^|/)\.\.?(/|$)' -or $packagePath.StartsWith("/") -or $packagePath.Contains(":")) { throw "Unsafe cesu8 Cargo VCS package path." }
+$vcsPath = Join-Path $packageDirectory ".cargo_vcs_info.json"
+$vcsMetadataPresent = Test-Path -LiteralPath $vcsPath -PathType Leaf
+if ($vcsMetadataPresent) {
+    $vcs = Get-Content -LiteralPath $vcsPath -Raw | ConvertFrom-Json
+    if ([string]$vcs.git.sha1 -notmatch '^[0-9a-fA-F]{40}
+
+$rows = [System.Collections.Generic.List[object]]::new()
+$candidatePaths = [System.Collections.Generic.List[string]]::new()
+foreach ($file in @(Get-ChildItem -LiteralPath $packageDirectory -File -Recurse -Force)) {
+    $relative = $file.FullName.Substring($packageDirectory.Length).TrimStart([System.IO.Path]::DirectorySeparatorChar,[System.IO.Path]::AltDirectorySeparatorChar).Replace("\","/")
+    $leaf = [System.IO.Path]::GetFileName($relative)
+    $role = "PUBLISHED_SOURCE_OR_PACKAGE_CONTEXT"
+    if ($relative -in @("Cargo.lock",".cargo_vcs_info.json")) { $role = "GENERATED_CARGO_PACKAGE_METADATA" }
+    elseif ($relative -ceq "Cargo.toml") { $role = "PUBLISHED_SOURCE_PACKAGE_MANIFEST" }
+    elseif ($relative -ceq "Cargo.toml.orig") { $role = "ORIGINAL_PUBLISHED_MANIFEST" }
+    if ($leaf -match '^(?i:LICENSE|COPYING|NOTICE|COPYRIGHT|AUTHORS)([-_.].*)?$') {
+        $candidatePaths.Add($relative)
+        $licensePath = Join-Path $licenseRoot ($relative.Replace("/",[System.IO.Path]::DirectorySeparatorChar))
+        New-Item -ItemType Directory -Path (Split-Path -Parent $licensePath) -Force | Out-Null
+        Copy-Item -LiteralPath $file.FullName -Destination $licensePath -Force
+        if ($leaf -ceq "COPYRIGHT-RUST.txt") { $role = "PACKAGE_COPYRIGHT_NOTICE_CANDIDATE" }
+        else { $role = "PACKAGE_LICENSE_NOTICE_CANDIDATE" }
+    }
+    $rows.Add([pscustomobject]@{
+        Package=$packageName;Version=$version;RelativePath=$relative;Role=$role
+        SizeBytes=[int64]$file.Length;Sha256=(Get-Sha256 $file.FullName)
+    })
+}
+if ($rows.Count -eq 0) { throw "No cesu8 archive members recorded." }
+if ($candidatePaths.Count -ne 1 -or $candidatePaths[0] -cne "COPYRIGHT-RUST.txt") {
+    throw "Expected the existing single package-local COPYRIGHT-RUST.txt candidate; found: $($candidatePaths -join ', ')."
+}
+$rows | Export-Csv -LiteralPath (Join-Path $OutputDirectory "cesu8-package-files.csv") -NoTypeInformation -Encoding UTF8
+$archiveRow = [pscustomobject]@{
+    Project="livekit-windows";Package=$packageName;Version=$version;RegistryArchive=$archiveName
+    CargoLockSha256=$lockMatches[0].Checksum;ArchiveSha256=(Get-Sha256 $savedArchive)
+    ArchiveSizeBytes=[int64](Get-Item -LiteralPath $savedArchive).Length
+    ArchiveChecksumMatchesCargoLock="True";LicenseExpressionOriginal=$license
+    LicenseExpressionInterpretation="UNRESOLVED_LEGACY_SLASH";Repository=$repository
+    SourceRepository=$sourceRepository;CargoVcsMetadataPresent=([string]$vcsMetadataPresent)
+    VcsCommit=$commit;VcsPathInRepository=$packagePath
+    ArchiveMemberCount=$rows.Count;LicenseNoticeCandidateCount=$candidatePaths.Count
+    LicenseNoticeCandidatePaths=($candidatePaths -join ";");NativeBuildSignal="False"
+}
+$archiveRow | Export-Csv -LiteralPath (Join-Path $OutputDirectory "cesu8-crate-archive.csv") -NoTypeInformation -Encoding UTF8
+$summary=@(
+    "# cesu8 1.1.0 Archive Evidence","",
+    "- Cargo.lock SHA-256: $($lockMatches[0].Checksum)",
+    "- Published archive SHA-256: $($archiveRow.ArchiveSha256)",
+    "- Archive size: $($archiveRow.ArchiveSizeBytes) bytes",
+    "- Original Cargo license value: $license",
+    "- Interpretation: unresolved legacy slash; no SPDX operator inferred",
+    "- Upstream repository: $repository",
+    "- Cargo VCS metadata present in published archive: $vcsMetadataPresent",
+    "- Source commit identity: $(if ($vcsMetadataPresent) { "read from Cargo VCS metadata" } else { "not published; establish from full immutable-source crosswalk" })",
+    "- Cargo VCS package path: $packagePath",
+    "- Archive members: $($rows.Count)",
+    "- Package-local license/notice candidates: $($candidatePaths -join ', ')"
+)
+Set-Content -LiteralPath (Join-Path $OutputDirectory "cesu8-crate-archive-summary.md") -Value $summary -Encoding UTF8
+Write-Host "[PASS] Exact cesu8 1.1.0 archive matches Cargo.lock, package metadata and expected notice candidate."
+) { throw "Published cesu8 Cargo VCS commit is invalid." }
+    $commit = ([string]$vcs.git.sha1).ToLowerInvariant()
+    $pathInVcs = ""
+    if ($null -ne $vcs.PSObject.Properties["path_in_vcs"]) { $pathInVcs = [string]$vcs.PSObject.Properties["path_in_vcs"].Value }
+    $packagePath = $pathInVcs.Replace("\", "/").Trim("/")
+    if ($packagePath -match '(^|/)\.\.?(/|$)' -or $packagePath.StartsWith("/") -or $packagePath.Contains(":")) {
+        throw "Unsafe cesu8 Cargo VCS package path."
+    }
+}
+else {
+    $commit = ""
+    $packagePath = ""
+}
 
 $rows = [System.Collections.Generic.List[object]]::new()
 $candidatePaths = [System.Collections.Generic.List[string]]::new()
