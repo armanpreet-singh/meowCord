@@ -7,11 +7,11 @@ param(
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
-$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..\")).Path
-if ([string]::IsNullOrWhiteSpace($CargoLockPath)) { $CargoLockPath = Join-Path $RepoRoot "poc\livekit-windows\Cargo.lock" }
+$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\\..\\")).Path
+if ([string]::IsNullOrWhiteSpace($CargoLockPath)) { $CargoLockPath = Join-Path $RepoRoot "poc\\livekit-windows\\Cargo.lock" }
 if ([string]::IsNullOrWhiteSpace($RegistryCacheRoot)) {
     $cargoHome = if (-not [string]::IsNullOrWhiteSpace($env:CARGO_HOME)) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE ".cargo" }
-    $RegistryCacheRoot = Join-Path $cargoHome "registry\cache"
+    $RegistryCacheRoot = Join-Path $cargoHome "registry\\cache"
 }
 if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {
     $OutputDirectory = Join-Path ([System.IO.Path]::GetTempPath()) ("meowCord-cesu8-1.1.0-archive-" + (Get-Date -Format "yyyyMMdd-HHmmss"))
@@ -33,17 +33,21 @@ $license = "Apache-2.0/MIT"
 $fixedChecksum = "6d43a04d8753f35258c91f8ec639f792891f748a1edbd759cf1dcea3382ad83c"
 
 $lockText = Get-Content -LiteralPath $CargoLockPath -Raw
-$blocks = [regex]::Matches($lockText, '(?ms)^\[\[package\]\]\s*(?<body>.*?)(?=^\[\[package\]\]|\z)')
+$blocks = [regex]::Matches($lockText, '(?ms)^\\[\\[package\\]\\]\\s*(?<body>.*?)(?=^\\[\\[package\\]\\]|\\z)')
 $lockMatches = @()
 foreach ($block in $blocks) {
     $body = [string]$block.Groups["body"].Value
-    $n = [regex]::Match($body, '(?m)^name\s*=\s*"(?<v>[^"]+)"\s*$')
-    $v = [regex]::Match($body, '(?m)^version\s*=\s*"(?<v>[^"]+)"\s*$')
-    $src = [regex]::Match($body, '(?m)^source\s*=\s*"(?<v>[^"]+)"\s*$')
-    $sum = [regex]::Match($body, '(?m)^checksum\s*=\s*"(?<v>[0-9a-fA-F]{64})"\s*$')
-    if ($n.Success -and $v.Success -and $n.Groups["v"].Value -ceq $packageName -and $v.Groups["v"].Value -ceq $version -and
-        $src.Success -and $src.Groups["v"].Value -ceq "registry+https://github.com/rust-lang/crates.io-index" -and $sum.Success) {
-        $lockMatches += [pscustomobject]@{ Checksum = $sum.Groups["v"].Value.ToLowerInvariant() }
+    $nameMatch = [regex]::Match($body, '(?m)^name\\s*=\\s*"(?<v>[^"]+)"\\s*$')
+    $versionMatch = [regex]::Match($body, '(?m)^version\\s*=\\s*"(?<v>[^"]+)"\\s*$')
+    $sourceMatch = [regex]::Match($body, '(?m)^source\\s*=\\s*"(?<v>[^"]+)"\\s*$')
+    $checksumMatch = [regex]::Match($body, '(?m)^checksum\\s*=\\s*"(?<v>[0-9a-fA-F]{64})"\\s*$')
+    if ($nameMatch.Success -and $versionMatch.Success -and
+        $nameMatch.Groups["v"].Value -ceq $packageName -and
+        $versionMatch.Groups["v"].Value -ceq $version -and
+        $sourceMatch.Success -and
+        $sourceMatch.Groups["v"].Value -ceq "registry+https://github.com/rust-lang/crates.io-index" -and
+        $checksumMatch.Success) {
+        $lockMatches += [pscustomobject]@{ Checksum = $checksumMatch.Groups["v"].Value.ToLowerInvariant() }
     }
 }
 if ($lockMatches.Count -ne 1) { throw "Expected exactly one locked cesu8 1.1.0 crates.io row; found $($lockMatches.Count)." }
@@ -55,30 +59,41 @@ if ($expectedChecksum -notmatch '^[0-9a-f]{64}$' -or $lockMatches[0].Checksum -c
     throw "cesu8 Cargo.lock checksum mismatch. Expected $expectedChecksum; found $($lockMatches[0].Checksum)."
 }
 
-function Get-Sha256([string]$Path) { return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant() }
+function Get-Sha256([string]$Path) {
+    return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()
+}
 function Get-TomlString([string]$Text, [string]$Key) {
-    $m = [regex]::Match($Text, '(?m)^\s*' + [regex]::Escape($Key) + '\s*=\s*"(?<v>[^"]*)"\s*(?:#.*)?$')
-    if ($m.Success) { return [string]$m.Groups["v"].Value }
+    $pattern = '(?m)^\\s*' + [regex]::Escape($Key) + '\\s*=\\s*"(?<v>[^"]*)"\\s*(?:#.*)?$'
+    $match = [regex]::Match($Text, $pattern)
+    if ($match.Success) { return [string]$match.Groups["v"].Value }
     return ""
 }
 function Assert-SafeEntry([string]$Entry) {
-    $normalized = $Entry.Replace("\", "/")
-    if ([string]::IsNullOrWhiteSpace($normalized) -or $normalized.StartsWith("/") -or $normalized -match '^[A-Za-z]:' -or
-        $normalized -match '(^|/)\.\.?(/|$)' -or $normalized.Contains(":") -or $normalized -match '[\x00-\x1f]') {
+    $normalized = $Entry.Replace("\\", "/")
+    if ([string]::IsNullOrWhiteSpace($normalized) -or
+        $normalized.StartsWith("/") -or
+        $normalized -match '^[A-Za-z]:' -or
+        $normalized -match '(^|/)\\.\\.?(/|$)' -or
+        $normalized.Contains(":") -or
+        $normalized -match '[\\x00-\\x1f]') {
         throw "Unsafe Cargo archive entry: '$Entry'."
     }
     $trimmed = $normalized.TrimEnd("/")
-    if ($trimmed -ne $packageRoot -and -not $trimmed.StartsWith("$packageRoot/", [System.StringComparison]::Ordinal)) {
+    if ($trimmed -cne $packageRoot -and
+        -not $trimmed.StartsWith("$packageRoot/", [System.StringComparison]::Ordinal)) {
         throw "Cargo archive entry escapes package root: '$Entry'."
     }
 }
 
 $archiveName = "$packageName-$version.crate"
-$cached = @(Get-ChildItem -LiteralPath $RegistryCacheRoot -Filter $archiveName -File -Recurse)
-if ($cached.Count -eq 0) { throw "Missing $archiveName. Run cargo fetch --locked first." }
+$cachedArchives = @(Get-ChildItem -LiteralPath $RegistryCacheRoot -Filter $archiveName -File -Recurse)
+if ($cachedArchives.Count -eq 0) { throw "Missing $archiveName. Run cargo fetch --locked first." }
 $sourceArchive = $null
-foreach ($file in $cached) {
-    if ((Get-Sha256 $file.FullName) -ceq $expectedChecksum) { $sourceArchive = $file; break }
+foreach ($file in $cachedArchives) {
+    if ((Get-Sha256 $file.FullName) -ceq $expectedChecksum) {
+        $sourceArchive = $file
+        break
+    }
 }
 if ($null -eq $sourceArchive) { throw "No cached cesu8 archive matches Cargo.lock checksum." }
 
@@ -89,23 +104,30 @@ $licenseRoot = Join-Path $OutputDirectory "license-files"
 New-Item -ItemType Directory -Path $archiveDirectory,$treeRoot,$licenseRoot -Force | Out-Null
 $savedArchive = Join-Path $archiveDirectory $archiveName
 Copy-Item -LiteralPath $sourceArchive.FullName -Destination $savedArchive -Force
+
 $listing = @(& $tar.Source -tzf $savedArchive 2>&1 | ForEach-Object { $_.ToString() })
 if ($LASTEXITCODE -ne 0 -or $listing.Count -eq 0) { throw "Could not list cesu8 archive." }
-$duplicates = @($listing | Group-Object { $_.Replace("\", "/").TrimEnd("/") } | Where-Object Count -gt 1)
+$duplicates = @($listing | Group-Object { $_.Replace("\\", "/").TrimEnd("/") } | Where-Object Count -gt 1)
 if ($duplicates.Count -gt 0) { throw "cesu8 archive contains duplicate member paths." }
 foreach ($entry in $listing) { Assert-SafeEntry ([string]$entry) }
+
 $verbose = @(& $tar.Source -tvzf $savedArchive 2>&1 | ForEach-Object { $_.ToString() })
 if ($LASTEXITCODE -ne 0 -or $verbose.Count -eq 0) { throw "Could not inspect cesu8 archive member types." }
 foreach ($entry in $verbose) {
-    if ($entry.Length -gt 0 -and $entry[0] -notin @("-", "d")) { throw "Non-regular cesu8 archive member: $entry" }
+    if ($entry.Length -gt 0 -and $entry[0] -notin @("-", "d")) {
+        throw "Non-regular cesu8 archive member: $entry"
+    }
 }
+
 & $tar.Source -xzf $savedArchive -C $treeRoot | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "Could not extract cesu8 archive." }
 $packageDirectory = Join-Path $treeRoot $packageRoot
 if (-not (Test-Path -LiteralPath $packageDirectory -PathType Container)) { throw "Expected cesu8 package root is missing." }
-if (@(Get-ChildItem -LiteralPath $packageDirectory -Force -Recurse | Where-Object { ($_.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0 }).Count -gt 0) {
-    throw "cesu8 archive contains reparse-point entries."
-}
+$reparseEntries = @(Get-ChildItem -LiteralPath $packageDirectory -Force -Recurse | Where-Object {
+    ($_.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0
+})
+if ($reparseEntries.Count -gt 0) { throw "cesu8 archive contains reparse-point entries." }
+
 $manifestPath = Join-Path $packageDirectory "Cargo.toml"
 if (-not (Test-Path -LiteralPath $manifestPath -PathType Leaf)) { throw "Required cesu8 package file missing: Cargo.toml" }
 $manifestText = Get-Content -LiteralPath $manifestPath -Raw
@@ -125,89 +147,44 @@ if (Test-Path -LiteralPath $originalManifestPath -PathType Leaf) {
         throw "Published cesu8 original manifest identity, repository or raw license metadata mismatch."
     }
 }
+
 $vcsPath = Join-Path $packageDirectory ".cargo_vcs_info.json"
 $vcsMetadataPresent = Test-Path -LiteralPath $vcsPath -PathType Leaf
+$commit = ""
+$packagePath = ""
 if ($vcsMetadataPresent) {
     $vcs = Get-Content -LiteralPath $vcsPath -Raw | ConvertFrom-Json
-    if ([string]$vcs.git.sha1 -notmatch '^[0-9a-fA-F]{40}
-
-$rows = [System.Collections.Generic.List[object]]::new()
-$candidatePaths = [System.Collections.Generic.List[string]]::new()
-foreach ($file in @(Get-ChildItem -LiteralPath $packageDirectory -File -Recurse -Force)) {
-    $relative = $file.FullName.Substring($packageDirectory.Length).TrimStart([System.IO.Path]::DirectorySeparatorChar,[System.IO.Path]::AltDirectorySeparatorChar).Replace("\","/")
-    $leaf = [System.IO.Path]::GetFileName($relative)
-    $role = "PUBLISHED_SOURCE_OR_PACKAGE_CONTEXT"
-    if ($relative -in @("Cargo.lock",".cargo_vcs_info.json")) { $role = "GENERATED_CARGO_PACKAGE_METADATA" }
-    elseif ($relative -ceq "Cargo.toml") { $role = "PUBLISHED_SOURCE_PACKAGE_MANIFEST" }
-    elseif ($relative -ceq "Cargo.toml.orig") { $role = "ORIGINAL_PUBLISHED_MANIFEST" }
-    if ($leaf -match '^(?i:LICENSE|COPYING|NOTICE|COPYRIGHT|AUTHORS)([-_.].*)?$') {
-        $candidatePaths.Add($relative)
-        $licensePath = Join-Path $licenseRoot ($relative.Replace("/",[System.IO.Path]::DirectorySeparatorChar))
-        New-Item -ItemType Directory -Path (Split-Path -Parent $licensePath) -Force | Out-Null
-        Copy-Item -LiteralPath $file.FullName -Destination $licensePath -Force
-        if ($leaf -ceq "COPYRIGHT-RUST.txt") { $role = "PACKAGE_COPYRIGHT_NOTICE_CANDIDATE" }
-        else { $role = "PACKAGE_LICENSE_NOTICE_CANDIDATE" }
+    if ([string]$vcs.git.sha1 -notmatch '^[0-9a-fA-F]{40}$') {
+        throw "Published cesu8 Cargo VCS commit is invalid."
     }
-    $rows.Add([pscustomobject]@{
-        Package=$packageName;Version=$version;RelativePath=$relative;Role=$role
-        SizeBytes=[int64]$file.Length;Sha256=(Get-Sha256 $file.FullName)
-    })
-}
-if ($rows.Count -eq 0) { throw "No cesu8 archive members recorded." }
-if ($candidatePaths.Count -ne 1 -or $candidatePaths[0] -cne "COPYRIGHT-RUST.txt") {
-    throw "Expected the existing single package-local COPYRIGHT-RUST.txt candidate; found: $($candidatePaths -join ', ')."
-}
-$rows | Export-Csv -LiteralPath (Join-Path $OutputDirectory "cesu8-package-files.csv") -NoTypeInformation -Encoding UTF8
-$archiveRow = [pscustomobject]@{
-    Project="livekit-windows";Package=$packageName;Version=$version;RegistryArchive=$archiveName
-    CargoLockSha256=$lockMatches[0].Checksum;ArchiveSha256=(Get-Sha256 $savedArchive)
-    ArchiveSizeBytes=[int64](Get-Item -LiteralPath $savedArchive).Length
-    ArchiveChecksumMatchesCargoLock="True";LicenseExpressionOriginal=$license
-    LicenseExpressionInterpretation="UNRESOLVED_LEGACY_SLASH";Repository=$repository
-    SourceRepository=$sourceRepository;CargoVcsMetadataPresent=([string]$vcsMetadataPresent)
-    VcsCommit=$commit;VcsPathInRepository=$packagePath
-    ArchiveMemberCount=$rows.Count;LicenseNoticeCandidateCount=$candidatePaths.Count
-    LicenseNoticeCandidatePaths=($candidatePaths -join ";");NativeBuildSignal="False"
-}
-$archiveRow | Export-Csv -LiteralPath (Join-Path $OutputDirectory "cesu8-crate-archive.csv") -NoTypeInformation -Encoding UTF8
-$summary=@(
-    "# cesu8 1.1.0 Archive Evidence","",
-    "- Cargo.lock SHA-256: $($lockMatches[0].Checksum)",
-    "- Published archive SHA-256: $($archiveRow.ArchiveSha256)",
-    "- Archive size: $($archiveRow.ArchiveSizeBytes) bytes",
-    "- Original Cargo license value: $license",
-    "- Interpretation: unresolved legacy slash; no SPDX operator inferred",
-    "- Upstream repository: $repository",
-    "- Cargo VCS metadata present in published archive: $vcsMetadataPresent",
-    "- Source commit identity: $(if ($vcsMetadataPresent) { "read from Cargo VCS metadata" } else { "not published; establish from full immutable-source crosswalk" })",
-    "- Cargo VCS package path: $packagePath",
-    "- Archive members: $($rows.Count)",
-    "- Package-local license/notice candidates: $($candidatePaths -join ', ')"
-)
-Set-Content -LiteralPath (Join-Path $OutputDirectory "cesu8-crate-archive-summary.md") -Value $summary -Encoding UTF8
-Write-Host "[PASS] Exact cesu8 1.1.0 archive matches Cargo.lock, package metadata and expected notice candidate."
-) { throw "Published cesu8 Cargo VCS commit is invalid." }
     $commit = ([string]$vcs.git.sha1).ToLowerInvariant()
-    $pathInVcs = ""
-    if ($null -ne $vcs.PSObject.Properties["path_in_vcs"]) { $pathInVcs = [string]$vcs.PSObject.Properties["path_in_vcs"].Value }
-    $packagePath = $pathInVcs.Replace("\", "/").Trim("/")
-    if ($packagePath -match '(^|/)\.\.?(/|$)' -or $packagePath.StartsWith("/") -or $packagePath.Contains(":")) {
+    if ($null -ne $vcs.PSObject.Properties["path_in_vcs"]) {
+        $packagePath = [string]$vcs.PSObject.Properties["path_in_vcs"].Value
+    }
+    $packagePath = $packagePath.Replace("\\", "/").Trim("/")
+    if ($packagePath -match '(^|/)\\.\\.?(/|$)' -or
+        $packagePath.StartsWith("/") -or $packagePath.Contains(":")) {
         throw "Unsafe cesu8 Cargo VCS package path."
     }
 }
-else {
-    $commit = ""
-    $packagePath = ""
-}
 
-$rows = [System.Collections.Generic.List[object]]::new()
+$packageRows = [System.Collections.Generic.List[object]]::new()
 $candidatePaths = [System.Collections.Generic.List[string]]::new()
 foreach ($file in @(Get-ChildItem -LiteralPath $packageDirectory -File -Recurse -Force)) {
-    $relative = $file.FullName.Substring($packageDirectory.Length).TrimStart([System.IO.Path]::DirectorySeparatorChar,[System.IO.Path]::AltDirectorySeparatorChar).Replace("\","/")
+    $relative = $file.FullName.Substring($packageDirectory.Length).
+        TrimStart([System.IO.Path]::DirectorySeparatorChar,[System.IO.Path]::AltDirectorySeparatorChar).
+        Replace("\\","/")
     $leaf = [System.IO.Path]::GetFileName($relative)
     $role = "PUBLISHED_SOURCE_OR_PACKAGE_CONTEXT"
-    if ($relative -in @("Cargo.toml","Cargo.lock",".cargo_vcs_info.json")) { $role = "GENERATED_CARGO_PACKAGE_METADATA" }
-    elseif ($relative -ceq "Cargo.toml.orig") { $role = "ORIGINAL_PUBLISHED_MANIFEST" }
+    if ($relative -in @("Cargo.lock",".cargo_vcs_info.json")) {
+        $role = "GENERATED_CARGO_PACKAGE_METADATA"
+    }
+    elseif ($relative -ceq "Cargo.toml") {
+        $role = "PUBLISHED_SOURCE_PACKAGE_MANIFEST"
+    }
+    elseif ($relative -ceq "Cargo.toml.orig") {
+        $role = "ORIGINAL_PUBLISHED_MANIFEST"
+    }
     if ($leaf -match '^(?i:LICENSE|COPYING|NOTICE|COPYRIGHT|AUTHORS)([-_.].*)?$') {
         $candidatePaths.Add($relative)
         $licensePath = Join-Path $licenseRoot ($relative.Replace("/",[System.IO.Path]::DirectorySeparatorChar))
@@ -216,38 +193,65 @@ foreach ($file in @(Get-ChildItem -LiteralPath $packageDirectory -File -Recurse 
         if ($leaf -ceq "COPYRIGHT-RUST.txt") { $role = "PACKAGE_COPYRIGHT_NOTICE_CANDIDATE" }
         else { $role = "PACKAGE_LICENSE_NOTICE_CANDIDATE" }
     }
-    $rows.Add([pscustomobject]@{
-        Package=$packageName;Version=$version;RelativePath=$relative;Role=$role
-        SizeBytes=[int64]$file.Length;Sha256=(Get-Sha256 $file.FullName)
+    $packageRows.Add([pscustomobject]@{
+        Package=$packageName
+        Version=$version
+        RelativePath=$relative
+        Role=$role
+        SizeBytes=[int64]$file.Length
+        Sha256=(Get-Sha256 $file.FullName)
     })
 }
-if ($rows.Count -eq 0) { throw "No cesu8 archive members recorded." }
+if ($packageRows.Count -ne 7) {
+    throw "Expected seven cesu8 1.1.0 archive members; found $($packageRows.Count)."
+}
 if ($candidatePaths.Count -ne 1 -or $candidatePaths[0] -cne "COPYRIGHT-RUST.txt") {
     throw "Expected the existing single package-local COPYRIGHT-RUST.txt candidate; found: $($candidatePaths -join ', ')."
 }
-$rows | Export-Csv -LiteralPath (Join-Path $OutputDirectory "cesu8-package-files.csv") -NoTypeInformation -Encoding UTF8
+$packageRows | Export-Csv -LiteralPath (Join-Path $OutputDirectory "cesu8-package-files.csv") -NoTypeInformation -Encoding UTF8
+
 $archiveRow = [pscustomobject]@{
-    Project="livekit-windows";Package=$packageName;Version=$version;RegistryArchive=$archiveName
-    CargoLockSha256=$lockMatches[0].Checksum;ArchiveSha256=(Get-Sha256 $savedArchive)
+    Project="livekit-windows"
+    Package=$packageName
+    Version=$version
+    RegistryArchive=$archiveName
+    CargoLockSha256=$lockMatches[0].Checksum
+    ArchiveSha256=(Get-Sha256 $savedArchive)
     ArchiveSizeBytes=[int64](Get-Item -LiteralPath $savedArchive).Length
-    ArchiveChecksumMatchesCargoLock="True";LicenseExpressionOriginal=$license
-    LicenseExpressionInterpretation="UNRESOLVED_LEGACY_SLASH";Repository=$repository
-    SourceRepository=$sourceRepository;VcsCommit=$commit;VcsPathInRepository=$packagePath
-    ArchiveMemberCount=$rows.Count;LicenseNoticeCandidateCount=$candidatePaths.Count
-    LicenseNoticeCandidatePaths=($candidatePaths -join ";");NativeBuildSignal="False"
+    ArchiveChecksumMatchesCargoLock="True"
+    LicenseExpressionOriginal=$license
+    LicenseExpressionInterpretation="UNRESOLVED_LEGACY_SLASH"
+    Repository=$repository
+    SourceRepository=$sourceRepository
+    CargoVcsMetadataPresent=$vcsMetadataPresent.ToString()
+    VcsCommit=$commit
+    VcsPathInRepository=$packagePath
+    ArchiveMemberCount=$packageRows.Count
+    LicenseNoticeCandidateCount=$candidatePaths.Count
+    LicenseNoticeCandidatePaths=($candidatePaths -join ";")
+    NativeBuildSignal="False"
 }
 $archiveRow | Export-Csv -LiteralPath (Join-Path $OutputDirectory "cesu8-crate-archive.csv") -NoTypeInformation -Encoding UTF8
-$summary=@(
-    "# cesu8 1.1.0 Archive Evidence","",
+$sourceIdentityNote = if ($vcsMetadataPresent) {
+    "Source commit is available in Cargo VCS metadata."
+}
+else {
+    "No Cargo VCS metadata is present; require a full immutable upstream source crosswalk before assigning source identity."
+}
+$summary = @(
+    "# cesu8 1.1.0 Archive Evidence",
+    "",
     "- Cargo.lock SHA-256: $($lockMatches[0].Checksum)",
     "- Published archive SHA-256: $($archiveRow.ArchiveSha256)",
     "- Archive size: $($archiveRow.ArchiveSizeBytes) bytes",
     "- Original Cargo license value: $license",
     "- Interpretation: unresolved legacy slash; no SPDX operator inferred",
     "- Upstream repository: $repository",
-    "- Cargo VCS commit: $commit",
-    "- Cargo VCS package path: $packagePath",
-    "- Archive members: $($rows.Count)",
+    "- Cargo VCS metadata present in archive: $vcsMetadataPresent",
+    "- Source identity: $sourceIdentityNote",
+    "- Cargo VCS commit field: $commit",
+    "- Cargo VCS package path field: $packagePath",
+    "- Archive members: $($packageRows.Count)",
     "- Package-local license/notice candidates: $($candidatePaths -join ', ')"
 )
 Set-Content -LiteralPath (Join-Path $OutputDirectory "cesu8-crate-archive-summary.md") -Value $summary -Encoding UTF8
