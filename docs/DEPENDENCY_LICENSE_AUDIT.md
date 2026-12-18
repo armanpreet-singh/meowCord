@@ -701,3 +701,22 @@ Exact-head Windows Dependency License Inventory [48810107599](https://github.com
 Four package-specific PowerShell exporters/fixtures and six workflow gates are implemented. No Cargo manifest, Cargo.lock, runtime source or dependency selection changed. Draft PR [#86](https://github.com/armanpreet-singh/meowCord/pull/86) is open against `main`.
 
 The P0.17 row remains P2 / STANDARD_IDENTITY_MISSING_EVIDENCE / OPEN; all 839 package-review rows remain OPEN. The package's Apache-2.0 declaration and upstream repository-root LICENSE are evidence findings, not legal clearance or proof of the crate's full redistribution scope.
+
+## P0.86 cesu8 1.1.0 archive and pinned source evidence (merged; human review open)
+
+P0.86 captures the LiveKit Windows `cesu8 1.1.0` P1 row. The exact 10,555-byte crates.io archive SHA-256 `6d43a04d8753f35258c91f8ec639f792891f748a1edbd759cf1dcea3382ad83c` matches the unique Cargo.lock checksum. The archive contains seven regular files and no `.cargo_vcs_info.json` or `Cargo.toml.orig`; the evidence records both absences rather than fabricating Cargo VCS metadata.
+
+All seven published files match `emk/cesu8-rs@f18962a9de5189f21600b7ff2898845157df4447` by byte size, SHA-256 and Git blob SHA-1. The complete source crosswalk records 7/7 `True` rows. The archive's `COPYRIGHT-RUST.txt` matches the pre-existing queue candidate SHA-256 `5ca77347e58205d3b543c04a9c5bdd11d20a9f3108a7b246640edffa999b5f35`.
+
+Exact-head Dependency License Inventory [50273220946](https://github.com/armanpreet-singh/meowCord/actions/runs/50273220946), LiveKit Windows MSVC [50273220987](https://github.com/armanpreet-singh/meowCord/actions/runs/50273220987), and MergeGuard [50273220966](https://github.com/armanpreet-singh/meowCord/actions/runs/50273220966) passed. PR [#105](https://github.com/armanpreet-singh/meowCord/pull/105) merged as `a3ea480dbfb0504a6e322f1cc838f7a54fb387f6`. Inventory artifact [17216687651](https://github.com/armanpreet-singh/meowCord/actions/runs/50273220946/artifacts/17216687651), 18,377,871 bytes, SHA-256 `3127992735b1acc061d56f0063c04de30da3be1967758acaec9df6d5932a2b23`, was downloaded; its digest matched GitHub's published value and ZIP integrity passed. The embedded archive and seven-row source crosswalk were independently inspected.
+
+The original Cargo value `Apache-2.0/MIT` remains `UNRESOLVED_LEGACY_SLASH`. The Rust notice is scoped evidence for marked Rust-derived material and includes third-party material; it is not treated as a blanket license grant for every crate file. The P1 review row remains OPEN. Evidence capture is not legal clearance or redistribution approval.
+
+## P0.87 fs2 0.4.3 archive and pinned source evidence (in progress)
+
+P0.87 targets the LiveKit Windows P1 row `fs2 0.4.3`, Cargo.lock SHA-256 `9564fc758e15025b46aa6643b1b77d047d1a56a1aea6e01002ac0c7026876213`. The raw Cargo license value is `MIT/Apache-2.0`; the queue row is `P1 / LEGACY_SEPARATOR_SOURCE_TEXT / OPEN`, with two pre-existing package-local candidates: `LICENSE-APACHE` (SHA-256 `a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2`) and `LICENSE-MIT` (SHA-256 `7b63ecd5f1902af1b63729947373683c32745c16a10e8e6292e2e2dcd7e90ae0`). The queue records no native build/link signal.
+
+The pinned upstream is `danburkert/fs2-rs`, tag `0.4.3`, resolving to commit `e1d4843b7c19e3ce1ecbae92255223de31b36d3b` (tree `e7ae2dbf59d3c400a598cff4b0e9025d715b89ca`). The commit is dated 2018-01-06, message `0.4.3`, and is unsigned. The immutable tree contains ten regular source files; the package manifest, both license files, README and platform source files are pinned by Git blob SHA-1. The published archive has no `.cargo_vcs_info.json`, so the commit is not represented as archive-derived Cargo VCS metadata. Instead, all ten original source files are crosswalked by size, SHA-256 and Git blob SHA-1 to accept the tag commit as the source identity candidate. The normalized published `Cargo.toml` is generated package metadata; `Cargo.toml.orig` maps to upstream `Cargo.toml`.
+
+The pinned manifest declares the same raw `MIT/Apache-2.0` value. The pinned README describes fs2 as primarily distributed under the terms of both MIT and Apache 2.0 and points to the package-local texts. That statement is retained only as source-context evidence; it does not authorize normalizing the Cargo slash value to SPDX `OR` or `AND`. Exact crates.io archive capture and exact-head CI/artifact inspection remain pending. No package review row is closed and no redistribution approval is inferred.
+
