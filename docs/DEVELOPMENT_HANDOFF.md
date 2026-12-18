@@ -3,10 +3,10 @@
 **Last reviewed:** 2026-12-18
 **Current phase:** Phase 0, Windows technical validation, dependency provenance, and merge-governance hardening.
 **Current task:** P0.86, capture exact archive and pinned-source provenance for LiveKit dependency `cesu8 1.1.0` (Cargo.lock SHA-256 `6d43a04d8753f35258c91f8ec639f792891f748a1edbd759cf1dcea3382ad83c`). First verify the archive checksum and archive-derived Cargo VCS commit/package path; then crosswalk source and scope `COPYRIGHT-RUST.txt`. P0.83 remains blocked on the project-owner rights and distribution decision.
-**Active branch:** `docs/p0-85-post-merge-reconciliation` (documentation reconciliation only).
-**Branch base:** P0.85 merge commit `e82e319c0bdafb55a235d6917bdd6cf9d7a3998f`.
+**Active branch:** `audit/p0-86-cesu8-1-1-0-archive-source-evidence`.
+**Branch base:** PR #104 documentation reconciliation merge commit `e492baec919533b6542e5ef26ae53a907bf53a8a`.
 **Last completed evidence task:** P0.85, `fnv 1.0.7`, merged through PR #103 as `e82e319c0bdafb55a235d6917bdd6cf9d7a3998f`.
-**Latest verified mainline commit:** `e82e319c0bdafb55a235d6917bdd6cf9d7a3998f`.
+**Latest verified mainline commit:** `e492baec919533b6542e5ef26ae53a907bf53a8a`.
 **P0.82 exact-head CI:** Dependency License Inventory [49948661960](https://github.com/armanpreet-singh/meowCord/actions/runs/49948661960), LiveKit Windows [49948662043](https://github.com/armanpreet-singh/meowCord/actions/runs/49948662043), and MergeGuard [49948661975](https://github.com/armanpreet-singh/meowCord/actions/runs/49948661975) all passed.
 **P0.82 artifact:** [17068541970](https://github.com/armanpreet-singh/meowCord/actions/runs/49948661960/artifacts/17068541970), 18,211,781 bytes, SHA-256 `1538249e6cad8ea98152b5203dc3e0dcbba10f3edb150f9c9a720f90577afa5a`; independently digest, ZIP, archive/source manifest and source-crosswalk checks passed.
 
@@ -14,7 +14,7 @@
 
 - Repository: https://github.com/armanpreet-singh/meowCord
 - Default branch: main.
-- Latest main: `e82e319c0bdafb55a235d6917bdd6cf9d7a3998f`.
+- Latest main: `e492baec919533b6542e5ef26ae53a907bf53a8a`.
 - PR [#101](https://github.com/armanpreet-singh/meowCord/pull/101) reconciled the post-P0.82 roadmap, source review and handoff; it merged as `1aff2a06c855ff1cde14c264e2bebae0910a1b81` after exact-head Inventory, LiveKit Windows and MergeGuard all passed.
 - P0.80 PR #97 merged as 346c56ba6f59534064c3ec3cf3e3442da4b10c6a.
 - P0.81 PR [#98](https://github.com/armanpreet-singh/meowCord/pull/98) merged at 2026-12-15 17:05:29 UTC as 4cfcfbc900a951a75e7512899de1bc506d66b968.
@@ -88,6 +88,15 @@ PR [#103](https://github.com/armanpreet-singh/meowCord/pull/103) merged on 2026-
 - The original `Apache-2.0 / MIT` string remains `UNRESOLVED_LEGACY_SLASH`. The P1 row remains OPEN pending human review. No SPDX OR rewrite or redistribution approval is inferred.
 - MergeGuard post-merge runs [49960827705](https://github.com/armanpreet-singh/meowCord/actions/runs/49960827705) and [49961669836](https://github.com/armanpreet-singh/meowCord/actions/runs/49961669836) succeeded. No post-merge LiveKit Windows run exists for this SHA in the inspected Actions run set; do not claim a post-merge LiveKit result.
 
-## 8. Exact next action
+## 8. Current task: P0.86 in progress
 
-P0.86: capture the exact `cesu8 1.1.0` registry archive and verify SHA-256 `6d43a04d8753f35258c91f8ec639f792891f748a1edbd759cf1dcea3382ad83c` against `poc/livekit-windows/Cargo.lock`. Read `.cargo_vcs_info.json` from the archive to establish the immutable source commit and package path before fetching/crosswalking source. Preserve and scope the existing `COPYRIGHT-RUST.txt` evidence; do not interpret `Apache-2.0/MIT` as SPDX OR or close the P1 row. P0.83 remains blocked until the project owner records the rights and distribution model for the two repository-owned PoC packages. Physical P0.2/P0.3 acceptance also remains outstanding.
+P0.86 targets the LiveKit Windows dependency `cesu8 1.1.0`, with Cargo.lock SHA-256 `6d43a04d8753f35258c91f8ec639f792891f748a1edbd759cf1dcea3382ad83c`. The P1 queue row remains OPEN. The existing package-local `COPYRIGHT-RUST.txt` candidate has SHA-256 `5ca77347e58205d3b543c04a9c5bdd11d20a9f3108a7b246640edffa999b5f35`.
+
+The P0.86 branch now contains:
+- Exact crates.io archive capture and SHA-256/Cargo.lock verification, package identity checks, safe archive extraction, complete member inventory and preservation of the notice candidate.
+- Archive-derived Cargo VCS commit/package path capture and a pinned Git source crosswalk using size, SHA-256 and Git blob SHA-1.
+- Positive/negative archive fixtures for checksum drift, raw license metadata drift and a missing notice candidate.
+- Dependency License Inventory workflow integration immediately after Cargo registry fetch.
+- Scope documentation that preserves the raw `Apache-2.0/MIT` string as unresolved.
+
+P0.86 Windows CI and artifact verification have **not yet run on this branch**. The next action is to open the PR and verify exact-head Inventory, LiveKit Windows and MergeGuard. Do not mark P0.86 complete until those checks and the artifact's archive/source manifests pass. P0.83 remains blocked until the project owner records the rights/distribution decision for the two repository-owned PoCs. Physical P0.2/P0.3 acceptance remains outstanding.
