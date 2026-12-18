@@ -116,6 +116,13 @@ $actualLicense = Get-TomlString $manifestText "license"
 if ($actualLicense -cne $license) { throw "Published fs2 license string changed. Expected '$license'; found '$actualLicense'." }
 $actualRepository = Get-TomlString $manifestText "repository"
 if ($actualRepository -cne $repository) { throw "Published fs2 repository metadata mismatch: '$actualRepository'." }
+$originalManifestText = Get-Content -LiteralPath (Join-Path $packageDirectory "Cargo.toml.orig") -Raw
+if ((Get-TomlString $originalManifestText "name") -cne $packageName -or
+    (Get-TomlString $originalManifestText "version") -cne $version -or
+    (Get-TomlString $originalManifestText "license") -cne $license -or
+    (Get-TomlString $originalManifestText "repository") -cne $repository) {
+    throw "Published fs2 Cargo.toml.orig package identity, repository or raw license metadata mismatch."
+}
 
 $vcsPath = Join-Path $packageDirectory ".cargo_vcs_info.json"
 $vcsMetadataPresent = Test-Path -LiteralPath $vcsPath -PathType Leaf
