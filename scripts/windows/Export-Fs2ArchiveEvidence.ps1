@@ -126,10 +126,9 @@ if ($vcsMetadataPresent) {
     if ([string]$vcs.git.sha1 -notmatch '^[0-9a-fA-F]{40}$') { throw "Published fs2 Cargo VCS commit is missing or invalid." }
     $commit = ([string]$vcs.git.sha1).ToLowerInvariant()
     if ($null -ne $vcs.PSObject.Properties["path_in_vcs"]) { $packagePath = [string]$vcs.PSObject.Properties["path_in_vcs"].Value }
-    $packagePath = $packagePath.Replace("\\", "/").Trim("/")
-    if ($packagePath -match '(^|/)\.\\.?(/|$)' -or $packagePath.StartsWith("/") -or $packagePath.Contains(":")) { throw "Unsafe fs2 Cargo VCS package path." }
+    $packagePath = $packagePath.Replace("\", "/").Trim("/")
+    if ($packagePath -match '(^|/)\.\.?(/|$)' -or $packagePath.StartsWith("/") -or $packagePath.Contains(":")) { throw "Unsafe fs2 Cargo VCS package path." }
 }
-
 $rows = [System.Collections.Generic.List[object]]::new()
 $candidateCount = 0
 foreach ($file in @(Get-ChildItem -LiteralPath $packageDirectory -File -Recurse -Force)) {
@@ -156,8 +155,8 @@ $archiveRow = [pscustomobject]@{
     CargoLockSha256=$lockMatches[0].Checksum;ArchiveSha256=(Get-Sha256 $savedArchive)
     ArchiveSizeBytes=[int64](Get-Item -LiteralPath $savedArchive).Length
     ArchiveChecksumMatchesCargoLock="True";LicenseExpressionOriginal=$actualLicense
-    LicenseExpressionInterpretation="UNRESOLVED_LEGACY_SLASH";Repository=$actualRepository
-    VcsCommit=$commit;VcsPathInRepository=$packagePath
+    LicenseExpressionInterpretation="UNRESOLVED_LEGACY_SLASH";Repository=$actualRepository;SourceRepository="danburkert/fs2-rs"
+    CargoVcsMetadataPresent=$vcsMetadataPresent.ToString();VcsCommit=$commit;VcsPathInRepository=$packagePath
     ArchiveMemberCount=$rows.Count;LicenseNoticeCandidateCount=$candidateCount;NativeBuildSignal="False"
 }
 $archiveRow | Export-Csv -LiteralPath (Join-Path $OutputDirectory "fs2-crate-archive.csv") -NoTypeInformation -Encoding UTF8
