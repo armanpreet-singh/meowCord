@@ -2,11 +2,11 @@
 
 **Last reviewed:** 2026-12-18
 **Current phase:** Phase 0, Windows technical validation, dependency provenance, and merge-governance hardening.
-**Current task:** P0.88, capture exact archive and pinned-source provenance for LiveKit dependency `ident_case 1.0.1` (Cargo.lock SHA-256 `b9e0384b61958566e926dc50660321d12159025e767c18e043daf26b70104c39`). Inspect Cargo VCS metadata if present, capture the single MIT `LICENSE`, and require the complete seven-file source crosswalk against the immutable 1.0.1 version-bump commit. P0.83 remains blocked on the project-owner rights and distribution decision.
-**Active branch:** `audit/p0-88-ident-case-1-0-1-archive-source-evidence`.
-**Branch base:** P0.87 merge commit `369ad12e0bb058254166593496514c0dbcff6a73`.
-**Last completed evidence task:** P0.87, `fs2 0.4.3`, merged through PR #106 as `369ad12e0bb058254166593496514c0dbcff6a73`.
-**Latest verified mainline commit:** `369ad12e0bb058254166593496514c0dbcff6a73`.
+**Current task:** P0.89, capture exact archive, signed release source and license evidence for LiveKit dependency `jni 0.21.1` (Cargo.lock SHA-256 `1a87aa2bb7d2af34197c04845522473242e1aa17c12f4935d5856491a7fb8c97`). Require Cargo VCS to corroborate the signed v0.21.1 commit, preserve both package-local license texts, and crosswalk every non-generated published member. P0.83 remains blocked on the project-owner rights and distribution decision.
+**Active branch:** `audit/p0-89-jni-0-21-1-archive-source-license-evidence`.
+**Branch base:** P0.88 merge commit `1ff814cd6a6703460908b761d9364a2f04310cb5`.
+**Last completed evidence task:** P0.88, `ident_case 1.0.1`, merged through PR #107 as `1ff814cd6a6703460908b761d9364a2f04310cb5`.
+**Latest verified mainline commit:** `1ff814cd6a6703460908b761d9364a2f04310cb5`.
 **P0.82 exact-head CI:** Dependency License Inventory [49948661960](https://github.com/armanpreet-singh/meowCord/actions/runs/49948661960), LiveKit Windows [49948662043](https://github.com/armanpreet-singh/meowCord/actions/runs/49948662043), and MergeGuard [49948661975](https://github.com/armanpreet-singh/meowCord/actions/runs/49948661975) all passed.
 **P0.82 artifact:** [17068541970](https://github.com/armanpreet-singh/meowCord/actions/runs/49948661960/artifacts/17068541970), 18,211,781 bytes, SHA-256 `1538249e6cad8ea98152b5203dc3e0dcbba10f3edb150f9c9a720f90577afa5a`; independently digest, ZIP, archive/source manifest and source-crosswalk checks passed.
 
