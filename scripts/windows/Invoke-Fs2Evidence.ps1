@@ -17,7 +17,7 @@ if($archive.ArchiveChecksumMatchesCargoLock -cne "True" -or $archive.LicenseNoti
    $archive.LicenseExpressionInterpretation -cne "UNRESOLVED_LEGACY_SLASH" -or
    @($cross|Where-Object Result -notin @("True","GENERATED_PACKAGE_METADATA")).Count -gt 0 -or @($cross|Where-Object Result -eq "True").Count -ne 10){throw "Final fs2 archive/source assertions failed."}
 $summary=@(
- "# P0.85 fs2 0.4.3 Evidence Summary","",
+ "# P0.87 fs2 0.4.3 Evidence Summary","",
  "- Exact crates.io archive SHA-256 matches the LiveKit Cargo.lock.",
  "- All ten published source-tree files match the pinned release commit by size, SHA-256 and Git blob SHA-1.",
  "- Original package license metadata is preserved as MIT/Apache-2.0, unresolved.",
@@ -27,4 +27,4 @@ $summary=@(
  "- The P1 queue row remains OPEN pending human selection and notice-scope review."
 )
 Set-Content -LiteralPath (Join-Path $OutputRoot "fs2-0.4.3-evidence-summary.md") -Value $summary -Encoding UTF8
-Write-Host "[PASS] P0.85 fs2 0.4.3 archive/source evidence verified."
+Write-Host "[PASS] P0.87 fs2 0.4.3 archive/source evidence verified."
