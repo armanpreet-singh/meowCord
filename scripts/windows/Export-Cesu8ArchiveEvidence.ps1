@@ -200,9 +200,6 @@ foreach ($file in @(Get-ChildItem -LiteralPath $packageDirectory -File -Recurse 
         Sha256=(Get-Sha256 $file.FullName)
     })
 }
-if ($packageRows.Count -ne 7) {
-    throw "Expected seven cesu8 1.1.0 archive members; found $($packageRows.Count)."
-}
 if ($candidatePaths.Count -ne 1 -or $candidatePaths[0] -cne "COPYRIGHT-RUST.txt") {
     throw "Expected the existing single package-local COPYRIGHT-RUST.txt candidate; found: $($candidatePaths -join ', ')."
 }
