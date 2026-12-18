@@ -1,6 +1,6 @@
 # P0.86: cesu8 1.1.0 Archive and Pinned Source Evidence
 
-**Status:** In progress. Archive and source exporters, positive/negative archive fixtures, and Dependency License Inventory workflow integration are staged on the P0.86 branch. Exact Windows CI and artifact inspection are pending.
+**Status:** In progress. The real crates.io archive has been downloaded from the failed CI artifact and independently SHA-256 checked against Cargo.lock. The first CI attempt exposed two absent files that the initial exporter incorrectly required: `Cargo.toml.orig` and `.cargo_vcs_info.json`. The exporter and fixtures are being corrected to model the actual published archive. Exact-head CI and final artifact verification remain pending.
 
 **Branch:** `audit/p0-86-cesu8-1-1-0-archive-source-evidence`
 
@@ -8,40 +8,60 @@
 
 ## 1. Exact queue and package identity
 
-P0.86 selects the first remaining P1 queue candidate in `livekit-windows`:
-
 | Field | Value |
 |---|---|
+| Project | `livekit-windows` |
 | Package | `cesu8` |
 | Version | `1.1.0` |
 | Cargo.lock SHA-256 | `6d43a04d8753f35258c91f8ec639f792891f748a1edbd759cf1dcea3382ad83c` |
+| Published archive size | 10,555 bytes |
 | Original Cargo license value | `Apache-2.0/MIT` |
 | Review priority/category | `P1 / LEGACY_SEPARATOR_SOURCE_TEXT` |
-| Existing package-local notice candidate | `COPYRIGHT-RUST.txt` |
-| Existing candidate SHA-256 | `5ca77347e58205d3b543c04a9c5bdd11d20a9f3108a7b246640edffa999b5f35` |
+| Package-local notice candidate | `COPYRIGHT-RUST.txt` |
+| Notice SHA-256 | `5ca77347e58205d3b543c04a9c5bdd11d20a9f3108a7b246640edffa999b5f35` |
 | Current review state | `OPEN` |
 
-The published manifest identifies `https://github.com/emk/cesu8-rs`. The exact immutable commit and `path_in_vcs` are read from the published archive's `.cargo_vcs_info.json`; the source revision is not inferred from a branch or tag.
+The exact archive SHA-256 was independently computed from the uploaded CI artifact and equals the LiveKit Cargo.lock checksum. The archive contains seven files:
 
-The existing dependency audit records that `COPYRIGHT-RUST.txt` carries an Apache 2.0 or MIT at-your-option notice for marked Rust-derived material. The same evidence notes adapted Rust `libcore` material and third-party material inside the notice. This candidate therefore requires scope review; it is not a blanket license conclusion for every file in `cesu8`.
+` .gitignore`, `.travis.yml`, `COPYRIGHT-RUST.txt`, `Cargo.toml`, `README.md`, `src/lib.rs`, and `src/unicode.rs`.
 
-## 2. Capture and verification requirements
+The published archive contains **neither** `.cargo_vcs_info.json` nor `Cargo.toml.orig`. The exporter must record that absence and must not invent an archive-derived VCS commit or path. `Cargo.toml` itself is a source package manifest in this release: its Git blob matches the upstream source.
+
+## 2. Immutable source identity evidence
+
+The upstream repository is `emk/cesu8-rs`. Its commit `f18962a9de5189f21600b7ff2898845157df4447` is the version-change commit dated 2016-05-15 with message `v1.1.0: Add Java "Modified UTF-8" support, and fix bug`.
+
+Because the crate has no Cargo VCS metadata, this commit is treated as a **source identity candidate established by full-file matching**, not as metadata taken from the archive. The Git tree at that immutable commit has the package files at repository root. All seven published files match the Git blob SHA-1 values at this commit:
+
+| Published file | Bytes | Archive SHA-256 | Upstream Git blob SHA-1 |
+|---|---:|---|---|
+| `.gitignore` | 20 | `c1e953ee360e77de57f7b02f1b7880bd6a3dc22d1a69e953c2ac2c52cc52d247` | `4fffb2f89cbd8f2169ce9914bd16bd43785bb368` |
+| `.travis.yml` | 528 | `54b629f18a31fc4dfa0baec0177acc8627e5420a5e0c223af39d2a57ddafd7fb` | `0ea001b616879a4339ed8ebe4c2f89d7472830d3` |
+| `COPYRIGHT-RUST.txt` | 17,426 | `5ca77347e58205d3b543c04a9c5bdd11d20a9f3108a7b246640edffa999b5f35` | `52039ea7e5734462f2989ef7f30ebbaf80fef949` |
+| `Cargo.toml` | 505 | `78e66dd24c12e0ac858e7524cdd7d51d1eee753c1e9c32e5b915dc9f1d767870` | `0d8bd9a572fc68998df4709fce2db857e77239bc` |
+| `README.md` | 1,475 | `4fcc5d9b5db444ad3c33c79aebe18de4fa6351982646da0b78830fbad67f9e8f` | `161f8652a254442a595af73d1563bcfde2579193` |
+| `src/lib.rs` | 16,846 | `402f647c80ccaa86f43a5571cc081aa66777d2a538ce9d9dc52a7e588ef137c9` | `7fac5ffbe9a60c9604e8e3d990cc86b8bfbee249` |
+| `src/unicode.rs` | 1,381 | `66cc902b4dd323cef600890b6cd99186592919b03e55e3535adf0c5b95a8ce45` | `a236d310d247939111a5df2f8a8e83f002a4b9bc` |
+
+The archive and source exporter must reproduce this complete 7/7 crosswalk using size, SHA-256 and Git blob SHA-1 before the source identity is treated as verified by automation. The source commit basis will be recorded separately from archive metadata.
+
+## 3. Capture and verification requirements
 
 The P0.86 scripts:
 
 1. Locate the exact `cesu8-1.1.0.crate` in Cargo's registry cache and verify its SHA-256 against the unique LiveKit Cargo.lock row.
 2. Validate archive member roots and paths, reject duplicate members, traversal and non-regular member types, then extract the package.
-3. Verify the published package name, version, repository and raw license value in both `Cargo.toml` and `Cargo.toml.orig`.
-4. Read the immutable Cargo VCS commit and optional `path_in_vcs` from the archive metadata.
-5. Inventory all archive members, classify generated Cargo metadata separately, and copy the exact `COPYRIGHT-RUST.txt` candidate into the evidence bundle.
-6. Crosswalk every published source member to the archive-derived immutable Git commit by byte size, SHA-256 and Git blob SHA-1.
-7. Probe the pinned package path and repository root separately for license, copyright, notice and README context.
+3. Verify the published package name, version, repository and raw license value in `Cargo.toml`. Validate `Cargo.toml.orig` only if a future archive actually includes it.
+4. Record the absence of `.cargo_vcs_info.json`; do not fabricate `VcsCommit` or `path_in_vcs` values.
+5. Inventory all seven archive members and preserve the exact `COPYRIGHT-RUST.txt` candidate.
+6. Crosswalk all seven published files to `emk/cesu8-rs@f18962a9de5189f21600b7ff2898845157df4447` by byte size, SHA-256 and Git blob SHA-1.
+7. Probe repository-root license and README context at the same immutable commit.
 8. Test positive archive capture and negative cases for checksum drift, raw license metadata drift and a missing notice candidate.
 
-## 3. License interpretation boundary
+## 4. License interpretation boundary
 
-The original Cargo string `Apache-2.0/MIT` is retained verbatim as `UNRESOLVED_LEGACY_SLASH`. The existing notice's either-at-option wording applies to the marked Rust-derived material it describes. It does not by itself prove that all `cesu8` source is offered under either license, especially where the same notice includes third-party material.
+The original Cargo string `Apache-2.0/MIT` is retained verbatim as `UNRESOLVED_LEGACY_SLASH`. The existing `COPYRIGHT-RUST.txt` wording offers Apache 2.0 or MIT at the user's option for marked Rust-derived material. The notice also includes third-party material, so this is not a blanket conclusion that every `cesu8` file is offered under either license.
 
-P0.86 does not rewrite the Cargo metadata to SPDX `OR`, select a license option, close the P1 queue row or approve redistribution. The queue row remains OPEN pending review of the exact published archive, pinned source, notice scope and actual grant.
+P0.86 does not rewrite the Cargo metadata to SPDX `OR`, select a license option, close the P1 queue row or approve redistribution. The queue row remains OPEN pending review of the exact published archive, complete source crosswalk, notice scope and actual grant.
 
 The P0.86 exact-head Dependency License Inventory and LiveKit Windows workflows, followed by independent artifact verification, are required before the engineering evidence capture is marked complete.
