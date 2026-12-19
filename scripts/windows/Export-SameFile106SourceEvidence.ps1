@@ -43,7 +43,7 @@ if ($archive.Package -cne "same-file" -or $archive.Version -cne "1.0.6" -or
 $repo = [string]$archive.SourceRepository
 $sourceCommit = "5799cd323b8eefd17a089c950dac113f66c89c9e"
 $archiveVcsPresent = [string]$archive.CargoVcsMetadataPresent -ceq "True"
-if (-not $archiveVcsPresent) { throw "JNI 1.0.6 crate must preserve its Cargo VCS metadata." }
+if (-not $archiveVcsPresent) { throw "same-file 1.0.6 crate must preserve its Cargo VCS metadata." }
 if ($archiveVcsPresent) {
     if ([string]$archive.VcsCommit -cne $sourceCommit -or [string]$archive.VcsPathInRepository -cne "") {
         throw "same-file Cargo VCS metadata does not match the pinned 1.0.6 release tag commit and repository-root package."
