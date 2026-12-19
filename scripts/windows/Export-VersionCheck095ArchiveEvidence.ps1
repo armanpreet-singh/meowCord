@@ -251,7 +251,7 @@ $summary = @(
     "- Cargo VCS commit: $commit",
     "- Cargo VCS package path: $packagePath",
     "- Upstream tag: $sourceTag (lightweight tag ref to a commit; the commit is unsigned).",
-    "- Source identity is corroborated by Cargo VCS metadata and complete published-file source crosswalk, not by a commit signature."
+    "- Source identity is corroborated by Cargo VCS metadata and complete published-file source crosswalk, not by a commit signature.",
     "- Archive members: $($rows.Count)",
     "- Package-local license/notice candidates: $candidateCount",
     "- Candidate paths: $(($candidatePaths | Sort-Object) -join ";")"
