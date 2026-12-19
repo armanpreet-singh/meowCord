@@ -165,17 +165,17 @@ The original archive exporter was incomplete and not executable: its license-can
 
 The fixture suite now covers both positive lockfile matches, primary and secondary lock checksum drift, raw-license drift, missing UNLICENSE, and VCS metadata absence. A script wrapper performs PowerShell parser checks before running fixtures. The dedicated Windows workflow fetches both locked dependency sets, runs the fixtures, captures the archive and source crosswalk, and uploads the evidence artifact.
 
-Current exact-head push workflow: [50475037091](https://github.com/armanpreet-singh/meowCord/actions/runs/50475037091), head d05821309df10c0fdc125a8f6420992bb52e12f5, in progress at the initial dependency-fetch step when this handoff update was prepared. No P0.90 test result is claimed yet.
+Exact-head dedicated Windows workflow [50475175455](https://github.com/armanpreet-singh/meowCord/actions/runs/50475175455) passed on commit edc128772a192b76de42d969c35e1139912921f0. Both Cargo fetches, PowerShell parser checks, positive/negative fixtures, archive/source capture and artifact upload completed successfully. Artifact [17304053771](https://github.com/armanpreet-singh/meowCord/actions/runs/50475175455/artifacts/17304053771) is 54,166 bytes, SHA-256 232ad1979690ff4261de035dff2cd08f79c99de0d1186c63e3b35f1c26b1f678; it was downloaded and independently ZIP/hash verified. The crate checksum matches both lockfiles; all 13 non-generated files crosswalk, with 3 generated metadata rows; all 22 evidence manifest file entries were independently verified. PR exact-head checks remain pending.
 
 ### P0.90 checkpoint
 
 - Last completed task: P0.89, merged through PR #109 as fd8aec07d2e54c3902d55952ea10a89766098aa9.
 - In-progress task: P0.90, shared same-file 1.0.6 archive/source evidence across both Windows PoCs.
-- Next action: complete exact-head Windows CI, inspect its artifact and logs, then update P0.90 evidence, roadmap and changelog with only verified results.
+- Next action: open the P0.90 PR from the existing branch, let MergeGuard bring it forward to current main commit 33f6a30422b639fdaacb20d1b6f38ad521cf5c0d, then verify all exact-head PR workflows before recording merge completion.
 - Active branch: audit/p0-90-same-file-1-0-6-archive-source-evidence, currently based on P0.89 merge fd8aec07d2e54c3902d55952ea10a89766098aa9.
 - Main has advanced to 33f6a30422b639fdaacb20d1b6f38ad521cf5c0d through PR #110. Bring this feature branch forward before opening/merging the P0.90 PR. Do not reset, delete or recreate the existing branch.
 - Changed implementation files: four original P0.90 scripts, the archive/source corrections, script-validation wrapper and .github/workflows/p0-90-same-file-evidence.yml.
-- Current tests: Windows workflow [50475037091](https://github.com/armanpreet-singh/meowCord/actions/runs/50475037091) in progress. Local PowerShell execution is unavailable in this environment.
+- Current tests: dedicated Windows workflow [50475175455](https://github.com/armanpreet-singh/meowCord/actions/runs/50475175455) passed; artifact [17304053771](https://github.com/armanpreet-singh/meowCord/actions/runs/50475175455/artifacts/17304053771) independently verified. PR exact-head checks still pending. Local PowerShell execution is unavailable in this environment.
 - License boundary: preserve Unlicense/MIT as unresolved; keep both P1 queue rows OPEN. No license decision or redistribution approval is inferred.
 - Known issues remain: 839 package-review rows OPEN, P0.83 owner decision blocked, physical Windows UI P0.2 and two-client voice P0.3 acceptance unverified, P0.4 gated on those acceptances.
 - Performance measurements: not applicable to archive/source evidence tooling.
