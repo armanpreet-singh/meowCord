@@ -1,6 +1,6 @@
 # P0.90: same-file 1.0.6 archive and source evidence
 
-**Status:** Engineering evidence capture complete on the P0.90 feature branch. The dedicated Windows workflow and artifact validation passed. Pull-request exact-head checks and human license review remain pending.
+**Status:** Merged through PR #111 as `09c5f6b1bef0a31621131aa7bf73ace930b6ec90`. Dedicated archive/source capture, exact-head Dependency License Inventory, LiveKit Windows MSVC and MergeGuard all passed. Human license review remains open; both P1 queue rows remain OPEN.
 
 ## Scope and queue records
 
@@ -73,6 +73,17 @@ No Rust application build, latency, memory or CPU measurement is part of this ev
 
 Preserve the original Cargo expression Unlicense/MIT as UNRESOLVED_LEGACY_SLASH. The upstream README and COPYING provide explicit either-at-option wording, but this evidence does not itself grant legal clearance or approve redistribution. Both P1 / LEGACY_SEPARATOR_SOURCE_TEXT package-review rows remain OPEN pending human review.
 
+## Post-merge validation
+
+PR [#111](https://github.com/armanpreet-singh/meowCord/pull/111) merged on 2026-12-19 at 10:32:58 UTC as `09c5f6b1bef0a31621131aa7bf73ace930b6ec90`, from exact PR head `9a9d8764e02f528112e396bff08a93ef0f6ccee6`.
+
+- Dependency License Inventory [50475703071](https://github.com/armanpreet-singh/meowCord/actions/runs/50475703071): passed 294/294.
+- LiveKit Windows MSVC [50475703082](https://github.com/armanpreet-singh/meowCord/actions/runs/50475703082): passed 31/31.
+- Dedicated archive/source workflow [50475703117](https://github.com/armanpreet-singh/meowCord/actions/runs/50475703117): passed.
+- MergeGuard [50475703143](https://github.com/armanpreet-singh/meowCord/actions/runs/50475703143): passed and merged the PR.
+
+The dedicated same-file artifact [17304578986](https://github.com/armanpreet-singh/meowCord/actions/runs/50475703117/artifacts/17304578986), 54,166 bytes, has SHA-256 `f13f15ef7d012622488c7e69d11994e1175169fa61936a09f747e217ba535480`. The inventory artifact [17304639503](https://github.com/armanpreet-singh/meowCord/actions/runs/50475703071/artifacts/17304639503), 18,444,586 bytes, has SHA-256 `92c7dbee8d02c00c04ff55d698726810ff28e5d985c438710a5e2b4687e7aeea`; it was downloaded, digest-verified against GitHub metadata and ZIP-tested. Both P1 review records remain OPEN.
+
 ## Next action
 
-Open the P0.90 pull request from the existing branch, bring it forward to the current mainline commit through the repository's normal MergeGuard flow, and verify all exact-head PR checks. Do not close either P1 queue row.
+P0.91 is selected: capture the shared `walkdir 2.5.1` archive and pinned source for both Windows PoCs. Both Cargo.lock files use SHA-256 `b42e295b7452c4604982280d8586001fcad9b8b201cac67bca9771e7a7475403`. Preserve `Unlicense/MIT`, verify upstream identity and source commit from the published archive, and keep both P1 rows OPEN.
