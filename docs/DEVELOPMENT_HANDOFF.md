@@ -2,11 +2,14 @@
 
 **Last reviewed:** 2026-12-19
 **Current phase:** Phase 0, Windows technical validation, dependency provenance, and merge-governance hardening.
-**Current task:** P0.91 selected: capture exact archive and pinned-source evidence for `walkdir 2.5.1` across both Windows PoCs. Both P1 / LEGACY_SEPARATOR_SOURCE_TEXT rows share Cargo.lock checksum `b42e295b7452c4604982280d8586001fcad9b8b201cac67bca9771e7a7475403`. Preserve raw `Unlicense/MIT`; the inventory has `COPYING`, `LICENSE-MIT` and `UNLICENSE` candidates for both projects. Archive, Cargo VCS pin and full source crosswalk are verified on the P0.91 branch; PR [#113](https://github.com/armanpreet-singh/meowCord/pull/113) is open. Dedicated workflow passed 10/10; broad Dependency License Inventory, LiveKit Windows and final MergeGuard checks must pass after branch synchronization. Keep both P1 rows OPEN. Keep both rows OPEN. P0.83 remains blocked on the project-owner rights and distribution decision.
-**Active branch:** `audit/p0-91-walkdir-2-5-1-archive-source-evidence` (PR #113).
-**Branch start:** P0.90 merge commit `09c5f6b1bef0a31621131aa7bf73ace930b6ec90`; PR #113 must incorporate PR #112 mainline commit `76c8896b3a421eeb1456ccaf1cf47ec7f71cb41b` before final exact-head validation.
-**Last completed evidence task:** P0.90, `same-file 1.0.6`, merged through PR #111 as `09c5f6b1bef0a31621131aa7bf73ace930b6ec90`.
-**Latest verified mainline commit:** `76c8896b3a421eeb1456ccaf1cf47ec7f71cb41b` (PR #112 documentation reconciliation).
+**Current task:** P0.92 selected: capture exact archive and pinned-source evidence for shared `version_check 0.9.5` across both Windows PoCs. Both P1 / LEGACY_SEPARATOR_SOURCE_TEXT rows share Cargo.lock SHA-256 `0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a`. Preserve raw `MIT/Apache-2.0`; both projects' inventories retain `LICENSE-APACHE` and `LICENSE-MIT` candidates with hashes `a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2` and `b7e650f3fce5c53249d1cdc608b54df156a97edd636cf9d23498d0cfe7aec63e`. Upstream tag `v0.9.5` resolves directly to unsigned commit `d77ef9f27cc336719b2d839d09ee6635dd22f758`; do not describe it as signature-verified. The exact crate VCS metadata and full source crosswalk still need to be verified. Both P1 rows remain OPEN. P0.83 remains blocked on the project-owner rights and distribution decision.
+**Active branch:** `docs/p0-91-post-merge-reconciliation` (post-merge documentation PR in progress).
+**Branch base:** P0.91 merge commit `93266476202f6c712fab5e3a8f98c02b22c1a4b0`.
+**Last completed evidence task:** P0.91, `walkdir 2.5.1`, merged through PR #113 as `93266476202f6c712fab5e3a8f98c02b22c1a4b0`.
+**Latest verified mainline commit:** `93266476202f6c712fab5e3a8f98c02b22c1a4b0` (P0.91 merge).
+
+**P0.91 exact-head validation:** dedicated archive/source [50487864343](https://github.com/armanpreet-singh/meowCord/actions/runs/50487864343) passed 10/10; Dependency License Inventory [50487864386](https://github.com/armanpreet-singh/meowCord/actions/runs/50487864386) passed 294/294; LiveKit Windows MSVC [50487864371](https://github.com/armanpreet-singh/meowCord/actions/runs/50487864371) passed 31/31; MergeGuard merged PR #113.
+**P0.91 post-merge inventory artifact:** [17309504887](https://github.com/armanpreet-singh/meowCord/actions/runs/50489179215/artifacts/17309504887), 18,444,595 bytes, SHA-256 `cb1c4c4716fbb5a465b085ccae134ce49945aab1d2e6a4fd923a0da39e60008e`; independently downloaded, digest-verified and ZIP-tested.
 **P0.90 exact-head CI:** Dependency License Inventory [50475703071](https://github.com/armanpreet-singh/meowCord/actions/runs/50475703071) passed 294/294; LiveKit Windows MSVC [50475703082](https://github.com/armanpreet-singh/meowCord/actions/runs/50475703082) passed 31/31; dedicated archive/source workflow [50475703117](https://github.com/armanpreet-singh/meowCord/actions/runs/50475703117) passed; MergeGuard [50475703143](https://github.com/armanpreet-singh/meowCord/actions/runs/50475703143) passed and merged PR #111.
 **P0.90 inventory artifact:** [17304639503](https://github.com/armanpreet-singh/meowCord/actions/runs/50475703071/artifacts/17304639503), 18,444,586 bytes, SHA-256 `92c7dbee8d02c00c04ff55d698726810ff28e5d985c438710a5e2b4687e7aeea`; downloaded, digest-verified against GitHub metadata and ZIP-tested.
 **P0.90 dedicated artifact:** [17304578986](https://github.com/armanpreet-singh/meowCord/actions/runs/50475703117/artifacts/17304578986), 54,166 bytes, SHA-256 `f13f15ef7d012622488c7e69d11994e1175169fa61936a09f747e217ba535480`; independently downloaded, digest-verified and ZIP-tested.
@@ -17,7 +20,7 @@
 
 - Repository: https://github.com/armanpreet-singh/meowCord
 - Default branch: main.
-- Latest main: `09c5f6b1bef0a31621131aa7bf73ace930b6ec90` (P0.90 merge commit).
+- Latest main: `93266476202f6c712fab5e3a8f98c02b22c1a4b0` (P0.91 merge commit).
 - PR [#101](https://github.com/armanpreet-singh/meowCord/pull/101) reconciled the post-P0.82 roadmap, source review and handoff; it merged as `1aff2a06c855ff1cde14c264e2bebae0910a1b81` after exact-head Inventory, LiveKit Windows and MergeGuard all passed.
 - P0.80 PR #97 merged as 346c56ba6f59534064c3ec3cf3e3442da4b10c6a.
 - P0.81 PR [#98](https://github.com/armanpreet-singh/meowCord/pull/98) merged at 2026-12-15 17:05:29 UTC as 4cfcfbc900a951a75e7512899de1bc506d66b968.
@@ -184,7 +187,7 @@ Exact-head dedicated Windows workflow [50475175455](https://github.com/armanpree
 - Performance measurements: not applicable to archive/source evidence tooling.
 
 
-## 14. P0.90 post-merge reconciliation and P0.91 selection (2026-12-19)
+## 14. P0.90 post-merge reconciliation and initial P0.91 selection (historical; superseded by Sections 15-16)
 
 PR [#111](https://github.com/armanpreet-singh/meowCord/pull/111) completed P0.90 and merged to `main` at 2026-12-19 10:32:58 UTC as `09c5f6b1bef0a31621131aa7bf73ace930b6ec90`. The merged PR head was `9a9d8764e02f528112e396bff08a93ef0f6ccee6`; the exact `main` ref was verified at the merge commit. PR #108 was closed as superseded by merged PR #109; no duplicate changes were merged from #108.
 
@@ -198,21 +201,22 @@ The exact same-file artifact [17304578986](https://github.com/armanpreet-singh/m
 
 The P0.90 PR-head inventory artifact [17304639503](https://github.com/armanpreet-singh/meowCord/actions/runs/50475703071/artifacts/17304639503) is 18,444,586 bytes with SHA-256 `92c7dbee8d02c00c04ff55d698726810ff28e5d985c438710a5e2b4687e7aeea`. It was downloaded, matched GitHub's digest and passed ZIP integrity testing. Its generated package-review queue has 839 rows; all remain OPEN. Evidence capture does not close a package-review row or authorize distribution.
 
-### P0.91 selected queue item
+### P0.91 queue selection at the P0.90 checkpoint (historical)
 
 P0.91 implements the shared `walkdir 2.5.1` evidence task for `livekit-windows` and `slint-tokio`. Both Cargo.lock records use SHA-256 `b42e295b7452c4604982280d8586001fcad9b8b201cac67bca9771e7a7475403`. The generated queue records both as P1 / LEGACY_SEPARATOR_SOURCE_TEXT / OPEN with raw Cargo value `Unlicense/MIT`. Candidate files are `COPYING` (SHA-256 `01c266bced4a434da0051174d6bee16a4c82cf634e2679b6155d40d75012390f`), `LICENSE-MIT` (SHA-256 `0f96a83840e146e43c0ec96a22ec1f392e0680e6c1226e6f3ba87e0740af850f`) and `UNLICENSE` (SHA-256 `7e12e5df4bae12cb21581ba157ced20e1986a0508dd10d0e8a4ab9a4cf94e85c`). No native build signal is recorded. Published manifest and Cargo VCS metadata pin `BurntSushi/walkdir@c00aa730c3e58ebe9677052c5f123f80d53fc9ff`, the GitHub-verified signed tag `2.5.1`, with an empty `path_in_vcs` (repository root). The 25,486-byte published archive matches both lockfiles; all 18 original source members crosswalk by size, SHA-256 and Git blob SHA-1. Preserve the raw slash expression; do not infer an SPDX choice or close either human-review row.
 
 ### Current checkpoint
-- Last completed task: P0.90, PR #111, merge commit `09c5f6b1bef0a31621131aa7bf73ace930b6ec90`; PR #112 documentation reconciliation merged as `76c8896b3a421eeb1456ccaf1cf47ec7f71cb41b`.
-- Current implementation branch: `audit/p0-91-walkdir-2-5-1-archive-source-evidence`, PR #113. Its head before the documentation refresh is `d25e2f34a1d1674b7a6d05a85eb57af25ced7e72`; it was created from the P0.90 merge and requires the PR #112 mainline commit to be incorporated by MergeGuard.
-- P0.91 dedicated workflow passed 10/10 on push run [50487074183](https://github.com/armanpreet-singh/meowCord/actions/runs/50487074183) and exact PR-head run [50487079009](https://github.com/armanpreet-singh/meowCord/actions/runs/50487079009). PR artifact [17308344863](https://github.com/armanpreet-singh/meowCord/actions/runs/50487079009/artifacts/17308344863), 106,842 bytes, SHA-256 `504987ceb1e478e49b1994db91042196ca91d2b2eac6444646ced26a43ceffdb`, and push artifact [17309436518](https://github.com/armanpreet-singh/meowCord/actions/runs/50486579867/artifacts/17309436518), SHA-256 `c1e1a78c08da26c0bfc07459127eeb111ae0f22b1648c088764b98520cc7bb4a`, were downloaded and independently verified. Re-run exact-head checks after the mainline sync and documentation refresh.
-- P0.91 evidence: 25,486-byte crate; 21 archive members, all regular files/directories; two lockfile matches; 18 original source files verified and three generated Cargo metadata entries classified separately; all three package-local candidate hashes match the inventory; all 27 evidence-manifest entries match. The VCS root pin is `BurntSushi/walkdir@c00aa730c3e58ebe9677052c5f123f80d53fc9ff`.
-- Next task selection must use the refreshed inventory after P0.91 merges, not assumed package order.
+- P0.90 completed through PR #111, merge commit `09c5f6b1bef0a31621131aa7bf73ace930b6ec90`; PR #112 documentation reconciliation merged as `76c8896b3a421eeb1456ccaf1cf47ec7f71cb41b`.
+- P0.91 completed through PR #113, merge commit `93266476202f6c712fab5e3a8f98c02b22c1a4b0`; `main` was verified at this exact SHA.
+- Exact PR-head P0.91 archive/source workflow [50487864343](https://github.com/armanpreet-singh/meowCord/actions/runs/50487864343) passed 10/10; Dependency License Inventory [50487864386](https://github.com/armanpreet-singh/meowCord/actions/runs/50487864386) passed 294/294; LiveKit Windows MSVC [50487864371](https://github.com/armanpreet-singh/meowCord/actions/runs/50487864371) passed 31/31; MergeGuard merged PR #113.
+- PR-head artifact [17309522128](https://github.com/armanpreet-singh/meowCord/actions/runs/50487864343/artifacts/17309522128), 106,842 bytes, SHA-256 `9ab4f5e431bf5b55bcfcf06f9e3f6d739767f28a8aa6aac3c0a9b569ace4e545`, was downloaded, digest-verified and ZIP-tested. It records the 25,486-byte crate, two lockfile matches, 18 original source crosswalk rows, three generated metadata rows and 27 verified source-manifest entries.
+- Post-merge mainline Dependency License Inventory [50489179215](https://github.com/armanpreet-singh/meowCord/actions/runs/50489179215) passed 294/294. Artifact [17309504887](https://github.com/armanpreet-singh/meowCord/actions/runs/50489179215/artifacts/17309504887), 18,444,595 bytes, SHA-256 `cb1c4c4716fbb5a465b085ccae134ce49945aab1d2e6a4fd923a0da39e60008e`, was independently downloaded, digest-verified and ZIP-tested. Its regenerated queue still contains 839 OPEN rows.
+- Current documentation branch: `docs/p0-91-post-merge-reconciliation`. The next feature task is P0.92, shared `version_check 0.9.5`; start its implementation branch from the latest verified `main` after this docs PR merges.
 - Known issues remain: all 839 package-review rows OPEN; P0.83 owner decision blocked; physical Windows UI P0.2 and two-client voice P0.3 acceptance unverified; combined P0.4 gated on those acceptances.
 - Performance measurements: not applicable to archive/source evidence tooling.
 
 
-## 15. P0.91 implementation and evidence checkpoint (2026-12-19)
+## 15. P0.91 implementation and evidence checkpoint (historical pre-merge record)
 
 PR [#113](https://github.com/armanpreet-singh/meowCord/pull/113) implements archive/source evidence for shared `walkdir 2.5.1`. Its dedicated Windows workflow passed all 10 steps on push [50487074183](https://github.com/armanpreet-singh/meowCord/actions/runs/50487074183) and exact PR head [50487079009](https://github.com/armanpreet-singh/meowCord/actions/runs/50487079009). MergeGuard's initial PR event [50487079027](https://github.com/armanpreet-singh/meowCord/actions/runs/50487079027) passed its own three-step gate but correctly did not merge while broader exact-head checks and branch synchronization were incomplete.
 
@@ -221,3 +225,31 @@ The PR-head artifact [17308344863](https://github.com/armanpreet-singh/meowCord/
 PR #113 was opened against main commit `09c5f6b1bef0a31621131aa7bf73ace930b6ec90`. Documentation PR #112 has since merged as `76c8896b3a421eeb1456ccaf1cf47ec7f71cb41b`; PR #113 must incorporate this mainline change, then obtain fresh dedicated P0.91, Dependency License Inventory and LiveKit Windows exact-head successes. MergeGuard will perform the safe branch update and merge decision; no manual merge bypass is permitted.
 
 Preserve raw Cargo value `Unlicense/MIT` as `UNRESOLVED_LEGACY_SLASH`. Both P1 / LEGACY_SEPARATOR_SOURCE_TEXT package-review rows remain OPEN. Evidence capture does not make a license selection, approve distribution or close human review.
+
+
+## 16. P0.91 post-merge checkpoint and P0.92 selection (2026-12-19)
+
+PR [#113](https://github.com/armanpreet-singh/meowCord/pull/113) merged on 2026-12-19 at 12:47:06 UTC as `93266476202f6c712fab5e3a8f98c02b22c1a4b0`. The merge was performed by the dedicated MergeGuard bot `FunctionFox-star`; `main` was verified at the exact merge commit. The synchronized final PR head was `0b3c585021d474a648a330dddd2287a50963196c`.
+
+Exact-head PR #113 validations all passed:
+- P0.91 dedicated Windows evidence [50487864343](https://github.com/armanpreet-singh/meowCord/actions/runs/50487864343): 10/10.
+- Dependency License Inventory [50487864386](https://github.com/armanpreet-singh/meowCord/actions/runs/50487864386): 294/294.
+- LiveKit Windows MSVC [50487864371](https://github.com/armanpreet-singh/meowCord/actions/runs/50487864371): 31/31.
+- MergeGuard [50488281204](https://github.com/armanpreet-singh/meowCord/actions/runs/50488281204): successful; final merge confirmed in the PR record.
+
+The exact PR-head P0.91 artifact [17309522128](https://github.com/armanpreet-singh/meowCord/actions/runs/50487864343/artifacts/17309522128), 106,842 bytes, SHA-256 `9ab4f5e431bf5b55bcfcf06f9e3f6d739767f28a8aa6aac3c0a9b569ace4e545`, was downloaded and independently digest/ZIP verified. It confirms the 25,486-byte crate matches both Cargo.lock entries, with 21 regular file/directory entries, 18 original source members crosswalked by size/SHA-256/Git blob SHA-1, three generated Cargo metadata entries classified separately, three candidate license file hashes matching queue inventory, and all 27 evidence-manifest entries matching recorded hashes/sizes.
+
+Post-merge main Inventory [50489179215](https://github.com/armanpreet-singh/meowCord/actions/runs/50489179215) passed 294/294. Its 18,444,595-byte artifact [17309504887](https://github.com/armanpreet-singh/meowCord/actions/runs/50489179215/artifacts/17309504887), SHA-256 `cb1c4c4716fbb5a465b085ccae134ce49945aab1d2e6a4fd923a0da39e60008e`, was independently downloaded, matched GitHub metadata and passed ZIP integrity. The refreshed review queue remains 839 rows, all OPEN.
+
+### P0.92 selected queue item
+
+The next bounded candidate is `version_check 0.9.5`, shared by both Windows PoCs. Both Cargo.lock entries use SHA-256 `0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a`. The refreshed queue records both as P1 / LEGACY_SEPARATOR_SOURCE_TEXT / OPEN with raw Cargo expression `MIT/Apache-2.0`. Both inventory records contain package-local `LICENSE-APACHE` and `LICENSE-MIT` candidates, with SHA-256 `a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2` and `b7e650f3fce5c53249d1cdc608b54df156a97edd636cf9d23498d0cfe7aec63e`, respectively. No native build signal is recorded.
+
+The published manifest identifies `https://github.com/SergioBenitez/version_check`. The upstream tag ref `v0.9.5` points directly to commit `d77ef9f27cc336719b2d839d09ee6635dd22f758` (dated 2024-07-25); GitHub reports the commit as unsigned. The root manifest declares package `version_check 0.9.5`, repository URL above and raw `MIT/Apache-2.0`; it contains both license files and the README's either-at-recipient-option wording. The exact crates.io archive's own Cargo VCS metadata and complete source crosswalk are not yet verified. Record the unsigned tag status accurately; do not upgrade it to a signed-commit claim. Preserve raw `MIT/Apache-2.0` and keep both P1 rows OPEN pending evidence and human review.
+
+### Current checkpoint
+- Last completed task: P0.91, PR #113, merge commit `93266476202f6c712fab5e3a8f98c02b22c1a4b0`.
+- Latest verified main: `93266476202f6c712fab5e3a8f98c02b22c1a4b0`.
+- Current documentation branch: `docs/p0-91-post-merge-reconciliation`.
+- Next implementation task: P0.92, shared `version_check 0.9.5` archive and pinned-source evidence. The upstream v0.9.5 tag resolves to unsigned commit `d77ef9f27cc336719b2d839d09ee6635dd22f758`.
+- All 839 package-review rows remain OPEN. P0.83 owner decision remains blocked. Physical Windows UI P0.2 and two-client voice P0.3 acceptance remain unverified; P0.4 is gated on them.
