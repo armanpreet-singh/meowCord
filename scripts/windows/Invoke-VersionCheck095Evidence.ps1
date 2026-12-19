@@ -34,7 +34,7 @@ if ($archive.Package -cne "version_check" -or
     $archive.Version -cne "0.9.5" -or
     $archive.CargoLockSha256 -cne "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a" -or
     $archive.ArchiveChecksumMatchesCargoLock -cne "True" -or
-    $archive.LicenseNoticeCandidateCount -ne "3" -or
+    $archive.LicenseNoticeCandidateCount -ne "2" -or
     $archive.LicenseNoticeCandidatePaths -cne "LICENSE-APACHE;LICENSE-MIT" -or
     $archive.LicenseExpressionOriginal -cne "MIT/Apache-2.0" -or
     $archive.LicenseExpressionInterpretation -cne "UNRESOLVED_LEGACY_SLASH" -or
@@ -43,6 +43,9 @@ if ($archive.Package -cne "version_check" -or
     $archive.VerifiedCargoLockProjects -cne "livekit-windows;slint-tokio" -or
     $archive.CargoVcsMetadataPresent -cne "True" -or
     $archive.VcsCommit -cne "d77ef9f27cc336719b2d839d09ee6635dd22f758" -or
+    $archive.SourceTag -cne "v0.9.5" -or
+    $archive.SourceTagObjectType -cne "commit" -or
+    $archive.SourceTagCommitSignatureStatus -cne "UNSIGNED" -or
     -not [string]::IsNullOrWhiteSpace([string]$archive.VcsPathInRepository) -or
     $lockRows.Count -ne 2 -or
     ($projects -join ";") -cne "livekit-windows;slint-tokio" -or
