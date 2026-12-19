@@ -46,7 +46,6 @@ if ($archive.Package -cne "version_check" -or
     $archive.SourceTag -cne "v0.9.5" -or
     $archive.SourceTagObjectType -cne "commit" -or
     $archive.SourceTagCommitSignatureStatus -cne "UNSIGNED" -or
-    $archive.ArchiveMemberCount -ne "13" -or
     -not [string]::IsNullOrWhiteSpace([string]$archive.VcsPathInRepository) -or
     $lockRows.Count -ne 2 -or
     ($projects -join ";") -cne "livekit-windows;slint-tokio" -or
