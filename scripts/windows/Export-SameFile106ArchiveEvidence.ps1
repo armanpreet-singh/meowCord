@@ -198,7 +198,7 @@ foreach ($file in @(Get-ChildItem -LiteralPath $packageDirectory -File -Recurse 
         RelativePath = $relative
         Role = $role
         SizeBytes = [int64]$file.Length
-        Sha256 = Get-Sha256 $file.FullName
+        Sha256 = (Get-Sha256 $file.FullName)
     })
 }
 if ($rows.Count -eq 0) { throw "No same-file archive members recorded." }
@@ -215,7 +215,7 @@ $archiveRow = [pscustomobject]@{
     Version = $version
     RegistryArchive = $archiveName
     CargoLockSha256 = $expectedChecksum
-    ArchiveSha256 = Get-Sha256 $savedArchive
+    ArchiveSha256 = (Get-Sha256 $savedArchive)
     ArchiveSizeBytes = [int64](Get-Item -LiteralPath $savedArchive).Length
     ArchiveChecksumMatchesCargoLock = "True"
     VerifiedCargoLockProjects = "livekit-windows;slint-tokio"
