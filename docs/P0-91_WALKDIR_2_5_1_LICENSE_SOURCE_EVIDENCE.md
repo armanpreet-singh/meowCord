@@ -1,6 +1,6 @@
 # P0.91: walkdir 2.5.1 archive and source evidence
 
-**Status:** Archive/source evidence captured and independently verified by the dedicated Windows workflow. Both push and exact PR-head dedicated runs passed all 10 steps. Human license review remains open; both P1 package-review rows remain OPEN.
+**Status:** Merged through PR #113 as `93266476202f6c712fab5e3a8f98c02b22c1a4b0`. Dedicated archive/source, Dependency License Inventory and LiveKit Windows exact-head checks all passed. Human license review remains open; both P1 package-review rows remain OPEN.
 
 ## Scope and queue records
 
@@ -54,8 +54,17 @@ Branch push artifact [17309436518](https://github.com/armanpreet-singh/meowCord/
 
 Exact PR-head artifact [17308344863](https://github.com/armanpreet-singh/meowCord/actions/runs/50486849393/artifacts/17308344863), 106,842 bytes, SHA-256 `504987ceb1e478e49b1994db91042196ca91d2b2eac6444646ced26a43ceffdb`, was independently downloaded, matched GitHub's digest and passed ZIP integrity testing. All archive, crosswalk, candidate-hash and evidence-manifest checks were repeated against the PR-head artifact.
 
-The broader exact-head PR checks and MergeGuard remain pending.
+PR [#113](https://github.com/armanpreet-singh/meowCord/pull/113) merged on 2026-12-19 at 12:47:06 UTC as `93266476202f6c712fab5e3a8f98c02b22c1a4b0`, from synchronized exact PR head `0b3c585021d474a648a330dddd2287a50963196c`. The dedicated archive/source workflow [50487864343](https://github.com/armanpreet-singh/meowCord/actions/runs/50487864343) passed all 10 steps, Dependency License Inventory [50487864386](https://github.com/armanpreet-singh/meowCord/actions/runs/50487864386) passed all 294 steps, LiveKit Windows MSVC [50487864371](https://github.com/armanpreet-singh/meowCord/actions/runs/50487864371) passed all 31 steps, and MergeGuard merged the PR as `FunctionFox-star`.
+
+The exact final PR-head artifact [17309522128](https://github.com/armanpreet-singh/meowCord/actions/runs/50487864343/artifacts/17309522128), 106,842 bytes, SHA-256 `9ab4f5e431bf5b55bcfcf06f9e3f6d739767f28a8aa6aac3c0a9b569ace4e545`, was independently downloaded, digest-verified and ZIP-tested. The final post-merge mainline Inventory [50489179215](https://github.com/armanpreet-singh/meowCord/actions/runs/50489179215) passed 294/294. Its 18,444,595-byte artifact [17309504887](https://github.com/armanpreet-singh/meowCord/actions/runs/50489179215/artifacts/17309504887), SHA-256 `cb1c4c4716fbb5a465b085ccae134ce49945aab1d2e6a4fd923a0da39e60008e`, was independently downloaded, matched GitHub metadata and passed ZIP integrity testing.
+
+The LiveKit workflow uploaded compact WebRTC provenance artifact [17310033067](https://github.com/armanpreet-singh/meowCord/actions/runs/50487864371/artifacts/17310033067), 11,067,425 bytes, SHA-256 `3182e85e777059721ef2f86f6692c6e4be6f24a628ec786edd58284a43239d6c`; it was downloaded, digest-verified and ZIP-tested. The separate native payload artifact [17310356437](https://github.com/armanpreet-singh/meowCord/actions/runs/50487864371/artifacts/17310356437), 243,727,207 bytes, SHA-256 `b722762f58772921fe3325d200bcb4dd5b55e05c298a67a02107bdc57285fab4`, is recorded from GitHub artifact metadata; it was not independently downloaded in this reconciliation.
 
 ## License and review boundary
 
 Preserve `Unlicense/MIT` exactly as `UNRESOLVED_LEGACY_SLASH`. The upstream README and COPYING contain either-at-option wording, but source evidence is not license selection, legal clearance or redistribution approval. Both P1 / LEGACY_SEPARATOR_SOURCE_TEXT package-review rows remain OPEN.
+
+
+## Next selected evidence task: P0.92
+
+P0.92 targets the shared `version_check 0.9.5` dependency. Both Cargo.lock files use SHA-256 `0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a`; each package inventory contains `LICENSE-APACHE` and `LICENSE-MIT` candidates. Raw Cargo metadata is `MIT/Apache-2.0`. The upstream `SergioBenitez/version_check` tag `v0.9.5` points to unsigned commit `d77ef9f27cc336719b2d839d09ee6635dd22f758`. The exact published archive VCS metadata and complete source crosswalk remain unverified. Preserve the legacy slash expression and keep both P1 rows OPEN.
