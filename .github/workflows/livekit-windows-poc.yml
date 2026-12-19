@@ -6,10 +6,18 @@ on:
       - main
       - feature/livekit-windows-poc
       - audit/p0-80-objc-sys-0-3-5-evidence
+      - audit/p0-92-version-check-0-9-5-archive-source-evidence
     paths:
       - "poc/livekit-windows/**"
       - ".cargo/config.toml"
       - ".github/workflows/livekit-windows-poc.yml"
+      - ".github/workflows/p0-92-version-check-evidence.yml"
+      - "scripts/windows/Export-VersionCheck095ArchiveEvidence.ps1"
+      - "scripts/windows/Export-VersionCheck095SourceEvidence.ps1"
+      - "scripts/windows/Invoke-VersionCheck095Evidence.ps1"
+      - "scripts/windows/Test-VersionCheck095ArchiveEvidence.ps1"
+      - "scripts/windows/Test-VersionCheck095EvidenceScripts.ps1"
+      - "docs/P0-92_VERSION_CHECK_0_9_5_LICENSE_SOURCE_EVIDENCE.md"
       - "scripts/windows/Invoke-Phase0Acceptance.ps1"
       - "scripts/windows/Export-NativeBinaryInventory.ps1"
       - "scripts/windows/Initialize-VerifiedWebRtcArchive.ps1"
@@ -48,6 +56,13 @@ on:
       - "scripts/windows/Invoke-Phase0Acceptance.ps1"
       - ".cargo/config.toml"
       - ".github/workflows/livekit-windows-poc.yml"
+      - ".github/workflows/p0-92-version-check-evidence.yml"
+      - "scripts/windows/Export-VersionCheck095ArchiveEvidence.ps1"
+      - "scripts/windows/Export-VersionCheck095SourceEvidence.ps1"
+      - "scripts/windows/Invoke-VersionCheck095Evidence.ps1"
+      - "scripts/windows/Test-VersionCheck095ArchiveEvidence.ps1"
+      - "scripts/windows/Test-VersionCheck095EvidenceScripts.ps1"
+      - "docs/P0-92_VERSION_CHECK_0_9_5_LICENSE_SOURCE_EVIDENCE.md"
       - "scripts/windows/Export-WebRtcLinkerSourceCrosswalk.ps1"
       - "scripts/windows/Test-WebRtcLinkerSourceCrosswalk.ps1"
       - "scripts/windows/Export-WebRtcSelectedSourceEvidence.ps1"
