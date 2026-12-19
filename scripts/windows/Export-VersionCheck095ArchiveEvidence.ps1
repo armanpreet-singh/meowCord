@@ -40,6 +40,9 @@ $version = "0.9.5"
 $packageRoot = "version_check-0.9.5"
 $repository = "https://github.com/SergioBenitez/version_check"
 $sourceRepository = "SergioBenitez/version_check"
+$sourceTag = "v0.9.5"
+$sourceTagObjectType = "commit"
+$sourceTagCommitSignatureStatus = "UNSIGNED"
 $license = "MIT/Apache-2.0"
 $fixedChecksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
@@ -223,6 +226,9 @@ $archiveRow = [pscustomobject]@{
     LicenseExpressionInterpretation = "UNRESOLVED_LEGACY_SLASH"
     Repository = $actualRepository
     SourceRepository = $sourceRepository
+    SourceTag = $sourceTag
+    SourceTagObjectType = $sourceTagObjectType
+    SourceTagCommitSignatureStatus = $sourceTagCommitSignatureStatus
     CargoVcsMetadataPresent = $vcsMetadataPresent.ToString()
     VcsCommit = $commit
     VcsPathInRepository = $packagePath
@@ -244,7 +250,8 @@ $summary = @(
     "- Cargo VCS metadata present: $($archiveRow.CargoVcsMetadataPresent)",
     "- Cargo VCS commit: $commit",
     "- Cargo VCS package path: $packagePath",
-    "- Source identity is accepted only after complete crosswalk to the pinned 0.9.5 release tree.",
+    "- Upstream tag: $sourceTag (lightweight tag ref to a commit; the commit is unsigned).",
+    "- Source identity is corroborated by Cargo VCS metadata and complete published-file source crosswalk, not by a commit signature."
     "- Archive members: $($rows.Count)",
     "- Package-local license/notice candidates: $candidateCount",
     "- Candidate paths: $(($candidatePaths | Sort-Object) -join ";")"
