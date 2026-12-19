@@ -36,7 +36,10 @@ if ($archive.Package -cne "version_check" -or $archive.Version -cne "0.9.5" -or
     $archive.SourceRepository -cne "SergioBenitez/version_check" -or
     $archive.VerifiedCargoLockProjects -cne "livekit-windows;slint-tokio" -or
     $archive.LicenseNoticeCandidatePaths -cne "LICENSE-APACHE;LICENSE-MIT" -or
-    $archive.LicenseNoticeCandidateCount -cne "2") {
+    $archive.LicenseNoticeCandidateCount -cne "2" -or
+    $archive.SourceTag -cne "v0.9.5" -or
+    $archive.SourceTagObjectType -cne "commit" -or
+    $archive.SourceTagCommitSignatureStatus -cne "UNSIGNED") {
     throw "version_check archive identity, checksum, raw license or dual-license candidate boundary failed."
 }
 
@@ -52,7 +55,7 @@ if ($archiveVcsPresent) {
           -not [string]::IsNullOrWhiteSpace([string]$archive.VcsPathInRepository)) {
     throw "version_check archive reports Cargo VCS fields while declaring VCS metadata absent."
 }
-$sourceCommitBasis = "CARGO_VCS_COMMIT_CORROBORATED_BY_COMPLETE_PUBLISHED_FILE_GIT_BLOB_CROSSWALK"
+$sourceCommitBasis = "CARGO_VCS_COMMIT_CORROBORATED_BY_COMPLETE_PUBLISHED_FILE_GIT_BLOB_CROSSWALK_UNSIGNED_UPSTREAM_COMMIT"
 $packagePath = ""
 $tree = Join-Path $ArchiveEvidenceDirectory "package-tree\version_check-0.9.5"
 if (-not (Test-Path -LiteralPath $tree -PathType Container)) { throw "Extracted version_check package tree is missing." }
@@ -67,6 +70,9 @@ $identity = @([pscustomobject]@{
     Commit=$sourceCommit
     PackagePathInRepository=$packagePath
     CargoVcsMetadataPresentInArchive=$archiveVcsPresent.ToString()
+    SourceTag=[string]$archive.SourceTag
+    SourceTagObjectType=[string]$archive.SourceTagObjectType
+    SourceTagCommitSignatureStatus=[string]$archive.SourceTagCommitSignatureStatus
     IdentityBasis=$sourceCommitBasis
     AcceptanceRule="All non-generated files from the published crate must match this immutable Git tree by size, SHA-256 and Git blob SHA-1."
 })
@@ -173,6 +179,6 @@ foreach ($file in @(Get-ChildItem -LiteralPath $OutputDirectory -File -Recurse -
     $manifest.Add([pscustomobject]@{RelativePath=$relative;SizeBytes=[int64]$file.Length;Sha256=(Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()})
 }
 $manifest | Export-Csv -LiteralPath $manifestPath -NoTypeInformation -Encoding UTF8
-Write-Host "[PASS] All original published version_check source members crosswalk to SergioBenitez/version_check@$sourceCommit by size, SHA-256 and Git blob SHA-1."
-Write-Host "[PASS] Cargo VCS metadata pins the v0.9.5 release tag commit; all original published files match the pinned Git tree."
+Write-Host "[PASS] All original published version_check source members crosswalk to SergioBenitez/version_check@$sourceCommit by size, SHA-256 and Git blob SHA-1; tag commit is unsigned."
+Write-Host "[PASS] Cargo VCS metadata pins the unsigned v0.9.5 tag commit; all original published files match the pinned Git tree."
 Write-Host "[PASS] The pinned README states that either Apache-2.0 or MIT is available at the recipient option; both package-local license texts match the pinned source, while Cargo metadata remains unchanged."
