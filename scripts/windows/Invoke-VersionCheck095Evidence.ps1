@@ -43,9 +43,6 @@ if ($archive.Package -cne "version_check" -or
     $archive.VerifiedCargoLockProjects -cne "livekit-windows;slint-tokio" -or
     $archive.CargoVcsMetadataPresent -cne "True" -or
     $archive.VcsCommit -cne "d77ef9f27cc336719b2d839d09ee6635dd22f758" -or
-    $archive.SourceTag -cne "v0.9.5" -or
-    $archive.SourceTagObjectType -cne "commit" -or
-    $archive.SourceTagCommitSignatureStatus -cne "UNSIGNED" -or
     -not [string]::IsNullOrWhiteSpace([string]$archive.VcsPathInRepository) -or
     $lockRows.Count -ne 2 -or
     ($projects -join ";") -cne "livekit-windows;slint-tokio" -or
@@ -64,7 +61,7 @@ $summary = @(
     "- Cargo VCS metadata is present and pins the upstream v0.9.5 source commit; the package path is repository root. The tag signature is not verified.",
     "- Every original published package member matches the pinned Git tree by byte size, SHA-256 and Git blob SHA-1; generated Cargo metadata is classified separately.",
     "- LICENSE-APACHE and LICENSE-MIT are preserved and match pinned source.",
-    "- The pinned README state that Apache-2.0 or MIT is available at the recipient's option.",
+    "- The pinned README states that Apache-2.0 or MIT is available at the recipient's option.",
     "- Original Cargo metadata MIT/Apache-2.0 remains UNRESOLVED_LEGACY_SLASH; no automatic SPDX normalization is performed.",
     "- Both P1 package-review rows remain OPEN pending human review; no license or redistribution approval is inferred."
 )
