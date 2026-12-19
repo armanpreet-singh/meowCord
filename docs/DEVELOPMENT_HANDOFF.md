@@ -1,12 +1,12 @@
 # meowCord Development Handoff
 
-**Last reviewed:** 2026-12-18
+**Last reviewed:** 2026-12-19
 **Current phase:** Phase 0, Windows technical validation, dependency provenance, and merge-governance hardening.
-**Current task:** P0.89, capture exact archive and pinned-source provenance for LiveKit dependency `jni 0.21.1` (Cargo.lock SHA-256 `1a87aa2bb7d2af34197c04845522473242e1aa17c12f4935d5856491a7fb8c97`). Require Cargo VCS metadata to corroborate the signed `v0.21.1` tag commit, capture both package-local license files and crosswalk every original published member. P0.83 remains blocked on the project-owner rights and distribution decision.
-**Active branch:** `audit/p0-89-jni-0-21-1-archive-source-evidence`.
-**Branch base:** P0.88 merge commit `1ff814cd6a6703460908b761d9364a2f04310cb5`.
-**Last completed evidence task:** P0.88, `ident_case 1.0.1`, merged through PR #107 as `1ff814cd6a6703460908b761d9364a2f04310cb5`.
-**Latest verified mainline commit:** `1ff814cd6a6703460908b761d9364a2f04310cb5`.
+**Current task:** P0.90: capture exact archive and pinned-source evidence for `same-file 1.0.6` across both Windows PoCs. The two P1 / LEGACY_SEPARATOR_SOURCE_TEXT rows share Cargo.lock checksum `93fc1dc3aaa9bfed95e02e6eadabb4baf7e3078b0bd1b4d7b6b0b68378900502`. Upstream `BurntSushi/same-file` tag `1.0.6` resolves to verified signed commit `5799cd323b8eefd17a089c950dac113f66c89c9e`; preserve raw `Unlicense/MIT` and keep both queue rows OPEN. P0.83 remains blocked on the project-owner rights and distribution decision.
+**Active branch:** `docs/p0-89-post-merge-reconciliation` (documentation-only reconciliation PR branch).
+**Branch base:** P0.89 merge commit `fd8aec07d2e54c3902d55952ea10a89766098aa9`.
+**Last completed evidence task:** P0.89, `jni 0.21.1`, merged through PR #109 as `fd8aec07d2e54c3902d55952ea10a89766098aa9`.
+**Latest verified mainline commit:** `fd8aec07d2e54c3902d55952ea10a89766098aa9`.
 **P0.82 exact-head CI:** Dependency License Inventory [49948661960](https://github.com/armanpreet-singh/meowCord/actions/runs/49948661960), LiveKit Windows [49948662043](https://github.com/armanpreet-singh/meowCord/actions/runs/49948662043), and MergeGuard [49948661975](https://github.com/armanpreet-singh/meowCord/actions/runs/49948661975) all passed.
 **P0.82 artifact:** [17068541970](https://github.com/armanpreet-singh/meowCord/actions/runs/49948661960/artifacts/17068541970), 18,211,781 bytes, SHA-256 `1538249e6cad8ea98152b5203dc3e0dcbba10f3edb150f9c9a720f90577afa5a`; independently digest, ZIP, archive/source manifest and source-crosswalk checks passed.
 
@@ -14,7 +14,7 @@
 
 - Repository: https://github.com/armanpreet-singh/meowCord
 - Default branch: main.
-- Latest main: `e492baec919533b6542e5ef26ae53a907bf53a8a`.
+- Latest main: `fd8aec07d2e54c3902d55952ea10a89766098aa9`.
 - PR [#101](https://github.com/armanpreet-singh/meowCord/pull/101) reconciled the post-P0.82 roadmap, source review and handoff; it merged as `1aff2a06c855ff1cde14c264e2bebae0910a1b81` after exact-head Inventory, LiveKit Windows and MergeGuard all passed.
 - P0.80 PR #97 merged as 346c56ba6f59534064c3ec3cf3e3442da4b10c6a.
 - P0.81 PR [#98](https://github.com/armanpreet-singh/meowCord/pull/98) merged at 2026-12-15 17:05:29 UTC as 4cfcfbc900a951a75e7512899de1bc506d66b968.
@@ -116,12 +116,38 @@ PR [#107](https://github.com/armanpreet-singh/meowCord/pull/107) merged on 2026-
 - The package has one MIT-only `LICENSE` while the manifest retains `MIT/Apache-2.0` and README gives no Apache clarification. Preserve the legacy slash and keep P1/OPEN.
 - Post-merge main Inventory [50289189360](https://github.com/armanpreet-singh/meowCord/actions/runs/50289189360) passed all 294 steps on the merge commit. Artifact [17221844302](https://github.com/armanpreet-singh/meowCord/actions/runs/50289189360/artifacts/17221844302), 18,444,578 bytes, SHA-256 `1f68a1a2ff4f5da66a4a7480d10815782e0436a5bb52743636572f4e4d48f688`, was downloaded and independently digest/ZIP verified.
 
-## 11. Current task: P0.89 in progress
+## 11. P0.89 implementation scope (completed by PR #109)
 
 P0.89 targets LiveKit Windows `jni 0.21.1`, Cargo.lock SHA-256 `1a87aa2bb7d2af34197c04845522473242e1aa17c12f4935d5856491a7fb8c97`. The queue classifies it as `P1 / LEGACY_SEPARATOR_SOURCE_TEXT / OPEN`. Existing package-local candidate hashes are `LICENSE-APACHE` = `a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2` and `LICENSE-MIT` = `fea1d5bf3dd71605ce5d7d2ff695c1837e914c77195e523a86b5391716477960`.
 
 The pinned upstream is `jni-rs/jni-rs`, tag `v0.21.1`, signed commit `09a5911358ffa846b5c85451c050a0e64669e863` (2023-03-15), tree `7c6f930d18fc412776527d013016cdd8973d3548`. The pinned manifest preserves the raw `MIT/Apache-2.0` value. Both root license files are present, and the README explicitly offers either license at the recipient's option. P0.89 keeps the old `jni 0.21.1` separate from P0.31's already captured `jni 0.22.4` and does not change that earlier tooling.
 
-The P0.89 archive exporter verifies the exact Cargo.lock checksum, validates archive paths/types/reparse points, verifies both manifests and preserves both license texts. The source exporter requires Cargo VCS metadata to pin the signed tag/root path and crosswalks every non-generated published member to the immutable Git tree by byte size, SHA-256 and Git blob SHA-1. Focused positive/negative fixtures cover checksum drift, raw-license drift, missing license candidate and VCS-metadata absence handling. The dedicated Windows workflow has been added; exact archive capture, source crosswalk, exact-head CI and artifact inspection remain pending.
+The P0.89 archive exporter verifies the exact Cargo.lock checksum, validates archive paths/types/reparse points, verifies both manifests and preserves both license texts. The source exporter requires Cargo VCS metadata to pin the signed tag/root path and crosswalks every non-generated published member to the immutable Git tree by byte size, SHA-256 and Git blob SHA-1. Focused positive/negative fixtures cover checksum drift, raw-license drift, missing license candidate and VCS-metadata absence handling. The dedicated Windows workflow, archive capture and source crosswalk were completed by PR #109. Exact-head dedicated workflow, Dependency License Inventory, LiveKit Windows MSVC and MergeGuard all passed; see section 12 for merge and artifact metadata.
 
 Keep the historical Cargo value `MIT/Apache-2.0` as `UNRESOLVED_LEGACY_SLASH`. The README's either-at-option wording and dual upstream files are evidence for human review, not an automatic metadata rewrite or legal clearance. P0.83 remains blocked pending the project-owner rights/distribution decision; physical Windows UI P0.2 and two-client voice P0.3 acceptance remain outstanding.
+
+
+## 12. P0.89 post-merge reconciliation (2026-12-19)
+
+PR [#109](https://github.com/armanpreet-singh/meowCord/pull/109) completed P0.89 and merged to `main` on 2026-12-18 as merge commit `fd8aec07d2e54c3902d55952ea10a89766098aa9`. The PR head was `be4e735ad13cf49209635d585d9f4f521fee2efe`; its first parent is P0.88 merge commit `1ff814cd6a6703460908b761d9364a2f04310cb5`. The exact `main` ref was rechecked and points to `fd8aec07d2e54c3902d55952ea10a89766098aa9`.
+
+Exact-head validation for PR #109:
+- Dedicated P0.89 JNI archive/source workflow [50291831912](https://github.com/armanpreet-singh/meowCord/actions/runs/50291831912): successful. The job completed script syntax/fixture checks, archive/source capture and artifact upload.
+- Dependency License Inventory [50291831747](https://github.com/armanpreet-singh/meowCord/actions/runs/50291831747): successful; 294 steps completed, including JNI archive and source evidence capture.
+- LiveKit Windows MSVC [50291831850](https://github.com/armanpreet-singh/meowCord/actions/runs/50291831850): successful; the Windows validation job completed all 31 steps.
+- MergeGuard [50291831871](https://github.com/armanpreet-singh/meowCord/actions/runs/50291831871): successful; the dedicated merge job completed and PR #109 merged.
+
+GitHub artifact metadata reports dedicated evidence artifact [17224611017](https://github.com/armanpreet-singh/meowCord/actions/runs/50291831912/artifacts/17224611017), 441,379 bytes, SHA-256 `69fe256e9f0163d8f4b8a2fd17d86fed112d769193725f59b1117b5669449f81`; Inventory artifact [17224506978](https://github.com/armanpreet-singh/meowCord/actions/runs/50291831747/artifacts/17224506978), 18,444,581 bytes, SHA-256 `98456e757f48bcd0f1ea718081a828a6d5bf49ceef46ae534a41f5d38b75a6b4`. Artifact metadata and availability were inspected; the ZIPs were not downloaded and independently rehashed in this session. Do not describe them as independently reverified here.
+
+P0.89 implementation captures the exact `jni 0.21.1` crates.io archive, requires Cargo VCS metadata to pin `jni-rs/jni-rs@09a5911358ffa846b5c85451c050a0e64669e863` at repository root, preserves both package-local license files, and crosswalks original published source files by size, SHA-256 and Git blob SHA-1. The package-review row remains P1 / LEGACY_SEPARATOR_SOURCE_TEXT / OPEN. Preserve raw `MIT/Apache-2.0` as `UNRESOLVED_LEGACY_SLASH`; no legal clearance or redistribution approval is inferred.
+
+### Current checkpoint after P0.89
+- Current phase: Phase 0, Windows technical validation, dependency provenance and merge-governance hardening.
+- Last completed task: P0.89, PR #109, merge `fd8aec07d2e54c3902d55952ea10a89766098aa9`.
+- In-progress task: none recorded as started after P0.89.
+- Next task: P0.90, exact archive/source provenance for `same-file 1.0.6` across `livekit-windows` and `slint-tokio`. Both P1 / LEGACY_SEPARATOR_SOURCE_TEXT rows use the same crate checksum `93fc1dc3aaa9bfed95e02e6eadabb4baf7e3078b0bd1b4d7b6b0b68378900502`; both share upstream repository `BurntSushi/same-file` and signed tag commit `5799cd323b8eefd17a089c950dac113f66c89c9e`. The inventory artifact [17224506978](https://github.com/armanpreet-singh/meowCord/actions/runs/50291831747/artifacts/17224506978) was downloaded and SHA-256 verified against GitHub's digest. Both rows have three package-local evidence candidates (`COPYING`, `LICENSE-MIT`, `UNLICENSE`); no native build signal. Capture one exact archive, verify it against both lockfiles, require Cargo VCS identity to match the pinned tag, and crosswalk all published members. Preserve `Unlicense/MIT` verbatim and keep both rows OPEN. Create the P0.90 feature branch from the verified P0.89 main commit after this documentation reconciliation is merged.
+- Active branch: `main` at `fd8aec07d2e54c3902d55952ea10a89766098aa9`. Create a dedicated P0.90 branch from this exact SHA after choosing the queue row.
+- P0.89 changed files: `.github/workflows/p0-89-jni-0211-evidence.yml`, `CHANGELOG.md`, `ROADMAP.md`, `docs/DEPENDENCY_LICENSE_AUDIT.md`, `docs/DEVELOPMENT_HANDOFF.md`, P0.88/P0.89 evidence notes and five P0.89 PowerShell scripts.
+- Known issues: 839 package-review rows remain OPEN; P0.83 remains blocked on the owner rights/distribution decision; physical Windows UI P0.2 and two-client voice P0.3 acceptance remain unverified; combined P0.4 remains gated on them.
+- Performance measurements: not applicable to P0.89 evidence tooling.
+- Documentation changes from PR #109 are merged. This post-merge reconciliation updates the stale P0.89 state and records exact workflow results and the next action.
