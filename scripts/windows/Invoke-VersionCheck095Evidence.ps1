@@ -54,16 +54,16 @@ if ($archive.Package -cne "version_check" -or
 }
 
 $summary = @(
-    "# P0.91 version_check 0.9.5 Evidence Summary",
+    "# P0.92 version_check 0.9.5 Evidence Summary",
     "",
     "- One exact crates.io archive SHA-256 matches both the LiveKit and Slint Windows Cargo.lock files.",
     "- Both project lockfiles are recorded independently in the lock verification manifest.",
-    "- Cargo VCS metadata is present and pins the signed upstream 0.9.5 tag commit; the package path is repository root.",
+    "- Cargo VCS metadata is present and pins the upstream v0.9.5 source commit; the package path is repository root. The tag signature is not verified.",
     "- Every original published package member matches the pinned Git tree by byte size, SHA-256 and Git blob SHA-1; generated Cargo metadata is classified separately.",
-    "- COPYING, LICENSE-APACHE and LICENSE-MIT are preserved and match pinned source.",
+    "- LICENSE-APACHE and LICENSE-MIT are preserved and match pinned source.",
     "- The pinned README state that Apache-2.0 or MIT is available at the recipient's option.",
     "- Original Cargo metadata MIT/Apache-2.0 remains UNRESOLVED_LEGACY_SLASH; no automatic SPDX normalization is performed.",
     "- Both P1 package-review rows remain OPEN pending human review; no license or redistribution approval is inferred."
 )
 Set-Content -LiteralPath (Join-Path $OutputRoot "version_check-0.9.5-evidence-summary.md") -Value $summary -Encoding UTF8
-Write-Host "[PASS] P0.91 version_check 0.9.5 archive/source evidence verified for both Windows PoCs."
+Write-Host "[PASS] P0.92 version_check 0.9.5 archive/source evidence verified for both Windows PoCs."
