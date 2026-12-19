@@ -3,10 +3,10 @@
 **Last reviewed:** 2026-12-19
 **Current phase:** Phase 0, Windows technical validation, dependency provenance, and merge-governance hardening.
 **Current task:** P0.90: capture exact archive and pinned-source evidence for `same-file 1.0.6` across both Windows PoCs. The two P1 / LEGACY_SEPARATOR_SOURCE_TEXT rows share Cargo.lock checksum `93fc1dc3aaa9bfed95e02e6eadabb4baf7e3078b0bd1b4d7b6b0b68378900502`. Upstream `BurntSushi/same-file` tag `1.0.6` resolves to verified signed commit `5799cd323b8eefd17a089c950dac113f66c89c9e`; preserve raw `Unlicense/MIT` and keep both queue rows OPEN. P0.83 remains blocked on the project-owner rights and distribution decision.
-**Active branch:** `docs/p0-89-post-merge-reconciliation` (documentation-only reconciliation PR branch).
-**Branch base:** P0.89 merge commit `fd8aec07d2e54c3902d55952ea10a89766098aa9`.
+**Active branch:** `audit/p0-90-same-file-1-0-6-archive-source-evidence`.
+**Branch base:** P0.89 merge commit `fd8aec07d2e54c3902d55952ea10a89766098aa9`; the P0.90 branch predates documentation PR #110 and must be brought forward to main commit `33f6a30422b639fdaacb20d1b6f38ad521cf5c0d` before merge.
 **Last completed evidence task:** P0.89, `jni 0.21.1`, merged through PR #109 as `fd8aec07d2e54c3902d55952ea10a89766098aa9`.
-**Latest verified mainline commit:** `fd8aec07d2e54c3902d55952ea10a89766098aa9`.
+**Latest verified mainline commit:** `33f6a30422b639fdaacb20d1b6f38ad521cf5c0d` (includes documentation reconciliation PR #110).
 **P0.82 exact-head CI:** Dependency License Inventory [49948661960](https://github.com/armanpreet-singh/meowCord/actions/runs/49948661960), LiveKit Windows [49948662043](https://github.com/armanpreet-singh/meowCord/actions/runs/49948662043), and MergeGuard [49948661975](https://github.com/armanpreet-singh/meowCord/actions/runs/49948661975) all passed.
 **P0.82 artifact:** [17068541970](https://github.com/armanpreet-singh/meowCord/actions/runs/49948661960/artifacts/17068541970), 18,211,781 bytes, SHA-256 `1538249e6cad8ea98152b5203dc3e0dcbba10f3edb150f9c9a720f90577afa5a`; independently digest, ZIP, archive/source manifest and source-crosswalk checks passed.
 
@@ -145,9 +145,37 @@ P0.89 implementation captures the exact `jni 0.21.1` crates.io archive, requires
 - Current phase: Phase 0, Windows technical validation, dependency provenance and merge-governance hardening.
 - Last completed task: P0.89, PR #109, merge `fd8aec07d2e54c3902d55952ea10a89766098aa9`.
 - In-progress task: none recorded as started after P0.89.
-- Next task: P0.90, exact archive/source provenance for `same-file 1.0.6` across `livekit-windows` and `slint-tokio`. Both P1 / LEGACY_SEPARATOR_SOURCE_TEXT rows use the same crate checksum `93fc1dc3aaa9bfed95e02e6eadabb4baf7e3078b0bd1b4d7b6b0b68378900502`; both share upstream repository `BurntSushi/same-file` and signed tag commit `5799cd323b8eefd17a089c950dac113f66c89c9e`. The inventory artifact [17224506978](https://github.com/armanpreet-singh/meowCord/actions/runs/50291831747/artifacts/17224506978) was downloaded and SHA-256 verified against GitHub's digest. Both rows have three package-local evidence candidates (`COPYING`, `LICENSE-MIT`, `UNLICENSE`); no native build signal. Capture one exact archive, verify it against both lockfiles, require Cargo VCS identity to match the pinned tag, and crosswalk all published members. Preserve `Unlicense/MIT` verbatim and keep both rows OPEN. Create the P0.90 feature branch from the verified P0.89 main commit after this documentation reconciliation is merged.
+- Next task: finish P0.90 exact-head Windows validation and artifact inspection for `same-file 1.0.6`, fix any failures, and update the evidence note, roadmap and handoff with only verified results. Both P1 rows remain OPEN.
 - Active branch: `main` at `fd8aec07d2e54c3902d55952ea10a89766098aa9`. Create a dedicated P0.90 branch from this exact SHA after choosing the queue row.
 - P0.89 changed files: `.github/workflows/p0-89-jni-0211-evidence.yml`, `CHANGELOG.md`, `ROADMAP.md`, `docs/DEPENDENCY_LICENSE_AUDIT.md`, `docs/DEVELOPMENT_HANDOFF.md`, P0.88/P0.89 evidence notes and five P0.89 PowerShell scripts.
 - Known issues: 839 package-review rows remain OPEN; P0.83 remains blocked on the owner rights/distribution decision; physical Windows UI P0.2 and two-client voice P0.3 acceptance remain unverified; combined P0.4 remains gated on them.
 - Performance measurements: not applicable to P0.89 evidence tooling.
 - Documentation changes from PR #109 are merged. This post-merge reconciliation updates the stale P0.89 state and records exact workflow results and the next action.
+
+
+## 13. P0.90 implementation continuation (2026-12-19)
+
+The recovered P0.90 branch already contained four commits from 2026-12-18:
+- abde4d900516c67fd9ad59bceb558410541ddd67 - archive evidence exporter.
+- 0c32e67c0c151cf5714d483a5160d09c4668221e - pinned source crosswalk.
+- 035a0a696a2cf4d43c80792ac89397766b0de7ed - evidence orchestration.
+- 93f3d18ce59d09921cd525c29f68fec0cae11ad5 - archive fixtures.
+
+The original archive exporter was incomplete and not executable: its license-candidate regex was unterminated, a duplicate fragment from unrelated license-candidate logic remained, and the repository URL/source slug disagreed with the actual published manifest and the source crosswalk. These defects were corrected. The exporter now uses https://github.com/BurntSushi/same-file and verifies one locked archive checksum independently against both livekit-windows and slint-tokio, recording two project lock rows.
+
+The fixture suite now covers both positive lockfile matches, primary and secondary lock checksum drift, raw-license drift, missing UNLICENSE, and VCS metadata absence. A script wrapper performs PowerShell parser checks before running fixtures. The dedicated Windows workflow fetches both locked dependency sets, runs the fixtures, captures the archive and source crosswalk, and uploads the evidence artifact.
+
+Exact-head dedicated Windows workflow [50475175455](https://github.com/armanpreet-singh/meowCord/actions/runs/50475175455) passed on commit edc128772a192b76de42d969c35e1139912921f0. Both Cargo fetches, PowerShell parser checks, positive/negative fixtures, archive/source capture and artifact upload completed successfully. Artifact [17304053771](https://github.com/armanpreet-singh/meowCord/actions/runs/50475175455/artifacts/17304053771) is 54,166 bytes, SHA-256 232ad1979690ff4261de035dff2cd08f79c99de0d1186c63e3b35f1c26b1f678; it was downloaded and independently ZIP/hash verified. The crate checksum matches both lockfiles; all 13 non-generated files crosswalk, with 3 generated metadata rows; all 22 evidence manifest file entries were independently verified. PR exact-head checks remain pending.
+
+### P0.90 checkpoint
+
+- Last completed task: P0.89, merged through PR #109 as fd8aec07d2e54c3902d55952ea10a89766098aa9.
+- In-progress task: P0.90, shared same-file 1.0.6 archive/source evidence across both Windows PoCs.
+- Next action: open the P0.90 PR from the existing branch, let MergeGuard bring it forward to current main commit 33f6a30422b639fdaacb20d1b6f38ad521cf5c0d, then verify all exact-head PR workflows before recording merge completion.
+- Active branch: audit/p0-90-same-file-1-0-6-archive-source-evidence, currently based on P0.89 merge fd8aec07d2e54c3902d55952ea10a89766098aa9.
+- Main has advanced to 33f6a30422b639fdaacb20d1b6f38ad521cf5c0d through PR #110. Bring this feature branch forward before opening/merging the P0.90 PR. Do not reset, delete or recreate the existing branch.
+- Changed implementation files: four original P0.90 scripts, the archive/source corrections, script-validation wrapper and .github/workflows/p0-90-same-file-evidence.yml.
+- Current tests: dedicated Windows workflow [50475175455](https://github.com/armanpreet-singh/meowCord/actions/runs/50475175455) passed; artifact [17304053771](https://github.com/armanpreet-singh/meowCord/actions/runs/50475175455/artifacts/17304053771) independently verified. PR exact-head checks still pending. Local PowerShell execution is unavailable in this environment.
+- License boundary: preserve Unlicense/MIT as unresolved; keep both P1 queue rows OPEN. No license decision or redistribution approval is inferred.
+- Known issues remain: 839 package-review rows OPEN, P0.83 owner decision blocked, physical Windows UI P0.2 and two-client voice P0.3 acceptance unverified, P0.4 gated on those acceptances.
+- Performance measurements: not applicable to archive/source evidence tooling.
