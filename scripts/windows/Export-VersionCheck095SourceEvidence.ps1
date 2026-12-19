@@ -123,7 +123,7 @@ try {
         throw "Expected every non-generated published version_check source member to match; found $sourceCount true rows across $($packageRows.Count) archive members."
     }
     $licenseRows = @($crosswalk | Where-Object { $_.ArchivePath -in @("LICENSE-APACHE","LICENSE-MIT") -and $_.Result -ceq "True" })
-    if ($licenseRows.Count -ne 2 -or @($licenseRows | Select-Object -ExpandProperty ArchivePath -Unique).Count -ne 3) { throw "All three package-local version_check license candidates must appear exactly once and match pinned source." }
+    if ($licenseRows.Count -ne 2 -or @($licenseRows | Select-Object -ExpandProperty ArchivePath -Unique).Count -ne 2) { throw "Both package-local version_check license candidates must appear exactly once and match pinned source." }
 
     $probeNames = @("LICENSE","LICENSE-APACHE","LICENSE-MIT","LICENSE.txt","NOTICE","AUTHORS","README.md","Cargo.toml")
     $probes = [System.Collections.Generic.List[object]]::new()
