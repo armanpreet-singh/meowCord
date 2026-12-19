@@ -1,6 +1,6 @@
 # P0.91: walkdir 2.5.1 archive and source evidence
 
-**Status:** Implementation prepared on the P0.91 feature branch. Exact archive capture, published Cargo VCS metadata, complete source crosswalk, dedicated Windows validation and artifact inspection are pending. Human license review remains open.
+**Status:** Archive/source evidence captured and independently verified by the dedicated Windows workflow. Both push and exact PR-head dedicated runs passed all 10 steps. Human license review remains open; both P1 package-review rows remain OPEN.
 
 ## Scope and queue records
 
@@ -44,7 +44,17 @@ No Cargo manifest, Cargo.lock, dependency declaration, package-review queue stat
 
 ## Validation results
 
-Pending exact-head Windows workflow and artifact review. No archive size, VCS commit, member count or source crosswalk result is asserted until the published registry archive is captured from the Windows Cargo cache and independently inspected.
+The dedicated Windows workflow passed all 10 steps on the branch push [50486579867](https://github.com/armanpreet-singh/meowCord/actions/runs/50486579867) and on the exact PR head [50486849393](https://github.com/armanpreet-singh/meowCord/actions/runs/50486849393).
+
+The published `walkdir-2.5.1.crate` is 25,486 bytes and SHA-256 `b42e295b7452c4604982280d8586001fcad9b8b201cac67bca9771e7a7475403`, matching both Cargo.lock records. The archive contains 21 members, all regular files or directories. Cargo VCS metadata is present, pins `c00aa730c3e58ebe9677052c5f123f80d53fc9ff`, and has an empty `path_in_vcs` value, identifying the repository-root package. The raw Cargo manifest expression remains `Unlicense/MIT`.
+
+The 21-row archive/source crosswalk has 18 original-source matches and three generated Cargo metadata records. All 18 source matches agree by byte size, SHA-256 and Git blob SHA-1. The `COPYING`, `LICENSE-MIT` and `UNLICENSE` candidates all match pinned source and their regenerated package-review queue SHA-256 values. All 27 entries in the upstream evidence manifest are present and match recorded sizes and hashes. No links or non-regular archive members are present.
+
+Branch push artifact [17309436518](https://github.com/armanpreet-singh/meowCord/actions/runs/50486579867/artifacts/17309436518), 106,842 bytes, SHA-256 `c1e1a78c08da26c0bfc07459127eeb111ae0f22b1648c088764b98520cc7bb4a`, was downloaded, matched GitHub's artifact digest and passed ZIP integrity testing.
+
+Exact PR-head artifact [17308344863](https://github.com/armanpreet-singh/meowCord/actions/runs/50486849393/artifacts/17308344863), 106,842 bytes, SHA-256 `504987ceb1e478e49b1994db91042196ca91d2b2eac6444646ced26a43ceffdb`, was independently downloaded, matched GitHub's digest and passed ZIP integrity testing. All archive, crosswalk, candidate-hash and evidence-manifest checks were repeated against the PR-head artifact.
+
+The broader exact-head PR checks and MergeGuard remain pending.
 
 ## License and review boundary
 
