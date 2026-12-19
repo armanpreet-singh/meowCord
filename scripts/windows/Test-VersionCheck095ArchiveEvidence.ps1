@@ -90,6 +90,9 @@ try {
         $archiveRecord[0].LicenseNoticeCandidateCount -ne "2" -or
         $archiveRecord[0].LicenseNoticeCandidatePaths -cne "LICENSE-APACHE;LICENSE-MIT" -or
         $archiveRecord[0].VcsCommit -cne "d77ef9f27cc336719b2d839d09ee6635dd22f758" -or
+        $archiveRecord[0].SourceTag -cne "v0.9.5" -or
+        $archiveRecord[0].SourceTagObjectType -cne "commit" -or
+        $archiveRecord[0].SourceTagCommitSignatureStatus -cne "UNSIGNED" -or
         -not [string]::IsNullOrWhiteSpace([string]$archiveRecord[0].VcsPathInRepository)) {
         throw "Positive version_check fixture failed identity, repository, raw slash, license candidate or VCS assertions."
     }
@@ -143,6 +146,11 @@ try {
         throw "version_check absent-VCS fixture did not preserve empty VCS fields."
     }
 
+    $sourceExporter = Join-Path $PSScriptRoot "Export-VersionCheck095SourceEvidence.ps1"
+    Expect-Failure {
+        & $sourceExporter -ArchiveEvidenceDirectory $noVcsOutput -OutputDirectory (Join-Path $temp "no-vcs-source-out")
+    } "source evidence without Cargo VCS metadata"
+
     $missingLicenseCache = Join-Path $temp "missing-apache-cache"
     New-Item -ItemType Directory -Path $missingLicenseCache -Force | Out-Null
     $missingLicenseArchive = New-VersionCheck095Archive (Join-Path $temp "missing-apache-src") $missingLicenseCache "MIT/Apache-2.0" $true $false $true
@@ -155,6 +163,19 @@ try {
     Expect-Failure {
         & $exporter -CargoLockPath $missingLiveKitLock -AdditionalCargoLockPath $missingSlintLock -RegistryCacheRoot $missingLicenseCache -OutputDirectory (Join-Path $temp "missing-apache-out") -ExpectedChecksumForFixture @{"version_check" = $missingLicenseHash}
     } "missing package-local LICENSE-APACHE text"
+
+    $missingMitCache = Join-Path $temp "missing-mit-cache"
+    New-Item -ItemType Directory -Path $missingMitCache -Force | Out-Null
+    $missingMitArchive = New-VersionCheck095Archive (Join-Path $temp "missing-mit-src") $missingMitCache "MIT/Apache-2.0" $true $true $false
+    $missingMitHash = Get-Sha256 $missingMitArchive
+    $missingMitLockText = New-LockText $missingMitHash
+    $missingMitLiveKitLock = Join-Path $temp "missing-mit-livekit-Cargo.lock"
+    $missingMitSlintLock = Join-Path $temp "missing-mit-slint-Cargo.lock"
+    Write-Utf8 $missingMitLiveKitLock $missingMitLockText
+    Write-Utf8 $missingMitSlintLock $missingMitLockText
+    Expect-Failure {
+        & $exporter -CargoLockPath $missingMitLiveKitLock -AdditionalCargoLockPath $missingMitSlintLock -RegistryCacheRoot $missingMitCache -OutputDirectory (Join-Path $temp "missing-mit-out") -ExpectedChecksumForFixture @{"version_check" = $missingMitHash}
+    } "missing package-local LICENSE-MIT text"
 
     Write-Host "[PASS] version_check 0.9.5 archive fixture captures LICENSE-APACHE and LICENSE-MIT with pinned VCS metadata."
     Write-Host "[PASS] Both Windows PoC lockfiles must independently match the same exact crate archive."
