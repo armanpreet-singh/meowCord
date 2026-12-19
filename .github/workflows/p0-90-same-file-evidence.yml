@@ -67,7 +67,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: meowcord-same-file-1.0.6-evidence
-          path: \${{ runner.temp }}/meowCord-same-file-1.0.6
+          path: ${{ runner.temp }}/meowCord-same-file-1.0.6
           include-hidden-files: true
           if-no-files-found: warn
           retention-days: 14
