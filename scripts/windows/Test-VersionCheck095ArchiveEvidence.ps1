@@ -63,7 +63,7 @@ checksum = "$Checksum"
 "@
 }
 
-$temp = Join-Path ([System.IO.Path]::GetTempPath()) ("meowCord-version_check251-test-" + [guid]::NewGuid().ToString("N"))
+$temp = Join-Path ([System.IO.Path]::GetTempPath()) ("meowCord-version-check-0.9.5-test-" + [guid]::NewGuid().ToString("N"))
 try {
     $cache = Join-Path $temp "cache"
     New-Item -ItemType Directory -Path $cache -Force | Out-Null
@@ -116,7 +116,7 @@ try {
 
     $wrongCache = Join-Path $temp "wrong-cache"
     New-Item -ItemType Directory -Path $wrongCache -Force | Out-Null
-    $wrongArchive = New-VersionCheck095Archive (Join-Path $temp "wrong-src") $wrongCache "MIT OR Unlicense"
+    $wrongArchive = New-VersionCheck095Archive (Join-Path $temp "wrong-src") $wrongCache "MIT OR Apache-2.0"
     $wrongHash = Get-Sha256 $wrongArchive
     $wrongLockText = New-LockText $wrongHash
     $wrongLiveKitLock = Join-Path $temp "wrong-livekit-Cargo.lock"
@@ -156,8 +156,8 @@ try {
     $missingLicenseArchive = New-VersionCheck095Archive (Join-Path $temp "missing-apache-src") $missingLicenseCache "MIT/Apache-2.0" $true $false $true
     $missingLicenseHash = Get-Sha256 $missingLicenseArchive
     $missingLicenseLockText = New-LockText $missingLicenseHash
-    $missingLiveKitLock = Join-Path $temp "missing-unlicense-livekit-Cargo.lock"
-    $missingSlintLock = Join-Path $temp "missing-unlicense-slint-Cargo.lock"
+    $missingLiveKitLock = Join-Path $temp "missing-apache-livekit-Cargo.lock"
+    $missingSlintLock = Join-Path $temp "missing-apache-slint-Cargo.lock"
     Write-Utf8 $missingLiveKitLock $missingLicenseLockText
     Write-Utf8 $missingSlintLock $missingLicenseLockText
     Expect-Failure {
