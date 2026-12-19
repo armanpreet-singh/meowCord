@@ -11,19 +11,30 @@ $ArchiveEvidenceDirectory = [System.IO.Path]::GetFullPath($ArchiveEvidenceDirect
 $OutputDirectory = [System.IO.Path]::GetFullPath($OutputDirectory)
 $archiveCsv = Join-Path $ArchiveEvidenceDirectory "same-file-crate-archive.csv"
 $packageCsv = Join-Path $ArchiveEvidenceDirectory "same-file-package-files.csv"
-foreach ($required in @($archiveCsv,$packageCsv)) {
+$lockVerificationCsv = Join-Path $ArchiveEvidenceDirectory "same-file-lock-verification.csv"
+foreach ($required in @($archiveCsv,$packageCsv,$lockVerificationCsv)) {
     if (-not (Test-Path -LiteralPath $required -PathType Leaf)) { throw "Required same-file archive evidence is missing: $required" }
 }
 $archiveRows = @(Import-Csv -LiteralPath $archiveCsv)
 $packageRows = @(Import-Csv -LiteralPath $packageCsv)
-if ($archiveRows.Count -ne 1 -or $packageRows.Count -eq 0) { throw "same-file archive evidence must contain one archive row and a non-empty package file inventory." }
+$lockRows = @(Import-Csv -LiteralPath $lockVerificationCsv)
+if ($archiveRows.Count -ne 1 -or $packageRows.Count -eq 0 -or $lockRows.Count -ne 2) {
+    throw "same-file archive evidence must contain one archive row, two verified lockfiles and a non-empty package file inventory."
+}
 $archive = $archiveRows[0]
+$lockProjects = @($lockRows | Select-Object -ExpandProperty Project | Sort-Object)
+if (($lockProjects -join ";") -cne "livekit-windows;slint-tokio" -or
+    @($lockRows | Where-Object { $_.CargoLockSha256 -cne $archive.CargoLockSha256 -or $_.ArchiveChecksumMatchesCargoLock -cne "True" }).Count -ne 0) {
+    throw "same-file evidence does not prove both Windows PoC lockfiles match the same archive checksum."
+}
 if ($archive.Package -cne "same-file" -or $archive.Version -cne "1.0.6" -or
     $archive.CargoLockSha256 -cne "93fc1dc3aaa9bfed95e02e6eadabb4baf7e3078b0bd1b4d7b6b0b68378900502" -or
     $archive.ArchiveChecksumMatchesCargoLock -cne "True" -or
     $archive.LicenseExpressionOriginal -cne "Unlicense/MIT" -or
     $archive.LicenseExpressionInterpretation -cne "UNRESOLVED_LEGACY_SLASH" -or
+    $archive.Repository -cne "https://github.com/BurntSushi/same-file" -or
     $archive.SourceRepository -cne "BurntSushi/same-file" -or
+    $archive.VerifiedCargoLockProjects -cne "livekit-windows;slint-tokio" -or
     $archive.LicenseNoticeCandidatePaths -cne "COPYING;LICENSE-MIT;UNLICENSE" -or
     $archive.LicenseNoticeCandidateCount -cne "3") {
     throw "same-file archive identity, checksum, raw license or dual-license candidate boundary failed."
@@ -41,11 +52,7 @@ if ($archiveVcsPresent) {
           -not [string]::IsNullOrWhiteSpace([string]$archive.VcsPathInRepository)) {
     throw "same-file archive reports Cargo VCS fields while declaring VCS metadata absent."
 }
-$sourceCommitBasis = if ($archiveVcsPresent) {
-    "CARGO_VCS_COMMIT_CORROBORATED_BY_COMPLETE_PUBLISHED_FILE_GIT_BLOB_CROSSWALK"
-} else {
-    "UPSTREAM_1_0_1_VERSION_BUMP_COMMIT_AND_COMPLETE_PUBLISHED_FILE_GIT_BLOB_CROSSWALK"
-}
+$sourceCommitBasis = "CARGO_VCS_COMMIT_CORROBORATED_BY_COMPLETE_PUBLISHED_FILE_GIT_BLOB_CROSSWALK"
 $packagePath = ""
 $tree = Join-Path $ArchiveEvidenceDirectory "package-tree\same-file-1.0.6"
 if (-not (Test-Path -LiteralPath $tree -PathType Container)) { throw "Extracted same-file package tree is missing." }
