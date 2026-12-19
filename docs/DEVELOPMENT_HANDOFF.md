@@ -1,12 +1,12 @@
 # meowCord Development Handoff
 
-**Last reviewed:** 2026-12-18
+**Last reviewed:** 2026-12-19
 **Current phase:** Phase 0, Windows technical validation, dependency provenance, and merge-governance hardening.
-**Current task:** P0.89, capture exact archive and pinned-source provenance for LiveKit dependency `jni 0.21.1` (Cargo.lock SHA-256 `1a87aa2bb7d2af34197c04845522473242e1aa17c12f4935d5856491a7fb8c97`). Require Cargo VCS metadata to corroborate the signed `v0.21.1` tag commit, capture both package-local license files and crosswalk every original published member. P0.83 remains blocked on the project-owner rights and distribution decision.
-**Active branch:** `audit/p0-89-jni-0-21-1-archive-source-evidence`.
-**Branch base:** P0.88 merge commit `1ff814cd6a6703460908b761d9364a2f04310cb5`.
-**Last completed evidence task:** P0.88, `ident_case 1.0.1`, merged through PR #107 as `1ff814cd6a6703460908b761d9364a2f04310cb5`.
-**Latest verified mainline commit:** `1ff814cd6a6703460908b761d9364a2f04310cb5`.
+**Current task:** P0.90 candidate selection. Inspect post-merge package-review inventory artifact [17224506978](https://github.com/armanpreet-singh/meowCord/actions/runs/50291831747/artifacts/17224506978), identify the next uncovered bounded dependency-provenance record, and compare it with existing evidence before implementation. P0.83 remains blocked on the project-owner rights and distribution decision.
+**Active branch:** `docs/p0-89-post-merge-reconciliation` (documentation-only reconciliation PR branch).
+**Branch base:** P0.89 merge commit `fd8aec07d2e54c3902d55952ea10a89766098aa9`.
+**Last completed evidence task:** P0.89, `jni 0.21.1`, merged through PR #109 as `fd8aec07d2e54c3902d55952ea10a89766098aa9`.
+**Latest verified mainline commit:** `fd8aec07d2e54c3902d55952ea10a89766098aa9`.
 **P0.82 exact-head CI:** Dependency License Inventory [49948661960](https://github.com/armanpreet-singh/meowCord/actions/runs/49948661960), LiveKit Windows [49948662043](https://github.com/armanpreet-singh/meowCord/actions/runs/49948662043), and MergeGuard [49948661975](https://github.com/armanpreet-singh/meowCord/actions/runs/49948661975) all passed.
 **P0.82 artifact:** [17068541970](https://github.com/armanpreet-singh/meowCord/actions/runs/49948661960/artifacts/17068541970), 18,211,781 bytes, SHA-256 `1538249e6cad8ea98152b5203dc3e0dcbba10f3edb150f9c9a720f90577afa5a`; independently digest, ZIP, archive/source manifest and source-crosswalk checks passed.
 
@@ -14,7 +14,7 @@
 
 - Repository: https://github.com/armanpreet-singh/meowCord
 - Default branch: main.
-- Latest main: `e492baec919533b6542e5ef26ae53a907bf53a8a`.
+- Latest main: `fd8aec07d2e54c3902d55952ea10a89766098aa9`.
 - PR [#101](https://github.com/armanpreet-singh/meowCord/pull/101) reconciled the post-P0.82 roadmap, source review and handoff; it merged as `1aff2a06c855ff1cde14c264e2bebae0910a1b81` after exact-head Inventory, LiveKit Windows and MergeGuard all passed.
 - P0.80 PR #97 merged as 346c56ba6f59534064c3ec3cf3e3442da4b10c6a.
 - P0.81 PR [#98](https://github.com/armanpreet-singh/meowCord/pull/98) merged at 2026-12-15 17:05:29 UTC as 4cfcfbc900a951a75e7512899de1bc506d66b968.
