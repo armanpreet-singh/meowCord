@@ -1,6 +1,6 @@
 # P0.90: same-file 1.0.6 archive and source evidence
 
-**Status:** In progress. Archive/source exporters, dual-lock verification, fixtures and the dedicated Windows workflow are present on the P0.90 branch. Exact-head validation has not yet completed.
+**Status:** Engineering evidence capture complete on the P0.90 feature branch. The dedicated Windows workflow and artifact validation passed. Pull-request exact-head checks and human license review remain pending.
 
 ## Scope and queue records
 
@@ -24,22 +24,11 @@ The annotated upstream tag 1.0.6 resolves to commit:
 
 The annotated tag object is 2bcb146601f1aa991eeb5146f093237363e7ca0b. GitHub reports the tag signature as verified. The commit changes the package manifest version from 1.0.5 to 1.0.6.
 
-The exact tag's Cargo.toml preserves Unlicense/MIT. Its README says the project is dual-licensed under MIT or the Unlicense; COPYING states that the code may be used under either license. The package-level LICENSE-MIT and UNLICENSE files are separate evidence candidates. All three files must be retained and matched to the immutable source tree.
+The exact tag's Cargo.toml preserves Unlicense/MIT. Its README says the project is dual-licensed under MIT or the Unlicense; COPYING states that the code may be used under either license. The package-level LICENSE-MIT and UNLICENSE files are separate evidence candidates. All three files are retained and matched to the immutable source tree.
 
-## Engineering acceptance criteria
+## Engineering implementation
 
-1. Download the one exact same-file-1.0.6.crate archive through locked Cargo resolution.
-2. Independently locate and verify the package name, version, registry source and checksum in both PoC lockfiles. Both must match the same archive checksum.
-3. Validate archive member paths and types, reject duplicate or unsafe paths and reject links/reparse points.
-4. Preserve the original published manifests, raw license string, Cargo VCS metadata and all three package-local candidate texts.
-5. Require .cargo_vcs_info.json to identify BurntSushi/same-file@5799cd323b8eefd17a089c950dac113f66c89c9e at repository root.
-6. Crosswalk every non-generated published member to that immutable Git tree by byte size, SHA-256 and Git blob SHA-1. Classify generated Cargo package metadata separately.
-7. Capture pinned repository/package context and a compact SHA-256 manifest for the evidence outputs.
-8. Test positive archive capture plus negative cases for primary and secondary lock checksum drift, raw-license drift, missing UNLICENSE, and absent VCS metadata handling.
-
-## Current implementation
-
-The existing P0.90 branch is audit/p0-90-same-file-1-0-6-archive-source-evidence.
+The P0.90 branch is audit/p0-90-same-file-1-0-6-archive-source-evidence.
 
 The implementation reuses scripts/windows/PinnedGitSourceEvidence.psm1 and adds:
 
@@ -50,12 +39,40 @@ The implementation reuses scripts/windows/PinnedGitSourceEvidence.psm1 and adds:
 - scripts/windows/Test-SameFile106EvidenceScripts.ps1
 - .github/workflows/p0-90-same-file-evidence.yml
 
-The archive exporter emits one shared archive record and a separate two-row lockfile verification CSV. No Cargo.lock, dependency declaration, source code, package-review queue status or license expression is changed.
+The archive exporter emits one shared archive record and a separate two-row lockfile verification CSV. It validates the exact same-file crate against both project lockfiles independently. It rejects unsafe or duplicate archive entries, non-regular members, links/reparse points, metadata drift and missing candidate license files. The source exporter requires the published Cargo VCS metadata to pin the release commit at repository root and crosswalks the published members against that immutable Git tree.
 
-## Validation status
+The archive exporter was recovered from an incomplete prior edit. Its unterminated candidate-file regex, duplicated unrelated license-candidate fragment and incorrect upstream repository string were corrected before validation.
 
-The dedicated Windows workflow is responsible for PowerShell parser checks, positive/negative archive fixtures, exact Cargo archive capture, VCS/source crosswalk and artifact upload. Results must be recorded only after the exact-head run completes. No local PowerShell runtime is available in the current development environment, so Windows CI is the execution environment for these scripts.
+No Cargo.lock, dependency declaration, source code, package-review queue status or license expression is changed.
+
+## Validation results
+
+Exact-head dedicated Windows workflow [50475175455](https://github.com/armanpreet-singh/meowCord/actions/runs/50475175455) passed on commit edc128772a192b76de42d969c35e1139912921f0.
+
+The workflow completed both locked Cargo fetches, PowerShell parser validation, positive and negative archive fixtures, exact archive/source evidence capture and artifact upload. The fixture suite covers both project lockfile matches, primary and secondary checksum drift, raw-license drift, missing UNLICENSE and absent VCS metadata handling.
+
+GitHub artifact [17304053771](https://github.com/armanpreet-singh/meowCord/actions/runs/50475175455/artifacts/17304053771) is 54,166 bytes with GitHub SHA-256:
+
+232ad1979690ff4261de035dff2cd08f79c99de0d1186c63e3b35f1c26b1f678
+
+The artifact ZIP was downloaded, independently SHA-256 verified against GitHub's digest and passed ZIP integrity testing.
+
+Independent artifact inspection confirmed:
+
+- The exact 10,183-byte same-file 1.0.6 crate has SHA-256 93fc1dc3aaa9bfed95e02e6eadabb4baf7e3078b0bd1b4d7b6b0b68378900502.
+- Both LiveKit and Slint Cargo.lock records independently match that same checksum.
+- The crate has 16 members, all regular files; no links are present.
+- COPYING, LICENSE-MIT and UNLICENSE are all present.
+- Cargo VCS metadata pins 5799cd323b8eefd17a089c950dac113f66c89c9e at repository root.
+- The 16-row source crosswalk contains 13 source matches and 3 generated Cargo metadata records. Every source match agrees by byte size, SHA-256 and Git blob SHA-1.
+- All 22 entries in the captured source evidence manifest were present and matched their recorded byte size and SHA-256.
+
+No Rust application build, latency, memory or CPU measurement is part of this evidence-only task.
+
+## License and review boundary
+
+Preserve the original Cargo expression Unlicense/MIT as UNRESOLVED_LEGACY_SLASH. The upstream README and COPYING provide explicit either-at-option wording, but this evidence does not itself grant legal clearance or approve redistribution. Both P1 / LEGACY_SEPARATOR_SOURCE_TEXT package-review rows remain OPEN pending human review.
 
 ## Next action
 
-Complete the exact-head P0.90 Windows workflow, inspect its logs and artifact, correct any failures, then reconcile the evidence note, roadmap, changelog and development handoff before opening the P0.90 PR. Preserve both review rows as OPEN.
+Open the P0.90 pull request from the existing branch, bring it forward to the current mainline commit through the repository's normal MergeGuard flow, and verify all exact-head PR checks. Do not close either P1 queue row.
