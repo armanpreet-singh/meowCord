@@ -58,7 +58,7 @@ $summary = @(
     "",
     "- One exact crates.io archive SHA-256 matches both the LiveKit and Slint Windows Cargo.lock files.",
     "- Both project lockfiles are recorded independently in the lock verification manifest.",
-    "- Cargo VCS metadata is present and pins the upstream v0.9.5 source commit; the package path is repository root. The tag signature is not verified.",
+    "- Cargo VCS metadata pins the v0.9.5 lightweight tag ref to the unsigned upstream commit; the package path is repository root.",
     "- Every original published package member matches the pinned Git tree by byte size, SHA-256 and Git blob SHA-1; generated Cargo metadata is classified separately.",
     "- LICENSE-APACHE and LICENSE-MIT are preserved and match pinned source.",
     "- The pinned README states that Apache-2.0 or MIT is available at the recipient's option.",
