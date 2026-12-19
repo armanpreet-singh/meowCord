@@ -1,6 +1,6 @@
 # P0.92: version_check 0.9.5 archive and source evidence
 
-**Status:** Evidence tooling prepared on the P0.92 branch. Exact registry archive capture, published Cargo VCS metadata, complete source crosswalk and dedicated Windows validation are pending. Human license review remains open.
+**Status:** Exact archive/source evidence captured and independently verified by the dedicated Windows workflow [50491258719](https://github.com/armanpreet-singh/meowCord/actions/runs/50491258719), which passed all 10 steps. Exact PR-head validation and broader Inventory/LiveKit checks remain pending. Both P1 package-review rows remain OPEN; human license review remains open.
 
 ## Scope and package-review records
 
@@ -37,13 +37,21 @@ The implementation adds:
 - `scripts/windows/Test-VersionCheck095EvidenceScripts.ps1`
 - `.github/workflows/p0-92-version-check-evidence.yml`
 
-The archive exporter checks the exact published archive independently against both Cargo.lock records, validates archive member paths/types/duplicates and package metadata, and preserves both candidate license texts. The source exporter requires the archive's Cargo VCS metadata to match the exact candidate upstream commit at repository root, then crosswalks every original published source member by byte size, SHA-256 and Git blob SHA-1. Fixtures cover a positive dual-lock archive, each individual lock mismatch, raw license drift, missing `LICENSE-APACHE`, and VCS metadata absence.
+The archive exporter checks the exact published archive independently against both Cargo.lock records, validates archive member paths/types/duplicates and package metadata, and preserves both candidate license texts. The source exporter requires the archive's Cargo VCS metadata to match the exact candidate upstream commit at repository root, then crosswalks every original published source member by byte size, SHA-256 and Git blob SHA-1. Fixtures cover a positive dual-lock archive, each individual lock mismatch, raw license drift, missing `LICENSE-APACHE`, missing `LICENSE-MIT`, and both archive reporting and source-exporter rejection for absent VCS metadata.
 
 No Cargo manifest, Cargo.lock, dependency declaration, package-review queue status, runtime source or license metadata is changed.
 
 ## Validation results
 
-Pending the dedicated Windows workflow. No archive size, package VCS commit, member count or source crosswalk result is asserted until the exact published registry archive has been fetched by Cargo from the locked Windows PoC and independently inspected.
+The dedicated Windows workflow [50491258719](https://github.com/armanpreet-singh/meowCord/actions/runs/50491258719) passed all 10 steps. It fetched both locked registry graphs, parsed the PowerShell scripts, executed positive and negative fixtures, and captured the exact package archive and pinned source evidence.
+
+The published `version_check-0.9.5.crate` is 15,554 bytes with SHA-256 `0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a`, matching both Cargo.lock records. The crate contains 13 regular-file entries. No link or special archive member was accepted. Both independent Cargo.lock rows record the same matching archive checksum.
+
+Cargo VCS metadata is present and pins commit `d77ef9f27cc336719b2d839d09ee6635dd22f758`, with an empty `path_in_vcs` identifying the repository-root package. The `v0.9.5` ref resolves directly to a commit (lightweight tag); GitHub reports the commit signature as unsigned. The evidence record preserves this status as `UNSIGNED`. Source identity is corroborated by the package's own VCS metadata and complete published-file crosswalk, not by a signature.
+
+The 13-row crosswalk contains 11 original published members and two generated Cargo metadata entries. All 11 original members match the pinned source by byte size, SHA-256 and Git blob SHA-1. Both `LICENSE-APACHE` and `LICENSE-MIT` match the regenerated queue hashes. All 19 source-evidence manifest entries exist and match their recorded sizes and SHA-256 values.
+
+The push artifact [17310568518](https://github.com/armanpreet-singh/meowCord/actions/runs/50491258719/artifacts/17310568518), 77,068 bytes, SHA-256 `fd92be73180f459328fc74f4fa6eea58dff927c761c2f593a8fcd4510c9e08a7`, was downloaded, matched GitHub's artifact digest and passed ZIP integrity. Its extracted contents were independently checked for crate checksum, archive member types, both Cargo.lock rows, VCS commit/path/tag status, all crosswalk hashes, both license hashes and all 19 manifest entries.
 
 ## License and review boundary
 
