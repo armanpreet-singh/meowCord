@@ -153,7 +153,7 @@ try {
     Write-Utf8 $missingLiveKitLock $missingLicenseLockText
     Write-Utf8 $missingSlintLock $missingLicenseLockText
     Expect-Failure {
-        & $exporter -CargoLockPath $missingLiveKitLock -AdditionalCargoLockPath $missingSlintLock -RegistryCacheRoot $missingLicenseCache -OutputDirectory (Join-Path $temp "missing-unlicense-out") -ExpectedChecksumForFixture @{"version_check" = $missingLicenseHash}
+        & $exporter -CargoLockPath $missingLiveKitLock -AdditionalCargoLockPath $missingSlintLock -RegistryCacheRoot $missingLicenseCache -OutputDirectory (Join-Path $temp "missing-apache-out") -ExpectedChecksumForFixture @{"version_check" = $missingLicenseHash}
     } "missing package-local LICENSE-APACHE text"
 
     Write-Host "[PASS] version_check 0.9.5 archive fixture captures LICENSE-APACHE and LICENSE-MIT with pinned VCS metadata."
