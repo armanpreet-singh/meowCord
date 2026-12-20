@@ -1,0 +1,55 @@
+name: P0.94 ident_case 1.0.1 archive and source evidence
+
+on:
+  push:
+    branches:
+      - audit/p0-94-ident-case-1-0-1-archive-source-evidence
+    paths:
+      - ".github/workflows/p0-94-*"
+      - "scripts/windows/*IdentCase101*"
+      - "docs/P0-94_*"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/p0-94-*"
+      - "scripts/windows/*IdentCase101*"
+      - "docs/P0-94_*"
+
+permissions:
+  contents: read
+
+jobs:
+  ident_case:
+    name: Capture ident_case 1.0.1 archive and pinned source evidence
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@1.95.0
+
+      - name: Fetch locked LiveKit registry archives
+        shell: pwsh
+        run: cargo fetch --locked --manifest-path "poc/livekit-windows/Cargo.toml"
+
+      - name: Test ident_case evidence scripts and fixtures
+        shell: pwsh
+        run: ./scripts/windows/Test-IdentCase101EvidenceScripts.ps1
+
+      - name: Capture and verify ident_case archive and pinned source evidence
+        shell: pwsh
+        run: |
+          ./scripts/windows/Invoke-IdentCase101Evidence.ps1 -CargoLockPath "poc/livekit-windows/Cargo.lock" -OutputRoot "${{ runner.temp }}/meowCord-ident_case-1.0.1"
+
+      - name: Upload ident_case archive and source evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: meowcord-ident_case-1.0.1-evidence
+          path: ${{ runner.temp }}/meowCord-ident_case-1.0.1
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 14
