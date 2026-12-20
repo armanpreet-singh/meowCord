@@ -1,0 +1,67 @@
+name: P0.93 serde_urlencoded 0.7.1 archive and source evidence
+
+on:
+  push:
+    branches:
+      - audit/p0-93-serde-urlencoded-0-7-1-archive-source-evidence
+    paths:
+      - ".github/workflows/p0-93-serde-urlencoded-evidence.yml"
+      - "poc/livekit-windows/Cargo.lock"
+      - "scripts/windows/Export-SerdeUrlencoded071ArchiveEvidence.ps1"
+      - "scripts/windows/Export-SerdeUrlencoded071SourceEvidence.ps1"
+      - "scripts/windows/Invoke-SerdeUrlencoded071Evidence.ps1"
+      - "scripts/windows/Test-SerdeUrlencoded071ArchiveEvidence.ps1"
+      - "scripts/windows/Test-SerdeUrlencoded071EvidenceScripts.ps1"
+      - "scripts/windows/PinnedGitSourceEvidence.psm1"
+      - "docs/P0-93_SERDE_URLENCODED_0_7_1_LICENSE_SOURCE_EVIDENCE.md"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/p0-93-serde-urlencoded-evidence.yml"
+      - "poc/livekit-windows/Cargo.lock"
+      - "scripts/windows/Export-SerdeUrlencoded071ArchiveEvidence.ps1"
+      - "scripts/windows/Export-SerdeUrlencoded071SourceEvidence.ps1"
+      - "scripts/windows/Invoke-SerdeUrlencoded071Evidence.ps1"
+      - "scripts/windows/Test-SerdeUrlencoded071ArchiveEvidence.ps1"
+      - "scripts/windows/Test-SerdeUrlencoded071EvidenceScripts.ps1"
+      - "scripts/windows/PinnedGitSourceEvidence.psm1"
+      - "docs/P0-93_SERDE_URLENCODED_0_7_1_LICENSE_SOURCE_EVIDENCE.md"
+
+permissions:
+  contents: read
+
+jobs:
+  serde_urlencoded:
+    name: Capture serde_urlencoded 0.7.1 archive and pinned source evidence
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@1.95.0
+
+      - name: Fetch locked LiveKit registry archives
+        shell: pwsh
+        run: cargo fetch --locked --manifest-path "poc/livekit-windows/Cargo.toml"
+
+      - name: Test serde_urlencoded evidence scripts and fixtures
+        shell: pwsh
+        run: ./scripts/windows/Test-SerdeUrlencoded071EvidenceScripts.ps1
+
+      - name: Capture and verify serde_urlencoded archive and pinned source evidence
+        shell: pwsh
+        run: |
+          ./scripts/windows/Invoke-SerdeUrlencoded071Evidence.ps1 -CargoLockPath "poc/livekit-windows/Cargo.lock" -OutputRoot "${{ runner.temp }}/meowCord-serde_urlencoded-0.7.1"
+
+      - name: Upload serde_urlencoded archive and source evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: meowcord-serde_urlencoded-0.7.1-evidence
+          path: ${{ runner.temp }}/meowCord-serde_urlencoded-0.7.1
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 14

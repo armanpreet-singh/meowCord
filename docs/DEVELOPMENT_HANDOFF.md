@@ -4,6 +4,7 @@
 **Repository:** https://github.com/armanpreet-singh/meowCord
 **Default branch:** `main`
 **Current phase:** Phase 0, Windows technical validation, dependency provenance, and merge-governance hardening.
+**Current task:** P0.93, exact archive and pinned-source evidence for serde_urlencoded 0.7.1, on branch `audit/p0-93-serde-urlencoded-0-7-1-archive-source-evidence`. This independent evidence task proceeds while P0.83 remains blocked on the project-owner licensing decision.
 
 ## Verified checkpoint
 
@@ -13,9 +14,16 @@
 - **Commit author:** GitHub merge actor `FunctionFox-star`; committer `web-flow`.
 - **Parents:** previous main `c2c7c700811952c6e25635695e89196c90c24e88`; feature head `4399a46f46062e74ad8e27abce851530a58836e6`.
 - **Last completed evidence task:** P0.92, shared `version_check 0.9.5` archive/source evidence, PR #115 merged.
-- **Current next task:** P0.83, repository-owned licensing/distribution decision for the two Windows PoC workspace packages. This task is blocked pending an explicit project-owner decision; do not choose or invent a license.
-- **Active integration branch:** `main`. The P0.92 feature branch `audit/p0-92-version-check-0-9-5-archive-source-evidence` was merged by PR #115. Do not assume it remains the active working branch.
+- **Blocked owner task:** P0.83, repository-owned licensing/distribution decision for the two Windows PoC workspace packages. This remains blocked pending an explicit project-owner decision; do not choose or invent a license.
+- **Active integration branch:** `main`. **Active feature branch:** `audit/p0-93-serde-urlencoded-0-7-1-archive-source-evidence`, based on `eb7a3e3bf472bfd0f9659d4d9c4e70d85b02e5ca`. P0.92's feature branch was merged by PR #115.
 - **Latest relevant PR:** [#115](https://github.com/armanpreet-singh/meowCord/pull/115), merged.
+
+## P0.93 current task
+
+- Selected from mainline inventory artifact [17312715390](https://github.com/armanpreet-singh/meowCord/actions/runs/50494018118/artifacts/17312715390), SHA-256 `b6f03ee924b899a86db86986601c162cae1777c3a83c688681d89e5d554e19a3`.
+- Exact target: `livekit-windows / serde_urlencoded 0.7.1`, Cargo.lock SHA-256 `d3491c14715ca2294c4d6a88f15e84739788c1d030eed8c110436aafdaa2f3fd`.
+- Raw Cargo license value: `MIT/Apache-2.0`; candidates: `LICENSE-APACHE` and `LICENSE-MIT`; native build signal: false.
+- Dedicated P0.93 archive/source workflow, exact-head inventory and LiveKit validation are being added. Results remain pending until GitHub Actions verifies them.
 
 ## P0.92 merged evidence
 

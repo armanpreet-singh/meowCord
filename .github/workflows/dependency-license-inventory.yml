@@ -65,6 +65,7 @@ on:
       - audit/p0-84-from-variants-1-0-2-pair-evidence
       - audit/p0-85-fnv-1-0-7-archive-source-evidence
       - audit/p0-87-fs2-0-4-3-archive-source-evidence
+      - audit/p0-93-serde-urlencoded-0-7-1-archive-source-evidence
     paths:
       - "poc/slint-tokio-windows/Cargo.toml"
       - "poc/livekit-windows/Cargo.toml"
@@ -202,6 +203,13 @@ on:
       - "scripts/windows/Test-Objc2CoreData022UpstreamSourceEvidence.ps1"
       - "scripts/windows/Test-Objc2CoreImage022UpstreamSourceEvidence.ps1"
       - "scripts/windows/PinnedGitSourceEvidence.psm1"
+      - ".github/workflows/p0-93-serde-urlencoded-evidence.yml"
+      - "scripts/windows/Export-SerdeUrlencoded071ArchiveEvidence.ps1"
+      - "scripts/windows/Export-SerdeUrlencoded071SourceEvidence.ps1"
+      - "scripts/windows/Invoke-SerdeUrlencoded071Evidence.ps1"
+      - "scripts/windows/Test-SerdeUrlencoded071ArchiveEvidence.ps1"
+      - "scripts/windows/Test-SerdeUrlencoded071EvidenceScripts.ps1"
+      - "docs/P0-93_SERDE_URLENCODED_0_7_1_LICENSE_SOURCE_EVIDENCE.md"
       - "scripts/windows/Test-PinnedGitSourceEvidence.ps1"
       - "docs/P0-44_OBJC2_CLOUD_KIT_0_2_2_LICENSE_EVIDENCE.md"
       - "docs/P0-45_OBJC2_CONTACTS_0_2_2_LICENSE_EVIDENCE.md"
@@ -560,6 +568,13 @@ on:
       - "scripts/windows/Invoke-Fs2Evidence.ps1"
       - "scripts/windows/Test-Fs2EvidenceScripts.ps1"
       - "docs/P0-87_FS2_0_4_3_LICENSE_SOURCE_EVIDENCE.md"
+      - ".github/workflows/p0-93-serde-urlencoded-evidence.yml"
+      - "scripts/windows/Export-SerdeUrlencoded071ArchiveEvidence.ps1"
+      - "scripts/windows/Export-SerdeUrlencoded071SourceEvidence.ps1"
+      - "scripts/windows/Invoke-SerdeUrlencoded071Evidence.ps1"
+      - "scripts/windows/Test-SerdeUrlencoded071ArchiveEvidence.ps1"
+      - "scripts/windows/Test-SerdeUrlencoded071EvidenceScripts.ps1"
+      - "docs/P0-93_SERDE_URLENCODED_0_7_1_LICENSE_SOURCE_EVIDENCE.md"
   workflow_dispatch:
 
 permissions:
