@@ -14,8 +14,18 @@
 - **Merge author:** GitHub merge actor `FunctionFox-star`; committer `web-flow`.
 - **Parents:** previous main `eb7a3e3bf472bfd0f9659d4d9c4e70d85b02e5ca`; feature head `9a6a13fbfdac93c86b3ac52b47e11d8d1d6a308c`.
 - **Last completed evidence task:** P0.93, `serde_urlencoded 0.7.1`, PR #116 merged.
+**Current independent evidence task:** P0.94, `unicode-vo 0.1.0` archive/source provenance for Slint/Tokio on branch `audit/p0-94-unicode-vo-0-1-0-archive-source-evidence`.
 - **Active integration branch:** `main`. The P0.93 feature branch `audit/p0-93-serde-urlencoded-0-7-1-archive-source-evidence` was merged through PR #116.
 - **Current blocked priority:** P0.83, the repository-owned PoC licensing/distribution decision; it requires an explicit project-owner decision. Do not invent or add license metadata.
+
+## P0.94 selected evidence task
+
+- Selected from mainline Dependency License Inventory artifact [17364921688](https://github.com/armanpreet-singh/meowCord/actions/runs/50622411234/artifacts/17364921688), SHA-256 `1b847e5c5a099de32f6719e6cc11a765445c4dadefa39c3ea12e5fa7229729a3`; 839 package-review rows, all OPEN.
+- Target: `slint-tokio / unicode-vo 0.1.0`, P1 / LEGACY_SEPARATOR_SOURCE_TEXT / OPEN.
+- Slint/Tokio Cargo.lock package checksum: `b1d386ff53b415b7fe27b50bb44679e2cc4660272694b7b6f3326d8480823a94`; raw license expression `MIT/Apache-2.0`.
+- Two package-local candidates: `LICENSE-APACHE` SHA-256 `a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2`; `LICENSE-MIT` SHA-256 `0b5f24524360e15bcf9fb79bca875f5aa62f01f94f2988e23238c7ec0e6e8784`.
+- Upstream repository: `RazrFalcon/unicode-vo`; upstream docs state an either-at-option grant. The queue row remains OPEN pending human review.
+- Dedicated Windows archive/source workflow and exact-head Inventory/LiveKit validation are pending.
 
 ## P0.93 completed evidence
 
@@ -67,6 +77,7 @@ The repository contains isolated proof-of-concepts, not a complete end-user app:
 
 - P0.92 evidence: `docs/P0-92_VERSION_CHECK_0_9_5_LICENSE_SOURCE_EVIDENCE.md`.
 - P0.93 evidence: `docs/P0-93_SERDE_URLENCODED_0_7_1_LICENSE_SOURCE_EVIDENCE.md`.
+- P0.94 evidence: `docs/P0-94_UNICODE_VO_0_1_0_LICENSE_SOURCE_EVIDENCE.md`.
 - P0.83 decision gate: `docs/P0-83_REPOSITORY_OWNED_POC_LICENSE_DECISION.md`.
 - Windows acceptance: `docs/WINDOWS_PHASE0_ACCEPTANCE.md`.
 - Architecture evaluation: `docs/architecture/TECHNOLOGY_EVALUATION.md`.

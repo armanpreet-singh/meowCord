@@ -1,0 +1,57 @@
+name: P0.94 unicode-vo 0.1.0 archive and source evidence
+
+on:
+  push:
+    branches:
+      - audit/p0-94-unicode-vo-0-1-0-archive-source-evidence
+    paths:
+      - ".github/workflows/p0-94-*"
+      - "poc/slint-tokio-windows/Cargo.lock"
+      - "scripts/windows/*UnicodeVo010*"
+      - "docs/P0-94_*"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/p0-94-*"
+      - "poc/slint-tokio-windows/Cargo.lock"
+      - "scripts/windows/*UnicodeVo010*"
+      - "docs/P0-94_*"
+
+permissions:
+  contents: read
+
+jobs:
+  unicode_vo:
+    name: Capture unicode-vo 0.1.0 archive and pinned source evidence
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@1.95.0
+
+      - name: Fetch locked Slint/Tokio registry archives
+        shell: pwsh
+        run: cargo fetch --locked --manifest-path "poc/slint-tokio-windows/Cargo.toml"
+
+      - name: Test unicode-vo evidence scripts and fixtures
+        shell: pwsh
+        run: ./scripts/windows/Test-UnicodeVo010EvidenceScripts.ps1
+
+      - name: Capture and verify unicode-vo archive and pinned source evidence
+        shell: pwsh
+        run: |
+          ./scripts/windows/Invoke-UnicodeVo010Evidence.ps1 -CargoLockPath "poc/slint-tokio-windows/Cargo.lock" -OutputRoot "${{ runner.temp }}/meowCord-unicode-vo-0.1.0"
+
+      - name: Upload unicode-vo archive and source evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: meowcord-unicode-vo-0.1.0-evidence
+          path: ${{ runner.temp }}/meowCord-unicode-vo-0.1.0
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 14

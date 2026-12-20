@@ -66,6 +66,7 @@ on:
       - audit/p0-85-fnv-1-0-7-archive-source-evidence
       - audit/p0-87-fs2-0-4-3-archive-source-evidence
       - audit/p0-93-serde-urlencoded-0-7-1-archive-source-evidence
+      - audit/p0-94-unicode-vo-0-1-0-archive-source-evidence
     paths:
       - "poc/slint-tokio-windows/Cargo.toml"
       - "poc/livekit-windows/Cargo.toml"
@@ -204,6 +205,9 @@ on:
       - "scripts/windows/Test-Objc2CoreImage022UpstreamSourceEvidence.ps1"
       - "scripts/windows/PinnedGitSourceEvidence.psm1"
       - ".github/workflows/p0-93-*"
+      - ".github/workflows/p0-94-*"
+      - "scripts/windows/*UnicodeVo010*"
+      - "docs/P0-94_*"
       - "scripts/windows/*SerdeUrlencoded071*"
       - "docs/P0-93_*"
       - "scripts/windows/Test-PinnedGitSourceEvidence.ps1"
@@ -565,6 +569,9 @@ on:
       - "scripts/windows/Test-Fs2EvidenceScripts.ps1"
       - "docs/P0-87_FS2_0_4_3_LICENSE_SOURCE_EVIDENCE.md"
       - ".github/workflows/p0-93-*"
+      - ".github/workflows/p0-94-*"
+      - "scripts/windows/*UnicodeVo010*"
+      - "docs/P0-94_*"
       - "scripts/windows/*SerdeUrlencoded071*"
       - "docs/P0-93_*"
   workflow_dispatch:
