@@ -7,6 +7,7 @@ on:
       - feature/livekit-windows-poc
       - audit/p0-80-objc-sys-0-3-5-evidence
       - audit/p0-92-version-check-0-9-5-archive-source-evidence
+      - audit/p0-93-serde-urlencoded-0-7-1-archive-source-evidence
     paths:
       - "poc/livekit-windows/**"
       - ".cargo/config.toml"
@@ -18,6 +19,13 @@ on:
       - "scripts/windows/Test-VersionCheck095ArchiveEvidence.ps1"
       - "scripts/windows/Test-VersionCheck095EvidenceScripts.ps1"
       - "docs/P0-92_VERSION_CHECK_0_9_5_LICENSE_SOURCE_EVIDENCE.md"
+      - ".github/workflows/p0-93-serde-urlencoded-evidence.yml"
+      - "scripts/windows/Export-SerdeUrlencoded071ArchiveEvidence.ps1"
+      - "scripts/windows/Export-SerdeUrlencoded071SourceEvidence.ps1"
+      - "scripts/windows/Invoke-SerdeUrlencoded071Evidence.ps1"
+      - "scripts/windows/Test-SerdeUrlencoded071ArchiveEvidence.ps1"
+      - "scripts/windows/Test-SerdeUrlencoded071EvidenceScripts.ps1"
+      - "docs/P0-93_SERDE_URLENCODED_0_7_1_LICENSE_SOURCE_EVIDENCE.md"
       - "scripts/windows/Invoke-Phase0Acceptance.ps1"
       - "scripts/windows/Export-NativeBinaryInventory.ps1"
       - "scripts/windows/Initialize-VerifiedWebRtcArchive.ps1"
@@ -63,6 +71,13 @@ on:
       - "scripts/windows/Test-VersionCheck095ArchiveEvidence.ps1"
       - "scripts/windows/Test-VersionCheck095EvidenceScripts.ps1"
       - "docs/P0-92_VERSION_CHECK_0_9_5_LICENSE_SOURCE_EVIDENCE.md"
+      - ".github/workflows/p0-93-serde-urlencoded-evidence.yml"
+      - "scripts/windows/Export-SerdeUrlencoded071ArchiveEvidence.ps1"
+      - "scripts/windows/Export-SerdeUrlencoded071SourceEvidence.ps1"
+      - "scripts/windows/Invoke-SerdeUrlencoded071Evidence.ps1"
+      - "scripts/windows/Test-SerdeUrlencoded071ArchiveEvidence.ps1"
+      - "scripts/windows/Test-SerdeUrlencoded071EvidenceScripts.ps1"
+      - "docs/P0-93_SERDE_URLENCODED_0_7_1_LICENSE_SOURCE_EVIDENCE.md"
       - "scripts/windows/Export-WebRtcLinkerSourceCrosswalk.ps1"
       - "scripts/windows/Test-WebRtcLinkerSourceCrosswalk.ps1"
       - "scripts/windows/Export-WebRtcSelectedSourceEvidence.ps1"
