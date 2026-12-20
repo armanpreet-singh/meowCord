@@ -4,7 +4,7 @@
 **Repository:** https://github.com/armanpreet-singh/meowCord
 **Default branch:** `main`
 **Current phase:** Phase 0, Windows technical validation, dependency provenance, and merge-governance hardening.
-**Current task:** P0.83 remains blocked pending the project-owner licensing and distribution decision for the two repository-owned PoC workspace packages.
+**Current task:** P0.94, `unicode-vo 0.1.0` archive/source provenance for Slint/Tokio. P0.83 remains blocked pending the project-owner licensing and distribution decision for the two repository-owned PoC workspace packages.
 
 ## Verified checkpoint
 

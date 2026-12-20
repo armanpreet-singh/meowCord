@@ -16,7 +16,7 @@ $packageRows=@(Import-Csv -LiteralPath $packageCsv)
 $lockRows=@(Import-Csv -LiteralPath $lockCsv)
 if ($archiveRows.Count -ne 1 -or $packageRows.Count -eq 0 -or $lockRows.Count -ne 1) { throw "unicode_vo archive evidence must contain one archive row, one lockfile verification and a non-empty package inventory." }
 $archive=$archiveRows[0]
-if ($archive.Package -cne "unicode_vo" -or $archive.Version -cne "0.1.0" -or
+if ($archive.Package -cne "unicode-vo" -or $archive.Version -cne "0.1.0" -or
     $archive.CargoLockSha256 -cne "b1d386ff53b415b7fe27b50bb44679e2cc4660272694b7b6f3326d8480823a94" -or
     $archive.ArchiveChecksumMatchesCargoLock -cne "True" -or $archive.LicenseExpressionOriginal -cne "MIT/Apache-2.0" -or
     $archive.LicenseExpressionInterpretation -cne "UNRESOLVED_LEGACY_SLASH" -or $archive.SourceRepository -cne "RazrFalcon/unicode-vo" -or

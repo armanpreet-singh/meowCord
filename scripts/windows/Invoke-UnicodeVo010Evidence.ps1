@@ -17,7 +17,7 @@ $crosswalk=@(Import-Csv (Join-Path $sourceOutput "unicode_vo-source-crosswalk.cs
 $matchedRows=@($crosswalk | Where-Object Result -ceq "True")
 $generatedRows=@($crosswalk | Where-Object Result -ceq "GENERATED_PACKAGE_METADATA")
 $licenseRows=@($matchedRows | Where-Object { $_.ArchivePath -in @("LICENSE-APACHE","LICENSE-MIT") })
-if ($archive.Package -cne "unicode_vo" -or $archive.Version -cne "0.1.0" -or
+if ($archive.Package -cne "unicode-vo" -or $archive.Version -cne "0.1.0" -or
     $archive.CargoLockSha256 -cne "b1d386ff53b415b7fe27b50bb44679e2cc4660272694b7b6f3326d8480823a94" -or
     $archive.ArchiveChecksumMatchesCargoLock -cne "True" -or $archive.LicenseExpressionOriginal -cne "MIT/Apache-2.0" -or
     $archive.LicenseExpressionInterpretation -cne "UNRESOLVED_LEGACY_SLASH" -or $archive.SourceRepository -cne "RazrFalcon/unicode-vo" -or
