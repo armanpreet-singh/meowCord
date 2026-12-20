@@ -1,32 +1,37 @@
 # P0.93: serde_urlencoded 0.7.1 Archive and Pinned-Source Evidence
 
-**Status:** Implementation added on branch `audit/p0-93-serde-urlencoded-0-7-1-archive-source-evidence`; exact Windows validation pending.
-**Selection:** Mainline Dependency License Inventory artifact [17312715390](https://github.com/armanpreet-singh/meowCord/actions/runs/50494018118/artifacts/17312715390), SHA-256 `b6f03ee924b899a86db86986601c162cae1777c3a83c688681d89e5d554e19a3`, downloaded and independently rehashed. The generated queue contains 839 OPEN rows. The selected record is `livekit-windows / serde_urlencoded 0.7.1`, P1 / `LEGACY_SEPARATOR_SOURCE_TEXT` / OPEN.
-**Cargo.lock SHA-256:** `d3491c14715ca2294c4d6a88f15e84739788c1d030eed8c110436aafdaa2f3fd`.
-**Upstream repository:** `https://github.com/nox/serde_urlencoded`.
-**Raw Cargo license expression:** `MIT/Apache-2.0`.
-**Queue candidate files:** `LICENSE-APACHE` and `LICENSE-MIT`; both were captured in the refreshed inventory.
-**Native build/link signal:** `False` in the selected queue row.
+**Status:** Merged through PR [#116](https://github.com/armanpreet-singh/meowCord/pull/116) as `fabfc83ab81b79e800c5744bccdb9dfb2155df49`. Engineering archive/source evidence and exact-head Windows validation are complete; human license review remains open.
+**Target:** `livekit-windows / serde_urlencoded 0.7.1`, P1 / `LEGACY_SEPARATOR_SOURCE_TEXT` / OPEN.
+**Cargo.lock and archive SHA-256:** `d3491c14715ca2294c4d6a88f15e84739788c1d030eed8c110436aafdaa2f3fd`.
+**Archive size:** 12,822 bytes.
+**Upstream repository and pinned commit:** `https://github.com/nox/serde_urlencoded`, commit `d8bc15d16adf6b3ba6ae46d199d7109cf5079efa`, package path empty (repository root).
+**Raw Cargo license expression:** `MIT/Apache-2.0`, preserved unchanged as `UNRESOLVED_LEGACY_SLASH`.
+**Package-local license candidates:** `LICENSE-APACHE` and `LICENSE-MIT`; both match the refreshed inventory SHA-256 values.
+**Native build/link signal:** false.
 
-## Scope
+## Verified archive and source evidence
 
-- Fetch the exact locked crates.io archive from Cargo's registry cache and verify its SHA-256 against the LiveKit Cargo.lock record.
-- Validate package identity, upstream repository, original and normalized manifests, raw Cargo license value and Cargo VCS metadata.
-- Reject unsafe archive paths, duplicate paths, links, special members and reparse points.
-- Preserve both package-local license candidates.
-- Read the immutable source commit from `.cargo_vcs_info.json`, fetch that exact commit from `nox/serde_urlencoded`, and crosswalk every non-generated published file by byte size, SHA-256 and Git blob SHA-1.
-- Classify generated Cargo metadata separately. Preserve the exact source commit and package path from Cargo's VCS metadata; do not infer a tag or signature status.
-- Capture pinned source license probes and hash every exported evidence file.
-- Keep raw `MIT/Apache-2.0` as `UNRESOLVED_LEGACY_SLASH`. Do not normalize it to SPDX `OR`, close the review row, or claim license compatibility or redistribution approval.
+- The exact published crates.io archive matches the single LiveKit Windows Cargo.lock record.
+- Archive member paths, duplicates, member types and reparse-point safety are validated; no links or special members are accepted.
+- The archive contains 18 package members. Sixteen non-generated published files match the Cargo-VCS-pinned immutable Git tree by byte size, SHA-256 and Git blob SHA-1. Two generated Cargo metadata records are classified separately.
+- The source crosswalk includes the original published manifest and both package-local license files.
+- All 24 source evidence manifest entries match their recorded sizes and SHA-256 values.
+- The upstream README's Apache-2.0-or-MIT-at-recipient-option wording is captured as source context only.
 
-## Upstream license wording
+## Exact PR-head validation
 
-The upstream README describes Apache-2.0 or MIT as available at the recipient's option. The workflow captures the README and both package-local license texts from the exact Cargo-pinned commit. This is source evidence for review, not a legal decision.
+| Workflow | Run | Result |
+|---|---|---|
+| P0.93 serde_urlencoded archive/source evidence | [50620061496](https://github.com/armanpreet-singh/meowCord/actions/runs/50620061496) | Passed, 9/9 |
+| Dependency License Inventory | [50620061484](https://github.com/armanpreet-singh/meowCord/actions/runs/50620061484) | Passed, 294/294 |
+| LiveKit Windows Audio PoC | [50620061494](https://github.com/armanpreet-singh/meowCord/actions/runs/50620061494) | Passed, 31/31 |
 
-## Validation
+PR [#116](https://github.com/armanpreet-singh/meowCord/pull/116) merged on 2026-12-20 as `fabfc83ab81b79e800c5744bccdb9dfb2155df49`.
 
-The dedicated Windows workflow runs `cargo fetch --locked`, PowerShell parser checks, positive and negative archive fixtures, archive checksum verification, source Git blob crosswalk and evidence manifest generation. Exact workflow results and the resulting artifact digest will be recorded here after CI reports them.
+PR evidence artifact [17363742213](https://github.com/armanpreet-singh/meowCord/actions/runs/50620061496/artifacts/17363742213), 71,580 bytes, SHA-256 `95b41e92c431bf2aa5ff77833e3c684fd547d1bd7e6e200abc70108f24d0c797`, was independently downloaded, digest-verified and ZIP-tested. The exact PR-head Dependency License Inventory artifact [17362939723](https://github.com/armanpreet-singh/meowCord/actions/runs/50620061484/artifacts/17362939723), 18,444,605 bytes, SHA-256 `da17ad68fa43afe60faa55374f24987530b2940caa54c827f30a0aeb4a5a9580`, was independently downloaded and checked. Its regenerated 839-row queue keeps the serde_urlencoded record P1 / LEGACY_SEPARATOR_SOURCE_TEXT / OPEN with the same raw value, the same two candidate hashes and no native-build signal.
 
-## Current acceptance boundary
+## License and review boundary
 
-P0.93 is an evidence-capture task only. The P1 package-review row remains OPEN after engineering evidence is complete. The project-owner P0.83 decision for repository-owned workspace packages remains a separate blocked task. Physical P0.2/P0.3 Windows acceptance is not addressed by this dependency evidence task.
+Preserve `MIT/Apache-2.0` verbatim. Do not normalize it to SPDX `OR` or `AND`, close the P1 record, infer license compatibility, or claim legal clearance or redistribution approval. The upstream README and two license texts are evidence for human review only.
+
+P0.93 changes no Cargo.toml, Cargo.lock, dependency selection or runtime source. P0.83 remains a separate blocked project-owner licensing decision for the repository-owned Windows PoC workspace packages. Physical P0.2/P0.3 acceptance is not addressed by this evidence task.

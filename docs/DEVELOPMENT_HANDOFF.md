@@ -4,26 +4,29 @@
 **Repository:** https://github.com/armanpreet-singh/meowCord
 **Default branch:** `main`
 **Current phase:** Phase 0, Windows technical validation, dependency provenance, and merge-governance hardening.
-**Current task:** P0.93, exact archive and pinned-source evidence for serde_urlencoded 0.7.1, on branch `audit/p0-93-serde-urlencoded-0-7-1-archive-source-evidence`. This independent evidence task proceeds while P0.83 remains blocked on the project-owner licensing decision.
+**Current task:** P0.83 remains blocked pending the project-owner licensing and distribution decision for the two repository-owned PoC workspace packages.
 
 ## Verified checkpoint
 
-- **Latest verified main commit:** `8168950bdcba07973e0b949084a3aa6c928b4a5f`.
-- **Commit:** Merge PR [#115](https://github.com/armanpreet-singh/meowCord/pull/115), "audit: capture version_check 0.9.5 archive and source evidence".
-- **Commit date:** 2026-12-19 13:37:38 UTC.
-- **Commit author:** GitHub merge actor `FunctionFox-star`; committer `web-flow`.
-- **Parents:** previous main `c2c7c700811952c6e25635695e89196c90c24e88`; feature head `4399a46f46062e74ad8e27abce851530a58836e6`.
-- **Last completed evidence task:** P0.92, shared `version_check 0.9.5` archive/source evidence, PR #115 merged.
-- **Blocked owner task:** P0.83, repository-owned licensing/distribution decision for the two Windows PoC workspace packages. This remains blocked pending an explicit project-owner decision; do not choose or invent a license.
-- **Active integration branch:** `main`. **Active feature branch:** `audit/p0-93-serde-urlencoded-0-7-1-archive-source-evidence`, based on `eb7a3e3bf472bfd0f9659d4d9c4e70d85b02e5ca`. P0.92's feature branch was merged by PR #115.
-- **Latest relevant PR:** [#115](https://github.com/armanpreet-singh/meowCord/pull/115), merged.
+- **Latest verified main commit:** `fabfc83ab81b79e800c5744bccdb9dfb2155df49`.
+- **Commit:** Merge PR [#116](https://github.com/armanpreet-singh/meowCord/pull/116), "audit: capture serde_urlencoded 0.7.1 archive and source evidence".
+- **Commit date:** 2026-12-20 11:47:40 UTC.
+- **Merge author:** GitHub merge actor `FunctionFox-star`; committer `web-flow`.
+- **Parents:** previous main `eb7a3e3bf472bfd0f9659d4d9c4e70d85b02e5ca`; feature head `9a6a13fbfdac93c86b3ac52b47e11d8d1d6a308c`.
+- **Last completed evidence task:** P0.93, `serde_urlencoded 0.7.1`, PR #116 merged.
+- **Active integration branch:** `main`. The P0.93 feature branch `audit/p0-93-serde-urlencoded-0-7-1-archive-source-evidence` was merged through PR #116.
+- **Current blocked priority:** P0.83, the repository-owned PoC licensing/distribution decision; it requires an explicit project-owner decision. Do not invent or add license metadata.
 
-## P0.93 current task
+## P0.93 completed evidence
 
-- Selected from mainline inventory artifact [17312715390](https://github.com/armanpreet-singh/meowCord/actions/runs/50494018118/artifacts/17312715390), SHA-256 `b6f03ee924b899a86db86986601c162cae1777c3a83c688681d89e5d554e19a3`.
-- Exact target: `livekit-windows / serde_urlencoded 0.7.1`, Cargo.lock SHA-256 `d3491c14715ca2294c4d6a88f15e84739788c1d030eed8c110436aafdaa2f3fd`.
-- Raw Cargo license value: `MIT/Apache-2.0`; candidates: `LICENSE-APACHE` and `LICENSE-MIT`; native build signal: false.
-- Dedicated P0.93 archive/source workflow, exact-head inventory and LiveKit validation are being added. Results remain pending until GitHub Actions verifies them.
+- Target: `livekit-windows / serde_urlencoded 0.7.1`; Cargo.lock and crate archive SHA-256 `d3491c14715ca2294c4d6a88f15e84739788c1d030eed8c110436aafdaa2f3fd`; archive size 12,822 bytes.
+- Cargo VCS metadata pins `nox/serde_urlencoded` at commit `d8bc15d16adf6b3ba6ae46d199d7109cf5079efa`, repository root.
+- All 16 non-generated published files crosswalk by size, SHA-256 and Git blob SHA-1; two generated Cargo metadata records are classified separately; both license candidates match inventory hashes; all 24 source manifest entries verify.
+- Dedicated P0.93 Windows workflow [50620061496](https://github.com/armanpreet-singh/meowCord/actions/runs/50620061496) passed 9/9.
+- Exact PR-head Dependency License Inventory [50620061484](https://github.com/armanpreet-singh/meowCord/actions/runs/50620061484) passed 294/294.
+- Exact PR-head LiveKit Windows Audio PoC [50620061494](https://github.com/armanpreet-singh/meowCord/actions/runs/50620061494) passed 31/31.
+- PR artifact [17363742213](https://github.com/armanpreet-singh/meowCord/actions/runs/50620061496/artifacts/17363742213), 71,580 bytes, SHA-256 `95b41e92c431bf2aa5ff77833e3c684fd547d1bd7e6e200abc70108f24d0c797`, was independently downloaded, digest-verified and ZIP-tested.
+- Inventory artifact [17362939723](https://github.com/armanpreet-singh/meowCord/actions/runs/50620061484/artifacts/17362939723), 18,444,605 bytes, SHA-256 `da17ad68fa43afe60faa55374f24987530b2940caa54c827f30a0aeb4a5a9580`, was independently downloaded and checked; it contains 839 OPEN records.
 
 ## P0.92 merged evidence
 
@@ -58,11 +61,12 @@ The repository contains isolated proof-of-concepts, not a complete end-user app:
 
 - CI results above are verified GitHub Actions results on exact PR head and merge commit.
 - Physical Windows acceptance has not been performed or demonstrated by those CI runs.
-- No performance measurements apply to the P0.92 evidence-only task. Do not infer runtime performance from CI build times.
+- No performance measurements apply to the P0.93 evidence-only task. Do not infer runtime performance from CI build times.
 
 ## Documentation status
 
 - P0.92 evidence: `docs/P0-92_VERSION_CHECK_0_9_5_LICENSE_SOURCE_EVIDENCE.md`.
+- P0.93 evidence: `docs/P0-93_SERDE_URLENCODED_0_7_1_LICENSE_SOURCE_EVIDENCE.md`.
 - P0.83 decision gate: `docs/P0-83_REPOSITORY_OWNED_POC_LICENSE_DECISION.md`.
 - Windows acceptance: `docs/WINDOWS_PHASE0_ACCEPTANCE.md`.
 - Architecture evaluation: `docs/architecture/TECHNOLOGY_EVALUATION.md`.
