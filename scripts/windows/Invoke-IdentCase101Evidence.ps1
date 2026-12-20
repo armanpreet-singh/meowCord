@@ -30,7 +30,7 @@ if ($archive.Package -cne "ident_case" -or $archive.Version -cne "1.0.1" -or
 $summary=@(
     "# P0.94 ident_case 1.0.1 Evidence Summary","",
     "- One exact crates.io archive SHA-256 matches the LiveKit Windows Cargo.lock record.",
-    "- Cargo VCS metadata pins the package to an immutable upstream commit in nox/ident_case.",
+    "- Cargo VCS metadata pins the package to an immutable upstream commit in TedDriggs/ident_case.",
     "- Every non-generated published package member matches the pinned Git tree by byte size, SHA-256 and Git blob SHA-1.",
 
     "- The single package-local LICENSE file is crosswalked to the immutable upstream Git tree.",
