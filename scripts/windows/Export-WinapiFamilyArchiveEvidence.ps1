@@ -93,7 +93,27 @@ foreach ($p in $packages) {
  }
  $candidateSet=@($candidatePaths | Sort-Object -Unique)
  if ($p.Name -ceq "winapi" -and ($candidateSet -join ";") -cne "LICENSE-APACHE;LICENSE-MIT") {throw "winapi 0.3.9 must contain both package-local license candidates."}
- $libs=@($files | Where-Object {$_.FullName.Replace("\","/") -match '/lib/[^/]+\.a$'})
+ $libs=@($files | Where-Object {$_.FullName.Replace("\","/") -match '/lib/[^/]+\.a
+ $archives.Add([pscustomobject]@{
+  Package=$p.Name;Version=$p.Version;Archive=$name;CargoLockSha256=$expected;ArchiveSha256=$archiveSha
+  ArchiveSizeBytes=[int64](Get-Item $saved).Length;ArchiveChecksumMatchesCargoLock="True"
+  LicenseExpressionOriginal=$license;LicenseExpressionInterpretation="UNRESOLVED_LEGACY_SLASH"
+  Repository=$repository;SourceRepository="retep998/winapi-rs";VcsCommit=$commit;VcsPathInRepository=$vcsPath
+  PackageFileCount=$files.Count;LicenseCandidateCount=$candidateSet.Count;LicenseCandidatePaths=($candidateSet -join ";")
+  GnuImportLibraryCount=$libs.Count;GnuImportLibraryBytes=$libBytes
+  NativeBuildSignal="True";NativeBuildSignalType="custom-build"
+ })
+ $locks.Add([pscustomobject]@{Project="livekit-windows";Package=$p.Name;Version=$p.Version;CargoLockSha256=$packageLockMatches[0].Checksum;ArchiveSha256=$archiveSha;ArchiveChecksumMatchesCargoLock="True"})
+ Write-Host "[PASS] $name checksum and package metadata verified; files=$($files.Count); GNU import archives=$($libs.Count)."
+}
+$archives | Export-Csv (Join-Path $OutputDirectory "winapi-family-crate-archives.csv") -NoTypeInformation -Encoding UTF8
+$locks | Export-Csv (Join-Path $OutputDirectory "winapi-family-lock-verification.csv") -NoTypeInformation -Encoding UTF8
+$members | Export-Csv (Join-Path $OutputDirectory "winapi-family-package-files.csv") -NoTypeInformation -Encoding UTF8
+$candidates | Export-Csv (Join-Path $OutputDirectory "winapi-family-license-candidates.csv") -NoTypeInformation -Encoding UTF8
+Write-Host "[PASS] All three winapi family archives passed checksum, package identity, VCS and safe extraction checks."
+})
+ $libBytes=0
+ if ($libs.Count -gt 0) {$sumBytes=($libs | Measure-Object -Property Length -Sum).Sum;if ($null -ne $sumBytes) {$libBytes=[int64]$sumBytes}}
  $archiveSha=Get-Sha256 $saved
  $archives.Add([pscustomobject]@{
   Package=$p.Name;Version=$p.Version;Archive=$name;CargoLockSha256=$expected;ArchiveSha256=$archiveSha
