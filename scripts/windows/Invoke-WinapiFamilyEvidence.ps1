@@ -28,8 +28,9 @@ foreach ($helper in @("winapi-i686-pc-windows-gnu","winapi-x86_64-pc-windows-gnu
 if (@($build | Where-Object {$_.Evidence -ceq "SYSTEM_LIBRARY_LINK_CANDIDATE"}).Count -eq 0) {throw "No root winapi system link directives were identified."}
 $summary=@(
  "# P0.95 winapi 0.3.9 package-family evidence","",
- "- Exact winapi 0.3.9, winapi-i686-pc-windows-gnu 0.4.0 and winapi-x86_64-pc-windows-gnu 0.4.0 registry archives match their LiveKit Cargo.lock checksums.",
- "- Root winapi Cargo VCS metadata pins the release commit; the GNU helper crates omit Cargo VCS metadata and are independently tied to their i686/x86_64 upstream subtrees by complete published-file Git blob crosswalks.",
+ "- Exact winapi 0.3.9 and both GNU helper crates 0.4.0 match their LiveKit Cargo.lock archive checksums.",
+ "- Root winapi Cargo VCS metadata and signed tag 0.3.9 pin root source to commit 796a8e6c2971dc2ff1bcff166e6671284f9b5b6b.",
+ "- The GNU helper archives omit Cargo VCS metadata. Their published files crosswalk to i686/ and x86_64/ subtrees at separate signature-verified commit b76bbbf40dbfe5bec35a566caa70fd852824213a.",
  "- All non-generated published files crosswalk to immutable Git tree blobs by byte size and Git blob SHA-1. Generated Cargo metadata is separated.",
  "- Root winapi build.rs features are mapped through its dependency graph to system-library link candidates. Default link kind and target-specific prefix rules are captured.",
  "- The two GNU helper packages contain architecture-specific lib archive payloads. Their build scripts add a native search path only for matching GNU targets.",
