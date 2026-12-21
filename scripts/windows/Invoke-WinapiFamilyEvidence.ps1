@@ -19,7 +19,11 @@ $build=@(Import-Csv (Join-Path $sourceOut "winapi-build-script-analysis.csv"))
 if ($archives.Count -ne 3 -or $locks.Count -ne 3) {throw "Expected three exact archive and lock verification records."}
 if ($matched.Count -eq 0 -or $matched.Count -ne ($cross.Count-$generated.Count)) {throw "Incomplete pinned source crosswalk."}
 foreach ($helper in @("winapi-i686-pc-windows-gnu","winapi-x86_64-pc-windows-gnu")) {
- if (@($imports | Where-Object {$_.Package -ceq $helper}).Count -lt 1) {throw "Incomplete GNU import-library inventory for $helper."}
+ $expectedRows=@($archives | Where-Object {$_.Package -ceq $helper})
+ $actualCount=@($imports | Where-Object {$_.Package -ceq $helper}).Count
+ if ($expectedRows.Count -ne 1 -or $actualCount -ne [int]$expectedRows[0].GnuImportLibraryCount) {
+  throw "Incomplete or mismatched GNU import-library crosswalk for $helper."
+ }
 }
 if (@($build | Where-Object {$_.Evidence -ceq "SYSTEM_LIBRARY_LINK_CANDIDATE"}).Count -eq 0) {throw "No root winapi system link directives were identified."}
 $summary=@(

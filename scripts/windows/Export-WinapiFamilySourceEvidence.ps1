@@ -30,7 +30,8 @@ foreach ($archive in $archives) {
   if ($archive.CargoVcsMetadataPresent -cne "False" -or -not [string]::IsNullOrEmpty([string]$archive.VcsCommit)) {throw "GNU helper Cargo VCS absence was not recorded faithfully for $name."}
  }
 }
-$tree=Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/git/trees/$commit?recursive=1" -Headers @{Accept="application/vnd.github+json";"X-GitHub-Api-Version"="2022-11-28"} -Method Get
+$treeUri = "https://api.github.com/repos/$repo/git/trees/$($commit)?recursive=1"
+$tree=Invoke-RestMethod -Uri $treeUri -Headers @{Accept="application/vnd.github+json";"X-GitHub-Api-Version"="2022-11-28"} -Method Get
 if ($tree.truncated) {throw "Pinned source Git tree response was truncated."}
 $index=[System.Collections.Generic.Dictionary[string,object]]::new([System.StringComparer]::Ordinal)
 foreach ($entry in @($tree.tree)) {if ($entry.type -ceq "blob") {$index[[string]$entry.path]=$entry}}
@@ -132,8 +133,11 @@ $manifestPath=Join-Path $OutputDirectory "winapi-family-source-evidence-sha256.c
 foreach ($f in @(Get-ChildItem -LiteralPath $OutputDirectory -File -Recurse | Where-Object {$_.FullName -cne $manifestPath} | Sort-Object FullName)) {$manifest.Add([pscustomobject]@{RelativePath=$f.FullName.Substring($OutputDirectory.Length).TrimStart([System.IO.Path]::DirectorySeparatorChar,[System.IO.Path]::AltDirectorySeparatorChar).Replace("\","/");SizeBytes=[int64]$f.Length;Sha256=Get-Sha256 $f.FullName})}
 $manifest | Export-Csv $manifestPath -NoTypeInformation -Encoding UTF8
 foreach ($helper in @("winapi-i686-pc-windows-gnu","winapi-x86_64-pc-windows-gnu")) {
- if (@($imports | Where-Object {$_.Package -ceq $helper}).Count -lt 1) {throw "Expected a GNU import-library archive for $helper."}
+ $expectedRows=@($archives | Where-Object {$_.Package -ceq $helper})
+ $actualCount=@($imports | Where-Object {$_.Package -ceq $helper}).Count
+ if ($expectedRows.Count -ne 1 -or $actualCount -ne [int]$expectedRows[0].GnuImportLibraryCount) {
+  throw "GNU import-library crosswalk count mismatch for $helper. Expected $($expectedRows[0].GnuImportLibraryCount); found $actualCount."
+ }
 }
-if ($imports.Count -lt 2) {throw "Expected at least one GNU import-library archive for each helper package."}
 Write-Host "[PASS] All non-generated package members crosswalk to pinned Git tree by size and Git blob SHA-1."
 Write-Host "[PASS] Build-script feature/link analysis and GNU import archive inventory captured."
