@@ -30,6 +30,7 @@ if ($null -eq $tar) { throw "tar.exe is required." }
 
 $repository = "https://github.com/retep998/winapi-rs"
 $pinnedCommit = "796a8e6c2971dc2ff1bcff166e6671284f9b5b6b"
+$helperSourceCommit = "b76bbbf40dbfe5bec35a566caa70fd852824213a"
 $license = "MIT/Apache-2.0"
 $packages = @(
     [pscustomobject]@{ Name="winapi"; Version="0.3.9"; Root="winapi-0.3.9"; VcsPath=""; Checksum="5c839a674fcd7a98952e593242ea400abe93992746761e38641405d28b00f419" },
@@ -253,7 +254,8 @@ foreach ($package in $packages) {
         CargoVcsMetadataPresent=[string]$hasCargoVcsMetadata
         VcsCommit=$vcsCommit
         SourcePathInRepository=$sourcePathInRepository
-        SourceIdentityBasis=if ($hasCargoVcsMetadata) { "PACKAGE_CARGO_VCS_METADATA" } else { "ROOT_PACKAGE_VCS_ANCHOR_PLUS_COMPLETE_GIT_BLOB_CROSSWALK" }
+        ExpectedSourceCommit=if ($package.Name -ceq "winapi") { $pinnedCommit } else { $helperSourceCommit }
+        SourceIdentityBasis=if ($hasCargoVcsMetadata) { "PACKAGE_CARGO_VCS_METADATA" } else { "SEPARATE_SIGNED_HELPER_COMMIT_PLUS_COMPLETE_GIT_BLOB_CROSSWALK" }
         PackageFileCount=$packageFiles.Count
         LicenseCandidateCount=$candidateSet.Count
         LicenseCandidatePaths=($candidateSet -join ";")
@@ -261,8 +263,8 @@ foreach ($package in $packages) {
         GnuImportLibraryBytes=$libraryArchiveBytes
         NativeBuildSignal="True"
         NativeBuildSignalType="custom-build"
-        SourceTag="0.3.9"
-        SourceTagSignatureStatus="VERIFIED"
+        SourceTag=if ($package.Name -ceq "winapi") { "0.3.9" } else { "" }
+        SourceTagSignatureStatus=if ($package.Name -ceq "winapi") { "VERIFIED" } else { "NOT_APPLICABLE_NO_PUBLISHED_TAG_CLAIM" }
     })
 
     $lockVerificationRows.Add([pscustomobject]@{

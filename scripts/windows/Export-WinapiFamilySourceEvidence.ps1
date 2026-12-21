@@ -5,44 +5,55 @@ $ErrorActionPreference = "Stop"
 if ([string]::IsNullOrWhiteSpace($ArchiveEvidenceDirectory)) {throw "ArchiveEvidenceDirectory is required."}
 if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {$OutputDirectory=Join-Path ([System.IO.Path]::GetTempPath()) ("meowCord-winapi-source-"+(Get-Date -Format "yyyyMMdd-HHmmss"))}
 $ArchiveEvidenceDirectory=[System.IO.Path]::GetFullPath($ArchiveEvidenceDirectory);$OutputDirectory=[System.IO.Path]::GetFullPath($OutputDirectory)
-$repo="retep998/winapi-rs";$commit="796a8e6c2971dc2ff1bcff166e6671284f9b5b6b"
+$repo="retep998/winapi-rs"
+$commit="796a8e6c2971dc2ff1bcff166e6671284f9b5b6b"
+$helperCommit="b76bbbf40dbfe5bec35a566caa70fd852824213a"
 Import-Module (Join-Path $PSScriptRoot "PinnedGitSourceEvidence.psm1") -Force
 function Get-GitBlobForFile([string]$Path) {return Get-GitBlobSha1FromBytes -Bytes ([System.IO.File]::ReadAllBytes($Path))}
 function Get-Sha256([string]$Path) {return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()}
-$archiveCsv=Join-Path $ArchiveEvidenceDirectory "winapi-family-crate-archives.csv";$memberCsv=Join-Path $ArchiveEvidenceDirectory "winapi-family-package-files.csv";$lockCsv=Join-Path $ArchiveEvidenceDirectory "winapi-family-lock-verification.csv"
+$archiveCsv=Join-Path $ArchiveEvidenceDirectory "winapi-family-crate-archives.csv"
+$memberCsv=Join-Path $ArchiveEvidenceDirectory "winapi-family-package-files.csv"
+$lockCsv=Join-Path $ArchiveEvidenceDirectory "winapi-family-lock-verification.csv"
 foreach ($p in @($archiveCsv,$memberCsv,$lockCsv)) {if (-not (Test-Path -LiteralPath $p -PathType Leaf)) {throw "Missing input evidence: $p"}}
 $archives=@(Import-Csv $archiveCsv);$members=@(Import-Csv $memberCsv);$locks=@(Import-Csv $lockCsv)
-if ($archives.Count -ne 3 -or $locks.Count -ne 3 -or $members.Count -eq 0) {throw "Expected three package archive and lockfile rows."}
+if ($archives.Count -ne 3 -or $locks.Count -ne 3 -or $members.Count -eq 0) {throw "Expected three package archive rows, three lockfile rows and a non-empty file inventory."}
 if (@($archives | Where-Object {$_.SourceRepository -cne $repo}).Count -gt 0) {throw "A package archive records an unexpected source repository."}
-$rootAnchor=@($archives | Where-Object {$_.Package -ceq "winapi"})
-if ($rootAnchor.Count -ne 1 -or $rootAnchor[0].CargoVcsMetadataPresent -cne "True" -or $rootAnchor[0].VcsCommit -cne $commit -or $rootAnchor[0].SourcePathInRepository -cne "") {throw "Root winapi Cargo VCS metadata does not anchor the expected pinned source commit."}
-$expectedPackagePaths=@{
- "winapi"=""
- "winapi-i686-pc-windows-gnu"="i686"
- "winapi-x86_64-pc-windows-gnu"="x86_64"
+$expectedPackages=@{
+ "winapi"=[pscustomobject]@{Path="";Commit=$commit;HasVcs="True"}
+ "winapi-i686-pc-windows-gnu"=[pscustomobject]@{Path="i686";Commit=$helperCommit;HasVcs="False"}
+ "winapi-x86_64-pc-windows-gnu"=[pscustomobject]@{Path="x86_64";Commit=$helperCommit;HasVcs="False"}
 }
 foreach ($archive in $archives) {
  $name=[string]$archive.Package
- if (-not $expectedPackagePaths.ContainsKey($name) -or $archive.SourcePathInRepository -cne $expectedPackagePaths[$name]) {throw "Unexpected upstream package subtree for $name."}
- if ($name -ceq "winapi") {
-  if ($archive.CargoVcsMetadataPresent -cne "True" -or $archive.VcsCommit -cne $commit) {throw "Root winapi Cargo VCS provenance changed."}
- } else {
-  if ($archive.CargoVcsMetadataPresent -cne "False" -or -not [string]::IsNullOrEmpty([string]$archive.VcsCommit)) {throw "GNU helper Cargo VCS absence was not recorded faithfully for $name."}
- }
+ if (-not $expectedPackages.ContainsKey($name)) {throw "Unexpected package in source evidence: $name"}
+ $expected=$expectedPackages[$name]
+ if ($archive.SourcePathInRepository -cne $expected.Path -or $archive.ExpectedSourceCommit -cne $expected.Commit -or $archive.CargoVcsMetadataPresent -cne $expected.HasVcs) {throw "Source commit/subtree/Cargo VCS mismatch for $name."}
+ if ($name -ceq "winapi" -and $archive.VcsCommit -cne $commit) {throw "Root winapi Cargo VCS commit mismatch."}
+ if ($name -cne "winapi" -and -not [string]::IsNullOrEmpty([string]$archive.VcsCommit)) {throw "GNU helper unexpectedly records Cargo VCS metadata: $name"}
 }
-$treeUri = "https://api.github.com/repos/$repo/git/trees/$($commit)?recursive=1"
-$tree=Invoke-RestMethod -Uri $treeUri -Headers @{Accept="application/vnd.github+json";"X-GitHub-Api-Version"="2022-11-28"} -Method Get
-if ($tree.truncated) {throw "Pinned source Git tree response was truncated."}
-$index=[System.Collections.Generic.Dictionary[string,object]]::new([System.StringComparer]::Ordinal)
-foreach ($entry in @($tree.tree)) {if ($entry.type -ceq "blob") {$index[[string]$entry.path]=$entry}}
-if ($index.Count -lt 8000) {throw "Pinned upstream Git tree unexpectedly incomplete."}
+$rootTreeUri="https://api.github.com/repos/$repo/git/trees/$($commit)?recursive=1"
+$rootTree=Invoke-RestMethod -Uri $rootTreeUri -Headers @{Accept="application/vnd.github+json";"X-GitHub-Api-Version"="2022-11-28"} -Method Get
+if ($rootTree.truncated) {throw "Root winapi Git tree response was truncated."}
+$rootIndex=[System.Collections.Generic.Dictionary[string,object]]::new([System.StringComparer]::Ordinal)
+foreach ($entry in @($rootTree.tree)) {if ($entry.type -ceq "blob") {$rootIndex[[string]$entry.path]=$entry}}
+if ($rootIndex.Count -lt 8000) {throw "Root winapi Git tree is unexpectedly incomplete: $($rootIndex.Count) blobs."}
+$helperTreeUri="https://api.github.com/repos/$repo/git/trees/$($helperCommit)?recursive=1"
+$helperTree=Invoke-RestMethod -Uri $helperTreeUri -Headers @{Accept="application/vnd.github+json";"X-GitHub-Api-Version"="2022-11-28"} -Method Get
+if ($helperTree.truncated) {throw "GNU helper Git tree response was truncated."}
+$helperIndex=[System.Collections.Generic.Dictionary[string,object]]::new([System.StringComparer]::Ordinal)
+foreach ($entry in @($helperTree.tree)) {if ($entry.type -ceq "blob") {$helperIndex[[string]$entry.path]=$entry}}
+if ($helperIndex.Count -lt 5000) {throw "GNU helper Git tree is unexpectedly incomplete: $($helperIndex.Count) blobs."}
 New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
 $releaseRef=Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/git/ref/tags/0.3.9" -Headers @{Accept="application/vnd.github+json";"X-GitHub-Api-Version"="2022-11-28"} -Method Get
-if ($releaseRef.object.sha -cne $commit -or $releaseRef.object.type -cne "commit") {throw "The 0.3.9 tag does not resolve directly to the expected pinned commit."}
-$commitRecord=Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/commits/$commit" -Headers @{Accept="application/vnd.github+json";"X-GitHub-Api-Version"="2022-11-28"} -Method Get
-if ($commitRecord.sha -cne $commit -or $commitRecord.commit.verification.verified -ne $true) {throw "GitHub did not verify the pinned upstream 0.3.9 commit signature."}
-$releaseRecord=[pscustomobject]@{Repository=$repo;Tag="0.3.9";Commit=$commit;Tree=$commitRecord.commit.tree.sha;SignatureVerified=$commitRecord.commit.verification.verified;VerificationReason=$commitRecord.commit.verification.reason;VerifiedAt=$commitRecord.commit.verification.verified_at}
-$releaseRecord | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $OutputDirectory "winapi-upstream-release-record.json") -Encoding UTF8
+if ($releaseRef.object.sha -cne $commit -or $releaseRef.object.type -cne "commit") {throw "The 0.3.9 tag does not resolve directly to the expected root source commit."}
+$rootCommitRecord=Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/commits/$commit" -Headers @{Accept="application/vnd.github+json";"X-GitHub-Api-Version"="2022-11-28"} -Method Get
+if ($rootCommitRecord.sha -cne $commit -or $rootCommitRecord.commit.verification.verified -ne $true) {throw "GitHub did not verify the pinned winapi 0.3.9 source commit signature."}
+$rootRecord=[pscustomobject]@{Repository=$repo;Package="winapi 0.3.9";Tag="0.3.9";Commit=$commit;Tree=$rootCommitRecord.commit.tree.sha;RecursiveTreeBlobCount=$rootIndex.Count;SignatureVerified=$rootCommitRecord.commit.verification.verified;VerificationReason=$rootCommitRecord.commit.verification.reason;VerifiedAt=$rootCommitRecord.commit.verification.verified_at}
+$rootRecord | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $OutputDirectory "winapi-upstream-release-record.json") -Encoding UTF8
+$helperCommitRecord=Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/commits/$helperCommit" -Headers @{Accept="application/vnd.github+json";"X-GitHub-Api-Version"="2022-11-28"} -Method Get
+if ($helperCommitRecord.sha -cne $helperCommit -or $helperCommitRecord.commit.verification.verified -ne $true) {throw "GitHub did not verify the pinned GNU helper source commit signature."}
+$helperRecord=[pscustomobject]@{Repository=$repo;Packages="winapi-i686-pc-windows-gnu 0.4.0;winapi-x86_64-pc-windows-gnu 0.4.0";Commit=$helperCommit;Tree=$helperCommitRecord.commit.tree.sha;RecursiveTreeBlobCount=$helperIndex.Count;CommitDate=$helperCommitRecord.commit.author.date;Subject=([string]$helperCommitRecord.commit.message -split "\r?\n")[0];SignatureVerified=$helperCommitRecord.commit.verification.verified;VerificationReason=$helperCommitRecord.commit.verification.reason;VerifiedAt=$helperCommitRecord.commit.verification.verified_at;SourcePaths="i686;x86_64"}
+$helperRecord | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $OutputDirectory "winapi-helper-upstream-source-record.json") -Encoding UTF8
 $probeRoot=Join-Path $OutputDirectory "pinned-source-probes";New-Item -ItemType Directory -Path $probeRoot -Force | Out-Null
 $cross=[System.Collections.Generic.List[object]]::new();$identity=[System.Collections.Generic.List[object]]::new();$probes=[System.Collections.Generic.List[object]]::new();$imports=[System.Collections.Generic.List[object]]::new()
 foreach ($archive in $archives) {
@@ -50,7 +61,9 @@ foreach ($archive in $archives) {
  if ($rows.Count -eq 0) {throw "Empty package file list for $package."}
  $packageRoot=Join-Path $ArchiveEvidenceDirectory ("package-trees\"+[string]$rows[0].PackageRoot)
  if (-not (Test-Path -LiteralPath $packageRoot -PathType Container)) {throw "Missing package tree for $package."}
- $pathPrefix=[string]$archive.SourcePathInRepository;$matched=0;$generated=0
+ $pathPrefix=[string]$archive.SourcePathInRepository;$packageCommit=[string]$archive.ExpectedSourceCommit
+ $packageIndex=if ($package -ceq "winapi") {$rootIndex} else {$helperIndex}
+ $matched=0;$generated=0
  foreach ($row in $rows) {
   $relative=([string]$row.RelativePath).Replace("\","/").Trim("/")
   if ([string]::IsNullOrWhiteSpace($relative) -or $relative.StartsWith("/") -or $relative -match '(^|/)\.\.?(/|$)' -or $relative.Contains(":")) {throw "Unsafe package-relative path in $package."}
@@ -61,8 +74,8 @@ foreach ($archive in $archives) {
   }
   $sourceRel=if ($relative -ceq "Cargo.toml.orig") {"Cargo.toml"} else {$relative}
   $upstream=if ([string]::IsNullOrWhiteSpace($pathPrefix)) {$sourceRel} else {"$pathPrefix/$sourceRel"}
-  if (-not $index.ContainsKey($upstream)) {throw "No pinned upstream Git blob for $upstream."}
-  $entry=$index[$upstream];$size=[int64](Get-Item $local).Length
+  if (-not $packageIndex.ContainsKey($upstream)) {throw "No pinned Git blob for $repo/$upstream at $packageCommit."}
+  $entry=$packageIndex[$upstream];$size=[int64](Get-Item $local).Length
   if ($size -ne [int64]$entry.size) {throw "Source size mismatch for $package/$relative."}
   $blob=Get-GitBlobForFile $local
   if ($blob -cne ([string]$entry.sha).ToLowerInvariant()) {throw "Git blob mismatch for $package/$relative -> $upstream."}
@@ -74,26 +87,34 @@ foreach ($archive in $archives) {
   }
  }
  if ($matched -eq 0 -or $matched -ne ($rows.Count-$generated)) {throw "Incomplete source crosswalk for $package."}
- $identity.Add([pscustomobject]@{Package=$package;Version=$archive.Version;Repository=$repo;Commit=$commit;PackagePathInRepository=$pathPrefix;CargoVcsMetadataPresent=$archive.CargoVcsMetadataPresent;PublishedFileCount=$rows.Count;PinnedGitBlobMatches=$matched;GeneratedCargoMetadataCount=$generated;CargoLockSha256=$archive.CargoLockSha256;ArchiveSha256=$archive.ArchiveSha256;IdentityBasis=[string]$archive.SourceIdentityBasis})
+ $identity.Add([pscustomobject]@{Package=$package;Version=$archive.Version;Repository=$repo;Commit=$packageCommit;PackagePathInRepository=$pathPrefix;CargoVcsMetadataPresent=$archive.CargoVcsMetadataPresent;PublishedFileCount=$rows.Count;PinnedGitBlobMatches=$matched;GeneratedCargoMetadataCount=$generated;CargoLockSha256=$archive.CargoLockSha256;ArchiveSha256=$archive.ArchiveSha256;IdentityBasis=[string]$archive.SourceIdentityBasis})
 }
-function Save-Probe([string]$Path,[string]$Label) {
- if (-not $index.ContainsKey($Path)) {throw "Pinned source probe absent: $Path"}
- $entry=$index[$Path];$dest=Join-Path $probeRoot ($Label -replace '[^A-Za-z0-9_.-]','_')
- Invoke-WebRequest -Uri "https://raw.githubusercontent.com/$repo/$commit/$Path" -OutFile $dest -UseBasicParsing
- $size=[int64](Get-Item $dest).Length;$blob=Get-GitBlobForFile $dest
- if ($size -ne [int64]$entry.size -or $blob -cne ([string]$entry.sha).ToLowerInvariant()) {throw "Pinned text probe failed Git identity: $Path"}
- $probes.Add([pscustomobject]@{Path=$Path;Label=$Label;SizeBytes=$size;Sha256=Get-Sha256 $dest;GitBlobSha1=$blob;Result="True"})
- return $dest
+function Save-Probe([string]$Path,[string]$Label,[string]$SourceCommit,$SourceIndex,[string]$EvidenceScope="PACKAGE_SOURCE") {
+ if (-not $SourceIndex.ContainsKey($Path)) {throw ("Pinned source probe absent at "+$SourceCommit+": "+$Path)}
+ $entry=$SourceIndex[$Path]
+ $destination=Join-Path $probeRoot ($Label -replace '[^A-Za-z0-9_.-]','_')
+ $uri="https://raw.githubusercontent.com/$repo/$($SourceCommit)/$Path"
+ Invoke-WebRequest -Uri $uri -OutFile $destination -UseBasicParsing
+ $size=[int64](Get-Item -LiteralPath $destination).Length
+ $blob=Get-GitBlobForFile $destination
+ if ($size -ne [int64]$entry.size -or $blob -cne ([string]$entry.sha).ToLowerInvariant()) {throw ("Pinned text probe failed Git identity: "+$Path+" at "+$SourceCommit)}
+ $probes.Add([pscustomobject]@{Path=$Path;Label=$Label;SourceCommit=$SourceCommit;EvidenceScope=$EvidenceScope;SizeBytes=$size;Sha256=Get-Sha256 $destination;GitBlobSha1=$blob;Result="True"})
+ return $destination
 }
-$rootBuild=Save-Probe "build.rs" "root-build-rs"
-$null=Save-Probe "Cargo.toml" "root-cargo-toml"
-$null=Save-Probe "README.md" "root-readme"
-$null=Save-Probe "LICENSE-APACHE" "root-license-apache"
-$null=Save-Probe "LICENSE-MIT" "root-license-mit"
-$null=Save-Probe "src/um/mod.rs" "root-um-mod-header"
-foreach ($arch in @("i686","x86_64")) {
- foreach ($p in @("Cargo.toml","build.rs","src/lib.rs","LICENSE-APACHE","LICENSE-MIT")) {$null=Save-Probe "$arch/$p" ("$arch-"+($p -replace '/','-'))}
+$rootBuild=Save-Probe "build.rs" "root-build-rs" $commit $rootIndex
+$null=Save-Probe "Cargo.toml" "root-cargo-toml" $commit $rootIndex
+$null=Save-Probe "README.md" "root-readme" $commit $rootIndex
+$null=Save-Probe "LICENSE-APACHE" "root-license-apache" $commit $rootIndex
+$null=Save-Probe "LICENSE-MIT" "root-license-mit" $commit $rootIndex
+$null=Save-Probe "src/um/mod.rs" "root-um-mod-header" $commit $rootIndex
+foreach ($architecture in @("i686","x86_64")) {
+ foreach ($path in @("Cargo.toml","build.rs","src/lib.rs")) {
+  $null=Save-Probe "$architecture/$path" ("$architecture-"+($path -replace '/','-')) $helperCommit $helperIndex
+ }
 }
+$null=Save-Probe "LICENSE-APACHE" "helper-source-root-LICENSE-APACHE" $helperCommit $helperIndex "REPOSITORY_ROOT_LICENSE_CONTEXT_NOT_IN_HELPER_PACKAGE_ARCHIVE"
+$null=Save-Probe "LICENSE-MIT" "helper-source-root-LICENSE-MIT" $helperCommit $helperIndex "REPOSITORY_ROOT_LICENSE_CONTEXT_NOT_IN_HELPER_PACKAGE_ARCHIVE"
+
 $features=@{};$buildRows=[System.Collections.Generic.List[object]]::new()
 $tuple='^\s*\("(?<name>[^"]+)",\s*&\[(?<deps>[^\]]*)\],\s*&\[(?<libs>[^\]]*)\]\),'
 foreach ($line in (Get-Content -LiteralPath $rootBuild -Raw -ErrorAction Stop) -split '\r?\n') {
