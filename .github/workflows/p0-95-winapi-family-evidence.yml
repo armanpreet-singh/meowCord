@@ -1,0 +1,55 @@
+name: P0.95 winapi 0.3.9 archive source and build evidence
+
+on:
+  push:
+    branches:
+      - audit/p0-95-winapi-0-3-9-archive-source-build-evidence
+    paths:
+      - ".github/workflows/p0-95-*"
+      - "scripts/windows/*WinapiFamily*"
+      - "docs/P0-95_*"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/p0-95-*"
+      - "scripts/windows/*WinapiFamily*"
+      - "docs/P0-95_*"
+
+permissions:
+  contents: read
+
+jobs:
+  winapi_family:
+    name: Capture winapi package family archive/source/build evidence
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@1.95.0
+
+      - name: Fetch locked LiveKit registry archives
+        shell: pwsh
+        run: cargo fetch --locked --manifest-path "poc/livekit-windows/Cargo.toml"
+
+      - name: Test winapi family evidence scripts and archive fixtures
+        shell: pwsh
+        run: ./scripts/windows/Test-WinapiFamilyEvidenceScripts.ps1
+
+      - name: Capture exact winapi family archives and pinned build/source evidence
+        shell: pwsh
+        run: |
+          ./scripts/windows/Invoke-WinapiFamilyEvidence.ps1 -CargoLockPath "poc/livekit-windows/Cargo.lock" -OutputRoot "${{ runner.temp }}/meowCord-winapi-family"
+
+      - name: Upload winapi family evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: meowcord-winapi-family-evidence
+          path: ${{ runner.temp }}/meowCord-winapi-family
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 14
