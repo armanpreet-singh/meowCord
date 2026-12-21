@@ -20,6 +20,12 @@ $index=[System.Collections.Generic.Dictionary[string,object]]::new([System.Strin
 foreach ($entry in @($tree.tree)) {if ($entry.type -ceq "blob") {$index[[string]$entry.path]=$entry}}
 if ($index.Count -lt 8000) {throw "Pinned upstream Git tree unexpectedly incomplete."}
 New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
+$releaseRef=Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/git/ref/tags/0.3.9" -Headers @{Accept="application/vnd.github+json";"X-GitHub-Api-Version"="2022-11-28"} -Method Get
+if ($releaseRef.object.sha -cne $commit -or $releaseRef.object.type -cne "commit") {throw "The 0.3.9 tag does not resolve directly to the expected pinned commit."}
+$commitRecord=Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/commits/$commit" -Headers @{Accept="application/vnd.github+json";"X-GitHub-Api-Version"="2022-11-28"} -Method Get
+if ($commitRecord.sha -cne $commit -or $commitRecord.commit.verification.verified -ne $true) {throw "GitHub did not verify the pinned upstream 0.3.9 commit signature."}
+$releaseRecord=[pscustomobject]@{Repository=$repo;Tag="0.3.9";Commit=$commit;Tree=$commitRecord.commit.tree.sha;SignatureVerified=$commitRecord.commit.verification.verified;VerificationReason=$commitRecord.commit.verification.reason;VerifiedAt=$commitRecord.commit.verification.verified_at}
+$releaseRecord | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $OutputDirectory "winapi-upstream-release-record.json") -Encoding UTF8
 $probeRoot=Join-Path $OutputDirectory "pinned-source-probes";New-Item -ItemType Directory -Path $probeRoot -Force | Out-Null
 $cross=[System.Collections.Generic.List[object]]::new();$identity=[System.Collections.Generic.List[object]]::new();$probes=[System.Collections.Generic.List[object]]::new();$imports=[System.Collections.Generic.List[object]]::new()
 foreach ($archive in $archives) {
@@ -73,7 +79,7 @@ foreach ($arch in @("i686","x86_64")) {
 }
 $features=@{};$buildRows=[System.Collections.Generic.List[object]]::new()
 $tuple='^\s*\("(?<name>[^"]+)",\s*&\[(?<deps>[^\]]*)\],\s*&\[(?<libs>[^\]]*)\]\),'
-foreach ($line in (Get-Content -LiteralPath $rootBuild -Raw -ErrorAction Stop -ReadCount 0 -Encoding UTF8) -split '\r?\n') {
+foreach ($line in (Get-Content -LiteralPath $rootBuild -Raw -ErrorAction Stop) -split '\r?\n') {
  $m=[regex]::Match($line,$tuple)
  if ($m.Success) {
   $deps=@([regex]::Matches($m.Groups["deps"].Value,'"([^"]+)"') | ForEach-Object {$_.Groups[1].Value})
