@@ -92,6 +92,8 @@ $closure=[System.Collections.Generic.HashSet[string]]::new([System.StringCompare
 foreach ($f in $requested) {if (-not $features.ContainsKey($f)) {throw "Expected LiveKit enabled feature not found in winapi build.rs: $f"};$pending.Enqueue($f)}
 while ($pending.Count -gt 0) {$f=$pending.Dequeue();if ($closure.Add($f)) {foreach ($d in $features[$f].Dependencies) {$pending.Enqueue($d)}}}
 $libs=@();foreach ($f in $closure) {$libs+=$features[$f].Libraries};$libs=@($libs | Sort-Object -Unique)
+$expectedLibraries=@("advapi32","cfgmgr32","kernel32","user32")
+if (($libs -join ";") -cne ($expectedLibraries -join ";")) {throw "Current MSVC feature closure changed expected system-library candidates. Expected $($expectedLibraries -join ';'); found $($libs -join ';')."}
 foreach ($f in $requested) {$buildRows.Add([pscustomobject]@{Package="winapi";Evidence="INVENTORY_FEATURE";Name=$f;Dependencies=($features[$f].Dependencies -join ";");Libraries=($features[$f].Libraries -join ";");Observation="Enabled feature from LiveKit Windows x64 MSVC native build footprint."})}
 foreach ($f in ($closure | Sort-Object)) {if ($f -notin $requested) {$buildRows.Add([pscustomobject]@{Package="winapi";Evidence="TRANSITIVE_FEATURE_CLOSURE";Name=$f;Dependencies=($features[$f].Dependencies -join ";");Libraries=($features[$f].Libraries -join ";");Observation="Dependency feature enabled by winapi build.rs closure."})}}
 foreach ($lib in $libs) {$buildRows.Add([pscustomobject]@{Package="winapi";Evidence="SYSTEM_LIBRARY_LINK_CANDIDATE";Name=$lib;Dependencies="";Libraries=$lib;Observation="Selected in DATA for current feature closure; emitted through cargo:rustc-link-lib using target-dependent kind/prefix."})}
