@@ -47,11 +47,11 @@ $archiveDir=Join-Path $OutputDirectory "crate-archives";$treeDir=Join-Path $Outp
 New-Item -ItemType Directory -Path $archiveDir,$treeDir,$licenseDir -Force | Out-Null
 $archives=[System.Collections.Generic.List[object]]::new();$members=[System.Collections.Generic.List[object]]::new();$locks=[System.Collections.Generic.List[object]]::new();$candidates=[System.Collections.Generic.List[object]]::new()
 foreach ($p in $packages) {
- $matches=@($lockRows | Where-Object {$_.Name -ceq $p.Name -and $_.Version -ceq $p.Version -and $_.Source -ceq "registry+https://github.com/rust-lang/crates.io-index"})
- if ($matches.Count -ne 1) {throw "Expected one Cargo.lock row for $($p.Name) $($p.Version)."}
+ $packageLockMatches=@($lockRows | Where-Object {$_.Name -ceq $p.Name -and $_.Version -ceq $p.Version -and $_.Source -ceq "registry+https://github.com/rust-lang/crates.io-index"})
+ if ($packageLockMatches.Count -ne 1) {throw "Expected one Cargo.lock row for $($p.Name) $($p.Version)."}
  $expected=$p.Checksum
  if ($null -ne $ExpectedChecksumForFixture -and $ExpectedChecksumForFixture.ContainsKey($p.Name)) {$expected=([string]$ExpectedChecksumForFixture[$p.Name]).ToLowerInvariant()}
- if ($expected -notmatch '^[0-9a-f]{64}$' -or $matches[0].Checksum -cne $expected) {throw "Cargo.lock SHA-256 mismatch for $($p.Name)."}
+ if ($expected -notmatch '^[0-9a-f]{64}$' -or $packageLockMatches[0].Checksum -cne $expected) {throw "Cargo.lock SHA-256 mismatch for $($p.Name)."}
  $name="$($p.Name)-$($p.Version).crate";$cache=@(Get-ChildItem -LiteralPath $RegistryCacheRoot -Filter $name -File -Recurse)
  if ($cache.Count -eq 0) {throw "Missing $name. Run cargo fetch --locked."}
  $found=$null;foreach ($f in $cache) {if ((Get-Sha256 $f.FullName) -ceq $expected) {$found=$f;break}}
@@ -104,7 +104,7 @@ foreach ($p in $packages) {
   GnuImportLibraryCount=$libs.Count;GnuImportLibraryBytes=[int64](($libs | Measure-Object Length -Sum).Sum)
   NativeBuildSignal="True";NativeBuildSignalType="custom-build"
  })
- $locks.Add([pscustomobject]@{Project="livekit-windows";Package=$p.Name;Version=$p.Version;CargoLockSha256=$matches[0].Checksum;ArchiveSha256=$archiveSha;ArchiveChecksumMatchesCargoLock="True"})
+ $locks.Add([pscustomobject]@{Project="livekit-windows";Package=$p.Name;Version=$p.Version;CargoLockSha256=$packageLockMatches[0].Checksum;ArchiveSha256=$archiveSha;ArchiveChecksumMatchesCargoLock="True"})
  Write-Host "[PASS] $name checksum and package metadata verified; files=$($files.Count); GNU import archives=$($libs.Count)."
 }
 $archives | Export-Csv (Join-Path $OutputDirectory "winapi-family-crate-archives.csv") -NoTypeInformation -Encoding UTF8
