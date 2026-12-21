@@ -74,7 +74,7 @@ foreach ($p in $packages) {
  if ((Get-TomlValue $manifest "name") -cne $p.Name -or (Get-TomlValue $manifest "version") -cne $p.Version -or (Get-TomlValue $manifest "license") -cne $license -or (Get-TomlValue $manifest "repository") -cne $repository) {throw "Manifest identity or raw license mismatch for $name."}
  $vcs=Get-Content -LiteralPath (Join-Path $root ".cargo_vcs_info.json") -Raw | ConvertFrom-Json
  $commit=([string]$vcs.git.sha1).ToLowerInvariant();$vcsPath=""
- if ($null -ne $vcs.PSObject.Properties["path_in_vcs"]) {$vcsPath=([string]$vcs.PSObject.Properties["path_in_vcs"]).Replace("\","/").Trim("/")}
+ if ($null -ne $vcs.PSObject.Properties["path_in_vcs"]) {$vcsPath=([string]$vcs.PSObject.Properties["path_in_vcs"].Value).Replace("\","/").Trim("/")}
  if ($commit -cne $pinnedCommit -or $vcsPath -cne $p.Path) {throw "Cargo VCS commit/path mismatch for $name."}
  $files=@(Get-ChildItem -LiteralPath $root -File -Recurse -Force | Sort-Object FullName);$candidatePaths=[System.Collections.Generic.List[string]]::new()
  foreach ($f in $files) {
