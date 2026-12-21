@@ -57,7 +57,7 @@ try {
  if ($LASTEXITCODE -ne 0) {throw "Positive fixture failed."}
  $rows=@(Import-Csv (Join-Path $out "winapi-family-crate-archives.csv"))
  if ($rows.Count -ne 3 -or @($rows | Where-Object {$_.ArchiveChecksumMatchesCargoLock -cne "True"}).Count -gt 0) {throw "Positive fixture did not produce three checksum-matched records."}
- if (@($rows | Where-Object {$_.Package -ceq "winapi" -and $_.LicenseCandidateCount -ne "2"}).Count -ne 1) {throw "Root fixture must contain two candidate licenses."}
+ if (@($rows | Where-Object {$_.Package -ceq "winapi" -and $_.LicenseCandidateCount -eq "2"}).Count -ne 1) {throw "Root fixture must contain exactly two candidate licenses."}
  if (@($rows | Where-Object {$_.Package -like "winapi-*-pc-windows-gnu" -and $_.GnuImportLibraryCount -lt 1}).Count -ne 0) {throw "GNU helper fixture import archive payload missing."}
 
  $badLock=New-WinapiFixtureSet -Root (Join-Path $temp "bad-lock/package") -Cache (Join-Path $temp "bad-lock/cache/registry")
