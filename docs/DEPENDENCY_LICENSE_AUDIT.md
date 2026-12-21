@@ -801,10 +801,31 @@ The dedicated P0.93 Windows workflow passed 9/9 on exact PR head [50620061496](h
 Post-merge mainline Dependency License Inventory [50621069309](https://github.com/armanpreet-singh/meowCord/actions/runs/50621069309) and LiveKit Windows [50621069265](https://github.com/armanpreet-singh/meowCord/actions/runs/50621069265) were triggered on merge commit `fabfc83ab81b79e800c5744bccdb9dfb2155df49`; their completion status is tracked in the development handoff. Preserve the original Cargo expression and keep the package-review row OPEN. This evidence is not SPDX normalization, license selection, legal clearance or redistribution approval. No Cargo manifest, Cargo.lock, dependency selection or runtime source changed in P0.93.
 
 
-## P0.94 unicode-vo 0.1.0 archive and pinned-source evidence (in progress)
+## P0.94 unicode-vo 0.1.0 archive and pinned-source evidence (merged; human review open)
 
-P0.94 is selected from the refreshed mainline Dependency License Inventory artifact [17364921688](https://github.com/armanpreet-singh/meowCord/actions/runs/50622411234/artifacts/17364921688), SHA-256 `1b847e5c5a099de32f6719e6cc11a765445c4dadefa39c3ea12e5fa7229729a3`. The queue contains 839 rows, all OPEN. The target is `slint-tokio / unicode-vo 0.1.0`, P1 / LEGACY_SEPARATOR_SOURCE_TEXT / OPEN. The Slint/Tokio Cargo.lock package checksum is `b1d386ff53b415b7fe27b50bb44679e2cc4660272694b7b6f3326d8480823a94`; the raw Cargo expression is `MIT/Apache-2.0`. The inventory records `LICENSE-APACHE` SHA-256 `a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2` and `LICENSE-MIT` SHA-256 `0b5f24524360e15bcf9fb79bca875f5aa62f01f94f2988e23238c7ec0e6e8784`. No native build/link signal is recorded.
+P0.94 merged through PR [#119](https://github.com/armanpreet-singh/meowCord/pull/119), merge commit c5589ec6675bf16e117c4bd01b6c3fb550c154d2. Exact-head dedicated evidence [50629412778](https://github.com/armanpreet-singh/meowCord/actions/runs/50629412778) passed; Dependency License Inventory [50629412761](https://github.com/armanpreet-singh/meowCord/actions/runs/50629412761) passed 294/294; LiveKit Windows [50629412759](https://github.com/armanpreet-singh/meowCord/actions/runs/50629412759) passed 31/31; MergeGuard [50629412738](https://github.com/armanpreet-singh/meowCord/actions/runs/50629412738) succeeded. Post-merge Inventory [50630832841](https://github.com/armanpreet-singh/meowCord/actions/runs/50630832841) passed 294/294 and LiveKit Windows [50630832875](https://github.com/armanpreet-singh/meowCord/actions/runs/50630832875) passed 31/31.
 
-The P0.94 exporter validates the unique locked crate archive, package manifests, repository metadata and Cargo VCS commit, then compares every non-generated published member against that immutable Git tree by size, SHA-256 and Git blob SHA-1. Both package-local license files are crosswalked as source evidence. The upstream README's either-at-option statement is preserved as a text observation only; it does not settle the review or authorize distribution.
+The 8,084-byte unicode-vo crate matches Cargo.lock SHA-256 b1d386ff53b415b7fe27b50bb44679e2cc4660272694b7b6f3326d8480823a94. Cargo VCS pins RazrFalcon/unicode-vo commit f163f6cc40436cf793742607048273fbb8834fbd. Seven non-generated package files crosswalk to the immutable source tree; two generated Cargo metadata files are separate. Dedicated artifact [17367615261](https://github.com/armanpreet-singh/meowCord/actions/runs/50628799206/artifacts/17367615261), 47,493 bytes, SHA-256 8325cabdaf594bfb3e3b2284c89f6808b18c67b264af62c18d3bf18eaab5b272.
 
-Keep the row P1 / LEGACY_SEPARATOR_SOURCE_TEXT / OPEN. Do not normalize the raw Cargo expression, claim license compatibility or legal clearance, or modify Cargo manifests, lockfiles, dependency versions or runtime source.
+Preserve raw MIT/Apache-2.0 unchanged and keep P1 / LEGACY_SEPARATOR_SOURCE_TEXT / OPEN. Archive/source evidence is not legal clearance or a license selection.
+
+
+## P0.95 winapi 0.3.9 package-family archive, source and build evidence (in progress)
+
+P0.95 was selected from post-merge mainline Inventory artifact [17368093368](https://github.com/armanpreet-singh/meowCord/actions/runs/50630832841/artifacts/17368093368), 18,444,599 bytes, SHA-256 acb758dcbf35b3380c7eb8888c83418cf982b8d13673a814b8033d586033b7ff. The queue has 839 rows, all OPEN.
+
+| Package | Version | Cargo.lock SHA-256 | Queue classification |
+|---|---:|---|---|
+| winapi | 0.3.9 | 5c839a674fcd7a98952e593242ea400abe93992746761e38641405d28b00f419 | P1 / LEGACY_SEPARATOR_SOURCE_TEXT / OPEN |
+| winapi-i686-pc-windows-gnu | 0.4.0 | ac3b87c63620426dd9b991e5ce0329eff545bccbbb34f3be09ff6fb6ab51b7b6 | P1 / LEGACY_SEPARATOR_MISSING_EVIDENCE / OPEN |
+| winapi-x86_64-pc-windows-gnu | 0.4.0 | 712e227841d057c1ee1cd2fb22fa7e5a5461ae8e48fa2ca79ec42cfc1931183f | P1 / LEGACY_SEPARATOR_MISSING_EVIDENCE / OPEN |
+
+All three rows preserve raw Cargo MIT/Apache-2.0 and carry a custom-build signal. Root winapi candidates are LICENSE-APACHE SHA-256 b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1 and LICENSE-MIT SHA-256 ce7bc3499fee93d5022ef430d5e4201e79a6d9154f3974e42f41349f0569e09b. Both GNU helper package rows have zero package-local candidates in the inventory; helper subdirectory license files are captured only as upstream source context.
+
+Tag 0.3.9 resolves to retep998/winapi-rs commit 796a8e6c2971dc2ff1bcff166e6671284f9b5b6b, reported signature-verified by GitHub. Cargo VCS package paths are root, i686 and x86_64. The source exporter checks every non-generated published package member against the immutable Git tree by byte size and Git blob SHA-1; generated Cargo metadata is classified separately.
+
+The MSVC native footprint records root winapi features fileapi, handleapi, processthreadsapi, std, winbase and winerror. The five module-feature nodes (std is a Cargo feature) resolve through the root build-script DATA graph to advapi32, cfgmgr32, kernel32 and user32. Root build.rs emits cargo:rustc-link-lib metadata; default kind is dylib and WINAPI_STATIC_NOBUNDLE selects static-nobundle. The winapi_ prefix is limited to GNU targets when WINAPI_NO_BUNDLED_LIBRARIES is absent.
+
+The GNU helpers contain architecture-specific lib/*.a import archives. Their build scripts add package-local native search paths only for their matching GNU targets and only when WINAPI_NO_BUNDLED_LIBRARIES is absent; neither emits cargo:rustc-link-lib. The current LiveKit target is x86_64-pc-windows-msvc, so those GNU import archives are not asserted as active MSVC application link inputs.
+
+P0.95 is provenance/build evidence only. Keep all three P1 rows OPEN. Do not normalize MIT/Apache-2.0, infer compatibility, or claim legal clearance or redistribution approval. No Cargo manifest, lockfile, dependency version or runtime source is changed.

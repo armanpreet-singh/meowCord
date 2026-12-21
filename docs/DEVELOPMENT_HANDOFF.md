@@ -1,31 +1,38 @@
 # meowCord Development Handoff
 
-**Last reviewed:** 2026-12-20
+**Last reviewed:** 2026-12-21
 **Repository:** https://github.com/armanpreet-singh/meowCord
 **Default branch:** `main`
 **Current phase:** Phase 0, Windows technical validation, dependency provenance, and merge-governance hardening.
-**Current task:** P0.94, `unicode-vo 0.1.0` archive/source provenance for Slint/Tokio. P0.83 remains blocked pending the project-owner licensing and distribution decision for the two repository-owned PoC workspace packages.
+**Current task:** P0.95, `winapi 0.3.9` package-family archive/source/build provenance. P0.83 remains blocked pending the project-owner licensing and distribution decision for the two repository-owned PoC workspace packages.
 
 ## Verified checkpoint
 
-- **Latest verified main commit:** `fabfc83ab81b79e800c5744bccdb9dfb2155df49`.
-- **Commit:** Merge PR [#116](https://github.com/armanpreet-singh/meowCord/pull/116), "audit: capture serde_urlencoded 0.7.1 archive and source evidence".
-- **Commit date:** 2026-12-20 11:47:40 UTC.
+- **Latest verified main commit:** `c5589ec6675bf16e117c4bd01b6c3fb550c154d2`.
+- **Commit:** Merge PR [#119](https://github.com/armanpreet-singh/meowCord/pull/119), "audit: capture unicode-vo 0.1.0 archive and source evidence".
+- **Commit date:** 2026-12-20 13:24:02 UTC.
 - **Merge author:** GitHub merge actor `FunctionFox-star`; committer `web-flow`.
-- **Parents:** previous main `eb7a3e3bf472bfd0f9659d4d9c4e70d85b02e5ca`; feature head `9a6a13fbfdac93c86b3ac52b47e11d8d1d6a308c`.
-- **Last completed evidence task:** P0.93, `serde_urlencoded 0.7.1`, PR #116 merged.
-**Current independent evidence task:** P0.94, `unicode-vo 0.1.0` archive/source provenance for Slint/Tokio on branch `audit/p0-94-unicode-vo-0-1-0-archive-source-evidence`.
+- **Parents:** previous main `842d63016c092ee47446a40b3e7cdb74abf50e50`; feature head `a9e3525a8f8521f12b717608fda3b1777a23d673`.
+- **Last completed evidence task:** P0.94, `unicode-vo 0.1.0`, PR #119 merged.
+**Current independent evidence task:** P0.95, `winapi 0.3.9` package-family archive/source/build provenance on branch `audit/p0-95-winapi-0-3-9-archive-source-build-evidence`.
 - **Active integration branch:** `main`. The P0.93 feature branch `audit/p0-93-serde-urlencoded-0-7-1-archive-source-evidence` was merged through PR #116.
 - **Current blocked priority:** P0.83, the repository-owned PoC licensing/distribution decision; it requires an explicit project-owner decision. Do not invent or add license metadata.
 
-## P0.94 selected evidence task
+## P0.95 selected evidence task
 
-- Selected from mainline Dependency License Inventory artifact [17364921688](https://github.com/armanpreet-singh/meowCord/actions/runs/50622411234/artifacts/17364921688), SHA-256 `1b847e5c5a099de32f6719e6cc11a765445c4dadefa39c3ea12e5fa7229729a3`; 839 package-review rows, all OPEN.
-- Target: `slint-tokio / unicode-vo 0.1.0`, P1 / LEGACY_SEPARATOR_SOURCE_TEXT / OPEN.
-- Slint/Tokio Cargo.lock package checksum: `b1d386ff53b415b7fe27b50bb44679e2cc4660272694b7b6f3326d8480823a94`; raw license expression `MIT/Apache-2.0`.
-- Two package-local candidates: `LICENSE-APACHE` SHA-256 `a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2`; `LICENSE-MIT` SHA-256 `0b5f24524360e15bcf9fb79bca875f5aa62f01f94f2988e23238c7ec0e6e8784`.
-- Upstream repository: `RazrFalcon/unicode-vo`; upstream docs state an either-at-option grant. The queue row remains OPEN pending human review.
-- Dedicated Windows archive/source workflow and exact-head Inventory/LiveKit validation are pending.
+- Selected from post-merge mainline Inventory artifact [17368093368](https://github.com/armanpreet-singh/meowCord/actions/runs/50630832841/artifacts/17368093368), 18,444,599 bytes, SHA-256 acb758dcbf35b3380c7eb8888c83418cf982b8d13673a814b8033d586033b7ff; the generated queue has 839 rows, all OPEN.
+- Root package: livekit-windows / winapi 0.3.9, P1 / LEGACY_SEPARATOR_SOURCE_TEXT / OPEN; Cargo.lock SHA-256 5c839a674fcd7a98952e593242ea400abe93992746761e38641405d28b00f419; raw MIT/Apache-2.0; candidates LICENSE-APACHE SHA-256 b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1 and LICENSE-MIT SHA-256 ce7bc3499fee93d5022ef430d5e4201e79a6d9154f3974e42f41349f0569e09b.
+- GNU helpers: winapi-i686-pc-windows-gnu 0.4.0, checksum ac3b87c63620426dd9b991e5ce0329eff545bccbbb34f3be09ff6fb6ab51b7b6; winapi-x86_64-pc-windows-gnu 0.4.0, checksum 712e227841d057c1ee1cd2fb22fa7e5a5461ae8e48fa2ca79ec42cfc1931183f. Both are P1 / LEGACY_SEPARATOR_MISSING_EVIDENCE / OPEN and have zero package-local candidates in inventory.
+- Upstream tag 0.3.9 resolves to signature-verified commit retep998/winapi-rs@796a8e6c2971dc2ff1bcff166e6671284f9b5b6b; Cargo VCS paths are root, i686 and x86_64.
+- All three queue rows show custom-build. The build audit separates root MSVC system-library link metadata from GNU helper import-archive package payloads. The helpers target GNU architectures and are not asserted as part of the current x86_64 MSVC app link.
+- Dedicated Windows archive/source/build workflow plus exact-head Inventory and LiveKit validation are pending on audit/p0-95-winapi-0-3-9-archive-source-build-evidence.
+
+## P0.94 completed evidence
+
+- PR [#119](https://github.com/armanpreet-singh/meowCord/pull/119) merged as c5589ec6675bf16e117c4bd01b6c3fb550c154d2. Dedicated evidence [50629412778](https://github.com/armanpreet-singh/meowCord/actions/runs/50629412778) passed, Inventory [50629412761](https://github.com/armanpreet-singh/meowCord/actions/runs/50629412761) passed 294/294, LiveKit Windows [50629412759](https://github.com/armanpreet-singh/meowCord/actions/runs/50629412759) passed 31/31 and MergeGuard [50629412738](https://github.com/armanpreet-singh/meowCord/actions/runs/50629412738) succeeded.
+- The 8,084-byte crate matches its lock checksum; all seven non-generated files crosswalk to RazrFalcon/unicode-vo commit f163f6cc40436cf793742607048273fbb8834fbd; two generated Cargo metadata records are separate.
+- Dedicated artifact [17367615261](https://github.com/armanpreet-singh/meowCord/actions/runs/50628799206/artifacts/17367615261), 47,493 bytes, SHA-256 8325cabdaf594bfb3e3b2284c89f6808b18c67b264af62c18d3bf18eaab5b272.
+- Post-merge Inventory [50630832841](https://github.com/armanpreet-singh/meowCord/actions/runs/50630832841) passed 294/294 and LiveKit Windows [50630832875](https://github.com/armanpreet-singh/meowCord/actions/runs/50630832875) passed 31/31. The P1 review row remains OPEN.
 
 ## P0.93 completed evidence
 
@@ -78,6 +85,7 @@ The repository contains isolated proof-of-concepts, not a complete end-user app:
 - P0.92 evidence: `docs/P0-92_VERSION_CHECK_0_9_5_LICENSE_SOURCE_EVIDENCE.md`.
 - P0.93 evidence: `docs/P0-93_SERDE_URLENCODED_0_7_1_LICENSE_SOURCE_EVIDENCE.md`.
 - P0.94 evidence: `docs/P0-94_UNICODE_VO_0_1_0_LICENSE_SOURCE_EVIDENCE.md`.
+- P0.95 evidence: `docs/P0-95_WINAPI_0_3_9_FAMILY_LICENSE_SOURCE_BUILD_EVIDENCE.md`.
 - P0.83 decision gate: `docs/P0-83_REPOSITORY_OWNED_POC_LICENSE_DECISION.md`.
 - Windows acceptance: `docs/WINDOWS_PHASE0_ACCEPTANCE.md`.
 - Architecture evaluation: `docs/architecture/TECHNOLOGY_EVALUATION.md`.
@@ -85,4 +93,4 @@ The repository contains isolated proof-of-concepts, not a complete end-user app:
 
 ## Exact next action
 
-Obtain and record the project owner's explicit licensing and distribution decision for both repository-owned PoC packages. Until that decision exists, do not edit Cargo license metadata or add a LICENSE file. After the decision, implement only the corresponding root/package notice and manifest updates, regenerate the dependency inventory, verify that both P0.83 queue rows contain the correct evidence, then run the Windows inventory and LiveKit workflows. In parallel, physical P0.2/P0.3 acceptance requires a real Windows host and two configured LiveKit clients; do not mark those gates done from CI.
+Complete P0.95 archive/source/build evidence for winapi 0.3.9 and its GNU helper packages: validate all three archive checksums, Cargo VCS paths, full published-file Git crosswalk, build-script link behavior and GNU import-library package payload. Keep all three P1 package-review rows OPEN. P0.83 remains blocked until the project owner explicitly decides the repository-owned PoC licensing and distribution model; until then, do not change those packages' Cargo license metadata or add LICENSE files. Physical P0.2/P0.3 acceptance still requires a real Windows host and two configured LiveKit clients; do not mark those gates done from CI.
