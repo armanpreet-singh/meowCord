@@ -142,7 +142,7 @@ foreach ($package in $packages) {
     })
     if ($reparse.Count -gt 0) { throw "Reparse points found in " + $archiveName }
 
-    foreach ($required in @("Cargo.toml", "build.rs", ".cargo_vcs_info.json")) {
+    foreach ($required in @("Cargo.toml", "build.rs")) {
         if (-not (Test-Path -LiteralPath (Join-Path $packageRoot $required) -PathType Leaf)) {
             throw "Required package file is missing: " + $required + " in " + $archiveName
         }
@@ -156,15 +156,24 @@ foreach ($package in $packages) {
         throw "Manifest identity, repository or raw license mismatch for " + $archiveName
     }
 
-    $vcs = Get-Content -LiteralPath (Join-Path $packageRoot ".cargo_vcs_info.json") -Raw | ConvertFrom-Json
-    $vcsCommit = ([string]$vcs.git.sha1).ToLowerInvariant()
-    $vcsPath = ""
-    if ($null -ne $vcs.PSObject.Properties["path_in_vcs"]) {
-        $vcsPath = ([string]$vcs.PSObject.Properties["path_in_vcs"].Value).Replace("\", "/").Trim("/")
+    $cargoVcsPath = Join-Path $packageRoot ".cargo_vcs_info.json"
+    $hasCargoVcsMetadata = Test-Path -LiteralPath $cargoVcsPath -PathType Leaf
+    $vcsCommit = ""
+    if ($hasCargoVcsMetadata) {
+        $vcs = Get-Content -LiteralPath $cargoVcsPath -Raw | ConvertFrom-Json
+        $vcsCommit = ([string]$vcs.git.sha1).ToLowerInvariant()
+        $vcsPath = ""
+        if ($null -ne $vcs.PSObject.Properties["path_in_vcs"]) {
+            $vcsPath = ([string]$vcs.PSObject.Properties["path_in_vcs"].Value).Replace("\", "/").Trim("/")
+        }
+        if ($vcsCommit -cne $pinnedCommit -or $vcsPath -cne $package.VcsPath) {
+            throw "Cargo VCS commit or package path mismatch for " + $archiveName
+        }
     }
-    if ($vcsCommit -cne $pinnedCommit -or $vcsPath -cne $package.VcsPath) {
-        throw "Cargo VCS commit or package path mismatch for " + $archiveName
+    elseif ($package.Name -ceq "winapi") {
+        throw "Root winapi archive must contain Cargo VCS metadata."
     }
+    $sourcePathInRepository = [string]$package.VcsPath
 
     $packageFiles = @(Get-ChildItem -LiteralPath $packageRoot -File -Recurse -Force | Sort-Object FullName)
     $candidatePaths = [System.Collections.Generic.List[string]]::new()
@@ -206,7 +215,7 @@ foreach ($package in $packages) {
             Package=$package.Name
             Version=$package.Version
             PackageRoot=$package.Root
-            PathInVcs=$vcsPath
+            SourcePathInRepository=$sourcePathInRepository
             RelativePath=$relative
             Role=$role
             SizeBytes=[int64]$file.Length
@@ -241,8 +250,10 @@ foreach ($package in $packages) {
         LicenseExpressionInterpretation="UNRESOLVED_LEGACY_SLASH"
         Repository=$repository
         SourceRepository="retep998/winapi-rs"
+        CargoVcsMetadataPresent=[string]$hasCargoVcsMetadata
         VcsCommit=$vcsCommit
-        VcsPathInRepository=$vcsPath
+        SourcePathInRepository=$sourcePathInRepository
+        SourceIdentityBasis=if ($hasCargoVcsMetadata) { "PACKAGE_CARGO_VCS_METADATA" } else { "ROOT_PACKAGE_VCS_ANCHOR_PLUS_COMPLETE_GIT_BLOB_CROSSWALK" }
         PackageFileCount=$packageFiles.Count
         LicenseCandidateCount=$candidateSet.Count
         LicenseCandidatePaths=($candidateSet -join ";")

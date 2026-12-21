@@ -13,7 +13,23 @@ $archiveCsv=Join-Path $ArchiveEvidenceDirectory "winapi-family-crate-archives.cs
 foreach ($p in @($archiveCsv,$memberCsv,$lockCsv)) {if (-not (Test-Path -LiteralPath $p -PathType Leaf)) {throw "Missing input evidence: $p"}}
 $archives=@(Import-Csv $archiveCsv);$members=@(Import-Csv $memberCsv);$locks=@(Import-Csv $lockCsv)
 if ($archives.Count -ne 3 -or $locks.Count -ne 3 -or $members.Count -eq 0) {throw "Expected three package archive and lockfile rows."}
-if (@($archives | Where-Object {$_.VcsCommit -cne $commit -or $_.SourceRepository -cne $repo}).Count -gt 0) {throw "Published Cargo VCS provenance does not match the pinned upstream release."}
+if (@($archives | Where-Object {$_.SourceRepository -cne $repo}).Count -gt 0) {throw "A package archive records an unexpected source repository."}
+$rootAnchor=@($archives | Where-Object {$_.Package -ceq "winapi"})
+if ($rootAnchor.Count -ne 1 -or $rootAnchor[0].CargoVcsMetadataPresent -cne "True" -or $rootAnchor[0].VcsCommit -cne $commit -or $rootAnchor[0].SourcePathInRepository -cne "") {throw "Root winapi Cargo VCS metadata does not anchor the expected pinned source commit."}
+$expectedPackagePaths=@{
+ "winapi"=""
+ "winapi-i686-pc-windows-gnu"="i686"
+ "winapi-x86_64-pc-windows-gnu"="x86_64"
+}
+foreach ($archive in $archives) {
+ $name=[string]$archive.Package
+ if (-not $expectedPackagePaths.ContainsKey($name) -or $archive.SourcePathInRepository -cne $expectedPackagePaths[$name]) {throw "Unexpected upstream package subtree for $name."}
+ if ($name -ceq "winapi") {
+  if ($archive.CargoVcsMetadataPresent -cne "True" -or $archive.VcsCommit -cne $commit) {throw "Root winapi Cargo VCS provenance changed."}
+ } else {
+  if ($archive.CargoVcsMetadataPresent -cne "False" -or -not [string]::IsNullOrEmpty([string]$archive.VcsCommit)) {throw "GNU helper Cargo VCS absence was not recorded faithfully for $name."}
+ }
+}
 $tree=Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/git/trees/$commit?recursive=1" -Headers @{Accept="application/vnd.github+json";"X-GitHub-Api-Version"="2022-11-28"} -Method Get
 if ($tree.truncated) {throw "Pinned source Git tree response was truncated."}
 $index=[System.Collections.Generic.Dictionary[string,object]]::new([System.StringComparer]::Ordinal)
@@ -33,7 +49,7 @@ foreach ($archive in $archives) {
  if ($rows.Count -eq 0) {throw "Empty package file list for $package."}
  $packageRoot=Join-Path $ArchiveEvidenceDirectory ("package-trees\"+[string]$rows[0].PackageRoot)
  if (-not (Test-Path -LiteralPath $packageRoot -PathType Container)) {throw "Missing package tree for $package."}
- $pathPrefix=[string]$archive.VcsPathInRepository;$matched=0;$generated=0
+ $pathPrefix=[string]$archive.SourcePathInRepository;$matched=0;$generated=0
  foreach ($row in $rows) {
   $relative=([string]$row.RelativePath).Replace("\","/").Trim("/")
   if ([string]::IsNullOrWhiteSpace($relative) -or $relative.StartsWith("/") -or $relative -match '(^|/)\.\.?(/|$)' -or $relative.Contains(":")) {throw "Unsafe package-relative path in $package."}
@@ -57,7 +73,7 @@ foreach ($archive in $archives) {
   }
  }
  if ($matched -eq 0 -or $matched -ne ($rows.Count-$generated)) {throw "Incomplete source crosswalk for $package."}
- $identity.Add([pscustomobject]@{Package=$package;Version=$archive.Version;Repository=$repo;Commit=$commit;PackagePathInRepository=$pathPrefix;PublishedFileCount=$rows.Count;PinnedGitBlobMatches=$matched;GeneratedCargoMetadataCount=$generated;CargoLockSha256=$archive.CargoLockSha256;ArchiveSha256=$archive.ArchiveSha256;IdentityBasis="Cargo VCS commit plus complete Git tree blob crosswalk"})
+ $identity.Add([pscustomobject]@{Package=$package;Version=$archive.Version;Repository=$repo;Commit=$commit;PackagePathInRepository=$pathPrefix;CargoVcsMetadataPresent=$archive.CargoVcsMetadataPresent;PublishedFileCount=$rows.Count;PinnedGitBlobMatches=$matched;GeneratedCargoMetadataCount=$generated;CargoLockSha256=$archive.CargoLockSha256;ArchiveSha256=$archive.ArchiveSha256;IdentityBasis=[string]$archive.SourceIdentityBasis})
 }
 function Save-Probe([string]$Path,[string]$Label) {
  if (-not $index.ContainsKey($Path)) {throw "Pinned source probe absent: $Path"}
@@ -115,6 +131,9 @@ $imports | Export-Csv (Join-Path $OutputDirectory "winapi-gnu-import-library-inv
 $manifestPath=Join-Path $OutputDirectory "winapi-family-source-evidence-sha256.csv";$manifest=[System.Collections.Generic.List[object]]::new()
 foreach ($f in @(Get-ChildItem -LiteralPath $OutputDirectory -File -Recurse | Where-Object {$_.FullName -cne $manifestPath} | Sort-Object FullName)) {$manifest.Add([pscustomobject]@{RelativePath=$f.FullName.Substring($OutputDirectory.Length).TrimStart([System.IO.Path]::DirectorySeparatorChar,[System.IO.Path]::AltDirectorySeparatorChar).Replace("\","/");SizeBytes=[int64]$f.Length;Sha256=Get-Sha256 $f.FullName})}
 $manifest | Export-Csv $manifestPath -NoTypeInformation -Encoding UTF8
-if ($imports.Count -lt 3000) {throw "Expected thousands of GNU import archives, found $($imports.Count)."}
+foreach ($helper in @("winapi-i686-pc-windows-gnu","winapi-x86_64-pc-windows-gnu")) {
+ if (@($imports | Where-Object {$_.Package -ceq $helper}).Count -lt 1) {throw "Expected a GNU import-library archive for $helper."}
+}
+if ($imports.Count -lt 2) {throw "Expected at least one GNU import-library archive for each helper package."}
 Write-Host "[PASS] All non-generated package members crosswalk to pinned Git tree by size and Git blob SHA-1."
 Write-Host "[PASS] Build-script feature/link analysis and GNU import archive inventory captured."

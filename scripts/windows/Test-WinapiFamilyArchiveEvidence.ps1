@@ -31,7 +31,7 @@ function New-WinapiFixtureSet([string]$Root,[string]$Cache,[string]$RootLicense=
    Write-Utf8 (Join-Path $dir "src/lib.rs") "#![no_std]"
    Write-Utf8 (Join-Path $dir "lib/libwinapi-fixture.a") "fixture import archive bytes"
   }
-  if ($p.Name -cne $MissingVcsPackage) {
+  if ($p.Name -ceq "winapi" -and $p.Name -cne $MissingVcsPackage) {
    $vcs=@{git=@{sha1="796a8e6c2971dc2ff1bcff166e6671284f9b5b6b"};path_in_vcs=$p.Path}
    Write-Utf8 (Join-Path $dir ".cargo_vcs_info.json") (($vcs | ConvertTo-Json -Depth 4)+[Environment]::NewLine)
   }
@@ -57,7 +57,8 @@ try {
  if ($LASTEXITCODE -ne 0) {throw "Positive fixture failed."}
  $rows=@(Import-Csv (Join-Path $out "winapi-family-crate-archives.csv"))
  if ($rows.Count -ne 3 -or @($rows | Where-Object {$_.ArchiveChecksumMatchesCargoLock -cne "True"}).Count -gt 0) {throw "Positive fixture did not produce three checksum-matched records."}
- if (@($rows | Where-Object {$_.Package -ceq "winapi" -and $_.LicenseCandidateCount -eq "2"}).Count -ne 1) {throw "Root fixture must contain exactly two candidate licenses."}
+ if (@($rows | Where-Object {$_.Package -ceq "winapi" -and $_.LicenseCandidateCount -eq "2" -and $_.CargoVcsMetadataPresent -ceq "True"}).Count -ne 1) {throw "Root fixture must contain two license candidates and Cargo VCS metadata."}
+  if (@($rows | Where-Object {$_.Package -like "winapi-*-pc-windows-gnu" -and $_.CargoVcsMetadataPresent -cne "False" -and $_.VcsCommit -cne ""}).Count -ne 0) {throw "GNU helpers must record package-local Cargo VCS metadata as absent."}
  if (@($rows | Where-Object {$_.Package -like "winapi-*-pc-windows-gnu" -and $_.GnuImportLibraryCount -lt 1}).Count -ne 0) {throw "GNU helper fixture import archive payload missing."}
 
  $badLock=New-WinapiFixtureSet -Root (Join-Path $temp "bad-lock/package") -Cache (Join-Path $temp "bad-lock/cache/registry")
@@ -71,8 +72,8 @@ try {
  $missingLicense=New-WinapiFixtureSet -Root (Join-Path $temp "missing-license/package") -Cache (Join-Path $temp "missing-license/cache/registry") -IncludeApache $false
  Expect-Failure {& $exporter -CargoLockPath $missingLicense.LockPath -RegistryCacheRoot $missingLicense.Cache -OutputDirectory (Join-Path $temp "missing-license/out") -ExpectedChecksumForFixture $missingLicense.Hashes} "missing root license text"
 
- $missingVcs=New-WinapiFixtureSet -Root (Join-Path $temp "missing-vcs/package") -Cache (Join-Path $temp "missing-vcs/cache/registry") -MissingVcsPackage "winapi-x86_64-pc-windows-gnu"
- Expect-Failure {& $exporter -CargoLockPath $missingVcs.LockPath -RegistryCacheRoot $missingVcs.Cache -OutputDirectory (Join-Path $temp "missing-vcs/out") -ExpectedChecksumForFixture $missingVcs.Hashes} "missing VCS metadata"
+ $missingVcs=New-WinapiFixtureSet -Root (Join-Path $temp "missing-vcs/package") -Cache (Join-Path $temp "missing-vcs/cache/registry") -MissingVcsPackage "winapi"
+ Expect-Failure {& $exporter -CargoLockPath $missingVcs.LockPath -RegistryCacheRoot $missingVcs.Cache -OutputDirectory (Join-Path $temp "missing-vcs/out") -ExpectedChecksumForFixture $missingVcs.Hashes} "missing root Cargo VCS metadata"
 }
 finally {if (Test-Path -LiteralPath $temp) {Remove-Item -LiteralPath $temp -Recurse -Force}}
-Write-Host "[PASS] winapi family archive fixtures: positive trio, lock drift, raw license drift, missing candidate and missing VCS."
+Write-Host "[PASS] winapi family archive fixtures: positive trio with absent helper VCS metadata, lock drift, raw license drift, missing candidate and missing root VCS."

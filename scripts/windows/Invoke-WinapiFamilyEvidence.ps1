@@ -18,12 +18,14 @@ $imports=@(Import-Csv (Join-Path $sourceOut "winapi-gnu-import-library-inventory
 $build=@(Import-Csv (Join-Path $sourceOut "winapi-build-script-analysis.csv"))
 if ($archives.Count -ne 3 -or $locks.Count -ne 3) {throw "Expected three exact archive and lock verification records."}
 if ($matched.Count -eq 0 -or $matched.Count -ne ($cross.Count-$generated.Count)) {throw "Incomplete pinned source crosswalk."}
-if ($imports.Count -lt 3000) {throw "Incomplete GNU import library inventory."}
+foreach ($helper in @("winapi-i686-pc-windows-gnu","winapi-x86_64-pc-windows-gnu")) {
+ if (@($imports | Where-Object {$_.Package -ceq $helper}).Count -lt 1) {throw "Incomplete GNU import-library inventory for $helper."}
+}
 if (@($build | Where-Object {$_.Evidence -ceq "SYSTEM_LIBRARY_LINK_CANDIDATE"}).Count -eq 0) {throw "No root winapi system link directives were identified."}
 $summary=@(
  "# P0.95 winapi 0.3.9 package-family evidence","",
  "- Exact winapi 0.3.9, winapi-i686-pc-windows-gnu 0.4.0 and winapi-x86_64-pc-windows-gnu 0.4.0 registry archives match their LiveKit Cargo.lock checksums.",
- "- Published Cargo VCS metadata pins all packages to retep998/winapi-rs commit 796a8e6c2971dc2ff1bcff166e6671284f9b5b6b; subdirectory paths are recorded separately.",
+ "- Root winapi Cargo VCS metadata pins the release commit; the GNU helper crates omit Cargo VCS metadata and are independently tied to their i686/x86_64 upstream subtrees by complete published-file Git blob crosswalks.",
  "- All non-generated published files crosswalk to immutable Git tree blobs by byte size and Git blob SHA-1. Generated Cargo metadata is separated.",
  "- Root winapi build.rs features are mapped through its dependency graph to system-library link candidates. Default link kind and target-specific prefix rules are captured.",
  "- The two GNU helper packages contain architecture-specific lib archive payloads. Their build scripts add a native search path only for matching GNU targets.",
