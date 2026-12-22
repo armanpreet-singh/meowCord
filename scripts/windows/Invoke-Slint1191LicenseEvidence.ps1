@@ -156,7 +156,7 @@ foreach ($Package in $Packages) {
     if ($LASTEXITCODE -ne 0 -or $VerboseListing.Count -eq 0) { throw "Could not inspect member types in $ArchiveName." }
     foreach ($Entry in $VerboseListing) {
         if ($Entry.Length -gt 0 -and $Entry[0] -notin @("-", "d")) {
-            throw "Linked or special archive member in $ArchiveName: $Entry"
+            throw "Linked or special archive member in $($ArchiveName): $Entry"
         }
     }
 
