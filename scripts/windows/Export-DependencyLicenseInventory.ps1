@@ -249,6 +249,22 @@ function Get-LicenseInventory {
                 Add-LicenseEvidenceFile -TargetName $Target.Name -PackageName ([string]$package.name) -PackageVersion ([string]$package.version) -PackageId $packageId -PackageDirectory $packageDirectory -LicensePath $evidenceFile.FullName -Origin "package-root license/notice filename" -Records $licenseEvidenceRecords -EvidenceDirectory $licenseEvidenceDirectory -SeenPaths $seenLicenseEvidencePaths
             }
 
+            # Capture nested package license texts, including SPDX custom LicenseRef
+            # definitions published under conventional LICENSES/ directories.
+            $packageLicenseDirectory = Join-Path $packageDirectory "LICENSES"
+            if (Test-Path -LiteralPath $packageLicenseDirectory -PathType Container) {
+                $nestedLicenseFiles = @(
+                    Get-ChildItem -LiteralPath $packageLicenseDirectory -File -Recurse -ErrorAction SilentlyContinue |
+                        Where-Object {
+                            ($_.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -eq 0
+                        } |
+                        Sort-Object FullName
+                )
+                foreach ($licenseEvidenceFile in $nestedLicenseFiles) {
+                    Add-LicenseEvidenceFile -TargetName $Target.Name -PackageName ([string]$package.name) -PackageVersion ([string]$package.version) -PackageId $packageId -PackageDirectory $packageDirectory -LicensePath $licenseEvidenceFile.FullName -Origin "package LICENSES directory" -Records $licenseEvidenceRecords -EvidenceDirectory $licenseEvidenceDirectory -SeenPaths $seenLicenseEvidencePaths
+                }
+            }
+
             $packageEvidence = @($licenseEvidenceRecords | Where-Object { $_.PackageId -eq $packageId -and $_.Project -eq $Target.Name })
 
             $packageTargets = @($package.targets)
