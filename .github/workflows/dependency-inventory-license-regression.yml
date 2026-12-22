@@ -1,0 +1,138 @@
+name: Dependency inventory nested license evidence regression
+
+on:
+  push:
+    branches:
+      - fix/nested-package-license-inventory-rebased
+    paths:
+      - ".github/workflows/dependency-inventory-license-regression.yml"
+      - "scripts/windows/Export-DependencyLicenseInventory.ps1"
+      - "scripts/windows/Validate-DependencyLicenseExpressions.ps1"
+      - "scripts/windows/New-PackageLicenseReviewQueue.ps1"
+      - "scripts/windows/Test-PackageLicenseReviewQueue.ps1"
+      - "poc/slint-tokio-windows/Cargo.lock"
+      - "poc/livekit-windows/Cargo.lock"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/dependency-inventory-license-regression.yml"
+      - "scripts/windows/Export-DependencyLicenseInventory.ps1"
+      - "scripts/windows/Validate-DependencyLicenseExpressions.ps1"
+      - "scripts/windows/New-PackageLicenseReviewQueue.ps1"
+      - "scripts/windows/Test-PackageLicenseReviewQueue.ps1"
+      - "poc/slint-tokio-windows/Cargo.lock"
+      - "poc/livekit-windows/Cargo.lock"
+
+permissions:
+  contents: read
+
+jobs:
+  inventory_regression:
+    name: Capture and verify nested package license evidence
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@1.95.0
+
+      - name: Fetch exact locked registry archives
+        shell: pwsh
+        run: |
+          cargo fetch --locked --manifest-path "poc/slint-tokio-windows/Cargo.toml"
+          if ($LASTEXITCODE -ne 0) { throw "Slint/Tokio cargo fetch failed." }
+          cargo fetch --locked --manifest-path "poc/livekit-windows/Cargo.toml"
+          if ($LASTEXITCODE -ne 0) { throw "LiveKit cargo fetch failed." }
+
+      - name: Test package license review queue classification
+        shell: pwsh
+        run: ./scripts/windows/Test-PackageLicenseReviewQueue.ps1
+
+      - name: Export dependency license inventory
+        shell: pwsh
+        run: ./scripts/windows/Export-DependencyLicenseInventory.ps1 -OutputDirectory "$env:RUNNER_TEMP/meowCord-license-inventory"
+
+      - name: Validate SPDX license expressions
+        shell: pwsh
+        run: ./scripts/windows/Validate-DependencyLicenseExpressions.ps1 -InventoryCsvPath "$env:RUNNER_TEMP/meowCord-license-inventory/dependency-license-inventory.csv" -OutputDirectory "$env:RUNNER_TEMP/meowCord-license-inventory"
+
+      - name: Verify captured source license evidence and nested Slint files
+        shell: pwsh
+        run: |
+          $root = "$env:RUNNER_TEMP/meowCord-license-inventory"
+          $inventory = @(Import-Csv (Join-Path $root "dependency-license-inventory.csv"))
+          $records = @(Import-Csv (Join-Path $root "dependency-license-evidence-files.csv"))
+          $slint = @($inventory | Where-Object {
+            $_.Project -eq "slint-tokio" -and $_.Version -eq "1.19.1" -and
+            $_.LicenseExpression -like "*LicenseRef-Slint-Royalty-free-2.0*" -and
+            $_.LicenseExpression -like "*LicenseRef-Slint-Software-3.0*"
+          })
+          if ($slint.Count -ne 13) { throw "Expected thirteen Slint 1.19.1 custom-reference rows; found $($slint.Count)." }
+          $expectedPaths = @(
+            "LICENSES/GPL-3.0-only.txt",
+            "LICENSES/LicenseRef-Slint-Royalty-free-2.0.md",
+            "LICENSES/LicenseRef-Slint-Software-3.0.md"
+          )
+          foreach ($package in $slint) {
+            $files = @($records | Where-Object { $_.Project -eq $package.Project -and $_.PackageId -eq $package.PackageId })
+            if ([int]$package.LicenseEvidenceFileCount -ne 3 -or $files.Count -ne 3) {
+              throw "Expected exactly three nested LICENSES files for $($package.Name); found $($files.Count)."
+            }
+            foreach ($expected in $expectedPaths) {
+              if (@($files | Where-Object { $_.RelativePath -ceq $expected }).Count -ne 1) {
+                throw "Missing exactly one $expected evidence file for $($package.Name)."
+              }
+            }
+          }
+          $evidenceRoot = [System.IO.Path]::GetFullPath((Join-Path $root "license-files")) + [System.IO.Path]::DirectorySeparatorChar
+          $copied = @(Get-ChildItem -LiteralPath $evidenceRoot -File -Recurse)
+          if ($copied.Count -ne $records.Count) { throw "Evidence record count $($records.Count) differs from copied file count $($copied.Count)." }
+          foreach ($record in $records) {
+            $path = [System.IO.Path]::GetFullPath($record.ArtifactPath)
+            if (-not $path.StartsWith($evidenceRoot, [System.StringComparison]::OrdinalIgnoreCase) -or -not (Test-Path -LiteralPath $path -PathType Leaf)) {
+              throw "Evidence file path is missing or escaped the artifact root: $path"
+            }
+            $hash = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash
+            if ($hash -ine $record.Sha256) { throw "Evidence SHA-256 mismatch: $path" }
+          }
+          Write-Host "[PASS] Thirteen Slint custom-reference rows each have three nested license texts."
+          Write-Host "[PASS] Verified $($records.Count) package license/notice evidence files and SHA-256 hashes."
+
+      - name: Build package license review queue
+        shell: pwsh
+        run: |
+          $root = "$env:RUNNER_TEMP/meowCord-license-inventory"
+          ./scripts/windows/New-PackageLicenseReviewQueue.ps1 -InventoryCsvPath (Join-Path $root "dependency-license-inventory.csv") -SpdxValidationCsvPath (Join-Path $root "spdx-license-expression-validation.csv") -EvidenceCsvPath (Join-Path $root "dependency-license-evidence-files.csv") -NativeBuildFootprintCsvPath (Join-Path $root "native-build-footprint.csv") -OutputDirectory $root
+
+      - name: Test package license review queue
+        shell: pwsh
+        run: ./scripts/windows/Test-PackageLicenseReviewQueue.ps1
+
+      - name: Verify Slint custom references are evidence-backed but remain open
+        shell: pwsh
+        run: |
+          $queue = @(Import-Csv "$env:RUNNER_TEMP/meowCord-license-inventory/package-license-review-queue.csv")
+          $slint = @($queue | Where-Object {
+            $_.Project -eq "slint-tokio" -and $_.Version -eq "1.19.1" -and
+            $_.LicenseExpression -like "*LicenseRef-Slint-Royalty-free-2.0*"
+          })
+          if ($slint.Count -ne 13) { throw "Expected thirteen Slint custom-reference queue rows; found $($slint.Count)." }
+          foreach ($row in $slint) {
+            if ($row.ReviewPriority -ne "P1" -or $row.ReviewCategory -ne "CUSTOM_REFERENCE_TEXT_MATCH" -or $row.ReviewState -ne "OPEN" -or [int]$row.CandidateEvidenceCount -ne 3) {
+              throw "Unexpected Slint queue classification for $($row.Name): $($row.ReviewPriority)/$($row.ReviewCategory)/$($row.ReviewState), evidence=$($row.CandidateEvidenceCount)."
+            }
+          }
+          Write-Host "[PASS] All thirteen Slint rows are P1 / CUSTOM_REFERENCE_TEXT_MATCH / OPEN."
+
+      - name: Upload inventory regression artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: meowcord-nested-license-inventory-regression
+          path: ${{ runner.temp }}/meowCord-license-inventory
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 14
