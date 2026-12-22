@@ -6759,8 +6759,11 @@ jobs:
             $packageFiles = @($records | Where-Object {
               $_.Project -eq $slintRow.Project -and $_.PackageId -eq $slintRow.PackageId
             })
-            if ([int]$slintRow.LicenseEvidenceFileCount -ne 3 -or $packageFiles.Count -ne 3) {
-              throw "Expected three nested Slint license files for $($slintRow.Name) $($slintRow.Version), found $($packageFiles.Count)."
+            if ([int]$slintRow.LicenseEvidenceFileCount -lt 3 -or $packageFiles.Count -lt 3) {
+              throw "Expected at least the three Slint framework license texts for $($slintRow.Name) $($slintRow.Version), found $($packageFiles.Count) nested license/notice files."
+            }
+            if ([int]$slintRow.LicenseEvidenceFileCount -ne $packageFiles.Count) {
+              throw "Inventory evidence count $($slintRow.LicenseEvidenceFileCount) differs from $($packageFiles.Count) captured rows for $($slintRow.Name)."
             }
             foreach ($expectedPath in $expectedSlintLicensePaths) {
               if (@($packageFiles | Where-Object { $_.RelativePath -ceq $expectedPath }).Count -ne 1) {
@@ -6768,7 +6771,7 @@ jobs:
               }
             }
           }
-          Write-Host "[PASS] Verified all thirteen Slint custom-reference packages include the three nested LICENSES/ texts."
+          Write-Host "[PASS] Verified all thirteen Slint custom-reference packages include the three framework LICENSES/ texts and preserve additional package notices."
 
       - name: Verify native build footprint inventory
         shell: pwsh
