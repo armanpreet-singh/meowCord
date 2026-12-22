@@ -393,6 +393,7 @@ on:
   pull_request:
     branches:
       - main
+      - fix/nested-package-license-inventory-rebased
       - audit/p0-87-fs2-0-4-3-archive-source-evidence
       - audit/p0-66-objc2-quartz-core-0-3-2-evidence-mainline
       - audit/p0-67-objc2-ui-kit-0-3-2-evidence
@@ -421,6 +422,9 @@ on:
       - audit/p0-55-objc2-user-notifications-0-2-2-evidence
       - audit/p0-56-profiling-1-0-18-evidence
     paths:
+      - ".github/workflows/dependency-license-inventory.yml"
+      - ".github/workflows/workflow-yaml-syntax-check.yml"
+      - "scripts/windows/Export-DependencyLicenseInventory.ps1"
       - "scripts/windows/Export-Objc2FrameworkCrateArchiveEvidence.ps1"
       - "scripts/windows/Test-Objc2FrameworkCrateArchiveEvidence.ps1"
       - "scripts/windows/Export-Objc2FrameworkUpstreamSourceEvidence.ps1"
