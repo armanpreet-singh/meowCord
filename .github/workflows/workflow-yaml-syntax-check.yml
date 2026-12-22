@@ -6,6 +6,7 @@ on:
       - fix/nested-package-license-inventory-rebased
     paths:
       - ".github/workflows/dependency-license-inventory.yml"
+      - ".github/workflows/dependency-inventory-license-regression.yml"
       - ".github/workflows/workflow-yaml-syntax-check.yml"
   pull_request:
     branches:
@@ -32,4 +33,4 @@ jobs:
       - name: Install actionlint
         run: go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.7
       - name: Validate GitHub Actions workflow schema
-        run: $HOME/go/bin/actionlint .github/workflows/dependency-license-inventory.yml
+        run: $HOME/go/bin/actionlint .github/workflows/dependency-license-inventory.yml .github/workflows/dependency-inventory-license-regression.yml
