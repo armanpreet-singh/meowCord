@@ -81,6 +81,9 @@ jobs:
             if ([int]$package.LicenseEvidenceFileCount -lt 3 -or $files.Count -lt 3) {
               throw "Expected at least the three Slint framework license texts for $($package.Name); found $($files.Count) nested license/notice files."
             }
+            if ([int]$package.LicenseEvidenceFileCount -ne $files.Count) {
+              throw "Inventory evidence count $($package.LicenseEvidenceFileCount) differs from $($files.Count) package evidence rows for $($package.Name)."
+            }
             foreach ($expected in $expectedPaths) {
               if (@($files | Where-Object { $_.RelativePath -ceq $expected }).Count -ne 1) {
                 throw "Missing exactly one $expected evidence file for $($package.Name)."
@@ -98,7 +101,7 @@ jobs:
             $hash = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash
             if ($hash -ine $record.Sha256) { throw "Evidence SHA-256 mismatch: $path" }
           }
-          Write-Host "[PASS] Thirteen Slint custom-reference rows each have three nested license texts."
+          Write-Host "[PASS] Thirteen Slint custom-reference rows each include the three framework license texts, with additional package notices preserved."
           Write-Host "[PASS] Verified $($records.Count) package license/notice evidence files and SHA-256 hashes."
 
       - name: Build package license review queue
