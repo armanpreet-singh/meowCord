@@ -1,0 +1,58 @@
+name: P0.96 Slint 1.19.1 custom license source evidence
+
+on:
+  push:
+    branches:
+      - audit/p0-96-slint-1-19-1-license-source-evidence
+    paths:
+      - ".github/workflows/p0-96-slint-license-evidence.yml"
+      - "scripts/windows/*Slint1191LicenseEvidence.ps1"
+      - "scripts/windows/Invoke-Slint1191LicenseEvidence.ps1"
+      - "docs/P0-96_*"
+      - "poc/slint-tokio-windows/Cargo.lock"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/p0-96-slint-license-evidence.yml"
+      - "scripts/windows/*Slint1191LicenseEvidence.ps1"
+      - "scripts/windows/Invoke-Slint1191LicenseEvidence.ps1"
+      - "docs/P0-96_*"
+      - "poc/slint-tokio-windows/Cargo.lock"
+
+permissions:
+  contents: read
+
+jobs:
+  slint_license_evidence:
+    name: Capture Slint 1.19.1 crate and license source evidence
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@1.95.0
+
+      - name: Fetch exact locked Slint/Tokio registry archives
+        shell: pwsh
+        run: cargo fetch --locked --manifest-path "poc/slint-tokio-windows/Cargo.toml"
+
+      - name: Test Slint 1.19.1 evidence scripts and pinned lock inputs
+        shell: pwsh
+        run: ./scripts/windows/Test-Slint1191LicenseEvidence.ps1
+
+      - name: Capture and verify Slint 1.19.1 crate, source and Windows dependency evidence
+        shell: pwsh
+        run: ./scripts/windows/Invoke-Slint1191LicenseEvidence.ps1 -CargoLockPath "poc/slint-tokio-windows/Cargo.lock" -OutputRoot "$env:RUNNER_TEMP/meowCord-p0-96-slint-1.19.1"
+
+      - name: Upload Slint 1.19.1 license source evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: meowcord-p0-96-slint-1.19.1-license-source-evidence
+          path: ${{ runner.temp }}/meowCord-p0-96-slint-1.19.1
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 14
