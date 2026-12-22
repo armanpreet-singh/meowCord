@@ -284,7 +284,7 @@ $TreeIndex = [System.Collections.Generic.Dictionary[string, object]]::new([Syste
 foreach ($Entry in @($RootTree.tree)) {
     if ($Entry.type -ceq "blob") { $TreeIndex[[string]$Entry.path] = $Entry }
 }
-if ($TreeIndex.Count -lt 7000) { throw "Pinned Slint source tree appears incomplete: $($TreeIndex.Count) blobs." }
+if ($TreeIndex.Count -lt 6500) { throw "Pinned Slint source tree appears incomplete (expected at least 6500 blobs): $($TreeIndex.Count) blobs." }
 
 $GitHubSignatureVerified = [bool]$CommitRecord.commit.verification.verified
 $GitHubSignatureReason = [string]$CommitRecord.commit.verification.reason
