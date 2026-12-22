@@ -278,7 +278,7 @@ if ($TagRecord.object.type -cne "commit" -or $TagRecord.object.sha -cne $PinnedC
 }
 $CommitRecord = Invoke-RestMethod -Uri "https://api.github.com/repos/$PinnedRepository/commits/$PinnedCommit" -Headers $Headers -Method Get
 if ($CommitRecord.sha -cne $PinnedCommit) { throw "Pinned Slint commit identity mismatch." }
-$RootTree = Invoke-RestMethod -Uri "https://api.github.com/repos/$PinnedRepository/git/trees/$PinnedCommit?recursive=1" -Headers $Headers -Method Get
+$RootTree = Invoke-RestMethod -Uri "https://api.github.com/repos/$PinnedRepository/git/trees/${PinnedCommit}?recursive=1" -Headers $Headers -Method Get
 if ($RootTree.truncated) { throw "Pinned Slint source tree response was truncated." }
 $TreeIndex = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::Ordinal)
 foreach ($Entry in @($RootTree.tree)) {
