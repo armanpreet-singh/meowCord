@@ -1,21 +1,19 @@
 # meowCord Development Handoff
 
-**Last reviewed:** 2026-12-21
+**Last reviewed:** 2026-12-22
 **Repository:** https://github.com/armanpreet-singh/meowCord
 **Default branch:** `main`
 **Current phase:** Phase 0, Windows technical validation, dependency provenance, and merge-governance hardening.
-**Current task:** P0.95, `winapi 0.3.9` package-family archive/source/build provenance. P0.83 remains blocked pending the project-owner licensing and distribution decision for the two repository-owned PoC workspace packages.
+**Current status:** P0.95 is complete and merged. No subsequent dependency-evidence package has been selected. P0.83 remains blocked pending the project-owner licensing and distribution decision for the two repository-owned PoC workspace packages; physical Windows acceptance for P0.2 and P0.3 is still outstanding.
 
 ## Verified checkpoint
 
-- **Latest verified main commit:** `c5589ec6675bf16e117c4bd01b6c3fb550c154d2`.
-- **Commit:** Merge PR [#119](https://github.com/armanpreet-singh/meowCord/pull/119), "audit: capture unicode-vo 0.1.0 archive and source evidence".
-- **Commit date:** 2026-12-20 13:24:02 UTC.
-- **Merge author:** GitHub merge actor `FunctionFox-star`; committer `web-flow`.
-- **Parents:** previous main `842d63016c092ee47446a40b3e7cdb74abf50e50`; feature head `a9e3525a8f8521f12b717608fda3b1777a23d673`.
-- **Last completed evidence task:** P0.94, `unicode-vo 0.1.0`, PR #119 merged.
-**Current independent evidence task:** P0.95, `winapi 0.3.9` package-family archive/source/build provenance on branch `audit/p0-95-winapi-0-3-9-archive-source-build-evidence`.
-- **Active integration branch:** `main`. The P0.93 feature branch `audit/p0-93-serde-urlencoded-0-7-1-archive-source-evidence` was merged through PR #116.
+- **Latest verified main commit before this documentation reconciliation:** `12c90997faea6cccdd99ba42ba8719e0b7302304`.
+- **Commit:** Merge PR [#120](https://github.com/armanpreet-singh/meowCord/pull/120), "audit: capture winapi 0.3.9 family archive and build evidence".
+- **Commit date:** 2026-12-21 15:15:39 UTC.
+- **Parents:** previous main `c5589ec6675bf16e117c4bd01b6c3fb550c154d2`; feature head `65c414ed86d07c09d1e4947b7e20be3322523984`.
+- **Last completed evidence task:** P0.95, `winapi 0.3.9` and both Windows GNU helper packages, PR #120 merged.
+- **Active integration branch at recovery:** `main`. The P0.95 evidence branch remains present at its merged head `65c414ed86d07c09d1e4947b7e20be3322523984`.
 - **Current blocked priority:** P0.83, the repository-owned PoC licensing/distribution decision; it requires an explicit project-owner decision. Do not invent or add license metadata.
 
 ## P0.95 selected evidence task
@@ -25,7 +23,15 @@
 - GNU helpers: winapi-i686-pc-windows-gnu 0.4.0, checksum ac3b87c63620426dd9b991e5ce0329eff545bccbbb34f3be09ff6fb6ab51b7b6; winapi-x86_64-pc-windows-gnu 0.4.0, checksum 712e227841d057c1ee1cd2fb22fa7e5a5461ae8e48fa2ca79ec42cfc1931183f. Both are P1 / LEGACY_SEPARATOR_MISSING_EVIDENCE / OPEN and have zero package-local candidates in inventory.
 - Upstream tag 0.3.9 resolves to signature-verified commit retep998/winapi-rs@796a8e6c2971dc2ff1bcff166e6671284f9b5b6b; Cargo VCS paths are root, i686 and x86_64.
 - All three queue rows show custom-build. The build audit separates root MSVC system-library link metadata from GNU helper import-archive package payloads. The helpers target GNU architectures and are not asserted as part of the current x86_64 MSVC app link.
-- Dedicated Windows archive/source/build workflow plus exact-head Inventory and LiveKit validation are pending on audit/p0-95-winapi-0-3-9-archive-source-build-evidence.
+- Dedicated Windows archive/source/build validation and exact-head Inventory, LiveKit Windows and MergeGuard checks passed on the final feature head. Post-merge Inventory, LiveKit Windows and MergeGuard also passed on main. The verified runs are recorded in the P0.95 completion section below.
+
+## P0.95 completed evidence
+
+- PR [#120](https://github.com/armanpreet-singh/meowCord/pull/120) merged as `12c90997faea6cccdd99ba42ba8719e0b7302304`; final feature head `65c414ed86d07c09d1e4947b7e20be3322523984`.
+- Dedicated Windows workflow passed on push [50828764545](https://github.com/armanpreet-singh/meowCord/actions/runs/50828764545) and exact PR head [50828777949](https://github.com/armanpreet-singh/meowCord/actions/runs/50828777949). Exact-head Inventory [50828777999](https://github.com/armanpreet-singh/meowCord/actions/runs/50828777999), LiveKit Windows [50828777917](https://github.com/armanpreet-singh/meowCord/actions/runs/50828777917), and MergeGuard [50828777901](https://github.com/armanpreet-singh/meowCord/actions/runs/50828777901) passed.
+- Post-merge on main SHA `12c90997faea6cccdd99ba42ba8719e0b7302304`, Inventory [50831695852](https://github.com/armanpreet-singh/meowCord/actions/runs/50831695852), LiveKit Windows [50831695827](https://github.com/armanpreet-singh/meowCord/actions/runs/50831695827), and MergeGuard [50833771304](https://github.com/armanpreet-singh/meowCord/actions/runs/50833771304) passed.
+- Exact-head evidence artifact [17450146130](https://github.com/armanpreet-singh/meowCord/actions/runs/50828777949/artifacts/17450146130), 17,725,823 bytes, GitHub-reported SHA-256 `2837d27679a7af365bc64c4aeb19f4a23d1b4c387c6d30ebdd85952d8ea2ad86`. It was not independently downloaded and digest-verified during this session.
+- All three archive checksums, source identities, non-generated package-file Git crosswalks, and build/link behavior were validated by the passing dedicated workflow. Keep all three P1 package rows OPEN and raw `MIT/Apache-2.0` unresolved; this is not legal clearance or redistribution approval.
 
 ## P0.94 completed evidence
 
@@ -78,7 +84,7 @@ The repository contains isolated proof-of-concepts, not a complete end-user app:
 
 - CI results above are verified GitHub Actions results on exact PR head and merge commit.
 - Physical Windows acceptance has not been performed or demonstrated by those CI runs.
-- No performance measurements apply to the P0.93 evidence-only task. Do not infer runtime performance from CI build times.
+- No performance measurements apply to P0.95, which is dependency provenance/build-behavior evidence only. Do not infer runtime performance from CI build times.
 
 ## Documentation status
 
@@ -93,4 +99,4 @@ The repository contains isolated proof-of-concepts, not a complete end-user app:
 
 ## Exact next action
 
-Complete P0.95 archive/source/build evidence for winapi 0.3.9 and its GNU helper packages: validate all three archive checksums, Cargo VCS paths, full published-file Git crosswalk, build-script link behavior and GNU import-library package payload. Keep all three P1 package-review rows OPEN. P0.83 remains blocked until the project owner explicitly decides the repository-owned PoC licensing and distribution model; until then, do not change those packages' Cargo license metadata or add LICENSE files. Physical P0.2/P0.3 acceptance still requires a real Windows host and two configured LiveKit clients; do not mark those gates done from CI.
+P0.95 is complete; do not repeat it. The next executable acceptance work is on a physical Windows 10/11 host: run `pwsh -NoProfile -File scripts/windows/Invoke-Phase0Acceptance.ps1`, complete the Slint UI lifecycle checks (P0.2), enumerate actual audio devices and perform the two-client LiveKit tests (P0.3), then record the host report without secrets or unnecessary device identifiers. P0.4 remains blocked until P0.2 and P0.3 pass. P0.83 cannot proceed until the project owner records the rights, copyright-holder and source/binary distribution decision; do not add license metadata or LICENSE files before that decision. No P0.96 package has been selected in the current roadmap/inventory evidence, so do not invent one. All dependency review rows and human native/WebRTC notice review remain open.

@@ -810,9 +810,9 @@ The 8,084-byte unicode-vo crate matches Cargo.lock SHA-256 b1d386ff53b415b7fe27b
 Preserve raw MIT/Apache-2.0 unchanged and keep P1 / LEGACY_SEPARATOR_SOURCE_TEXT / OPEN. Archive/source evidence is not legal clearance or a license selection.
 
 
-## P0.95 winapi 0.3.9 package-family archive, source and build evidence (in progress)
+## P0.95 winapi 0.3.9 package-family archive, source and build evidence (merged; CI complete)
 
-P0.95 was selected from post-merge mainline Inventory artifact [17368093368](https://github.com/armanpreet-singh/meowCord/actions/runs/50630832841/artifacts/17368093368), 18,444,599 bytes, SHA-256 acb758dcbf35b3380c7eb8888c83418cf982b8d13673a814b8033d586033b7ff. The queue has 839 rows, all OPEN.
+P0.95 was selected from post-merge mainline Inventory artifact [17368093368](https://github.com/armanpreet-singh/meowCord/actions/runs/50630832841/artifacts/17368093368), 18,444,599 bytes, SHA-256 acb758dcbf35b3380c7eb8888c83418cf982b8d13673a814b8033d586033b7ff. PR [#120](https://github.com/armanpreet-singh/meowCord/pull/120) merged as `12c90997faea6cccdd99ba42ba8719e0b7302304`. The dedicated Windows workflow, Dependency License Inventory, LiveKit Windows and MergeGuard passed on the exact PR head; Inventory, LiveKit Windows and MergeGuard also passed post-merge on main. The three package-review rows below remain P1 / OPEN; evidence is not legal approval.
 
 | Package | Version | Cargo.lock SHA-256 | Queue classification |
 |---|---:|---|---|
@@ -827,5 +827,7 @@ Tag 0.3.9 resolves to retep998/winapi-rs commit 796a8e6c2971dc2ff1bcff166e667128
 The MSVC native footprint records root winapi features fileapi, handleapi, processthreadsapi, std, winbase and winerror. The five module-feature nodes (std is a Cargo feature) resolve through the root build-script DATA graph to advapi32, cfgmgr32, kernel32 and user32. Root build.rs emits cargo:rustc-link-lib metadata; default kind is dylib and WINAPI_STATIC_NOBUNDLE selects static-nobundle. The winapi_ prefix is limited to GNU targets when WINAPI_NO_BUNDLED_LIBRARIES is absent.
 
 The GNU helpers contain architecture-specific lib/*.a import archives. Their build scripts add package-local native search paths only for their matching GNU targets and only when WINAPI_NO_BUNDLED_LIBRARIES is absent; neither emits cargo:rustc-link-lib. The current LiveKit target is x86_64-pc-windows-msvc, so those GNU import archives are not asserted as active MSVC application link inputs.
+
+P0.95 dedicated workflow push [50828764545](https://github.com/armanpreet-singh/meowCord/actions/runs/50828764545) and PR [50828777949](https://github.com/armanpreet-singh/meowCord/actions/runs/50828777949) passed. Exact-head Inventory [50828777999](https://github.com/armanpreet-singh/meowCord/actions/runs/50828777999), LiveKit Windows [50828777917](https://github.com/armanpreet-singh/meowCord/actions/runs/50828777917), MergeGuard [50828777901](https://github.com/armanpreet-singh/meowCord/actions/runs/50828777901), and post-merge Inventory [50831695852](https://github.com/armanpreet-singh/meowCord/actions/runs/50831695852), LiveKit Windows [50831695827](https://github.com/armanpreet-singh/meowCord/actions/runs/50831695827), and MergeGuard [50833771304](https://github.com/armanpreet-singh/meowCord/actions/runs/50833771304) passed.
 
 P0.95 is provenance/build evidence only. Keep all three P1 rows OPEN. Do not normalize MIT/Apache-2.0, infer compatibility, or claim legal clearance or redistribution approval. No Cargo manifest, lockfile, dependency version or runtime source is changed.

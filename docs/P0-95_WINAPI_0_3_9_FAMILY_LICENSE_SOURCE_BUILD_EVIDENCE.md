@@ -1,6 +1,6 @@
 # P0.95: winapi 0.3.9 Package-Family Archive, Source and Build Evidence
 
-**Status:** Implementation committed on branch audit/p0-95-winapi-0-3-9-archive-source-build-evidence; dedicated Windows validation pending.
+**Status:** Complete; PR #120 merged as `12c90997faea6cccdd99ba42ba8719e0b7302304`. Exact-head dedicated Windows validation, Dependency License Inventory, LiveKit Windows and MergeGuard checks passed.
 **Selection:** Post-merge mainline Dependency License Inventory artifact [17368093368](https://github.com/armanpreet-singh/meowCord/actions/runs/50630832841/artifacts/17368093368), 18,444,599 bytes, SHA-256 acb758dcbf35b3380c7eb8888c83418cf982b8d13673a814b8033d586033b7ff. The package-review queue contains 839 rows, all OPEN.
 **Upstream repository:** https://github.com/retep998/winapi-rs.
 **Pinned release:** tag 0.3.9, commit 796a8e6c2971dc2ff1bcff166e6671284f9b5b6b; GitHub reports the commit signature verified.
@@ -31,6 +31,10 @@ The helper manifests are target-specific dependencies for i686-pc-windows-gnu an
 - Analyze root build.rs feature closure and system-library link candidates; separately validate helper GNU target-gated search-path rules.
 - Enumerate and hash every lib/*.a member found in the published helper archives. Classify these as GNU import-library archives, not compiled application binaries.
 - Hash generated evidence outputs in SHA-256 manifests.
+
+## Verified workflow results
+
+PR [#120](https://github.com/armanpreet-singh/meowCord/pull/120) merged on 2026-12-21 as `12c90997faea6cccdd99ba42ba8719e0b7302304` (feature head `65c414ed86d07c09d1e4947b7e20be3322523984`). On that exact feature head, the dedicated P0.95 Windows workflow passed on push [50828764545](https://github.com/armanpreet-singh/meowCord/actions/runs/50828764545) and pull request [50828777949](https://github.com/armanpreet-singh/meowCord/actions/runs/50828777949). Dependency License Inventory [50828777999](https://github.com/armanpreet-singh/meowCord/actions/runs/50828777999), LiveKit Windows [50828777917](https://github.com/armanpreet-singh/meowCord/actions/runs/50828777917), and MergeGuard [50828777901](https://github.com/armanpreet-singh/meowCord/actions/runs/50828777901) also passed. Post-merge on `12c90997faea6cccdd99ba42ba8719e0b7302304`, Inventory [50831695852](https://github.com/armanpreet-singh/meowCord/actions/runs/50831695852), LiveKit Windows [50831695827](https://github.com/armanpreet-singh/meowCord/actions/runs/50831695827), and MergeGuard [50833771304](https://github.com/armanpreet-singh/meowCord/actions/runs/50833771304) passed. The exact-head P0.95 PR run produced artifact [17450146130](https://github.com/armanpreet-singh/meowCord/actions/runs/50828777949/artifacts/17450146130), 17,725,823 bytes, GitHub-reported digest `sha256:2837d27679a7af365bc64c4aeb19f4a23d1b4c387c6d30ebdd85952d8ea2ad86`. The artifact was not independently downloaded and digest-verified during this handoff reconciliation.
 
 ## Review boundary
 
