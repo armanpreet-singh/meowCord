@@ -1,0 +1,26 @@
+name: Validate dependency inventory workflow syntax
+
+on:
+  push:
+    branches:
+      - fix/inventory-scan-nested-license-files
+    paths:
+      - ".github/workflows/dependency-license-inventory.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/dependency-license-inventory.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  workflow_yaml:
+    name: Parse dependency inventory workflow YAML
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Parse workflow YAML
+        run: ruby -e 'require "yaml"; YAML.parse_file(ARGV.fetch(0)); puts "[PASS] dependency-license-inventory.yml parses as YAML"' .github/workflows/dependency-license-inventory.yml
