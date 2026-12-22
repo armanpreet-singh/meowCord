@@ -24,7 +24,9 @@ By default, the Markdown report, CSV files, source-evidence copies, lockfile sna
 
 The `Dependency license inventory` workflow runs on pull requests and pushes that change either PoC manifest or lockfile, the inventory script, its audit documentation, or the workflow itself. It uploads the report, CSV files, candidate source files, exact lockfile snapshots and diagnostics as a short-lived Actions artifact.
 
-CI also verifies that each evidence CSV row points to a copied file inside the artifact directory and that the copied file's SHA-256 matches the recorded source hash. A second CI check validates the native build/link metadata inventory.
+The `Dependency inventory nested license evidence regression` workflow also runs on pull requests and pushes to `main` that change the inventory collector, queue builder/tests, relevant lockfiles or the regression workflow. It runs the inventory export, SPDX validation, source-file hash checks, queue construction and queue tests end to end on Windows. It specifically verifies the three Slint 1.19.1 framework license texts in every affected package while allowing additional package notices.
+
+CI verifies that each evidence CSV row points to a copied file inside the artifact directory and that the copied file's SHA-256 matches the recorded source hash. A second CI check validates the native build/link metadata inventory. `workflow-yaml-syntax-check.yml` runs Ruby YAML parsing and actionlint on both inventory workflows.
 
 ## What the inventory records
 
@@ -33,10 +35,13 @@ The package CSV records package name, version, source, declared Cargo `license` 
 The source-evidence collector captures:
 - Existing in-package paths explicitly declared through Cargo's `license_file` field.
 - Common package-root license and notice filenames: `LICENSE`, `LICENCE`, `COPYING`, `COPYRIGHT`, `NOTICE`, and `UNLICENSE`, including suffixed variants such as `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE.txt`.
+- All regular files recursively under a package's `LICENSES/` directory, retaining their package-relative paths. Reparse-point files are excluded; the collector does not turn paths outside the resolved package directory into evidence.
 
-The collector stores copies under `license-files/<project>/<package-version-id>/`. The `dependency-license-evidence-files.csv` file records the package ID, evidence origin, source-relative path, artifact path, byte count and SHA-256. Repeated references to the same file for one package are recorded once. Paths outside the resolved package directory are not copied.
+The collector stores copies under `license-files/<project>/<package-version-id>/`. The `dependency-license-evidence-files.csv` file records the package ID, evidence origin, source-relative path, artifact path, byte count and SHA-256. Repeated references to the same file for one package are recorded once. Paths outside the resolved package directory are not copied. The nested `LICENSES/` scan is important for packages that publish SPDX `LicenseRef` definition texts outside the package root.
 
 These are candidate files only. A package can contain license material under other names or in subdirectories, and a package's metadata or source archive can omit relevant notices. A captured file is not proof of completeness, legal authority, or license compatibility. Review the exact package source, bundled native/WebRTC components, generated binaries, attribution and notice obligations separately.
+
+When a valid Cargo expression uses a custom `LicenseRef`, captured nested license text is classified as `CUSTOM_REFERENCE_TEXT_MATCH` rather than `CUSTOM_REFERENCE_MISSING_EVIDENCE`. The review remains P1 / OPEN until a human confirms which terms apply to the package and the intended distribution. Capturing text is not a license selection or compatibility decision.
 
 ## Native build and link signals
 
