@@ -6730,6 +6730,39 @@ jobs:
 
           Write-Host "[PASS] Verified $($records.Count) package license/notice evidence files."
 
+          # Slint's three license texts are published below LICENSES/, not at
+          # the package root. Guard this regression explicitly in the inventory.
+          $inventoryCsv = Join-Path $outputDirectory "dependency-license-inventory.csv"
+          $inventoryRows = @(Import-Csv -LiteralPath $inventoryCsv)
+          $slintRows = @($inventoryRows | Where-Object {
+            $_.Project -eq "slint-tokio" -and
+            $_.Version -eq "1.19.1" -and
+            $_.LicenseExpression -like "*LicenseRef-Slint-Royalty-free-2.0*" -and
+            $_.LicenseExpression -like "*LicenseRef-Slint-Software-3.0*"
+          })
+          if ($slintRows.Count -ne 13) {
+            throw "Expected thirteen Slint 1.19.1 custom-reference package rows, found $($slintRows.Count)."
+          }
+          $expectedSlintLicensePaths = @(
+            "LICENSES/GPL-3.0-only.txt",
+            "LICENSES/LicenseRef-Slint-Royalty-free-2.0.md",
+            "LICENSES/LicenseRef-Slint-Software-3.0.md"
+          )
+          foreach ($slintRow in $slintRows) {
+            $packageFiles = @($records | Where-Object {
+              $_.Project -eq $slintRow.Project -and $_.PackageId -eq $slintRow.PackageId
+            })
+            if ([int]$slintRow.LicenseEvidenceFileCount -ne 3 -or $packageFiles.Count -ne 3) {
+              throw "Expected three nested Slint license files for $($slintRow.Name) $($slintRow.Version), found $($packageFiles.Count)."
+            }
+            foreach ($expectedPath in $expectedSlintLicensePaths) {
+              if (@($packageFiles | Where-Object { $_.RelativePath -ceq $expectedPath }).Count -ne 1) {
+                throw "Slint package $($slintRow.Name) is missing exactly one captured evidence file at $expectedPath."
+              }
+            }
+          }
+          Write-Host "[PASS] Verified all thirteen Slint custom-reference packages include the three nested LICENSES/ texts."
+
       - name: Verify native build footprint inventory
         shell: pwsh
         run: |
