@@ -6,6 +6,7 @@ on:
       - fix/inventory-scan-nested-license-files
     paths:
       - ".github/workflows/dependency-license-inventory.yml"
+      - ".github/workflows/workflow-yaml-syntax-check.yml"
   pull_request:
     branches:
       - main
