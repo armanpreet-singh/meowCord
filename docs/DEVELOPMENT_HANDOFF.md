@@ -8,13 +8,10 @@
 
 ## Verified checkpoint
 
-- **Latest verified main commit:** `1968b204286d10e09b8661f75aec35034989c892`.
-- **Commit:** Merge PR [#121](https://github.com/armanpreet-singh/meowCord/pull/121), "docs: reconcile P0.95 merge checkpoint and handoff".
-- **Commit date:** 2026-12-22 07:43:07 UTC.
-- **Parents:** previous main `12c90997faea6cccdd99ba42ba8719e0b7302304`; feature head `45a5fcd9d5d51d1a1fa42d162429ea9a2a7c0a27`.
-- **Previous completed implementation task:** P0.95, `winapi 0.3.9` and both Windows GNU helper packages, PR #120 merged.
-- **P0.95 implementation merge:** PR [#120](https://github.com/armanpreet-singh/meowCord/pull/120), merge commit `12c90997faea6cccdd99ba42ba8719e0b7302304`, feature head `65c414ed86d07c09d1e4947b7e20be3322523984`.
-- **Active integration branch at recovery:** `main`. The P0.95 evidence branch remains present at its merged head `65c414ed86d07c09d1e4947b7e20be3322523984`. PR #121's documentation branch has been merged.
+- **Latest completed implementation/evidence task:** P0.95, `winapi 0.3.9` and both Windows GNU helper packages, PR [#120](https://github.com/armanpreet-singh/meowCord/pull/120), merge commit `12c90997faea6cccdd99ba42ba8719e0b7302304`, feature head `65c414ed86d07c09d1e4947b7e20be3322523984`.
+- **Documentation reconciliation lineage:** PR [#121](https://github.com/armanpreet-singh/meowCord/pull/121) merged as `1968b204286d10e09b8661f75aec35034989c892`; PR [#122](https://github.com/armanpreet-singh/meowCord/pull/122) then merged as `2e315e49ea767d421470ded8b7fa95edf910a521` on 2026-12-22 08:30:34 UTC. Both were documentation-only updates; neither changed source code, manifests, dependencies, lockfiles or runtime behavior.
+- The current `main` branch tip is live GitHub state. Because a documentation commit cannot include its own resulting merge SHA, read the `main` branch ref when resuming rather than treating a SHA copied into this file as current.
+- **Active integration branch:** `main`. The P0.95 evidence branch remains retained at its merged feature head `65c414ed86d07c09d1e4947b7e20be3322523984`; no historical branch was force-pushed or deleted.
 - **Current blocked priority:** P0.83, the repository-owned PoC licensing/distribution decision; it requires an explicit project-owner decision. Do not invent or add license metadata.
 
 
@@ -23,7 +20,14 @@
 - PR [#121](https://github.com/armanpreet-singh/meowCord/pull/121) merged as `1968b204286d10e09b8661f75aec35034989c892` on 2026-12-22 07:43:07 UTC.
 - Exact-head P0.95 Windows evidence [51000461712](https://github.com/armanpreet-singh/meowCord/actions/runs/51000461712), Dependency License Inventory [51000461436](https://github.com/armanpreet-singh/meowCord/actions/runs/51000461436), and LiveKit Windows [51000461365](https://github.com/armanpreet-singh/meowCord/actions/runs/51000461365) all passed on `45a5fcd9d5d51d1a1fa42d162429ea9a2a7c0a27`.
 - Post-merge main Dependency License Inventory [51002949847](https://github.com/armanpreet-singh/meowCord/actions/runs/51002949847) and LiveKit Windows [51002949916](https://github.com/armanpreet-singh/meowCord/actions/runs/51002949916) passed on merge commit `1968b204286d10e09b8661f75aec35034989c892`. MergeGuard post-merge runs [51004035015](https://github.com/armanpreet-singh/meowCord/actions/runs/51004035015) and [51005044337](https://github.com/armanpreet-singh/meowCord/actions/runs/51005044337) succeeded.
-- No open PRs remained at the latest recovery check. The historical P0.95 feature branch remains retained; no branch was force-pushed or deleted.
+- At the PR #121 reconciliation checkpoint, no open PRs remained. The historical P0.95 feature branch remains retained; no branch was force-pushed or deleted.
+
+## PR #122 documentation checkpoint verification
+
+- PR [#122](https://github.com/armanpreet-singh/meowCord/pull/122) merged as `2e315e49ea767d421470ded8b7fa95edf910a521` on 2026-12-22 08:30:34 UTC. It updates only this handoff and `ROADMAP.md`.
+- Exact-head Dependency License Inventory [51009362865](https://github.com/armanpreet-singh/meowCord/actions/runs/51009362865), LiveKit Windows [51009362756](https://github.com/armanpreet-singh/meowCord/actions/runs/51009362756), and MergeGuard [51009362835](https://github.com/armanpreet-singh/meowCord/actions/runs/51009362835) all succeeded on PR head `6f45dedc7facc48aa6f744708fffb788d1e0cb4d`.
+- Post-merge main Dependency License Inventory [51011283664](https://github.com/armanpreet-singh/meowCord/actions/runs/51011283664) and MergeGuard [51013146587](https://github.com/armanpreet-singh/meowCord/actions/runs/51013146587) succeeded on merge commit `2e315e49ea767d421470ded8b7fa95edf910a521`. No post-merge LiveKit Windows run was observed for this documentation-only merge.
+- Fresh repository inspection found no open PRs or issues. The next resume must still read the live `main` ref.
 
 ## P0.95 selected evidence task
 
