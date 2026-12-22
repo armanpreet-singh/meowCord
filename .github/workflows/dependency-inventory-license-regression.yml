@@ -78,8 +78,8 @@ jobs:
           )
           foreach ($package in $slint) {
             $files = @($records | Where-Object { $_.Project -eq $package.Project -and $_.PackageId -eq $package.PackageId })
-            if ([int]$package.LicenseEvidenceFileCount -ne 3 -or $files.Count -ne 3) {
-              throw "Expected exactly three nested LICENSES files for $($package.Name); found $($files.Count)."
+            if ([int]$package.LicenseEvidenceFileCount -lt 3 -or $files.Count -lt 3) {
+              throw "Expected at least the three Slint framework license texts for $($package.Name); found $($files.Count) nested license/notice files."
             }
             foreach ($expected in $expectedPaths) {
               if (@($files | Where-Object { $_.RelativePath -ceq $expected }).Count -ne 1) {
@@ -121,7 +121,7 @@ jobs:
           })
           if ($slint.Count -ne 13) { throw "Expected thirteen Slint custom-reference queue rows; found $($slint.Count)." }
           foreach ($row in $slint) {
-            if ($row.ReviewPriority -ne "P1" -or $row.ReviewCategory -ne "CUSTOM_REFERENCE_TEXT_MATCH" -or $row.ReviewState -ne "OPEN" -or [int]$row.CandidateEvidenceCount -ne 3) {
+            if ($row.ReviewPriority -ne "P1" -or $row.ReviewCategory -ne "CUSTOM_REFERENCE_TEXT_MATCH" -or $row.ReviewState -ne "OPEN" -or [int]$row.CandidateEvidenceCount -lt 3) {
               throw "Unexpected Slint queue classification for $($row.Name): $($row.ReviewPriority)/$($row.ReviewCategory)/$($row.ReviewState), evidence=$($row.CandidateEvidenceCount)."
             }
           }
