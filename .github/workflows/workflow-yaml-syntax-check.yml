@@ -3,6 +3,7 @@ name: Validate dependency inventory workflow syntax
 on:
   push:
     branches:
+      - main
       - fix/nested-package-license-inventory-rebased
     paths:
       - ".github/workflows/dependency-license-inventory.yml"
