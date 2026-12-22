@@ -3,6 +3,7 @@ name: Dependency inventory nested license evidence regression
 on:
   push:
     branches:
+      - main
       - fix/nested-package-license-inventory-rebased
     paths:
       - ".github/workflows/dependency-inventory-license-regression.yml"
