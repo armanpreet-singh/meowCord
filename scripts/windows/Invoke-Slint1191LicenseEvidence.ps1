@@ -421,6 +421,23 @@ $PinnedProbes | Export-Csv -LiteralPath (Join-Path $SourceOutput "slint-pinned-r
 $ManifestCrosswalk | Export-Csv -LiteralPath (Join-Path $SourceOutput "slint-package-manifest-crosswalk.csv") -NoTypeInformation -Encoding UTF8
 $LinkRows | Export-Csv -LiteralPath (Join-Path $SourceOutput "slint-package-license-symlink-crosswalk.csv") -NoTypeInformation -Encoding UTF8
 
+foreach ($ArchiveLicenseRow in $ArchiveLicenseRows) {
+    $ArchivePathSuffix = "/" + [string]$ArchiveLicenseRow.ArchivePath
+    $MatchingLinks = @($LinkRows | Where-Object {
+        $_.Package -ceq $ArchiveLicenseRow.Package -and
+        $_.PackageLicensePath.EndsWith($ArchivePathSuffix, [System.StringComparison]::Ordinal)
+    })
+    if ($MatchingLinks.Count -ne 1) {
+        throw "Expected one source/license crosswalk row for $($ArchiveLicenseRow.Package)/$($ArchiveLicenseRow.ArchivePath)."
+    }
+    $ArchiveLicenseRow.Comparison = [string]$MatchingLinks[0].CrateArchiveComparison
+}
+if ($ArchiveLicenseRows.Count -ne 39 -or
+    @($ArchiveLicenseRows | Where-Object { $_.Comparison -ceq "PENDING_PINNED_SOURCE_COMPARISON" }).Count -ne 0) {
+    throw "The package archive license comparison table contains an unverified or incomplete result."
+}
+$ArchiveLicenseRows | Export-Csv -LiteralPath (Join-Path $OutputRoot "slint-1.19.1-archive-license-files.csv") -NoTypeInformation -Encoding UTF8
+
 $CargoTreePath = Join-Path $OutputRoot "windows-msvc-normal-build-dependency-tree.txt"
 $CargoTreeFeaturePath = Join-Path $OutputRoot "windows-msvc-feature-tree.txt"
 $CargoManifest = Join-Path $RepoRoot "poc\slint-tokio-windows\Cargo.toml"
@@ -458,6 +475,7 @@ $ArchiveSummary = @(
     "- The upstream v1.19.1 Git ref resolves directly to the pinned commit. GitHub signature verification: $GitHubSignatureVerified ($GitHubSignatureReason). An unsigned result is recorded as such; no signature authenticity is claimed.",
     "- The root LICENSE.md, GPL-3.0 text, both custom LicenseRef texts, REUSE.toml, and root workspace Cargo.toml were fetched at the immutable commit and Git-blob verified.",
     "- Each package-local LICENSES reference was checked as a source-tree symlink to the corresponding root license file. Crate-archive presence/content is recorded separately for every package and term.",
+    "- All 39 package archive license files (three terms for each of thirteen crates) are byte-identical to the pinned root license texts; the archive comparison CSV is finalized from the source crosswalk.",
     "- The Windows MSVC normal/build Cargo tree and feature tree are captured separately from lockfile presence.",
     "- This is source/archive provenance evidence only. All thirteen P1 review rows remain OPEN; no license route, compatibility conclusion, redistribution approval, or legal clearance is selected."
 )
