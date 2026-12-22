@@ -251,6 +251,7 @@ function Get-LicenseInventory {
 
             # Capture nested package license texts, including SPDX custom LicenseRef
             # definitions published under conventional LICENSES/ directories.
+            # Ignore reparse-point files so evidence collection stays within extracted package contents.
             $packageLicenseDirectory = Join-Path $packageDirectory "LICENSES"
             if (Test-Path -LiteralPath $packageLicenseDirectory -PathType Container) {
                 $nestedLicenseFiles = @(
