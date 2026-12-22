@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - fix/nested-package-license-inventory-rebased
       - audit/p0-27-livekit-crate-archive-evidence
       - audit/p0-28-livekit-workspace-license-provenance
       - audit/p0-29-livekit-license-scope-crosswalk
@@ -72,6 +73,7 @@ on:
       - "poc/slint-tokio-windows/Cargo.lock"
       - "poc/livekit-windows/Cargo.lock"
       - ".cargo/config.toml"
+      - ".github/workflows/dependency-license-inventory.yml"
       - "scripts/windows/Export-DependencyLicenseInventory.ps1"
       - "scripts/windows/Validate-DependencyLicenseExpressions.ps1"
       - "scripts/windows/New-PackageLicenseReviewQueue.ps1"
@@ -391,6 +393,7 @@ on:
   pull_request:
     branches:
       - main
+      - fix/nested-package-license-inventory-rebased
       - audit/p0-87-fs2-0-4-3-archive-source-evidence
       - audit/p0-66-objc2-quartz-core-0-3-2-evidence-mainline
       - audit/p0-67-objc2-ui-kit-0-3-2-evidence
@@ -419,6 +422,9 @@ on:
       - audit/p0-55-objc2-user-notifications-0-2-2-evidence
       - audit/p0-56-profiling-1-0-18-evidence
     paths:
+      - ".github/workflows/dependency-license-inventory.yml"
+      - ".github/workflows/workflow-yaml-syntax-check.yml"
+      - "scripts/windows/Export-DependencyLicenseInventory.ps1"
       - "scripts/windows/Export-Objc2FrameworkCrateArchiveEvidence.ps1"
       - "scripts/windows/Test-Objc2FrameworkCrateArchiveEvidence.ps1"
       - "scripts/windows/Export-Objc2FrameworkUpstreamSourceEvidence.ps1"
@@ -438,6 +444,7 @@ on:
       - "poc/slint-tokio-windows/Cargo.lock"
       - "poc/livekit-windows/Cargo.lock"
       - ".cargo/config.toml"
+      - ".github/workflows/dependency-license-inventory.yml"
       - "scripts/windows/Export-DependencyLicenseInventory.ps1"
       - "scripts/windows/Export-JniCrateArchiveEvidence.ps1"
       - "scripts/windows/Test-JniCrateArchiveEvidence.ps1"
@@ -6729,6 +6736,39 @@ jobs:
           }
 
           Write-Host "[PASS] Verified $($records.Count) package license/notice evidence files."
+
+          # Slint's three license texts are published below LICENSES/, not at
+          # the package root. Guard this regression explicitly in the inventory.
+          $inventoryCsv = Join-Path $outputDirectory "dependency-license-inventory.csv"
+          $inventoryRows = @(Import-Csv -LiteralPath $inventoryCsv)
+          $slintRows = @($inventoryRows | Where-Object {
+            $_.Project -eq "slint-tokio" -and
+            $_.Version -eq "1.19.1" -and
+            $_.LicenseExpression -like "*LicenseRef-Slint-Royalty-free-2.0*" -and
+            $_.LicenseExpression -like "*LicenseRef-Slint-Software-3.0*"
+          })
+          if ($slintRows.Count -ne 13) {
+            throw "Expected thirteen Slint 1.19.1 custom-reference package rows, found $($slintRows.Count)."
+          }
+          $expectedSlintLicensePaths = @(
+            "LICENSES/GPL-3.0-only.txt",
+            "LICENSES/LicenseRef-Slint-Royalty-free-2.0.md",
+            "LICENSES/LicenseRef-Slint-Software-3.0.md"
+          )
+          foreach ($slintRow in $slintRows) {
+            $packageFiles = @($records | Where-Object {
+              $_.Project -eq $slintRow.Project -and $_.PackageId -eq $slintRow.PackageId
+            })
+            if ([int]$slintRow.LicenseEvidenceFileCount -ne 3 -or $packageFiles.Count -ne 3) {
+              throw "Expected three nested Slint license files for $($slintRow.Name) $($slintRow.Version), found $($packageFiles.Count)."
+            }
+            foreach ($expectedPath in $expectedSlintLicensePaths) {
+              if (@($packageFiles | Where-Object { $_.RelativePath -ceq $expectedPath }).Count -ne 1) {
+                throw "Slint package $($slintRow.Name) is missing exactly one captured evidence file at $expectedPath."
+              }
+            }
+          }
+          Write-Host "[PASS] Verified all thirteen Slint custom-reference packages include the three nested LICENSES/ texts."
 
       - name: Verify native build footprint inventory
         shell: pwsh
