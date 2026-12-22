@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - fix/inventory-scan-nested-license-files
       - audit/p0-27-livekit-crate-archive-evidence
       - audit/p0-28-livekit-workspace-license-provenance
       - audit/p0-29-livekit-license-scope-crosswalk
