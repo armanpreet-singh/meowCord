@@ -16,3 +16,5 @@ Original MeowCord-authored source code is licensed under the MIT License. See [L
 Copyright © 2027 Armanpreet Singh.
 
 The Slint framework used by the desktop application follows the [Slint Royalty-free Desktop, Mobile, and Web Applications License 2.0](https://slint.dev/legal/royalty-free/2.0/), separately from the project's MIT license. Before distributing binaries, MeowCord must display the AboutSlint widget in an accessible top-level About dialog, or display the Slint attribution badge clearly on the public download webpage. Third-party components retain their own licenses and notices. See [Product and Distribution Decisions](docs/PRODUCT_AND_DISTRIBUTION_DECISIONS.md).
+
+This repository currently contains isolated proof-of-concepts, not a complete end-user application or production backend. Invitation enforcement and token issuance are approved requirements for the future official beta service; they are not implemented by the current PoCs.
