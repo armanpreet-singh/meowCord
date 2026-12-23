@@ -67,12 +67,12 @@ The upstream `LICENSE.md` describes the Slint framework's three licensing routes
 
 Workflow: [P0.96 Slint 1.19.1 custom license source evidence](../.github/workflows/p0-96-slint-license-evidence.yml).
 
-Exact PR-head validation passed on commit `ea88b156016ffdf854a7cd543f47e53fef14c653`:
+Exact PR-head validation passed on final feature head `f1bb048072ae9d1d9f21d3826d834076bc491204`:
 
-- Push run [51020424343](https://github.com/armanpreet-singh/meowCord/actions/runs/51020424343): success.
-- Pull-request run [51020437647](https://github.com/armanpreet-singh/meowCord/actions/runs/51020437647): success.
-- MergeGuard run [51020437715](https://github.com/armanpreet-singh/meowCord/actions/runs/51020437715): success.
-- Evidence artifact [17530906120](https://github.com/armanpreet-singh/meowCord/actions/runs/51020437647/artifacts/17530906120), 7,049,854 bytes, GitHub SHA-256 `e5306073e9482f71143dc42f26ff30fa0169de4ea10e184b3506495608278d63`. The artifact was downloaded, its digest independently matched, and `unzip -t` completed without errors.
+- Push run [51021087078](https://github.com/armanpreet-singh/meowCord/actions/runs/51021087078): success.
+- Pull-request run [51021096301](https://github.com/armanpreet-singh/meowCord/actions/runs/51021096301): success.
+- MergeGuard run [51021115523](https://github.com/armanpreet-singh/meowCord/actions/runs/51021115523): success.
+- Final exact-head evidence artifact [17531561898](https://github.com/armanpreet-singh/meowCord/actions/runs/51021096301/artifacts/17531561898), 7,049,854 bytes, GitHub SHA-256 `8964b991e3bcccc03b4860f41ea43afa4a255ed06a7beef898bd335e6837adfd`. It was downloaded independently, its SHA-256 matched GitHub, and `unzip -t` passed. The archive comparison CSV contains 39 `EXACT_ROOT_LICENSE_TEXT` rows and zero pending comparison placeholders.
 
 The Windows job tested PowerShell syntax and fixed lockfile/hash fixtures, verified all thirteen crate archive checksums and VCS identities, captured the pinned license texts/REUSE metadata, checked 39 symlinks and 39 archive license copies, crosswalked all thirteen original manifests, and captured the `cargo tree` normal/build and feature outputs for `x86_64-pc-windows-msvc`. This establishes reproducible provenance evidence, not legal approval.
 
