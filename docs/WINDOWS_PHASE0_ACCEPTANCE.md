@@ -22,6 +22,37 @@ The collector does not join a room and does not request or record credentials. F
 
 Verify audible bidirectional audio, microphone mute/unmute propagation, local speaker mute behavior, publisher mute preservation, disconnect/reconnect, device removal, and publish-denied-token cleanup. A subscribed-track log is not proof that a human listener heard audio.
 
+## Recorded manual laptop results (2026-12-23)
+
+The following results were supplied by the project owner after running the local PowerShell procedures on a physical laptop. They are manual host observations, not GitHub Actions results.
+
+**Host and checkout**
+- OS: Windows 10 Enterprise.
+- Rust: `rustc 1.100.1 (20ddd0171 2026-11-25)`.
+- Cargo: `cargo 1.100.1 (3acc79c0c 2026-11-05)`.
+- Repository branch and tested commit: `main` at `c1a0394394d6416233bc33c46a21e358ca943d18`.
+
+**P0.2, Slint + Tokio UI**
+- The native Slint window launched on the laptop.
+- The async task completed and the UI remained responsive.
+- The tester subsequently confirmed that Start/Cancel, starting a replacement task, and closing while work was pending behaved as expected.
+- This records the tester's manual confirmation. No generated `Invoke-Phase0Acceptance.ps1` report or separate screen recording was supplied.
+
+**P0.3, LiveKit Windows PoC**
+- The x86_64 MSVC release executable built successfully.
+- `--list-devices` enumerated `Microphone Array (AMD Audio Device)` and `Speakers (Realtek(R) Audio)`.
+- The application reported `AEC=true, NS=true, AGC=true` for configured voice processing; hardware capability diagnostics reported `AEC=true, NS=false, AGC=false`. The PoC reports that Windows desktop uses WebRTC software audio processing. These flags are configuration/capability diagnostics, not acoustic-quality measurements.
+- The environment preflight script passed all twelve missing, empty and whitespace-only URL/token cases. It verified the expected non-zero exit, expected error message and absence of the supplied marker values in output.
+- No LiveKit room join, microphone publication to a remote participant, audible two-client playback, mute propagation or end-to-end disconnect acceptance was reported.
+
+**Acceptance status after this run**
+- P0.2 manual laptop UI acceptance: PASS, based on the tester confirmation.
+- P0.3 physical device enumeration and environment preflight: PASS.
+- P0.3 two-client audible voice and remaining room/device lifecycle checks: OPEN.
+- P0.4 combined UI/runtime/voice acceptance: BLOCKED until the remaining P0.3 checks pass.
+- P0.83 repository-owned PoC licensing/distribution decision: remains blocked on the project owner's explicit decision.
+
+Do not treat these manual results as production readiness, legal approval, an acoustic-quality measurement, or evidence that a LiveKit backend/token service exists.
 ## Review and share results
 
 Inspect the generated Markdown report and individual logs. Redact any personal device identifiers or other information you do not want to share. The report intentionally excludes `LIVEKIT_URL` and `LIVEKIT_TOKEN`, but manually entered notes are the tester's responsibility.
