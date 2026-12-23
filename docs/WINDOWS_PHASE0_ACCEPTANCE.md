@@ -50,11 +50,11 @@ The following results were supplied by the project owner after running the local
 - P0.3 physical device enumeration and environment preflight: PASS.
 - P0.3 two-client audible voice and remaining room/device lifecycle checks: OPEN.
 - P0.4 combined UI/runtime/voice acceptance: BLOCKED until the remaining P0.3 checks pass.
-- P0.83 repository-owned PoC licensing/distribution decision: remains blocked on the project owner's explicit decision.
+- P0.83 owner licensing decision: RECORDED. MIT is selected for original MeowCord source and both PoC packages; Slint Royalty-free License 2.0 is selected for Slint in the integrated app. Package inventory/Windows validation remains pending; Slint attribution must be implemented before binary distribution.
 
 Do not treat these manual results as production readiness, legal approval, an acoustic-quality measurement, or evidence that a LiveKit backend/token service exists.
 ## Review and share results
 
 Inspect the generated Markdown report and individual logs. Redact any personal device identifiers or other information you do not want to share. The report intentionally excludes `LIVEKIT_URL` and `LIVEKIT_TOKEN`, but manually entered notes are the tester's responsibility.
 
-Phase 0 remains incomplete until all required manual acceptance checks pass and the chosen Slint licensing route and dependency/native-component license review are recorded. Do not begin P0.4 or production Phase 1 on the strength of CI alone.
+Phase 0 remains incomplete until all required manual acceptance checks pass, P0.83 package evidence is verified, and dependency/native-component license review is addressed. The owner-approved project route is MIT for original MeowCord code plus Slint Royalty-free License 2.0 for Slint in the integrated application. Implement the required AboutSlint widget or public download-page attribution badge before distributing binaries. Do not begin P0.4 or production Phase 1 on the strength of CI alone.
