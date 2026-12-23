@@ -1,10 +1,10 @@
 # meowCord Development Handoff
 
-**Last reviewed:** 2026-12-22
+**Last reviewed:** 2026-12-23
 **Repository:** https://github.com/armanpreet-singh/meowCord
 **Default branch:** `main`
 **Current phase:** Phase 0, Windows technical validation, dependency provenance, and merge-governance hardening.
-**Current status:** P0.96 Slint 1.19.1 archive/source/license evidence is complete and merged. The dependency inventory now captures nested package `LICENSES/` files, and the dedicated Windows regression passed on `main`. All thirteen Slint custom-reference rows remain P1 / OPEN; no license route or redistribution approval was selected. P0.83 remains blocked on the project-owner decision for the two repository-owned PoC packages. Physical Windows acceptance for P0.2 and P0.3 is still outstanding.
+**Current status:** P0.96 Slint 1.19.1 archive/source/license evidence is complete and merged. The dependency inventory captures nested package `LICENSES/` files, and the dedicated Windows regression passed on `main`. Manual P0.2 Slint/Tokio UI acceptance passed on the project owner's Windows 10 Enterprise laptop on 2026-12-23. P0.3 device enumeration and all twelve LiveKit environment preflight cases also passed on that laptop; real two-client audible voice and remaining room/device lifecycle checks are still open. P0.4 remains blocked pending those P0.3 checks. All thirteen Slint custom-reference rows remain P1 / OPEN, and P0.83 remains blocked on the project-owner licensing/distribution decision.
 
 ## Verified checkpoint
 
@@ -101,24 +101,24 @@
 
 The repository contains isolated proof-of-concepts, not a complete end-user app:
 
-- `poc/livekit-windows`: LiveKit room join, microphone publication, device selection, remote audio subscription/playout path, mute/speaker controls and shutdown cleanup are implemented and CI-validated. Physical device enumeration, actual audible two-client communication, mute behavior and acoustic quality remain unverified on Windows hardware.
-- `poc/slint-tokio-windows`: native Slint window and one-worker Tokio runtime PoC, cancellable task, event-loop result delivery and stale-result guards are implemented and CI-validated. Physical Windows launch/rendering, responsiveness, start/cancel/restart and close-during-work acceptance remain unverified.
+- `poc/livekit-windows`: LiveKit room join, microphone publication, device selection, remote audio subscription/playout path, mute/speaker controls and shutdown cleanup are implemented and CI-validated. On 2026-12-23 the project owner's Windows 10 Enterprise laptop successfully enumerated its microphone and speaker and passed all twelve environment preflight cases. Actual room join, remote microphone publication, audible two-client playback, mute propagation, disconnect lifecycle and acoustic quality remain unverified.
+- `poc/slint-tokio-windows`: native Slint window and one-worker Tokio runtime PoC, cancellable task, event-loop result delivery and stale-result guards are implemented and CI-validated. On 2026-12-23 the project owner reported successful physical Windows launch, responsiveness, task completion, start/cancel, task replacement/restart and close-during-work checks. This is a manual tester report; the scripted Phase 0 collector report was not supplied.
 - No integrated production app, Axum backend or production token service is established by the inspected root/source tree. Existing docs describe Axum/livekit-api as proposed server-side components.
 
 ## Open work and blockers
 
 - **P0.83:** two P0 / WORKSPACE_LICENSE_DECISION / OPEN rows for `meowcord-livekit-windows-poc` and `meowcord-slint-tokio-poc`. Both package manifests omit license metadata and package-local license text; the repository lacks a root LICENSE and root Cargo.toml. Blocked on owner decision about rights, copyright holder and source/binary distribution scope.
-- **P0.2:** physical Windows UI acceptance outstanding.
-- **P0.3:** physical device/two-client voice acceptance outstanding.
-- **P0.4:** combined acceptance blocked until P0.2 and P0.3 pass.
+- **P0.2:** manual Slint/Tokio UI acceptance passed on the project owner's Windows 10 Enterprise laptop on 2026-12-23. See `docs/WINDOWS_PHASE0_ACCEPTANCE.md`. The scripted Phase 0 collector report was not supplied.
+- **P0.3:** device enumeration and twelve-case environment preflight passed on the same laptop. Actual two-client room join, microphone publication, audible bidirectional playback, mute propagation and disconnect/device lifecycle acceptance remain outstanding.
+- **P0.4:** combined acceptance remains blocked until the remaining P0.3 physical voice checks pass.
 - **Dependency review:** P0.92's two P1 / LEGACY_SEPARATOR_SOURCE_TEXT rows remain OPEN with original raw `MIT/Apache-2.0`. The handoff and audit report 839 total package-review rows, all OPEN. Engineering evidence is not license selection or redistribution approval.
 - **Native/WebRTC third-party notice and human license review:** outstanding.
 
 ## Testing and performance
 
 - CI results above are verified GitHub Actions results on exact PR head and merge commit.
-- Physical Windows acceptance has not been performed or demonstrated by those CI runs.
-- No performance measurements apply to P0.95, which is dependency provenance/build-behavior evidence only. Do not infer runtime performance from CI build times.
+- Manual physical Windows acceptance was performed on 2026-12-23 and is recorded separately in `docs/WINDOWS_PHASE0_ACCEPTANCE.md`. P0.2 passed by tester report; P0.3 passed device enumeration and environment preflight only. The remaining two-client voice checks are not covered by CI or this manual result.
+- No acoustic-quality or performance measurements were made. Do not infer runtime performance or voice quality from build times, configuration flags or device enumeration.
 
 ## Documentation status
 
@@ -127,10 +127,10 @@ The repository contains isolated proof-of-concepts, not a complete end-user app:
 - P0.94 evidence: `docs/P0-94_UNICODE_VO_0_1_0_LICENSE_SOURCE_EVIDENCE.md`.
 - P0.95 evidence: `docs/P0-95_WINAPI_0_3_9_FAMILY_LICENSE_SOURCE_BUILD_EVIDENCE.md`.
 - P0.83 decision gate: `docs/P0-83_REPOSITORY_OWNED_POC_LICENSE_DECISION.md`.
-- Windows acceptance: `docs/WINDOWS_PHASE0_ACCEPTANCE.md`.
+- Windows acceptance procedure and 2026-12-23 laptop result: `docs/WINDOWS_PHASE0_ACCEPTANCE.md`.
 - Architecture evaluation: `docs/architecture/TECHNOLOGY_EVALUATION.md`.
 - The previous handoff incorrectly showed P0.92 as open and cited pre-merge commit `c2c7c700811952c6e25635695e89196c90c24e88`; this update corrects that discrepancy from the PR, merge commit, source records and workflow runs.
 
 ## Exact next action
 
-P0.95 is complete; do not repeat it. The next executable acceptance work is on a physical Windows 10/11 host: run `pwsh -NoProfile -File scripts/windows/Invoke-Phase0Acceptance.ps1`, complete the Slint UI lifecycle checks (P0.2), enumerate actual audio devices and perform the two-client LiveKit tests (P0.3), then record the host report without secrets or unnecessary device identifiers. P0.4 remains blocked until P0.2 and P0.3 pass. P0.83 cannot proceed until the project owner records the rights, copyright-holder and source/binary distribution decision; do not add license metadata or LICENSE files before that decision. No P0.96 package has been selected in the current roadmap/inventory evidence, so do not invent one. All dependency review rows and human native/WebRTC notice review remain open.
+P0.95 is complete; do not repeat it. P0.2 manual UI acceptance has been reported as passed on the project owner's Windows 10 Enterprise laptop. The next executable acceptance work is to complete P0.3: configure a trusted LiveKit endpoint and two short-lived room-scoped tokens locally, then verify microphone publication, actual bidirectional audible playback, mute/unmute propagation and clean disconnect/device teardown on two clients. Never include credentials in the report. If formal collector output is desired, run `pwsh -NoProfile -File scripts/windows/Invoke-Phase0Acceptance.ps1` and review/redact its report. P0.4 remains blocked until P0.3 passes. P0.83 remains blocked until the project owner records the rights, copyright-holder and source/binary distribution decision; do not add license metadata or LICENSE files before that decision. No P0.97 package has been selected; do not infer one. All dependency review rows and human native/WebRTC notice review remain open.
