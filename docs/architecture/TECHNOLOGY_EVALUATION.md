@@ -278,3 +278,19 @@ Required manual acceptance:
 5. Disconnect and reconnect, checking that audio resources are released cleanly.
 
 Until these tests pass, LiveKit audio support and the proposed architecture remain technically promising but not production-validated.
+
+## 11. Windows laptop manual acceptance update (2026-12-23)
+
+This dated addendum records physical laptop results supplied after the earlier CI/acceptance notes above. It supersedes the earlier statement that no manual UI test had yet been performed, but it does not supersede the still-open two-client LiveKit requirements.
+
+**Host:** Windows 10 Enterprise, Rust 1.100.1, Cargo 1.100.1. The tested repository checkout was `main` at `c1a0394394d6416233bc33c46a21e358ca943d18`.
+
+**Slint + Tokio UI (P0.2):** the native window launched; the asynchronous task completed while the UI remained responsive; the project owner subsequently confirmed the Start/Cancel, task replacement/restart and close-during-work interactions worked. This is a manual tester report. No generated Phase 0 acceptance-collector report was supplied.
+
+**LiveKit Windows PoC (P0.3 partial):**
+- The x86_64 MSVC release build completed successfully.
+- `--list-devices` enumerated `Microphone Array (AMD Audio Device)` and `Speakers (Realtek(R) Audio)`.
+- Configured voice-processing diagnostics reported AEC, NS and AGC enabled. Hardware capability diagnostics reported AEC available, NS unavailable and AGC unavailable; the PoC reports that Windows desktop uses WebRTC software audio processing. This is not a measured voice-quality result.
+- All twelve missing, empty and whitespace-only `LIVEKIT_URL` / `LIVEKIT_TOKEN` environment preflight cases passed, including expected error/exit behavior and checks that marker values were not printed.
+
+**Still not demonstrated:** a LiveKit room join, remote microphone publication, audible bidirectional two-client playback, microphone/speaker mute propagation, disconnect/device cleanup under a real room session, or acoustic quality. P0.3 therefore remains in progress and P0.4 remains blocked. See `docs/WINDOWS_PHASE0_ACCEPTANCE.md` for the full dated host record and the remaining checklist.
