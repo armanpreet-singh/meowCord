@@ -48,4 +48,4 @@ Record the Windows version, Rust version, target triple, build logs, and manual 
 
 ## Slint licensing
 
-Slint is triple-licensed. Before redistributing this sample as part of the application, the project owner must choose and comply with an applicable license route. See the upstream [Slint license explanation](https://github.com/slint-ui/slint/blob/master/LICENSE.md). The repository's root LICENSE file is intentionally not created by this PoC.
+Original MeowCord-authored code in this repository is licensed under MIT; see the repository-root LICENSE and this package's LICENSE file. The Slint 1.19.1 framework is selected under the [Slint Royalty-free Desktop, Mobile, and Web Applications License 2.0](https://slint.dev/legal/royalty-free/2.0/) when integrated into the application. Preserve Slint's own notices. Before distributing an application binary, display the AboutSlint widget in an About dialog accessible from the top-level menu, or display the Slint attribution badge clearly on the public download webpage. This PoC does not yet implement that production attribution surface.

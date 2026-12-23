@@ -4,7 +4,7 @@
 **Repository:** https://github.com/armanpreet-singh/meowCord
 **Default branch:** `main`
 **Current phase:** Phase 0, Windows technical validation, dependency provenance, and merge-governance hardening.
-**Current status:** P0.96 Slint 1.19.1 archive/source/license evidence is complete and merged. The dependency inventory captures nested package `LICENSES/` files, and the dedicated Windows regression passed on `main`. Manual P0.2 Slint/Tokio UI acceptance passed on the project owner's Windows 10 Enterprise laptop on 2026-12-23. P0.3 device enumeration and all twelve LiveKit environment preflight cases also passed on that laptop; real two-client audible voice and remaining room/device lifecycle checks are still open. P0.4 remains blocked pending those P0.3 checks. All thirteen Slint custom-reference rows remain P1 / OPEN, and P0.83 remains blocked on the project-owner licensing/distribution decision.
+**Current status:** P0.96 Slint 1.19.1 archive/source/license evidence is complete and merged. The dependency inventory captures nested package `LICENSES/` files, and the dedicated Windows regression passed on `main`. Manual P0.2 Slint/Tokio UI acceptance passed on the project owner's Windows 10 Enterprise laptop on 2026-12-23. P0.3 device enumeration and all twelve LiveKit environment preflight cases also passed on that laptop; real two-client audible voice and remaining room/device lifecycle checks are still open. P0.4 remains blocked pending those P0.3 checks. All thirteen Slint custom-reference rows remain P1 / OPEN, P0.83 now has an owner-approved license route (MIT for original MeowCord code; Slint Royalty-free 2.0 for Slint in the integrated app); its package metadata and inventory validation are in progress. The required Slint attribution is a release gate.
 
 ## Verified checkpoint
 
@@ -12,7 +12,7 @@
 - **Documentation reconciliation lineage:** PR [#121](https://github.com/armanpreet-singh/meowCord/pull/121) merged as `1968b204286d10e09b8661f75aec35034989c892`; PR [#122](https://github.com/armanpreet-singh/meowCord/pull/122) then merged as `2e315e49ea767d421470ded8b7fa95edf910a521` on 2026-12-22 08:30:34 UTC. Both were documentation-only updates; neither changed source code, manifests, dependencies, lockfiles or runtime behavior. PR [#123](https://github.com/armanpreet-singh/meowCord/pull/123) then corrected the stale checkpoint lineage and merged as `677f82522d109d6aae103e1d2c00637abd6dd025`.
 - The current `main` branch tip is live GitHub state. Because a documentation commit cannot include its own resulting merge SHA, read the `main` branch ref when resuming rather than treating a SHA copied into this file as current.
 - **Active integration branch:** `main`. The P0.95 evidence branch remains retained at its merged feature head `65c414ed86d07c09d1e4947b7e20be3322523984`; no historical branch was force-pushed or deleted.
-- **Current blocked priority:** P0.83, the repository-owned PoC licensing/distribution decision; it requires an explicit project-owner decision. Do not invent or add license metadata.
+- **Current licensing priority:** P0.83 implementation and exact-head verification. The owner selected MIT for original MeowCord source and both PoC packages, copyright © 2027 Armanpreet Singh, plus Slint Royalty-free Desktop, Mobile, and Web Applications License 2.0 for the integrated desktop app. This branch adds the root and package-local MIT notices and Cargo declarations; keep P0.83 open until inventory and Windows validation pass.
 
 
 ## PR #121 post-merge verification
@@ -107,12 +107,13 @@ The repository contains isolated proof-of-concepts, not a complete end-user app:
 
 ## Open work and blockers
 
-- **P0.83:** two P0 / WORKSPACE_LICENSE_DECISION / OPEN rows for `meowcord-livekit-windows-poc` and `meowcord-slint-tokio-poc`. Both package manifests omit license metadata and package-local license text; the repository lacks a root LICENSE and root Cargo.toml. Blocked on owner decision about rights, copyright holder and source/binary distribution scope.
+- **P0.83:** owner decision is recorded. Original MeowCord source and both PoC packages use MIT; copyright notice is Copyright © 2027 Armanpreet Singh. Slint in the integrated desktop application uses the Slint Royalty-free Desktop, Mobile, and Web Applications License 2.0. This branch adds the root/package-local MIT texts and Cargo declarations. Exact-head inventory and Windows validation remain pending; do not close P0.83 before reviewing both generated P0 package rows.
 - **P0.2:** manual Slint/Tokio UI acceptance passed on the project owner's Windows 10 Enterprise laptop on 2026-12-23. See `docs/WINDOWS_PHASE0_ACCEPTANCE.md`. The scripted Phase 0 collector report was not supplied.
 - **P0.3:** device enumeration and twelve-case environment preflight passed on the same laptop. Actual two-client room join, microphone publication, audible bidirectional playback, mute propagation and disconnect/device lifecycle acceptance remain outstanding.
 - **P0.4:** combined acceptance remains blocked until the remaining P0.3 physical voice checks pass.
 - **Dependency review:** P0.92's two P1 / LEGACY_SEPARATOR_SOURCE_TEXT rows remain OPEN with original raw `MIT/Apache-2.0`. The handoff and audit report 839 total package-review rows, all OPEN. Engineering evidence is not license selection or redistribution approval.
-- **Native/WebRTC third-party notice and human license review:** outstanding.
+- **Native/WebRTC third-party notice and human license review:** outstanding. The project license decision does not clear third-party packages or native/WebRTC notices.
+- **Slint binary attribution:** implement the AboutSlint widget in an About dialog accessible from the top-level menu, or display the Slint attribution badge clearly on the public binary-download webpage, before distributing binaries.
 
 ## Testing and performance
 
@@ -126,11 +127,12 @@ The repository contains isolated proof-of-concepts, not a complete end-user app:
 - P0.93 evidence: `docs/P0-93_SERDE_URLENCODED_0_7_1_LICENSE_SOURCE_EVIDENCE.md`.
 - P0.94 evidence: `docs/P0-94_UNICODE_VO_0_1_0_LICENSE_SOURCE_EVIDENCE.md`.
 - P0.95 evidence: `docs/P0-95_WINAPI_0_3_9_FAMILY_LICENSE_SOURCE_BUILD_EVIDENCE.md`.
-- P0.83 decision gate: `docs/P0-83_REPOSITORY_OWNED_POC_LICENSE_DECISION.md`.
+- P0.83 implementation/decision record: `docs/P0-83_REPOSITORY_OWNED_POC_LICENSE_DECISION.md`.
+- Product and beta distribution decisions: `docs/PRODUCT_AND_DISTRIBUTION_DECISIONS.md`.
 - Windows acceptance procedure and 2026-12-23 laptop result: `docs/WINDOWS_PHASE0_ACCEPTANCE.md`.
 - Architecture evaluation: `docs/architecture/TECHNOLOGY_EVALUATION.md`.
 - The previous handoff incorrectly showed P0.92 as open and cited pre-merge commit `c2c7c700811952c6e25635695e89196c90c24e88`; this update corrects that discrepancy from the PR, merge commit, source records and workflow runs.
 
 ## Exact next action
 
-P0.95 is complete; do not repeat it. P0.2 manual UI acceptance has been reported as passed on the project owner's Windows 10 Enterprise laptop. The next executable acceptance work is to complete P0.3: configure a trusted LiveKit endpoint and two short-lived room-scoped tokens locally, then verify microphone publication, actual bidirectional audible playback, mute/unmute propagation and clean disconnect/device teardown on two clients. Never include credentials in the report. If formal collector output is desired, run `pwsh -NoProfile -File scripts/windows/Invoke-Phase0Acceptance.ps1` and review/redact its report. P0.4 remains blocked until P0.3 passes. P0.83 remains blocked until the project owner records the rights, copyright-holder and source/binary distribution decision; do not add license metadata or LICENSE files before that decision. No P0.97 package has been selected; do not infer one. All dependency review rows and human native/WebRTC notice review remain open.
+P0.95 is complete; do not repeat it. P0.2 manual UI acceptance has been reported as passed on the project owner's Windows 10 Enterprise laptop. The next executable acceptance work is to complete P0.3: configure a trusted LiveKit endpoint and two short-lived room-scoped tokens locally, then verify microphone publication, actual bidirectional audible playback, mute/unmute propagation and clean disconnect/device teardown on two clients. Never include credentials in the report. If formal collector output is desired, run `pwsh -NoProfile -File scripts/windows/Invoke-Phase0Acceptance.ps1` and review/redact its report. P0.4 remains blocked until P0.3 passes. P0.83 owner decisions are now recorded and the MIT license/metadata are being applied on this branch; run exact-head Dependency License Inventory and LiveKit Windows checks, inspect the two repository-owned P0 rows, and keep P0.83 open until those checks pass. Do not distribute binaries using Slint until the AboutSlint widget or the public-page attribution badge is actually displayed. No P0.97 package has been selected; do not infer one. All dependency review rows and human native/WebRTC notice review remain open.

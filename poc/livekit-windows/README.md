@@ -149,3 +149,7 @@ Pull requests that change this PoC, its workflow, or any of the three project re
 - Do not commit tokens, API keys, or API secrets.
 - `LIVEKIT_TOKEN` must be short-lived and limited to the intended room and permissions.
 - API key/secret generation belongs on a trusted backend, not in this PoC.
+
+## Project license
+
+Original MeowCord-authored source in this repository is licensed under MIT; see the repository-root LICENSE and this package's LICENSE file. The LiveKit Rust SDK, WebRTC, and all other third-party components retain their own licenses and notices. The project MIT license does not relicense those dependencies.

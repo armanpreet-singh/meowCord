@@ -294,3 +294,30 @@ This dated addendum records physical laptop results supplied after the earlier C
 - All twelve missing, empty and whitespace-only `LIVEKIT_URL` / `LIVEKIT_TOKEN` environment preflight cases passed, including expected error/exit behavior and checks that marker values were not printed.
 
 **Still not demonstrated:** a LiveKit room join, remote microphone publication, audible bidirectional two-client playback, microphone/speaker mute propagation, disconnect/device cleanup under a real room session, or acoustic quality. P0.3 therefore remains in progress and P0.4 remains blocked. See `docs/WINDOWS_PHASE0_ACCEPTANCE.md` for the full dated host record and the remaining checklist.
+
+
+## 12. Owner-approved licensing and product distribution decision (2026-12-23)
+
+This dated update supersedes the preliminary no-project-license statements above.
+
+### Project-owned source
+
+The project owner selected MIT for original MeowCord-authored source and documentation, including both Windows PoC workspace packages. The copyright notice is **Copyright © 2027 Armanpreet Singh**. The root LICENSE contains the MIT grant, and both PoC manifests declare MIT with package-local MIT notice files. This grant does not relicense third-party dependencies or bundled native/WebRTC components.
+
+### Slint framework
+
+For the Slint 1.19.1 framework when distributed as part of the MeowCord desktop application, the selected route is the [Slint Royalty-free Desktop, Mobile, and Web Applications License 2.0](https://slint.dev/legal/royalty-free/2.0/). The versioned terms are present in the [Slint v1.19.1 source tree](https://github.com/slint-ui/slint/blob/v1.19.1/LICENSES/LicenseRef-Slint-Royalty-free-2.0.md).
+
+Before distributing a binary, the application must either:
+- Display the AboutSlint widget in an About screen/dialog accessible from the top-level menu, or in the splash screen if no such screen/dialog exists; or
+- Display the Slint attribution badge clearly on a public webpage, preferably the binary download page.
+
+The implementation target is the AboutSlint widget in the application's top-level About dialog. Until that is implemented, a visible attribution badge on the public download page is an allowed alternative. This Slint route is for the toolkit integrated into the desktop/mobile/web application; it does not permit standalone distribution of Slint, embedded-system use, or an application that exposes Slint APIs.
+
+### Product and beta access
+
+The approved V1 direction is Windows-first, audio-first group voice for two to four guests, guest-first identity, local preferences, temporary room state, and no V1 social platform. The official website, GitHub Releases, and source repository are public. Creating or joining official beta rooms and receiving LiveKit tokens require invitation/participant authorization enforced by the trusted backend. This service-access policy is separate from MIT rights to fork or self-host the public code.
+
+The architecture remains a minimal Axum/Tokio coordination and token service with LiveKit SFU media, free-tier-first hosting, no automatic paid upgrades, no paid database/analytics by default, and graceful quota exhaustion. Exact providers, invitation lifecycle, and quota-exhaustion behavior remain open.
+
+See [Product and Distribution Decisions](../PRODUCT_AND_DISTRIBUTION_DECISIONS.md) and [P0.83 License Decision](../P0-83_REPOSITORY_OWNED_POC_LICENSE_DECISION.md). The third-party dependency queue and native/WebRTC notice review remain open; this project decision is not blanket legal clearance.
