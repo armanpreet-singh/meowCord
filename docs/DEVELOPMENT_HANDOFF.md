@@ -4,12 +4,12 @@
 **Repository:** https://github.com/armanpreet-singh/meowCord
 **Default branch:** `main`
 **Current phase:** Phase 0, Windows technical validation, dependency provenance, and merge-governance hardening.
-**Current status:** P0.95 is complete and merged. No subsequent dependency-evidence package has been selected. P0.83 remains blocked pending the project-owner licensing and distribution decision for the two repository-owned PoC workspace packages; physical Windows acceptance for P0.2 and P0.3 is still outstanding.
+**Current status:** P0.96 Slint 1.19.1 archive/source/license evidence is complete and merged. The dependency inventory now captures nested package `LICENSES/` files, and the dedicated Windows regression passed on `main`. All thirteen Slint custom-reference rows remain P1 / OPEN; no license route or redistribution approval was selected. P0.83 remains blocked on the project-owner decision for the two repository-owned PoC packages. Physical Windows acceptance for P0.2 and P0.3 is still outstanding.
 
 ## Verified checkpoint
 
-- **Latest completed implementation/evidence task:** P0.95, `winapi 0.3.9` and both Windows GNU helper packages, PR [#120](https://github.com/armanpreet-singh/meowCord/pull/120), merge commit `12c90997faea6cccdd99ba42ba8719e0b7302304`, feature head `65c414ed86d07c09d1e4947b7e20be3322523984`.
-- **Documentation reconciliation lineage:** PR [#121](https://github.com/armanpreet-singh/meowCord/pull/121) merged as `1968b204286d10e09b8661f75aec35034989c892`; PR [#122](https://github.com/armanpreet-singh/meowCord/pull/122) then merged as `2e315e49ea767d421470ded8b7fa95edf910a521` on 2026-12-22 08:30:34 UTC. Both were documentation-only updates; neither changed source code, manifests, dependencies, lockfiles or runtime behavior.
+- **Latest completed dependency-evidence task:** P0.96, Slint 1.19.1 archive, pinned-source, custom-license-reference and Windows MSVC dependency-closure evidence, PR [#124](https://github.com/armanpreet-singh/meowCord/pull/124), merge commit `2bb7ab0f2149f8e7c9d1294f92328a8eb573fc5c`, exact feature head `f1bb048072ae9d1d9f21d3826d834076bc491204`.
+- **Documentation reconciliation lineage:** PR [#121](https://github.com/armanpreet-singh/meowCord/pull/121) merged as `1968b204286d10e09b8661f75aec35034989c892`; PR [#122](https://github.com/armanpreet-singh/meowCord/pull/122) then merged as `2e315e49ea767d421470ded8b7fa95edf910a521` on 2026-12-22 08:30:34 UTC. Both were documentation-only updates; neither changed source code, manifests, dependencies, lockfiles or runtime behavior. PR [#123](https://github.com/armanpreet-singh/meowCord/pull/123) then corrected the stale checkpoint lineage and merged as `677f82522d109d6aae103e1d2c00637abd6dd025`.
 - The current `main` branch tip is live GitHub state. Because a documentation commit cannot include its own resulting merge SHA, read the `main` branch ref when resuming rather than treating a SHA copied into this file as current.
 - **Active integration branch:** `main`. The P0.95 evidence branch remains retained at its merged feature head `65c414ed86d07c09d1e4947b7e20be3322523984`; no historical branch was force-pushed or deleted.
 - **Current blocked priority:** P0.83, the repository-owned PoC licensing/distribution decision; it requires an explicit project-owner decision. Do not invent or add license metadata.
@@ -21,6 +21,27 @@
 - Exact-head P0.95 Windows evidence [51000461712](https://github.com/armanpreet-singh/meowCord/actions/runs/51000461712), Dependency License Inventory [51000461436](https://github.com/armanpreet-singh/meowCord/actions/runs/51000461436), and LiveKit Windows [51000461365](https://github.com/armanpreet-singh/meowCord/actions/runs/51000461365) all passed on `45a5fcd9d5d51d1a1fa42d162429ea9a2a7c0a27`.
 - Post-merge main Dependency License Inventory [51002949847](https://github.com/armanpreet-singh/meowCord/actions/runs/51002949847) and LiveKit Windows [51002949916](https://github.com/armanpreet-singh/meowCord/actions/runs/51002949916) passed on merge commit `1968b204286d10e09b8661f75aec35034989c892`. MergeGuard post-merge runs [51004035015](https://github.com/armanpreet-singh/meowCord/actions/runs/51004035015) and [51005044337](https://github.com/armanpreet-singh/meowCord/actions/runs/51005044337) succeeded.
 - At the PR #121 reconciliation checkpoint, no open PRs remained. The historical P0.95 feature branch remains retained; no branch was force-pushed or deleted.
+
+## PR #123 handoff correction
+
+- PR [#123](https://github.com/armanpreet-singh/meowCord/pull/123) merged as `677f82522d109d6aae103e1d2c00637abd6dd025` on 2026-12-22 09:03:30 UTC. It records PR #122's merge and removes the self-referential assumption that a handoff file can contain its own future merge SHA.
+- When resuming, read the live `main` ref rather than trusting a SHA copied into this file.
+
+## P0.96 completed evidence
+
+- PR [#124](https://github.com/armanpreet-singh/meowCord/pull/124) merged as `2bb7ab0f2149f8e7c9d1294f92328a8eb573fc5c`. Final exact-head push [51021087078](https://github.com/armanpreet-singh/meowCord/actions/runs/51021087078), PR [51021096301](https://github.com/armanpreet-singh/meowCord/actions/runs/51021096301), and MergeGuard [51021115523](https://github.com/armanpreet-singh/meowCord/actions/runs/51021115523) passed on `f1bb048072ae9d1d9f21d3826d834076bc491204`.
+- Final exact-head P0.96 artifact [17531561898](https://github.com/armanpreet-singh/meowCord/actions/runs/51021096301/artifacts/17531561898), 7,049,854 bytes, GitHub SHA-256 `8964b991e3bcccc03b4860f41ea43afa4a255ed06a7beef898bd335e6837adfd`, was independently downloaded, digest-verified and ZIP-tested. Its archive comparison CSV has 39 `EXACT_ROOT_LICENSE_TEXT` rows and zero pending placeholders.
+- All thirteen locked Slint 1.19.1 crate archives matched Cargo.lock; all thirteen original manifests matched the pinned upstream release; all 39 package-local source license symlinks resolved; and all 39 archive copies were byte-identical to the pinned root license texts. The upstream commit `5d235f5fbf237c74d18c1c6af4dd1821fe46acd0` is unsigned according to GitHub. No signature authenticity or legal clearance is claimed.
+- The target-specific `x86_64-pc-windows-msvc` normal/build Cargo tree includes ten of the thirteen Slint lockfile packages. `i-slint-backend-linuxkms`, `i-slint-backend-testing`, and `i-slint-renderer-skia` were not in that closure; lockfile presence is not treated as link/shipping evidence.
+- Keep all thirteen P1 custom-reference rows OPEN pending human licensing review and the intended distribution decision. See `docs/P0-96_SLINT_1_19_1_LICENSE_SOURCE_EVIDENCE.md`.
+
+## Nested package LICENSES inventory correction
+
+- PR [#126](https://github.com/armanpreet-singh/meowCord/pull/126) merged as `30ef10e5dfe2dbb66f86989c7719e6359bb221eb`. The inventory exporter now captures regular files below package `LICENSES/` directories in addition to package-root license/notice files and declared `license_file` paths.
+- PR [#127](https://github.com/armanpreet-singh/meowCord/pull/127) merged as `73b083ba87357dc9291c9bbee199baae949e3ebe`, aligning the main inventory workflow guard with additional package notices. PR [#128](https://github.com/armanpreet-singh/meowCord/pull/128) merged as `798d91573989f0661f60fec00c4fedf9586f2a82`, enabling the dedicated regression and actionlint checks on `main` pushes.
+- The post-merge main regression [51025538810](https://github.com/armanpreet-singh/meowCord/actions/runs/51025538810) and main actionlint validation [51025538896](https://github.com/armanpreet-singh/meowCord/actions/runs/51025538896) passed. Artifact [17531908681](https://github.com/armanpreet-singh/meowCord/actions/runs/51025538810/artifacts/17531908681), 3,367,795 bytes, SHA-256 `e6ae443fe9d56c5b1cf648672410f4feaee6a5691dcd04b6555f8e6f85b913ca`, was independently downloaded, digest-verified and ZIP-tested.
+- The refreshed queue still contains 839 rows. All thirteen Slint 1.19.1 rows now have `P1 / CUSTOM_REFERENCE_TEXT_MATCH / OPEN`; the inventory captured 43 Slint license/notice files across those packages. Individual package evidence counts range from three to six because additional upstream notices are preserved. This is evidence availability, not license selection or compatibility approval.
+- The legacy `dependency-license-inventory.yml` push check has continued to emit a no-job failure on main, so it is not treated as a collector run. The dedicated `dependency-inventory-license-regression.yml` is the verified full inventory/queue run on main.
 
 ## PR #122 documentation checkpoint verification
 
