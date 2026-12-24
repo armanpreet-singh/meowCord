@@ -844,3 +844,15 @@ P0.95 is provenance/build evidence only. Keep all three P1 rows OPEN. Do not nor
 The project owner has now selected MIT for original MeowCord-authored source and both repository-owned Windows PoC packages, with copyright notice Copyright © 2027 Armanpreet Singh. Both PoC manifests declare MIT, and the repository and package directories carry the corresponding MIT license text. Slint 1.19.1 is separately selected under the Slint Royalty-free Desktop, Mobile, and Web Applications License 2.0 when integrated into the desktop application; the required AboutSlint-widget or public download-page badge must be displayed before binary distribution.
 
 This project-level decision does not change third-party dependency declarations, resolve legacy license-expression rows, close the 839-row queue, or grant blanket compatibility/redistribution approval. Keep all dependency review rows and native/WebRTC notice reviews in their existing states. P0.83 remains open until exact-head inventory evidence verifies both repository-owned package rows and the required Windows checks pass. See [P0.83 decision and implementation](P0-83_REPOSITORY_OWNED_POC_LICENSE_DECISION.md) and [Product and Distribution Decisions](PRODUCT_AND_DISTRIBUTION_DECISIONS.md).
+
+## P0.97 bitflags 1.3.2 archive and pinned source evidence (merged; human review open)
+
+P0.97 captured the exact published crates.io archive for the `slint-tokio` `bitflags 1.3.2` queue row. The P1 / LEGACY_SEPARATOR_SOURCE_TEXT row remains OPEN with the original Cargo value `MIT/Apache-2.0`.
+
+- The 23,021-byte archive SHA-256 `bef38d45163c2f1dde094a7dfd33ccf595c92905c8f8f4fdc18d06fb1037718a` matches the single Slint/Tokio Cargo.lock checksum exactly.
+- The published `.cargo_vcs_info.json` pins `bitflags/bitflags@ed185cfb1c447c1b4bd6ac021c9ec3bb02c9e2f2` at repository root.
+- All 36 original published archive files match the immutable upstream Git tree by byte size, SHA-256, and Git blob SHA-1. The two generated Cargo package metadata files are classified separately, accounting for all 38 archive members.
+- `LICENSE-APACHE` SHA-256 is `a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2`; `LICENSE-MIT` SHA-256 is `6485b8ed310d3f0340bf1ad1f47645069ce4069dcc6bb46c7d5c6faf41de1fdb`. Both match the pinned Git tree.
+- Exact PR-head Windows evidence workflow [51547541298](https://github.com/armanpreet-singh/meowCord/actions/runs/51547541298) passed and uploaded artifact [17752241847](https://github.com/armanpreet-singh/meowCord/actions/runs/51547541298/artifacts/17752241847). PR [#134](https://github.com/armanpreet-singh/meowCord/pull/134) merged as `18e041f34dd6509ba82bacc59164f82c5a311180`.
+
+Preserve the raw Cargo expression `MIT/Apache-2.0` as `UNRESOLVED_LEGACY_SLASH`. No SPDX `OR`/`AND` inference, legal conclusion, license selection or redistribution permission is made by this engineering evidence. See `docs/P0-97_BITFLAGS_1_3_2_LICENSE_SOURCE_EVIDENCE.md`.
