@@ -8,6 +8,7 @@ on:
       - Slint + Tokio Windows PoC
       - LiveKit Windows Audio PoC
       - Dependency license inventory
+      - Dependency inventory nested license evidence regression
     types: [completed]
 
 permissions:
@@ -34,7 +35,8 @@ jobs:
             const allowedWorkflows = new Set([
               'Slint + Tokio Windows PoC',
               'LiveKit Windows Audio PoC',
-              'Dependency license inventory'
+              'Dependency license inventory',
+              'Dependency inventory nested license evidence regression'
             ]);
 
             let headSha;
