@@ -55,7 +55,7 @@ The dedicated Windows workflow:
 - Build script: published and pinned `build.rs` SHA-256 is `05d8ed648915ea7705859e95bd692d0083b80163e3c89cd24e5f69b1a30955ff`. The file probes the Rust compiler version and conditionally emits `rust_199`. No cargo:rustc-link-lib, cargo:rustc-link-search, cc::Build or cmake::Config directive was observed in this source file.
 - The generated report explicitly limits this finding to static inspection of filetime's own build.rs. It does not claim a full transitive native-link or final executable audit.
 
-The exact-head PR workflow is being rerun after the final report-classification adjustment. Evidence results are not treated as merged until that exact-head check passes and its artifact is inspected.
+The exact-head P0.98 PR workflow [51551687882](https://github.com/armanpreet-singh/meowCord/actions/runs/51551687882) passed on commit `5f07a9874bac21235bdb949be135e846522ac6f0`. Exact-head artifact [17753896492](https://github.com/armanpreet-singh/meowCord/actions/runs/51551687882/artifacts/17753896492), 78,828 bytes, SHA-256 `a9fdb89d0bd7f0620b2a72e70c4181651461b13f593dab2de194e8505d75c981`, was independently downloaded, matched GitHub's artifact digest and passed ZIP integrity testing. The standard LiveKit Windows exact-head validation [51551687795](https://github.com/armanpreet-singh/meowCord/actions/runs/51551687795) is still pending at Cargo check. PR #136 remains draft until all required exact-head checks pass.
 
 ## Review boundary
 
