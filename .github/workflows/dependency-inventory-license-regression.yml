@@ -13,6 +13,10 @@ on:
       - "scripts/windows/Test-PackageLicenseReviewQueue.ps1"
       - "poc/slint-tokio-windows/Cargo.lock"
       - "poc/livekit-windows/Cargo.lock"
+      - "poc/slint-tokio-windows/Cargo.toml"
+      - "poc/livekit-windows/Cargo.toml"
+      - "poc/slint-tokio-windows/LICENSE"
+      - "poc/livekit-windows/LICENSE"
   pull_request:
     branches:
       - main
@@ -24,6 +28,10 @@ on:
       - "scripts/windows/Test-PackageLicenseReviewQueue.ps1"
       - "poc/slint-tokio-windows/Cargo.lock"
       - "poc/livekit-windows/Cargo.lock"
+      - "poc/slint-tokio-windows/Cargo.toml"
+      - "poc/livekit-windows/Cargo.toml"
+      - "poc/slint-tokio-windows/LICENSE"
+      - "poc/livekit-windows/LICENSE"
 
 permissions:
   contents: read
@@ -66,6 +74,46 @@ jobs:
           $root = "$env:RUNNER_TEMP/meowCord-license-inventory"
           $inventory = @(Import-Csv (Join-Path $root "dependency-license-inventory.csv"))
           $records = @(Import-Csv (Join-Path $root "dependency-license-evidence-files.csv"))
+          $spdx = @(Import-Csv (Join-Path $root "spdx-license-expression-validation.csv"))
+
+          $repositoryOwnedPackages = @(
+            [pscustomobject]@{ Project = "slint-tokio"; Name = "meowcord-slint-tokio-poc"; Version = "0.1.0" },
+            [pscustomobject]@{ Project = "livekit-windows"; Name = "meowcord-livekit-windows-poc"; Version = "0.1.0" }
+          )
+          foreach ($expectedPackage in $repositoryOwnedPackages) {
+            $matches = @($inventory | Where-Object {
+              $_.Project -eq $expectedPackage.Project -and $_.Kind -eq "workspace" -and
+              $_.Name -eq $expectedPackage.Name -and $_.Version -eq $expectedPackage.Version
+            })
+            if ($matches.Count -ne 1) {
+              throw "Expected exactly one workspace inventory row for $($expectedPackage.Project)/$($expectedPackage.Name); found $($matches.Count)."
+            }
+
+            $package = $matches[0]
+            if ($package.LicenseExpression -cne "MIT") {
+              throw "Expected MIT in Cargo metadata for $($expectedPackage.Name); found '$($package.LicenseExpression)'."
+            }
+
+            $packageLicenseFiles = @($records | Where-Object {
+              $_.Project -eq $expectedPackage.Project -and $_.Package -eq $expectedPackage.Name -and
+              $_.Version -eq $expectedPackage.Version -and $_.PackageId -eq $package.PackageId -and
+              $_.RelativePath -ceq "LICENSE"
+            })
+            if ($packageLicenseFiles.Count -ne 1 -or [int]$package.LicenseEvidenceFileCount -lt 1) {
+              throw "Expected exactly one package-local LICENSE evidence file for $($expectedPackage.Name); found $($packageLicenseFiles.Count)."
+            }
+
+            $spdxRows = @($spdx | Where-Object {
+              $_.Project -eq $expectedPackage.Project -and $_.PackageId -eq $package.PackageId
+            })
+            if ($spdxRows.Count -ne 1 -or $spdxRows[0].ValidationStatus -cne "VALID" -or $spdxRows[0].UsedLicenseIds -cne "MIT") {
+              $status = if ($spdxRows.Count -eq 1) { $spdxRows[0].ValidationStatus } else { "missing-or-duplicate-row" }
+              throw "Expected a valid SPDX MIT result for $($expectedPackage.Name); found '$status'."
+            }
+          }
+          Write-Host "[PASS] Both repository-owned PoC packages declare MIT and include package-local LICENSE evidence."
+          Write-Host "[PASS] Both repository-owned MIT expressions pass SPDX validation."
+
           $slint = @($inventory | Where-Object {
             $_.Project -eq "slint-tokio" -and $_.Version -eq "1.19.1" -and
             $_.LicenseExpression -like "*LicenseRef-Slint-Royalty-free-2.0*" -and
