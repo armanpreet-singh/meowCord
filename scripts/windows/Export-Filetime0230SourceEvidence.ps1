@@ -105,7 +105,7 @@ $buildRows = @($source | Where-Object EvidenceRole -ceq "CUSTOM_BUILD_SCRIPT_SOU
 $buildText = Get-Content -LiteralPath (Join-Path $upstreamFilesRoot "build.rs") -Raw
 $buildAnalysis = [pscustomobject]@{
     Package="filetime"; Version="0.2.30"; Repository=$repo; Commit=$sourceCommit; SourceFile="build.rs"; SourceSha256=$buildRows[0].Sha256
-    RustcVersionProbe=([string]($buildText -match "rustc_minor_version" -and $buildText -match "rustc --version"))
+    RustcVersionProbe=([string]($buildText -match "rustc_minor_version" -and $buildText -match 'arg\("--version"\)'))
     EmitsCfgRust199=([string]($buildText -match "cargo:rustc-cfg=rust_199"))
     CargoLinkLibDirective=([string]($buildText -match "cargo:rustc-link-lib"))
     CargoLinkSearchDirective=([string]($buildText -match "cargo:rustc-link-search"))
