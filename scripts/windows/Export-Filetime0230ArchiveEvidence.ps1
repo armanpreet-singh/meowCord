@@ -114,7 +114,7 @@ if ($packagePath -cne "") { throw "filetime package is expected at upstream repo
 
 $buildScriptPath = Join-Path $packageDirectory "build.rs"
 $buildScriptText = Get-Content -LiteralPath $buildScriptPath -Raw
-if ($buildScriptText -notmatch 'rustc_minor_version' -or $buildScriptText -notmatch 'rustc --version' -or
+if ($buildScriptText -notmatch 'rustc_minor_version' -or $buildScriptText -notmatch 'arg\("--version"\)' -or
     $buildScriptText -notmatch 'cargo:rustc-cfg=rust_199') { throw "filetime build.rs does not match the pinned Rust-version cfg probe." }
 if ($buildScriptText -match 'cargo:rustc-link-(lib|search)|cc::Build|cmake::Config') {
     throw "filetime build.rs contains an unexpected native-link or native-build directive."
