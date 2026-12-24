@@ -1,6 +1,6 @@
 # P0.98 filetime 0.2.30 archive, source and build-script evidence
 
-**Status:** Selected for evidence capture; exact-head CI and artifact verification pending.
+**Status:** Merged; engineering evidence complete; human license review remains OPEN.
 **Project:** meowCord
 **Scope:** slint-tokio Windows PoC dependency filetime 0.2.30
 **Review row:** P1 / LEGACY_SEPARATOR_SOURCE_TEXT / OPEN
@@ -55,7 +55,7 @@ The dedicated Windows workflow:
 - Build script: published and pinned `build.rs` SHA-256 is `05d8ed648915ea7705859e95bd692d0083b80163e3c89cd24e5f69b1a30955ff`. The file probes the Rust compiler version and conditionally emits `rust_199`. No cargo:rustc-link-lib, cargo:rustc-link-search, cc::Build or cmake::Config directive was observed in this source file.
 - The generated report explicitly limits this finding to static inspection of filetime's own build.rs. It does not claim a full transitive native-link or final executable audit.
 
-The exact-head P0.98 PR workflow [51551687882](https://github.com/armanpreet-singh/meowCord/actions/runs/51551687882) passed on commit `5f07a9874bac21235bdb949be135e846522ac6f0`. Exact-head artifact [17753896492](https://github.com/armanpreet-singh/meowCord/actions/runs/51551687882/artifacts/17753896492), 78,828 bytes, SHA-256 `a9fdb89d0bd7f0620b2a72e70c4181651461b13f593dab2de194e8505d75c981`, was independently downloaded, matched GitHub's artifact digest and passed ZIP integrity testing. The standard LiveKit Windows exact-head validation [51551687795](https://github.com/armanpreet-singh/meowCord/actions/runs/51551687795) is still pending at Cargo check. PR #136 remains draft until all required exact-head checks pass.
+The exact-head P0.98 PR workflow [51552117626](https://github.com/armanpreet-singh/meowCord/actions/runs/51552117626) passed on final head `218c2b6f741bc6e2a01f64aff813e20b6a793c0a`. LiveKit Windows MSVC [51552117878](https://github.com/armanpreet-singh/meowCord/actions/runs/51552117878) and MergeGuard [51552117647](https://github.com/armanpreet-singh/meowCord/actions/runs/51552117647) also passed on that head. PR [#136](https://github.com/armanpreet-singh/meowCord/pull/136) merged to `main` as `011b1fd6f6fc3631fac3ea4d1eccecb9a1ed4dc1` on 2026-12-24 15:51:25 UTC. Exact-head artifact [17754301124](https://github.com/armanpreet-singh/meowCord/actions/runs/51552117626/artifacts/17754301124), 78,828 bytes, SHA-256 `3c2c1cba79d36fa1f4a8e426116cd1c5890f5f8718b4af8653acfee74d1b8e4b`, was independently downloaded, matched GitHub's artifact digest and passed ZIP integrity. It contains 52 ZIP entries; the embedded 20-row package crosswalk has 17 exact original-source matches and three generated Cargo metadata rows, with zero mismatches.
 
 ## Review boundary
 
