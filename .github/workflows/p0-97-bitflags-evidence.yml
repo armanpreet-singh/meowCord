@@ -61,7 +61,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: meowcord-bitflags-1.3.2-evidence
-          path: \${{ runner.temp }}/meowCord-bitflags-1.3.2
+          path: ${{ runner.temp }}/meowCord-bitflags-1.3.2
           include-hidden-files: true
           if-no-files-found: warn
           retention-days: 14
