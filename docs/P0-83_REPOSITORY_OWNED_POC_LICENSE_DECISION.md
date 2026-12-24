@@ -1,6 +1,6 @@
 # P0.83: Repository-Owned PoC License Decision and Implementation
 
-**Status:** Owner decision recorded; implementation and exact-head validation in progress.
+**Status:** Complete for the owner-approved project license decision, repository-owned package metadata, and exact-head/post-merge inventory validation. Slint attribution remains a separate binary-distribution gate.
 **Decision date:** 2026-12-23
 **Copyright notice:** Copyright © 2027 Armanpreet Singh
 
@@ -60,23 +60,25 @@ The trusted backend must validate invitation and participant authorization befor
 
 This invite gate applies to the official MeowCord beta service. It does not override MIT rights to fork, modify, or self-host original project code. Invitation format, expiry, revocation, and rotation behavior remain unspecified.
 
-## 5. Repository implementation in this change
+## 5. Repository implementation and merge records
 
-This branch records the approved decision and applies the corresponding project-owned license metadata:
+PR [#131](https://github.com/armanpreet-singh/meowCord/pull/131) merged as `b55e2ed5f179709de88f7409f8aaf3c81be69cf9` and applied the approved project-owned license metadata:
 
 - Add the root MIT LICENSE with the approved copyright notice.
 - Add MIT license metadata to both PoC Cargo manifests.
 - Include package-local copies of the MIT license text in both PoC package directories so the package inventory can capture the corresponding evidence.
 - Update product, roadmap, handoff, and acceptance documentation with the selected Slint route and beta access boundary.
 
-No runtime audio code, UI behavior, backend, invitation service, LiveKit credentials, or third-party dependency license declaration is changed by this decision update.
+No runtime audio code, UI behavior, backend, invitation service, LiveKit credentials, or third-party dependency license declaration was changed by PR #131. PR [#132](https://github.com/armanpreet-singh/meowCord/pull/132), merged as `f41eaaa50aab15ab6c93ce5a95373ecfe765483d`, updated the dedicated inventory regression to run when either PoC manifest or package-local LICENSE file changes, added assertions for both repository-owned MIT workspace packages, and connected the regression to MergeGuard.
 
-## 6. Validation required before P0.83 can close
+## 6. Validation results
 
-1. Confirm both PoC manifests report the intended MIT license through Cargo metadata.
-2. Run the dedicated Dependency License Inventory workflow on the exact PR head.
-3. Inspect the regenerated queue and verify both repository-owned P0 workspace rows have the intended MIT declaration and captured package-local license evidence.
-4. Run the LiveKit Windows workflow and required repository merge checks on the exact PR head.
-5. Verify the same checks after merge before marking P0.83 complete.
+The owner-approved package metadata and inventory validation are complete.
 
-P0.83 remains open until these checks pass and the inventory evidence is reviewed. The wider 839-row third-party queue, the thirteen Slint custom-reference rows, and native/WebRTC human notice review remain separate open work. This decision is not a blanket legal compatibility approval for third-party dependencies.
+1. Both Cargo workspace packages report `MIT`; their root and package-local license files are byte-identical (1,071 bytes each; Git blob SHA-1 `dc7e2ee6c0d2018604c89d6286bf98858fc8d556`).
+2. Exact-head Dependency Inventory regression [51544350783](https://github.com/armanpreet-singh/meowCord/actions/runs/51544350783) passed. It verifies one workspace row per package, the exact `MIT` expression, one package-local `LICENSE` evidence record, and an SPDX `VALID` result with `MIT`.
+3. The exact-head regression artifact [17751480895](https://github.com/armanpreet-singh/meowCord/actions/runs/51544350783/artifacts/17751480895) was uploaded successfully.
+4. The existing Slint/Tokio and LiveKit Windows workflows passed on PR #131 exact head [51334720056](https://github.com/armanpreet-singh/meowCord/actions/runs/51334720056) and [51334720108](https://github.com/armanpreet-singh/meowCord/actions/runs/51334720108), then on merged `main` [51335826421](https://github.com/armanpreet-singh/meowCord/actions/runs/51335826421) and [51335826425](https://github.com/armanpreet-singh/meowCord/actions/runs/51335826425).
+5. PR #132 added manifest and package LICENSE path triggers and MergeGuard integration. Its exact-head workflow syntax check [51544350779](https://github.com/armanpreet-singh/meowCord/actions/runs/51544350779) and post-merge syntax check [51544788512](https://github.com/armanpreet-singh/meowCord/actions/runs/51544788512) passed. The post-merge main inventory regression [51544788270](https://github.com/armanpreet-singh/meowCord/actions/runs/51544788270) passed and uploaded artifact [17751267237](https://github.com/armanpreet-singh/meowCord/actions/runs/51544788270/artifacts/17751267237). MergeGuard merged PR #132 as `f41eaaa50aab15ab6c93ce5a95373ecfe765483d`.
+
+P0.83 is complete for the selected project license decision and repository-owned package metadata. The Slint AboutSlint widget or public-page attribution badge remains mandatory before distributing binaries. The wider third-party queue, the thirteen Slint custom-reference rows, and native/WebRTC human notice review remain separate open work. This decision is not a blanket legal compatibility approval for third-party dependencies.

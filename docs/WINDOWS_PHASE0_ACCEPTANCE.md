@@ -50,7 +50,7 @@ The following results were supplied by the project owner after running the local
 - P0.3 physical device enumeration and environment preflight: PASS.
 - P0.3 two-client audible voice and remaining room/device lifecycle checks: OPEN.
 - P0.4 combined UI/runtime/voice acceptance: BLOCKED until the remaining P0.3 checks pass.
-- P0.83 owner licensing decision: RECORDED. MIT is selected for original MeowCord source and both PoC packages; Slint Royalty-free License 2.0 is selected for Slint in the integrated app. Package inventory/Windows validation remains pending; Slint attribution must be implemented before binary distribution.
+- P0.83 owner licensing decision and repository-owned package metadata: VERIFIED by exact-head inventory [51544350783](https://github.com/armanpreet-singh/meowCord/actions/runs/51544350783) and post-merge inventory [51544788270](https://github.com/armanpreet-singh/meowCord/actions/runs/51544788270). Both PoC workspace packages declare MIT, each includes package-local LICENSE evidence, and both SPDX results are valid. Slint attribution must still be implemented before binary distribution.
 
 Do not treat these manual results as production readiness, legal approval, an acoustic-quality measurement, or evidence that a LiveKit backend/token service exists.
 ## Review and share results
