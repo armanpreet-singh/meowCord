@@ -9,6 +9,7 @@ on:
       - LiveKit Windows Audio PoC
       - Dependency license inventory
       - Dependency inventory nested license evidence regression
+      - P0.97 bitflags 1.3.2 archive and source evidence
     types: [completed]
 
 permissions:
@@ -37,6 +38,8 @@ jobs:
               'LiveKit Windows Audio PoC',
               'Dependency license inventory',
               'Dependency inventory nested license evidence regression'
+,
+              'P0.97 bitflags 1.3.2 archive and source evidence'
             ]);
 
             let headSha;
