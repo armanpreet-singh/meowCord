@@ -856,3 +856,15 @@ P0.97 captured the exact published crates.io archive for the `slint-tokio` `bitf
 - Exact PR-head Windows evidence workflow [51547541298](https://github.com/armanpreet-singh/meowCord/actions/runs/51547541298) passed and uploaded artifact [17752241847](https://github.com/armanpreet-singh/meowCord/actions/runs/51547541298/artifacts/17752241847). PR [#134](https://github.com/armanpreet-singh/meowCord/pull/134) merged as `18e041f34dd6509ba82bacc59164f82c5a311180`.
 
 Preserve the raw Cargo expression `MIT/Apache-2.0` as `UNRESOLVED_LEGACY_SLASH`. No SPDX `OR`/`AND` inference, legal conclusion, license selection or redistribution permission is made by this engineering evidence. See `docs/P0-97_BITFLAGS_1_3_2_LICENSE_SOURCE_EVIDENCE.md`.
+
+## P0.98 candidate selection: filetime 0.2.30 (selected; evidence capture pending)
+
+The next evidence target is the `slint-tokio / filetime 0.2.30` package-review row. This is a selection record only; the exact published crate archive and source crosswalk have not yet been captured by a dedicated P0.98 workflow.
+
+- Inventory source: post-merge run [51544788270](https://github.com/armanpreet-singh/meowCord/actions/runs/51544788270), artifact [17751267237](https://github.com/armanpreet-singh/meowCord/actions/runs/51544788270/artifacts/17751267237). The ZIP contains 839 package-review records, all OPEN. Priority counts: 45 P1, 88 P2, 706 P3.
+- Queue classification: P1 / LEGACY_SEPARATOR_SOURCE_TEXT / OPEN; original Cargo expression `MIT/Apache-2.0`; two captured package-local candidate files. Inventory SHA-256 values: `LICENSE-APACHE` `a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2`; `LICENSE-MIT` `378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397`.
+- The mainline Slint/Tokio Cargo.lock blob `516bcf2eace9e3a4c008f18154aa97d11b03534b` is identical to the inventory checkpoint. The `filetime 0.2.30` lock checksum is `e1255e7a9f1902190d4c10a75f2f7f495d3d3ce13e9ba26e6c48683a0f4dbed7`.
+- The package appears in the `x86_64-pc-windows-msvc` native-build footprint with a custom-build signal. Its upstream tag `0.2.30` resolves to commit `13bf4e976d2488444a9c0245fe05bf177126cb28` in `alexcrichton/filetime`; GitHub reports the commit unsigned. The pinned manifest preserves `MIT/Apache-2.0`; the tagged README says the project is licensed under either Apache 2.0 or MIT at the user's option. The upstream `build.rs` reads the rustc version and conditionally emits `rust_199`; the signal does not establish a native link or binary payload.
+- Next evidence action: verify the exact crates.io archive against the lock checksum; capture and classify package files and license candidates; corroborate the VCS commit; crosswalk all non-generated archive members to the immutable release tree by size, SHA-256 and Git blob SHA-1; inspect the build-script context; add positive/negative fixtures and a dedicated Windows workflow. Preserve the raw Cargo value and keep the queue row OPEN until separately reviewed.
+
+This selection is not license interpretation, approval, or redistribution clearance. No Cargo manifest, lockfile, or runtime code was changed when selecting the candidate.
