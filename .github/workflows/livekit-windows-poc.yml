@@ -10,6 +10,7 @@ on:
       - audit/p0-93-serde-urlencoded-0-7-1-archive-source-evidence
       - audit/p0-94-unicode-vo-0-1-0-archive-source-evidence
       - audit/p0-95-winapi-0-3-9-archive-source-build-evidence
+      - audit/p0-98-filetime-0-2-30-archive-source-evidence
     paths:
       - "poc/livekit-windows/**"
       - ".cargo/config.toml"
@@ -62,6 +63,14 @@ on:
       - "scripts/windows/Invoke-ObjcSys035Evidence.ps1"
       - "scripts/windows/Test-ObjcSysEvidenceScripts.ps1"
       - "docs/P0-80_OBJC_SYS_0_3_5_LICENSE_EVIDENCE.md"
+      - ".github/workflows/p0-98-filetime-evidence.yml"
+      - "scripts/windows/Export-Filetime0230ArchiveEvidence.ps1"
+      - "scripts/windows/Export-Filetime0230SourceEvidence.ps1"
+      - "scripts/windows/Invoke-Filetime0230Evidence.ps1"
+      - "scripts/windows/Test-Filetime0230ArchiveEvidence.ps1"
+      - "scripts/windows/Test-Filetime0230EvidenceScripts.ps1"
+      - "scripts/windows/PinnedGitSourceEvidence.psm1"
+      - "docs/P0-98_FILETIME_0_2_30_LICENSE_SOURCE_BUILDSCRIPT_EVIDENCE.md"
   pull_request:
     paths:
       - "poc/livekit-windows/**"
@@ -464,3 +473,39 @@ jobs:
             ${{ runner.temp }}/meowCord-webrtc-linker-map
           if-no-files-found: warn
           retention-days: 14
+
+  filetime-evidence:
+    name: P0.98 filetime 0.2.30 archive and source evidence
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@1.95.0
+
+      - name: Fetch locked Slint/Tokio registry archives
+        shell: pwsh
+        run: cargo fetch --locked --manifest-path "poc/slint-tokio-windows/Cargo.toml"
+
+      - name: Test filetime evidence scripts and fixtures
+        shell: pwsh
+        run: ./scripts/windows/Test-Filetime0230EvidenceScripts.ps1
+
+      - name: Capture and verify filetime 0.2.30 archive and pinned source evidence
+        shell: pwsh
+        run: |
+          $output = Join-Path $env:GITHUB_WORKSPACE "meowCord-filetime-0.2.30"
+          ./scripts/windows/Invoke-Filetime0230Evidence.ps1 -CargoLockPath "poc/slint-tokio-windows/Cargo.lock" -OutputRoot $output
+
+      - name: Upload filetime 0.2.30 archive, source and build-script evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: meowcord-filetime-0.2.30-evidence
+          path: meowCord-filetime-0.2.30
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 14
+
