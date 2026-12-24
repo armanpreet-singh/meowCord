@@ -130,6 +130,7 @@ foreach ($file in @(Get-ChildItem -LiteralPath $packageDirectory -File -Recurse 
     elseif ($relative -ceq "Cargo.toml.orig") { $role = "ORIGINAL_PUBLISHED_MANIFEST" }
     elseif ($relative -ceq "build.rs") { $role = "CUSTOM_BUILD_SCRIPT_SOURCE" }
     if ($relative -in @("LICENSE-APACHE","LICENSE-MIT")) {
+        $role = "PACKAGE_LICENSE_TEXT"
         $candidatePaths.Add($relative)
         Copy-Item -LiteralPath $file.FullName -Destination (Join-Path $licenseRoot $relative) -Force
     }
