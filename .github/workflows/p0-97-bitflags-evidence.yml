@@ -1,0 +1,67 @@
+name: P0.97 bitflags 1.3.2 archive and source evidence
+
+on:
+  push:
+    branches:
+      - audit/p0-97-bitflags-1-3-2-archive-source-evidence
+    paths:
+      - ".github/workflows/p0-97-bitflags-evidence.yml"
+      - "poc/slint-tokio-windows/Cargo.lock"
+      - "scripts/windows/Export-Bitflags132ArchiveEvidence.ps1"
+      - "scripts/windows/Export-Bitflags132SourceEvidence.ps1"
+      - "scripts/windows/Invoke-Bitflags132Evidence.ps1"
+      - "scripts/windows/Test-Bitflags132ArchiveEvidence.ps1"
+      - "scripts/windows/Test-Bitflags132EvidenceScripts.ps1"
+      - "scripts/windows/PinnedGitSourceEvidence.psm1"
+      - "docs/P0-97_BITFLAGS_1_3_2_LICENSE_SOURCE_EVIDENCE.md"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/p0-97-bitflags-evidence.yml"
+      - "poc/slint-tokio-windows/Cargo.lock"
+      - "scripts/windows/Export-Bitflags132ArchiveEvidence.ps1"
+      - "scripts/windows/Export-Bitflags132SourceEvidence.ps1"
+      - "scripts/windows/Invoke-Bitflags132Evidence.ps1"
+      - "scripts/windows/Test-Bitflags132ArchiveEvidence.ps1"
+      - "scripts/windows/Test-Bitflags132EvidenceScripts.ps1"
+      - "scripts/windows/PinnedGitSourceEvidence.psm1"
+      - "docs/P0-97_BITFLAGS_1_3_2_LICENSE_SOURCE_EVIDENCE.md"
+
+permissions:
+  contents: read
+
+jobs:
+  bitflags:
+    name: Capture bitflags 1.3.2 archive and pinned source evidence
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@1.95.0
+
+      - name: Fetch locked Slint/Tokio registry archives
+        shell: pwsh
+        run: cargo fetch --locked --manifest-path "poc/slint-tokio-windows/Cargo.toml"
+
+      - name: Test bitflags evidence scripts and fixtures
+        shell: pwsh
+        run: ./scripts/windows/Test-Bitflags132EvidenceScripts.ps1
+
+      - name: Capture and verify bitflags 1.3.2 archive and pinned source evidence
+        shell: pwsh
+        run: |
+          ./scripts/windows/Invoke-Bitflags132Evidence.ps1 -CargoLockPath "poc/slint-tokio-windows/Cargo.lock" -OutputRoot "$env:RUNNER_TEMP/meowCord-bitflags-1.3.2"
+
+      - name: Upload bitflags 1.3.2 archive and source evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: meowcord-bitflags-1.3.2-evidence
+          path: ${{ runner.temp }}/meowCord-bitflags-1.3.2
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 14
