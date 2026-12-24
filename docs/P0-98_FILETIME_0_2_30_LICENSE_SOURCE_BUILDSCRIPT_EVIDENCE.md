@@ -44,14 +44,18 @@ The dedicated Windows workflow:
 
 ## Evidence results
 
-Pending the exact-head Windows workflow. Populate this section only after:
+**Branch-push evidence workflow:** passed run [51550793832](https://github.com/armanpreet-singh/meowCord/actions/runs/51550793832). All archive and source evidence steps, positive/negative fixtures and artifact upload completed successfully.
 
-- the archive checksum equals the exact Cargo.lock checksum;
-- all published files match the pinned source tree, with generated metadata classified separately;
-- both package-local license files match upstream;
-- the build-script source is identical to the pinned version and its behavior report is generated;
-- fixture and dedicated workflow checks pass; and
-- the uploaded artifact is inspected and its checksum independently verified.
+**Inspected artifact:** [17752444550](https://github.com/armanpreet-singh/meowCord/actions/runs/51550793832/artifacts/17752444550), 78,816 bytes, GitHub SHA-256 `33d7613fac29c886fa8ade79ef60739e5b9389ea8c276df4407658a9e3b2febd`. The downloaded ZIP independently matched that SHA-256 and passed ZIP integrity testing.
+
+- Published archive: 17,688 bytes; SHA-256 `e1255e7a9f1902190d4c10a75f2f7f495d3d3ce13e9ba26e6c48683a0f4dbed7`, exactly equal to the single Slint/Tokio Cargo.lock checksum.
+- Archive members: 20 total. Seventeen original published files matched the pinned Git tree; three generated Cargo metadata files were classified separately.
+- Source identity: Cargo VCS metadata and the upstream release tag both identify `alexcrichton/filetime@13bf4e976d2488444a9c0245fe05bf177126cb28`; package path is the repository root.
+- License candidates: both LICENSE-APACHE and LICENSE-MIT were present in the published archive and their content matched the pinned source by byte size, SHA-256 and Git blob SHA-1.
+- Build script: published and pinned `build.rs` SHA-256 is `05d8ed648915ea7705859e95bd692d0083b80163e3c89cd24e5f69b1a30955ff`. The file probes the Rust compiler version and conditionally emits `rust_199`. No cargo:rustc-link-lib, cargo:rustc-link-search, cc::Build or cmake::Config directive was observed in this source file.
+- The generated report explicitly limits this finding to static inspection of filetime's own build.rs. It does not claim a full transitive native-link or final executable audit.
+
+The exact-head PR workflow is being rerun after the final report-classification adjustment. Evidence results are not treated as merged until that exact-head check passes and its artifact is inspected.
 
 ## Review boundary
 
