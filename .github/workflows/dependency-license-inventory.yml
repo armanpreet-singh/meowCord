@@ -112,6 +112,7 @@ on:
       - "scripts/windows/Export-Skia157CrateArchiveEvidence.ps1"
       - "scripts/windows/Test-Skia157CrateArchiveEvidence.ps1"
       - "scripts/windows/Export-Skia157UpstreamSourceEvidence.ps1"
+      - "scripts/windows/data/skia-binaries-release-0.157.0.json"
       - "scripts/windows/Test-Skia157UpstreamSourceEvidence.ps1"
       - "scripts/windows/Invoke-Skia157Evidence.ps1"
       - "scripts/windows/Test-Skia157EvidenceScripts.ps1"
@@ -546,6 +547,7 @@ on:
       - "scripts/windows/Export-Skia157CrateArchiveEvidence.ps1"
       - "scripts/windows/Test-Skia157CrateArchiveEvidence.ps1"
       - "scripts/windows/Export-Skia157UpstreamSourceEvidence.ps1"
+      - "scripts/windows/data/skia-binaries-release-0.157.0.json"
       - "scripts/windows/Test-Skia157UpstreamSourceEvidence.ps1"
       - "scripts/windows/Invoke-Skia157Evidence.ps1"
       - "scripts/windows/Test-Skia157EvidenceScripts.ps1"
@@ -6198,8 +6200,6 @@ jobs:
 
       - name: Capture and verify Skia 0.157.0 crates, pinned source and native payload provenance
         shell: pwsh
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
         run: |
           ./scripts/windows/Invoke-Skia157Evidence.ps1 -SlintCargoLockPath "poc/slint-tokio-windows/Cargo.lock" -OutputRoot "$env:RUNNER_TEMP/meowCord-license-inventory/skia-0.157.0"
 
