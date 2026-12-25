@@ -55,10 +55,11 @@ function New-ArchiveEvidenceFixture(
     $archiveRoot = Join-Path $Root "archive-evidence"
     $packageRoot = Join-Path $archiveRoot "package-tree\cgl-0.3.2"
     New-Item -ItemType Directory -Path (Join-Path $packageRoot "src") -Force | Out-Null
-    $sourcePaths = @("Cargo.toml","COPYING","LICENSE-APACHE","LICENSE-MIT","src/lib.rs")
+    $sourcePaths = @("Cargo.toml","Cargo.toml.orig","COPYING","LICENSE-APACHE","LICENSE-MIT","src/lib.rs")
     foreach ($relative in $sourcePaths) {
         $destination = Join-Path $packageRoot ($relative.Replace("/",[System.IO.Path]::DirectorySeparatorChar))
-        $source = Join-Path $SourceRoot ($relative.Replace("/",[System.IO.Path]::DirectorySeparatorChar))
+        $sourceRelative = if ($relative -ceq "Cargo.toml.orig") { "Cargo.toml" } else { $relative }
+        $source = Join-Path $SourceRoot ($sourceRelative.Replace("/",[System.IO.Path]::DirectorySeparatorChar))
         Copy-Item -LiteralPath $source -Destination $destination -Force
     }
     if ($IncludeVcs) {
@@ -117,7 +118,7 @@ try {
     $generated = @($crosswalk | Where-Object Result -ceq "GENERATED_PACKAGE_METADATA")
     if ($identity.Count -ne 1 -or $identity[0].Commit -cne $commit -or
         $identity[0].IdentityBasis -cne "PUBLISHED_CARGO_VCS_METADATA" -or
-        $matched.Count -ne 5 -or $generated.Count -ne 1 -or
+        $matched.Count -ne 5 -or $generated.Count -ne 2 -or
         @($crosswalk | Where-Object { $_.ArchivePath -in @("COPYING","LICENSE-APACHE","LICENSE-MIT") -and $_.Result -ceq "True" }).Count -ne 3) {
         throw "cgl VCS-based source crosswalk did not preserve the full fixture source and candidate set."
     }
