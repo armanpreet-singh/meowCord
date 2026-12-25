@@ -10,6 +10,7 @@ on:
       - audit/p0-103-foreign-types-0-5-0-license-source-evidence
       - audit/p0-104-foreign-types-internal-crates-evidence
       - audit/p0-106-quick-error-2-0-1-archive-source-evidence
+      - audit/p0-107-rustc-hash-1-1-0-archive-source-evidence
       - fix/nested-package-license-inventory-rebased
       - audit/p0-27-livekit-crate-archive-evidence
       - audit/p0-28-livekit-workspace-license-provenance
@@ -87,6 +88,13 @@ on:
       - ".github/workflows/p0-103-foreign-types-evidence.yml"
       - ".github/workflows/p0-104-foreign-types-internal-crates-evidence.yml"
       - ".github/workflows/p0-106-quick-error-evidence.yml"
+      - ".github/workflows/p0-107-rustc-hash-evidence.yml"
+      - "scripts/windows/Export-RustcHash110ArchiveEvidence.ps1"
+      - "scripts/windows/Export-RustcHash110SourceEvidence.ps1"
+      - "scripts/windows/Invoke-RustcHash110Evidence.ps1"
+      - "scripts/windows/Test-RustcHash110ArchiveEvidence.ps1"
+      - "scripts/windows/Test-RustcHash110EvidenceScripts.ps1"
+      - "docs/P0-107_RUSTC_HASH_1_1_0_LICENSE_SOURCE_EVIDENCE.md"
       - "scripts/windows/Export-QuickError201ArchiveEvidence.ps1"
       - "scripts/windows/Export-QuickError201SourceEvidence.ps1"
       - "scripts/windows/Invoke-QuickError201Evidence.ps1"
