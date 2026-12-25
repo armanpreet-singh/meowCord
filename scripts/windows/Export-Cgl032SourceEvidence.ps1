@@ -140,14 +140,13 @@ $identity = [pscustomobject]@{
     AcceptanceRule="Every non-generated published package member must match the immutable Git tree by byte size, SHA-256 and Git blob SHA-1."
 }
 try {
-    $hasOriginalManifest = @($packageRows | Where-Object RelativePath -ceq "Cargo.toml.orig").Count -eq 1
-    foreach ($fileRow in $packageRows) {
+        foreach ($fileRow in $packageRows) {
         $relative = ([string]$fileRow.RelativePath).Replace("\","/").Trim("/")
         if ([string]::IsNullOrWhiteSpace($relative) -or $relative.StartsWith("/") -or
             $relative -match '(^|/)\.\.?(/|$)' -or $relative.Contains(":")) {
             throw "Unsafe archive-relative cgl source path: '$relative'."
         }
-        if ($relative -in @("Cargo.lock",".cargo_vcs_info.json") -or ($relative -ceq "Cargo.toml" -and $hasOriginalManifest)) {
+        if ($relative -in @("Cargo.lock",".cargo_vcs_info.json","Cargo.toml")) {
             $crosswalk.Add([pscustomobject]@{
                 ArchivePath=$relative;UpstreamPath="";Commit=$sourceCommit;Role=$fileRow.Role
                 ArchiveSizeBytes=[int64]$fileRow.SizeBytes;ArchiveSha256=$fileRow.Sha256
