@@ -80,7 +80,7 @@ function Assert-SafeRelativePath([string]$Path) {
 function Get-GitilesSourceFile([string]$Path,[string]$Destination) {
     $safePath = Assert-SafeRelativePath $Path
     $encodedPath = (($safePath -split "/") | ForEach-Object { [uri]::EscapeDataString($_) }) -join "/"
-    $url = "$mirrorBaseUrl/+/$mirrorRef/$encodedPath?format=TEXT"
+    $url = "${mirrorBaseUrl}/+/${mirrorRef}/${encodedPath}?format=TEXT"
     New-Item -ItemType Directory -Path (Split-Path -Parent $Destination) -Force | Out-Null
     $downloadSucceeded = $false
     $lastError = ""
