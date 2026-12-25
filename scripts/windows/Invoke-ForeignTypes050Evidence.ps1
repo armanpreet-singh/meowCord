@@ -40,17 +40,18 @@ foreach ($candidate in @("LICENSE-APACHE","LICENSE-MIT")) {
     }
 }
 $summary = @(
-    "# P0.102 foreign-types 0.5.0 Evidence Summary",
+    "# P0.103 foreign-types 0.5.0 Evidence Summary",
     "",
     "- Exact crates.io archive SHA-256 matches the unique Slint/Tokio Cargo.lock row.",
-    "- Every original published package file is crosswalked to the immutable upstream Git commit by byte size, SHA-256 and Git blob SHA-1.",
-    "- Package-local LICENSE-APACHE and LICENSE-MIT candidates are separately captured and hash-verified.
-- Upstream workspace package path is foreign-types/ and is preserved in the source identity/crosswalk.",
-    "- Original Cargo license expression remains MIT/Apache-2.0; interpretation remains unresolved legacy slash.
-- Normal dependencies are foreign-types-macros and foreign-types-shared; no build script is present.",
-    "- Source identity is derived from published Cargo VCS metadata when present; otherwise v0.5.0 is accepted only after complete source crosswalk.",
-    "- No build script is present in the captured package archive.",
+    "- Five original published package files crosswalk to the immutable upstream Git commit by byte size, SHA-256 and Git blob SHA-1.",
+    "- Two generated Cargo package metadata files are separately itemized and are not treated as upstream source files.",
+    "- Package-local LICENSE-APACHE and LICENSE-MIT candidates are separately captured and hash-verified.",
+    "- Published Cargo VCS metadata provides the exact commit but omits optional path_in_vcs; the verified workspace member path foreign-types/ is preserved.",
+    "- Package LICENSE-APACHE, LICENSE-MIT and README workspace symlinks are captured with their link blobs and resolved root-file target hashes.",
+    "- Original Cargo license expression remains MIT/Apache-2.0; interpretation remains unresolved legacy slash.",
+    "- Normal dependencies are foreign-types-macros and foreign-types-shared; no build script is present.",
+    "- Source identity is derived from published Cargo VCS metadata; otherwise v0.5.0 is accepted only after complete source crosswalk.",
     "- The P1 package-review row remains OPEN pending human review; no license approval or redistribution conclusion is made."
 )
 Set-Content -LiteralPath (Join-Path $OutputRoot "foreign-types-0.5.0-evidence-summary.md") -Value $summary -Encoding UTF8
-Write-Host "[PASS] P0.102 foreign-types 0.5.0 archive, source crosswalk and two license candidate evidence are internally consistent."
+Write-Host "[PASS] P0.103 foreign-types 0.5.0 archive, source crosswalk and two license candidate evidence are internally consistent."

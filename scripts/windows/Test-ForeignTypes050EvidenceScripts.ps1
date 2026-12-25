@@ -12,7 +12,7 @@ $scriptNames = @(
 )
 foreach ($scriptName in $scriptNames) {
     $path = Join-Path $PSScriptRoot $scriptName
-    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Required P0.102 script missing: $scriptName" }
+    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Required P0.103 script missing: $scriptName" }
     $tokens = $null
     $errors = $null
     [System.Management.Automation.Language.Parser]::ParseFile($path,[ref]$tokens,[ref]$errors) | Out-Null
@@ -30,4 +30,4 @@ foreach ($scriptName in $scriptNames) {
 if ($LASTEXITCODE -ne 0) { throw "foreign-types archive regression fixtures failed." }
 & (Join-Path $PSScriptRoot "Test-ForeignTypes050SourceEvidence.ps1")
 if ($LASTEXITCODE -ne 0) { throw "foreign-types pinned-source regression fixtures failed." }
-Write-Host "[PASS] P0.102 PowerShell parser, archive fixtures and pinned-source fixtures passed."
+Write-Host "[PASS] P0.103 PowerShell parser, archive fixtures and pinned-source fixtures passed."
