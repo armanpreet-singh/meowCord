@@ -17,7 +17,7 @@ function New-RustcHashArchive(
     [string]$Root,
     [string]$Output,
     [string]$License,
-    [string]$VcsCommit = "fbcc67902418573430946cceb308cbe001806c88",
+    [string]$VcsCommit = "6fc9a706a9312ee801c7e77ca06c0782fa9eadef",
     [string]$Repository = "https://github.com/rust-lang-nursery/rustc-hash",
     [bool]$IncludeApache = $true,
     [bool]$IncludeMit = $true,
