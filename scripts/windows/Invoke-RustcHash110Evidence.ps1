@@ -26,7 +26,7 @@ if ($archiveRows.Count -ne 1 -or
     $archiveRows[0].VcsCommit -cne "6fc9a706a9312ee801c7e77ca06c0782fa9eadef" -or
     $archiveRows[0].LicenseNoticeCandidateCount -ne "2" -or
     $archiveRows[0].LicenseNoticeCandidatePaths -cne "LICENSE-APACHE;LICENSE-MIT" -or
-    $identity.Count -ne 1 -or $identity[0].Commit -cne $archiveRows[0].VcsCommit -or
+    $identity.Count -ne 1 -or $identity[0].SourceIdentityCommit -cne $archiveRows[0].VcsCommit -or
     $matched.Count -eq 0 -or $matched.Count -ne ($crosswalk.Count - $generated.Count)) {
     throw "Final rustc-hash archive/source evidence assertions failed."
 }
@@ -34,10 +34,10 @@ $summary = @(
     "# P0.107 rustc-hash 1.1.0 Evidence Summary",
     "",
     "- Exact crates.io archive SHA-256 matches the unique Slint/Tokio Cargo.lock row.",
-    "- Every original published package file is crosswalked to the embedded immutable upstream commit by byte size, SHA-256 and Git blob SHA-1.",
+    "- Every original published package file is crosswalked to the Gitiles snapshot whose own .cargo_vcs_info.json repeats the embedded immutable upstream commit, by byte size, SHA-256 and Git blob SHA-1.",
     "- Package-local candidates LICENSE-APACHE and LICENSE-MIT are separately captured and hash-verified.",
     "- Original Cargo license expression remains Apache-2.0/MIT; interpretation remains unresolved legacy slash.",
-    "- The published manifest declares the historical rust-lang-nursery repository URL; its embedded VCS commit is fetched from the Android Gitiles mirror and each original package file is checked against the pinned Git object.",
+    "- The published manifest declares the historical rust-lang-nursery repository URL. The Android Gitiles snapshot independently repeats the crate-embedded VCS commit, and each original package file is matched byte-for-byte and by Git blob SHA-1.",
     "- No license approval, SPDX operator or redistribution conclusion is made; the P1 human review row remains OPEN."
 )
 Set-Content -LiteralPath (Join-Path $OutputRoot "rustc-hash-1.1.0-evidence-summary.md") -Value $summary -Encoding UTF8
