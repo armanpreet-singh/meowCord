@@ -129,16 +129,48 @@ function Get-PinnedGitSourceFile {
         [Parameter(Mandatory = $true)][string]$Repository,
         [Parameter(Mandatory = $true)][string]$Commit,
         [Parameter(Mandatory = $true)][string]$Path,
-        [Parameter(Mandatory = $true)][string]$Destination
+        [Parameter(Mandatory = $true)][string]$Destination,
+        [string]$GitRemoteUrl
     )
     $Repository = Assert-PinnedGitRepository -Repository $Repository
     $Commit = Assert-PinnedGitCommit -Commit $Commit
     $Path = Assert-PinnedGitPath -Path $Path
     $rawUrl = Get-PinnedRawSourceUrl -Repository $Repository -Commit $Commit -Path $Path
-    $expectedBlob = Get-PinnedGitBlobSha1 -Repository $Repository -Commit $Commit -Path $Path
+    $expectedBlob = Get-PinnedGitBlobSha1 -Repository $Repository -Commit $Commit -Path $Path -GitRemoteUrl $GitRemoteUrl
 
     New-Item -ItemType Directory -Path (Split-Path -Parent $Destination) -Force | Out-Null
-    Invoke-WebRequest -Uri $rawUrl -OutFile $Destination -UseBasicParsing
+    $downloadSucceeded = $false
+    $downloadError = $null
+    for ($attempt = 1; $attempt -le 4; $attempt++) {
+        if (Test-Path -LiteralPath $Destination) {
+            Remove-Item -LiteralPath $Destination -Force
+        }
+        try {
+            Invoke-WebRequest -Uri $rawUrl -OutFile $Destination -UseBasicParsing -ErrorAction Stop
+            $downloadSucceeded = $true
+            break
+        }
+        catch {
+            $downloadError = $_
+            $message = [string]$_.Exception.Message
+            $statusCode = 0
+            if ($null -ne $_.Exception.Response) {
+                try { $statusCode = [int]$_.Exception.Response.StatusCode } catch { $statusCode = 0 }
+            }
+            $transientDownloadFailure = $statusCode -in @(408, 429, 500, 502, 503, 504) -or
+                $message -match '(?i)\\b(?:408|429|500|502|503|504)\\b|timed?\\s*out|timeout|connection reset|connection was closed|temporarily unavailable|temporary failure|unexpected eof|name resolution'
+            if (-not $transientDownloadFailure -or $attempt -eq 4) {
+                throw "Could not download immutable source file $Repository/$Path at commit $Commit (attempt $attempt/4). $message"
+            }
+            $delaySeconds = 5 * $attempt
+            Write-Warning "Transient raw-source download failure for $Repository/$Path at $Commit (attempt $attempt/4). Retrying in $delaySeconds seconds."
+            Start-Sleep -Seconds $delaySeconds
+        }
+    }
+    if (-not $downloadSucceeded -or -not (Test-Path -LiteralPath $Destination -PathType Leaf)) {
+        $message = if ($null -ne $downloadError) { [string]$downloadError.Exception.Message } else { "The download did not create the destination file." }
+        throw "Could not download immutable source file $Repository/$Path at commit $Commit after four attempts. $message"
+    }
     $bytes = [System.IO.File]::ReadAllBytes($Destination)
     if ($bytes.Length -eq 0) {
         # Git represents an empty regular file as the SHA-1 of the "blob 0\\0" header.
