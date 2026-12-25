@@ -11,10 +11,10 @@ $ErrorActionPreference = "Stop"
 $packageName = "downcast-rs"
 $version = "1.2.1"
 $packageRoot = "downcast-rs-1.2.1"
-$repository = "https://github.com/marcianx/downcast-rs-rs"
-$sourceRepository = "servo/downcast-rs-rs"
+$repository = "https://github.com/marcianx/downcast-rs"
+$sourceRepository = "marcianx/downcast-rs"
 $license = "MIT/Apache-2.0"
-$fixedChecksum = "0ced0551234e87afee12411d535648dd89d2e7f34c78b753395567aff3d447ff"
+$fixedChecksum = "75b325c5dbd37f80359721ad39aca5a29fb04c89279657cffdda8736d0c0b9d2"
 $expectedChecksum = $fixedChecksum
 if (-not [string]::IsNullOrWhiteSpace($ExpectedChecksumForFixture)) {
     $expectedChecksum = $ExpectedChecksumForFixture.ToLowerInvariant()
@@ -278,7 +278,7 @@ $summary = @(
     "- Cargo VCS source commit (blank when not published): $vcsCommit",
     "- Archive member count: $($packageRows.Count)",
     "- Package-local license/notice candidates: $($candidateSet -join ', ')",
-    "- Normal dependency recorded in published manifest: libc",
+    "- No normal dependency is declared by this published manifest.",
     "- Build script present: $($archiveRow.BuildScriptPresent)",
     "- If archive Cargo VCS metadata is absent, the source exporter must discover an exact version tag and accept it only after every original archive file passes the pinned Git crosswalk."
 )
