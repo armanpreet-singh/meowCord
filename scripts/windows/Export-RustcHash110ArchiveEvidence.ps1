@@ -12,10 +12,11 @@ $packageName = "rustc-hash"
 $version = "1.1.0"
 $packageRoot = "rustc-hash-1.1.0"
 $repositoryUrl = "https://github.com/rust-lang-nursery/rustc-hash"
-$resolvedSourceRepository = "rust-lang/rustc-hash"
+$resolvedSourceRepository = "rust-lang-nursery/rustc-hash"
+$sourceMirrorRemoteUrl = "https://android.googlesource.com/platform/external/rust/crates/rustc-hash"
 $licenseExpression = "Apache-2.0/MIT"
 $fixedChecksum = "08d43f7aa6b08d49f382cde6a7982047c3426db949b1424bc4b7ec9ae12c6ce2"
-$expectedSourceCommit = "fbcc67902418573430946cceb308cbe001806c88"
+$expectedSourceCommit = "6fc9a706a9312ee801c7e77ca06c0782fa9eadef"
 $expectedChecksum = $fixedChecksum
 if (-not [string]::IsNullOrWhiteSpace($ExpectedChecksumForFixture)) {
     $expectedChecksum = $ExpectedChecksumForFixture.ToLowerInvariant()
@@ -229,6 +230,8 @@ $archiveRow = [pscustomobject]@{
     RepositoryUrl = $repositoryUrl
     DeclaredSourceRepository = "rust-lang-nursery/rustc-hash"
     ResolvedSourceRepository = $resolvedSourceRepository
+    SourceMirrorRemoteUrl = $sourceMirrorRemoteUrl
+    SourceMirrorRef = "refs/tags/aml_sdk_311710000"
     CargoVcsMetadataPresent = "True"
     VcsCommit = $vcsCommit
     VcsPathInRepository = $vcsPackagePath
@@ -249,6 +252,7 @@ $summary = @(
     "- Interpretation: unresolved legacy slash; no SPDX operator inferred",
     "- Declared repository URL: $repositoryUrl",
     "- Pinned source repository: $resolvedSourceRepository",
+    "- Git source mirror: $sourceMirrorRemoteUrl at refs/tags/aml_sdk_311710000",
     "- Embedded Cargo VCS commit: $vcsCommit",
     "- Package path in upstream repository: $vcsPackagePath",
     "- Archive member count: $($packageRows.Count)",
