@@ -68,6 +68,40 @@ version = "1.0.0"
         throw "Canonical Git empty-blob SHA-1 mismatch. Expected $expectedEmptyBlob, found $emptyBlob."
     }
 
+    # Simulate two transient raw-source HTTP 503 responses, then serve the exact
+    # committed fixture bytes. The immutable Git blob check must still pass.
+    $global:PinnedGitSourceEvidenceDownloadAttempts = 0
+    $global:PinnedGitSourceEvidenceDownloadFixture = $fixturePath
+    function global:Invoke-WebRequest {
+        param(
+            [string]$Uri,
+            [string]$OutFile,
+            [switch]$UseBasicParsing,
+            [System.Management.Automation.ActionPreference]$ErrorAction
+        )
+        $global:PinnedGitSourceEvidenceDownloadAttempts++
+        if ($global:PinnedGitSourceEvidenceDownloadAttempts -le 2) {
+            throw "503 Backend.max_conn reached"
+        }
+        [System.IO.File]::Copy($global:PinnedGitSourceEvidenceDownloadFixture, $OutFile, $true)
+    }
+    try {
+        $downloadDestination = Join-Path $temp "downloaded-fixture/Cargo.toml"
+        $downloadRecord = Get-PinnedGitSourceFile -Repository "fixture/example" -Commit $commit -Path "framework-crates/example/Cargo.toml" -Destination $downloadDestination -GitRemoteUrl $repository
+        if ($global:PinnedGitSourceEvidenceDownloadAttempts -ne 3) {
+            throw "Transient raw-source download retry count mismatch. Expected 3 attempts, found $global:PinnedGitSourceEvidenceDownloadAttempts."
+        }
+        if ($downloadRecord.ExpectedGitBlobSha1 -cne $expectedBlob -or $downloadRecord.ActualGitBlobSha1 -cne $expectedBlob) {
+            throw "Retrying raw-source download did not preserve immutable Git blob verification."
+        }
+        Write-Host "[PASS] Raw-source download retries transient HTTP 503 responses and verifies the immutable Git blob."
+    }
+    finally {
+        Remove-Item Function:\global:Invoke-WebRequest -ErrorAction SilentlyContinue
+        Remove-Variable PinnedGitSourceEvidenceDownloadAttempts -Scope Global -ErrorAction SilentlyContinue
+        Remove-Variable PinnedGitSourceEvidenceDownloadFixture -Scope Global -ErrorAction SilentlyContinue
+    }
+
     Write-Host "[PASS] Shallow Git fetch and commit:path lookup match a local Git tree blob."
     Write-Host "[PASS] Commit-pinned raw source URL encoding is exact."
     Write-Host "[PASS] Path traversal, mutable refs and invalid repository slugs are rejected."
