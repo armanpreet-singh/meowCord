@@ -1,6 +1,6 @@
 # P0.103 foreign-types 0.5.0 archive and pinned-source license evidence
 
-**Status:** Evidence capture implementation in progress; the human dependency license-review row remains OPEN.  
+**Status:** Evidence capture passed on exact PR head `59131aeff043cfa947e7188e6626f4c13704acdb` in Windows workflow [51784212820](https://github.com/armanpreet-singh/meowCord/actions/runs/51784212820); artifact [17847384207](https://github.com/armanpreet-singh/meowCord/actions/runs/51784212820/artifacts/17847384207) was independently downloaded, digest-verified and ZIP-tested. PR #147 remains open pending wider exact-head checks. The human dependency license-review row remains OPEN.  
 **Project:** meowCord  
 **PoC:** slint-tokio  
 **Package:** foreign-types 0.5.0  
@@ -39,7 +39,7 @@ Source identity is established without assuming repository-root package placemen
 3. If embedded Cargo VCS metadata is absent, the exporter queries exact release-tag candidates `0.5.0` and `v0.5.0` and requires one unique commit. For this known workspace crate, the fallback package path remains `foreign-types`.
 4. The selected revision is accepted only if every original, non-generated published package member matches the immutable Git tree by byte size, SHA-256 and Git blob SHA-1. Regular files are compared at their package-relative workspace paths. When the Git tree entry is a symlink, the exporter captures and hashes the symlink blob, resolves its relative target without allowing repository-root escape, verifies the target is a regular blob in the same commit, and compares the published archive bytes with that target's contents. The crosswalk retains both the original workspace path and the resolved target path. A missing tag, ambiguous commit, missing member, unsupported tree mode or byte mismatch fails the capture.
 
-The `foreign-types/LICENSE-APACHE` and `foreign-types/LICENSE-MIT` entries in the pinned upstream tree are symlinks to the repository-root `LICENSE-APACHE` and `LICENSE-MIT` files. The crates.io archive contains the dereferenced license contents, not the symlink target strings. The evidence therefore preserves the link blobs and separately captures the actual root license files used to verify the published license candidates. This is source provenance only, not a license conclusion.
+The `foreign-types/LICENSE-APACHE`, `foreign-types/LICENSE-MIT` and `foreign-types/README.md` entries in the pinned upstream tree are symlinks to the repository-root `LICENSE-APACHE`, `LICENSE-MIT` and `README.md` files. The crates.io archive contains their dereferenced contents, not the symlink target strings. The evidence therefore preserves each link blob and separately captures the resolved root-file contents and Git blob hashes. The two license candidates remain separate evidence. This is source provenance only, not a license conclusion.
 
 The workspace package path is recorded separately in the source identity and every crosswalk row. This prevents an otherwise plausible repository-root match from being accepted for a crate published from a workspace subdirectory. Offline fixtures exercise missing and conflicting Cargo VCS paths, valid package license symlinks, and rejection of symlink traversal outside the repository.
 
@@ -56,6 +56,16 @@ The dedicated Windows workflow:
 7. Captures the exact upstream workspace package path, including the known `foreign-types/` path when Cargo's VCS metadata omits the optional path field; resolves package license symlinks to their pinned root-file targets while retaining both link and target blob evidence; and crosswalks every published file by size, SHA-256 and Git blob SHA-1.
 8. Captures upstream repository-root license/notice context separately from files present in the package archive.
 9. Runs positive and negative offline fixtures for checksum mismatch, changed raw license text, missing candidate, invalid VCS metadata, present/missing/conflicting workspace package paths, valid and escaping symlink targets, exact-tag fallback and mutated source bytes.
+
+## Verified Windows run and captured artifact
+
+- **Exact PR head:** `59131aeff043cfa947e7188e6626f4c13704acdb`.
+- **PR-triggered Windows workflow:** [51784212820](https://github.com/armanpreet-singh/meowCord/actions/runs/51784212820), completed successfully. The locked Cargo fetch, positive/negative offline fixtures, production archive/source capture and artifact upload all passed.
+- **Push-triggered Windows workflow:** [51784205972](https://github.com/armanpreet-singh/meowCord/actions/runs/51784205972), completed successfully.
+- **Evidence artifact:** [17847384207](https://github.com/armanpreet-singh/meowCord/actions/runs/51784212820/artifacts/17847384207), 47,489 bytes. Independent download SHA-256: `86521ef06dd208f3676e091a26b2a81ec556e519e0ea91c1644f44c07d6479fa`; ZIP integrity check passed.
+- **Published archive:** 7,824 bytes; archive SHA-256 exactly matches the Cargo.lock checksum `d737d9aa519fb7b749cbc3b962edcf310a8dd1f4b67c91c4f83975dbdd17d965`.
+- **Crosswalk:** eight archive members, comprising six original package files with successful immutable-source crosswalks and two generated Cargo metadata members classified separately. The Apache, MIT and README workspace symlinks preserve their link blobs and resolved targets.
+- **Review boundary:** Cargo expression remains `MIT/Apache-2.0`, classification `UNRESOLVED_LEGACY_SLASH`; the P1 human review remains OPEN.
 
 ## Review boundary
 
