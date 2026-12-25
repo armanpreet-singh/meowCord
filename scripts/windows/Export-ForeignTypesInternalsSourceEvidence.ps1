@@ -95,7 +95,7 @@ try {
         if ($archive.LicenseNoticeCandidateCount -ne "2") { $archiveMismatches.Add("LicenseNoticeCandidateCount='$($archive.LicenseNoticeCandidateCount)'") }
         if (($candidatePaths -join ";") -cne "LICENSE-APACHE;LICENSE-MIT") { $archiveMismatches.Add("CandidatePaths='$($candidatePaths -join ';')'") }
         if ($archiveMismatches.Count -gt 0) {
-            throw "Archive metadata mismatch for $($package.Name): $($archiveMismatches -join '; ')."
+            throw "Archive metadata mismatch for $($package.Name): $($archiveMismatches -join '; '). Full row: Package='$($archive.Package)', Version='$($archive.Version)', CargoLockSha256='$($archive.CargoLockSha256)', ArchiveSha256='$($archive.ArchiveSha256)', Repository='$($archive.Repository)', SourceRepository='$($archive.SourceRepository)', License='$($archive.LicenseExpressionOriginal)', Interpretation='$($archive.LicenseExpressionInterpretation)', CandidateCount='$($archive.LicenseNoticeCandidateCount)', CandidatePaths='$($archive.LicenseNoticeCandidatePaths)'."
         }
 
         $archiveVcsPresent = [string]$archive.CargoVcsMetadataPresent -ceq "True"

@@ -241,7 +241,7 @@ foreach ($package in $packages) {
         Package = $package.Name
         Version = $package.Version
         RegistryArchive = $archiveName
-        CargoLockSha256 = $expectedChecksum
+        CargoLockSha256 = $lockMatches[0].Checksum
         ArchiveSha256 = Get-Sha256 $savedArchive
         ArchiveSizeBytes = [int64](Get-Item -LiteralPath $savedArchive).Length
         ArchiveChecksumMatchesCargoLock = "True"
