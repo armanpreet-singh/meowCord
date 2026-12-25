@@ -1061,14 +1061,14 @@ jobs:
           Write-Host "[PASS] Verified three exact JNI archives against all four lockfile package records."
           Write-Host "[PASS] Independently verified $($manifest.Count) JNI archive evidence hash/size entries."
 
+      - name: Test JNI upstream source provenance exporter
+        shell: pwsh
+        run: ./scripts/windows/Test-JniWorkspaceSourceEvidence.ps1
+
       - name: Capture pinned JNI workspace source provenance
         shell: pwsh
         run: |
           ./scripts/windows/Export-JniWorkspaceSourceEvidence.ps1 -OutputDirectory "$env:RUNNER_TEMP/meowCord-license-inventory/jni-workspace-source"
-
-      - name: Test JNI upstream source provenance exporter
-        shell: pwsh
-        run: ./scripts/windows/Test-JniWorkspaceSourceEvidence.ps1
 
       - name: Verify pinned JNI source evidence
         shell: pwsh
