@@ -212,6 +212,7 @@ Write-Host "[PASS] Every original published cgl 0.3.2 package file matches servo
 Write-Host "[PASS] COPYING, LICENSE-APACHE and LICENSE-MIT are preserved as separate package-local evidence candidates."
 Write-Host "[PASS] The original MIT / Apache-2.0 expression remains unresolved; source evidence is not a license conclusion."
 ) {
+            $refCommit = $Matches[1].ToLowerInvariant()
             $ref = [string]$Matches["ref"]
             $peeled = $ref.EndsWith("^{}", [System.StringComparison]::Ordinal)
             $tag = if ($peeled) { $ref.Substring(0, $ref.Length - 3) } else { $ref }
@@ -348,7 +349,7 @@ Write-Host "[PASS] Every original published cgl 0.3.2 package file matches servo
 Write-Host "[PASS] COPYING, LICENSE-APACHE and LICENSE-MIT are preserved as separate package-local evidence candidates."
 Write-Host "[PASS] The original MIT / Apache-2.0 expression remains unresolved; source evidence is not a license conclusion."
  -or $tag -in @("0.3.2","v0.3.2")) {
-                $tagRows.Add([pscustomobject]@{ Commit=$Matches[1].ToLowerInvariant(); Tag=$tag; Peeled=$peeled })
+                $tagRows.Add([pscustomobject]@{ Commit=$refCommit; Tag=$tag; Peeled=$peeled })
             }
         }
     }
