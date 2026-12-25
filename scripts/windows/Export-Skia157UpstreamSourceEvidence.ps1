@@ -264,44 +264,30 @@ try {
         throw "Pinned etc1 README provenance does not match the expected Apache-2.0 / not-shipped note."
     }
 
-    $apiUrl = "https://api.github.com/repos/rust-skia/skia-binaries/releases/tags/$releaseTag"
-    $githubToken = [Environment]::GetEnvironmentVariable("GITHUB_TOKEN")
-    if ([string]::IsNullOrWhiteSpace($githubToken)) {
-        throw "GITHUB_TOKEN is required to query GitHub release metadata without exhausting the unauthenticated REST API rate limit."
+    $releaseSnapshotPath = Join-Path $PSScriptRoot "data\skia-binaries-release-0.157.0.json"
+    if (-not (Test-Path -LiteralPath $releaseSnapshotPath -PathType Leaf)) {
+        throw "Pinned Skia 0.157.0 release metadata snapshot is missing: $releaseSnapshotPath"
     }
-    $apiHeaders = @{
-        Accept = "application/vnd.github+json"
-        "X-GitHub-Api-Version" = "2022-11-28"
-        Authorization = "Bearer $githubToken"
+    $releaseSnapshot = Get-Content -LiteralPath $releaseSnapshotPath -Raw | ConvertFrom-Json
+    if ($releaseSnapshot.schema_version -ne 1 -or
+        $releaseSnapshot.repository -cne "rust-skia/skia-binaries" -or
+        $releaseSnapshot.release_tag -cne $releaseTag -or
+        $releaseSnapshot.release_published_at -cne "2026-11-03T11:17:57Z" -or
+        $releaseSnapshot.total_release_assets -ne 152 -or
+        $releaseSnapshot.windows_x64_msvc_asset_count -ne 15 -or
+        @($releaseSnapshot.windows_x64_msvc_assets).Count -ne 15) {
+        throw "Pinned Skia 0.157.0 release metadata snapshot identity or completeness assertion failed."
     }
-    $release = $null
-    for ($attempt = 1; $attempt -le 3; $attempt++) {
-        try {
-            $release = Invoke-RestMethod -Method Get -Uri $apiUrl -Headers $apiHeaders -ErrorAction Stop
-            break
-        }
-        catch {
-            $message = [string]$_.Exception.Message
-            $responseProperty = $_.Exception.PSObject.Properties["Response"]
-            $statusCode = 0
-            if ($null -ne $responseProperty -and $null -ne $responseProperty.Value) {
-                $statusProperty = $responseProperty.Value.PSObject.Properties["StatusCode"]
-                if ($null -ne $statusProperty) {
-                    try { $statusCode = [int]$statusProperty.Value } catch { $statusCode = 0 }
-                }
-            }
-            $rateLimited = $message -match '(?i)API rate limit exceeded|secondary rate limit|rate limit'
-            $transient = $statusCode -in @(429, 500, 502, 503, 504) -or $rateLimited
-            if (-not $transient -or $attempt -eq 3) {
-                throw "Authenticated GitHub release metadata request failed for $apiUrl (attempt $attempt/3, HTTP $statusCode). $message"
-            }
-            $delaySeconds = 5 * $attempt
-            Write-Warning "Transient GitHub release API failure for $apiUrl (attempt $attempt/3). Retrying in $delaySeconds seconds."
-            Start-Sleep -Seconds $delaySeconds
-        }
+    $release = [pscustomobject]@{
+        tag_name = [string]$releaseSnapshot.release_tag
+        published_at = [string]$releaseSnapshot.release_published_at
+        metadata_source = "COMMITTED_GITHUB_RELEASE_METADATA_SNAPSHOT"
+        metadata_captured_at = [string]$releaseSnapshot.capture_date
+        total_release_assets = [int]$releaseSnapshot.total_release_assets
+        windows_x64_msvc_asset_count = [int]$releaseSnapshot.windows_x64_msvc_asset_count
+        assets = @($releaseSnapshot.windows_x64_msvc_assets)
     }
-    if ($null -eq $release) { throw "GitHub release API returned no metadata for tag $releaseTag." }
-    if ($release.tag_name -cne $releaseTag) { throw "Skia binary release API returned an unexpected tag." }
+    if ($release.tag_name -cne $releaseTag) { throw "Pinned Skia release metadata snapshot has an unexpected tag." }
     $windowsAssets = @($release.assets | Where-Object { $_.name -like "skia-binaries-30669978c3f39a73e8a7-x86_64-pc-windows-msvc-*.tar.gz" } | Sort-Object name)
     if ($windowsAssets.Count -eq 0) { throw "No pinned Windows x64 MSVC Skia binary release assets were found." }
     $candidate = @($windowsAssets | Where-Object { $_.name -ceq $expectedWindowsAsset })
