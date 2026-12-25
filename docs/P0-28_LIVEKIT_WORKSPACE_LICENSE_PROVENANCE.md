@@ -41,7 +41,7 @@ All twelve member manifests were separately checked against the pinned source an
 
 ## 4. Collection and verification
 
-The exporter re-downloads each file from a raw URL containing the immutable commit SHA. It checks the exact byte size and Git blob SHA-1 against the tree identities above, computes SHA-256, copies the source under the corresponding path, and writes file-level provenance CSV plus a compact hash/size manifest.
+The exporter fetches the immutable upstream commit into an isolated shallow Git object store, then reads each expected file directly from that commit with `git cat-file blob`. The shared `PinnedGitSourceEvidence.psm1` helper verifies the canonical Git blob SHA-1 before writing the bytes, computes SHA-256, and emits the canonical commit-pinned raw URL as provenance metadata. Transient Git transport failures, including HTTP 429, 502, 503 and 504 responses, receive up to three bounded retries after the initial attempt. The exporter does not issue one independent `raw.githubusercontent.com` request per file. It copies the exact source bytes under their corresponding paths and writes file-level provenance CSV plus a compact hash/size manifest.
 
 The root workspace manifest is parsed to require an Apache-2.0 declaration under \`[workspace.package]\`. Each member manifest is checked for exact package name/version and either \`license.workspace = true\` or an explicit Apache-2.0 expression.
 
@@ -73,7 +73,13 @@ All twelve P0.17 queue rows remain OPEN pending full scope review. No package is
 - Workspace LICENSE/NOTICE files remain separate from P0.27 published crate archive evidence.
 - No P0.17 queue row is closed by this automated task.
 
-## 7. Verified results
+## 7. CI transport resilience correction
+
+The post-merge Dependency License Inventory run [51758588188](https://github.com/armanpreet-singh/meowCord/actions/runs/51758588188) on main commit `2ec90a296c9522f9a8953fa1118836d0d3a51b85` reached the P0.28 workspace provenance exporter, then failed while independently downloading an immutable source file from `raw.githubusercontent.com`. The endpoint returned `503 Backend.max_conn reached`; the GitHub Actions job stopped before the SPDX, source-license, native-footprint and review-queue checks. This was a transient source transport failure, not a Git blob mismatch or application build failure. The artifact from that run is partial and must not be used as a fresh inventory.
+
+The exporter now uses the existing pinned-Git helper to fetch the immutable commit once and read the expected file bytes directly from Git's object store. The helper's retry classifier is unit-tested for bare HTTP 503, HTTP 429, transient disconnects, and rejection of permanent HTTP 403 or missing-ref errors. The P0.28 exporter regression also asserts that its production path uses the pinned-Git helper and does not reintroduce per-file raw-content downloads.
+
+## 8. Verified results
 
 **Exact PR-head commit:** 587a1b2f5d1ccc69c09a4aed7f36530473501d07
 
@@ -99,7 +105,7 @@ Independent inspection verified:
 - A workspace Apache-2.0 declaration and root notice files do not, by themselves, resolve per-package notice applicability, completeness, or separate native/WebRTC payload licensing.
 - All twelve P0.17 queue rows remain OPEN. No Cargo metadata changed, no package is distribution-approved, and no license compatibility or redistribution conclusion is made.
 
-## 8. Next task
+## 9. Next task
 
 P0.29: perform a package-by-package scope review of the twelve LiveKit crates using the P0.27 published archive evidence and P0.28 pinned workspace source evidence. Determine which workspace-level LICENSE/NOTICE materials are applicable to each published archive and separately track the native WebRTC payload scope. Record evidence and reasoning, but leave every queue row OPEN until the project owner approves the applicable licensing/distribution route.
 
