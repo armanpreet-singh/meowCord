@@ -14,11 +14,25 @@ foreach ($name in $paths) {
     if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "P0.82 script is missing: $path" }
     [void][scriptblock]::Create((Get-Content -LiteralPath $path -Raw))
 }
+$snapshotPath = Join-Path $PSScriptRoot "data\skia-binaries-release-0.157.0.json"
+if (-not (Test-Path -LiteralPath $snapshotPath -PathType Leaf)) {
+    throw "Pinned Skia 0.157.0 release metadata snapshot is missing."
+}
+$snapshot = Get-Content -LiteralPath $snapshotPath -Raw | ConvertFrom-Json
+$expectedAssetName = "skia-binaries-30669978c3f39a73e8a7-x86_64-pc-windows-msvc-d3d-ganesh-gl-jpegd-jpege-pdf.tar.gz"
+$expectedAssetDigest = "sha256:5428b8b4b9eadf5fa583d1d583d07e137e239500248531d5366857ee065576d5"
+$candidate = @($snapshot.windows_x64_msvc_assets | Where-Object name -ceq $expectedAssetName)
+if ($snapshot.schema_version -ne 1 -or $snapshot.repository -cne "rust-skia/skia-binaries" -or
+    $snapshot.release_tag -cne "0.157.0" -or $snapshot.release_published_at -cne "2026-11-03T11:17:57Z" -or
+    $snapshot.total_release_assets -ne 152 -or $snapshot.windows_x64_msvc_asset_count -ne 15 -or
+    @($snapshot.windows_x64_msvc_assets).Count -ne 15 -or $candidate.Count -ne 1 -or
+    $candidate[0].size -ne 10163094 -or $candidate[0].digest -cne $expectedAssetDigest -or
+    @($snapshot.windows_x64_msvc_assets | Where-Object { $_.name -match '-static(?:-|\.tar\.gz$)' }).Count -ne 0) {
+    throw "Pinned Skia release metadata snapshot failed tag, asset coverage, candidate digest/size or static-key assertions."
+}
 $upstreamScript = Get-Content -LiteralPath (Join-Path $PSScriptRoot "Export-Skia157UpstreamSourceEvidence.ps1") -Raw
-if ($upstreamScript -notmatch 'GetEnvironmentVariable\("GITHUB_TOKEN"\)' -or
-    $upstreamScript -notmatch 'Authorization\s*=\s*"Bearer \$githubToken"' -or
-    $upstreamScript -notmatch 'Invoke-RestMethod -Method Get') {
-    throw "Skia release metadata requests must use an authenticated GitHub token."
+if ($upstreamScript -match 'api\.github\.com/repos/rust-skia/skia-binaries/releases/tags|Invoke-RestMethod') {
+    throw "Skia evidence exporter must not call the cross-repository GitHub REST API during CI."
 }
 $helper = Join-Path $PSScriptRoot "PinnedGitSourceEvidence.psm1"
 if (-not (Test-Path -LiteralPath $helper -PathType Leaf)) { throw "Pinned Git source helper is missing." }
