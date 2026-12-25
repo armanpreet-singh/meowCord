@@ -33,6 +33,11 @@ function Assert-PinnedGitPath {
     return $normalized.Trim("/")
 }
 
+function Test-PinnedGitTransientTransportFailure {
+    param([Parameter(Mandatory = $true)][AllowEmptyString()][string]$Message)
+    return $Message -match '(?i)empty reply from server|remote end hung up unexpectedly|early EOF|connection reset|failed to connect|operation timed out|timed out|HTTP/2 stream .* was not closed cleanly|TLS connection was non-properly terminated|HTTP 429|HTTP 502|HTTP 503|HTTP 504|\b(?:429|502|503|504)\b'
+}
+
 function Get-GitBlobSha1FromBytes {
     param([Parameter(Mandatory = $true)][AllowEmptyCollection()][byte[]]$Bytes)
     $prefix = [System.Text.Encoding]::UTF8.GetBytes(("blob {0}" -f $Bytes.Length) + [char]0)
@@ -92,7 +97,7 @@ function Get-PinnedGitBlobSha1 {
                     break
                 }
                 $fetchMessage = $fetchOutput -join [Environment]::NewLine
-                $transientTransportFailure = $fetchMessage -match '(?i)empty reply from server|remote end hung up unexpectedly|early EOF|connection reset|failed to connect|operation timed out|timed out|HTTP/2 stream .* was not closed cleanly|TLS connection was non-properly terminated|HTTP 429|HTTP 502|HTTP 503|HTTP 504'
+                $transientTransportFailure = Test-PinnedGitTransientTransportFailure -Message $fetchMessage
                 if (-not $transientTransportFailure -or $attempt -eq 4) {
                     throw "Could not fetch immutable commit $Commit from $GitRemoteUrl using Git transport (exit $fetchExitCode). $fetchMessage"
                 }
@@ -235,4 +240,4 @@ function Clear-PinnedGitSourceStores {
     $script:PinnedGitStores.Clear()
 }
 
-Export-ModuleMember -Function Get-GitBlobSha1FromBytes, Get-PinnedRawSourceUrl, Get-PinnedGitBlobSha1, Get-PinnedGitSourceFile, Clear-PinnedGitSourceStores
+Export-ModuleMember -Function Test-PinnedGitTransientTransportFailure, Get-GitBlobSha1FromBytes, Get-PinnedRawSourceUrl, Get-PinnedGitBlobSha1, Get-PinnedGitSourceFile, Clear-PinnedGitSourceStores
