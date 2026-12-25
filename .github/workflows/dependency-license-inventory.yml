@@ -7,6 +7,7 @@ on:
       - audit/p0-100-cexpr-0-6-0-mainline-refresh
       - audit/p0-101-cgl-0-3-2-license-source-evidence
       - audit/p0-102-downcast-rs-1-2-1-license-source-evidence
+      - audit/p0-103-foreign-types-0-5-0-license-source-evidence
       - fix/nested-package-license-inventory-rebased
       - audit/p0-27-livekit-crate-archive-evidence
       - audit/p0-28-livekit-workspace-license-provenance
@@ -81,6 +82,14 @@ on:
       - ".github/workflows/p0-100-cexpr-evidence.yml"
       - ".github/workflows/p0-101-cgl-evidence.yml"
       - ".github/workflows/p0-102-downcast-rs-evidence.yml"
+      - ".github/workflows/p0-103-foreign-types-evidence.yml"
+      - "scripts/windows/Export-ForeignTypes050ArchiveEvidence.ps1"
+      - "scripts/windows/Export-ForeignTypes050SourceEvidence.ps1"
+      - "scripts/windows/Test-ForeignTypes050ArchiveEvidence.ps1"
+      - "scripts/windows/Test-ForeignTypes050SourceEvidence.ps1"
+      - "scripts/windows/Test-ForeignTypes050EvidenceScripts.ps1"
+      - "scripts/windows/Invoke-ForeignTypes050Evidence.ps1"
+      - "docs/P0-103_FOREIGN_TYPES_0_5_0_LICENSE_SOURCE_EVIDENCE.md"
       - "scripts/windows/Export-DowncastRs121ArchiveEvidence.ps1"
       - "scripts/windows/Export-DowncastRs121SourceEvidence.ps1"
       - "scripts/windows/Test-DowncastRs121ArchiveEvidence.ps1"
@@ -456,6 +465,14 @@ on:
       - ".github/workflows/p0-100-cexpr-evidence.yml"
       - ".github/workflows/p0-101-cgl-evidence.yml"
       - ".github/workflows/p0-102-downcast-rs-evidence.yml"
+      - ".github/workflows/p0-103-foreign-types-evidence.yml"
+      - "scripts/windows/Export-ForeignTypes050ArchiveEvidence.ps1"
+      - "scripts/windows/Export-ForeignTypes050SourceEvidence.ps1"
+      - "scripts/windows/Test-ForeignTypes050ArchiveEvidence.ps1"
+      - "scripts/windows/Test-ForeignTypes050SourceEvidence.ps1"
+      - "scripts/windows/Test-ForeignTypes050EvidenceScripts.ps1"
+      - "scripts/windows/Invoke-ForeignTypes050Evidence.ps1"
+      - "docs/P0-103_FOREIGN_TYPES_0_5_0_LICENSE_SOURCE_EVIDENCE.md"
       - "scripts/windows/Export-DowncastRs121ArchiveEvidence.ps1"
       - "scripts/windows/Export-DowncastRs121SourceEvidence.ps1"
       - "scripts/windows/Test-DowncastRs121ArchiveEvidence.ps1"

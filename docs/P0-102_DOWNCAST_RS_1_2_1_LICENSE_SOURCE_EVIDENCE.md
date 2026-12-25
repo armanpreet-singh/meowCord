@@ -1,6 +1,6 @@
 # P0.102 downcast-rs 1.2.1 archive and pinned-source license evidence
 
-**Status:** Evidence capture implementation in progress; the human dependency license-review row remains OPEN.  
+**Status:** Archive/source evidence captured and merged in PR [#146](https://github.com/armanpreet-singh/meowCord/pull/146); human dependency license-review row remains OPEN.  
 **Project:** meowCord  
 **PoC:** slint-tokio  
 **Package:** downcast-rs 1.2.1  
@@ -62,3 +62,19 @@ The LICENSE-APACHE and LICENSE-MIT files are distinct evidence. Their presence d
 Keep the P1 package-review row OPEN pending human review. Evidence capture is not legal approval or redistribution clearance.
 
 No Cargo manifest, Cargo.lock, dependency declaration, project license decision or runtime source is changed by this evidence task.
+
+## Execution result and merged verification
+
+PR [#146](https://github.com/armanpreet-singh/meowCord/pull/146) merged on 2026-12-25 as `8934fa934fd6f55ac1bf4dd8efbae458e88fb95d`.
+
+All exact-head required checks passed on `e2c41ed828887fe5b84832e67da6985121b7ddc6`:
+
+- Dedicated downcast-rs archive/source evidence [51771387246](https://github.com/armanpreet-singh/meowCord/actions/runs/51771387246).
+- Dependency License Inventory [51771387209](https://github.com/armanpreet-singh/meowCord/actions/runs/51771387209), 294/294.
+- LiveKit Windows MSVC [51771387254](https://github.com/armanpreet-singh/meowCord/actions/runs/51771387254), 31/31.
+- Workflow YAML, actionlint and embedded MergeGuard JavaScript syntax [51771387210](https://github.com/armanpreet-singh/meowCord/actions/runs/51771387210).
+- MergeGuard [51771387266](https://github.com/armanpreet-singh/meowCord/actions/runs/51771387266).
+
+The dedicated downcast-rs evidence artifact is [17841964987](https://github.com/armanpreet-singh/meowCord/actions/runs/51771387246/artifacts/17841964987), 66,460 bytes, SHA-256 `14df13246f99fa1b85ee48b3f59586c8758bb91c978972964a842488d6b22550`. The exact Cargo archive checksum matched the Slint/Tokio lockfile. Eleven original published files matched the pinned `marcianx/downcast-rs` Git tree by byte size, SHA-256 and Git blob SHA-1; two generated Cargo metadata files were classified separately. Both package-local candidate files were captured with hashes. The human P1 review remains OPEN.
+
+The post-merge main Dependency License Inventory [51773060154](https://github.com/armanpreet-singh/meowCord/actions/runs/51773060154) passed 294/294 and regenerated artifact [17843757821](https://github.com/armanpreet-singh/meowCord/actions/runs/51773060154/artifacts/17843757821). It retains 839 OPEN review rows (45 P1, 88 P2 and 706 P3). This refreshed queue selected P0.103 `foreign-types 0.5.0`. No Cargo manifest, Cargo.lock, license expression, dependency declaration or review disposition was changed.
