@@ -20,7 +20,7 @@ function New-PlainArchive(
     [string]$VcsCommit = "0123456789abcdef0123456789abcdef01234567",
     [bool]$IncludeApache = $true,
     [bool]$IncludeMit = $true,
-    [bool]$IncludeVcs = $true
+    [bool]$IncludeVcs = $false
 ) {
     $package = Join-Path $Root "plain-0.2.3"
     $manifest = @(
@@ -79,8 +79,10 @@ try {
         $rows[0].LicenseExpressionInterpretation -cne "UNRESOLVED_LEGACY_SLASH" -or
         $rows[0].LicenseNoticeCandidateCount -ne "2" -or
         $rows[0].LicenseNoticeCandidatePaths -cne "LICENSE-APACHE;LICENSE-MIT" -or
-        $rows[0].CargoVcsMetadataPresent -cne "True" -or
-        $rows[0].VcsCommit -cne "0123456789abcdef0123456789abcdef01234567") {
+        $rows[0].CargoVcsMetadataPresent -cne "False" -or
+        -not [string]::IsNullOrWhiteSpace($rows[0].VcsCommit) -or
+        $rows[0].ReleaseTag -cne "v0.2.3" -or
+        $rows[0].ReleaseTagCommit -cne "af19e083bf302343f3801afff35da660593ba504") {
         throw "Positive fixture failed raw license, two-candidate or VCS metadata assertions."
     }
     foreach ($candidate in @("LICENSE-APACHE","LICENSE-MIT")) {
@@ -127,7 +129,7 @@ try {
 
     $badVcsCache = Join-Path $temp "bad-vcs-cache"
     New-Item -ItemType Directory -Path $badVcsCache -Force | Out-Null
-    $badVcsArchive = New-PlainArchive (Join-Path $temp "bad-vcs-src") $badVcsCache "MIT/Apache-2.0" "not-a-git-commit"
+    $badVcsArchive = New-PlainArchive (Join-Path $temp "bad-vcs-src") $badVcsCache "MIT/Apache-2.0" "not-a-git-commit" -IncludeVcs $true
     $badVcsHash = Get-Sha256 $badVcsArchive
     $badVcsLock = Join-Path $temp "bad-vcs.lock"
     Write-Utf8 $badVcsLock (New-Lock $badVcsHash)
@@ -136,8 +138,8 @@ try {
     } "an invalid immutable source commit"
 
     Write-Host "[PASS] plain positive fixture preserves raw MIT/Apache-2.0 metadata and both license candidates."
-    Write-Host "[PASS] plain fixture requires a valid commit from published Cargo VCS metadata."
-    Write-Host "[PASS] Negative fixtures reject checksum drift, license drift, a missing candidate, missing VCS metadata and invalid commit identity."
+    Write-Host "[PASS] plain fixture records absent Cargo VCS metadata and pins the upstream v0.2.3 tag identity."
+    Write-Host "[PASS] Negative fixtures reject checksum drift, license drift, a missing candidate, missing VCS metadata and invalid optional VCS commit metadata."
 }
 finally {
     if (Test-Path -LiteralPath $temp) { Remove-Item -LiteralPath $temp -Recurse -Force }
