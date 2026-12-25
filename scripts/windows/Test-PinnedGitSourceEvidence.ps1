@@ -72,6 +72,7 @@ version = "1.0.0"
     # committed fixture bytes. The immutable Git blob check must still pass.
     $global:PinnedGitSourceEvidenceDownloadAttempts = 0
     $global:PinnedGitSourceEvidenceDownloadFixture = $fixturePath
+    $global:PinnedGitSourceEvidenceDownloadMode = "transient-then-success"
     function global:Invoke-WebRequest {
         param(
             [string]$Uri,
@@ -80,6 +81,9 @@ version = "1.0.0"
             [System.Management.Automation.ActionPreference]$ErrorAction
         )
         $global:PinnedGitSourceEvidenceDownloadAttempts++
+        if ($global:PinnedGitSourceEvidenceDownloadMode -eq "not-found") {
+            throw "404 Not Found"
+        }
         if ($global:PinnedGitSourceEvidenceDownloadAttempts -le 2) {
             [System.IO.File]::WriteAllText($OutFile, "partial-response-$global:PinnedGitSourceEvidenceDownloadAttempts")
             throw "503 Backend.max_conn reached"
@@ -96,11 +100,26 @@ version = "1.0.0"
             throw "Retrying raw-source download did not preserve immutable Git blob verification."
         }
         Write-Host "[PASS] Raw-source download retries transient HTTP 503 responses and verifies the immutable Git blob."
+        $global:PinnedGitSourceEvidenceDownloadAttempts = 0
+        $global:PinnedGitSourceEvidenceDownloadMode = "not-found"
+        $notFoundRejected = $false
+        try {
+            [void](Get-PinnedGitSourceFile -Repository "fixture/example" -Commit $commit -Path "framework-crates/example/Cargo.toml" -Destination (Join-Path $temp "not-found/Cargo.toml") -GitRemoteUrl $repository)
+        }
+        catch {
+            $notFoundRejected = $_.Exception.Message -match "404 Not Found"
+        }
+        if (-not $notFoundRejected -or $global:PinnedGitSourceEvidenceDownloadAttempts -ne 1) {
+            throw "Non-transient HTTP 404 response was not rejected immediately."
+        }
+        Write-Host "[PASS] Non-transient HTTP 404 responses are not retried."
+
     }
     finally {
         Remove-Item Function:\global:Invoke-WebRequest -ErrorAction SilentlyContinue
         Remove-Variable PinnedGitSourceEvidenceDownloadAttempts -Scope Global -ErrorAction SilentlyContinue
         Remove-Variable PinnedGitSourceEvidenceDownloadFixture -Scope Global -ErrorAction SilentlyContinue
+        Remove-Variable PinnedGitSourceEvidenceDownloadMode -Scope Global -ErrorAction SilentlyContinue
     }
 
     Write-Host "[PASS] Shallow Git fetch and commit:path lookup match a local Git tree blob."
