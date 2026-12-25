@@ -161,7 +161,7 @@ try {
             })
             continue
         }
-        $mirrorPath = if ($relative -ceq "Cargo.toml.orig") { "Cargo.toml" } else { $relative }
+        $mirrorPath = $relative
         $archiveFile = Join-Path $tree ($relative.Replace("/",[System.IO.Path]::DirectorySeparatorChar))
         if (-not (Test-Path -LiteralPath $archiveFile -PathType Leaf)) { throw "Archive package member is missing: $relative" }
         $destination = Join-Path $upstreamFilesRoot ($relative.Replace("/",[System.IO.Path]::DirectorySeparatorChar))
