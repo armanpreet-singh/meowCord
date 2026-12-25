@@ -320,7 +320,8 @@ try {
     $releaseSummary = @(
         "Release tag: $($release.tag_name)",
         "Published at: $($release.published_at)",
-        "Windows x64 MSVC assets enumerated: $($windowsAssets.Count)",
+        "Release metadata source: $($release.metadata_source), captured $($release.metadata_captured_at)",
+        "Complete Windows x64 MSVC asset subset enumerated: $($windowsAssets.Count) of $($release.total_release_assets) total release assets",
         "Candidate asset: $expectedWindowsAsset",
         "Candidate size: $expectedWindowsAssetSize bytes",
         "Candidate GitHub digest: sha256:$expectedWindowsAssetSha256",
@@ -355,7 +356,7 @@ $summary = @(
     "- Skia source submodule: $expectedSkiaRepository@$expectedSkiaCommit (tag $expectedSkiaTag), validated against the rust-skia gitlink.",
     "- rust-skia wrapper LICENSE is MIT; Skia submodule LICENSE is a separate BSD-style license.",
     "- Selected Skia third-party license/provenance files and DEPS are captured as source context, not assumed to be a complete or compiled payload list.",
-    "- Binary release metadata is captured separately. The candidate Windows binary is non-static; no static-key asset was present in the inspected release.",
+    "- Binary release metadata is captured separately from a committed snapshot of all 15 Windows x64 MSVC assets in the 152-asset 0.157.0 release. The candidate Windows binary is non-static; no static-key asset appears in that complete Windows subset.",
     "- Current meowCord Windows MSVC configuration requests +crt-static. The non-static prebuilt candidate is not treated as matching this configuration.",
     "- Source build, binary cache, system Skia and environment override routes remain distinct. Actual resolved distribution payload remains unproven.",
     "- No legal approval, redistribution decision or full native SBOM is inferred."
