@@ -8,6 +8,15 @@ $exporter = Join-Path $PSScriptRoot "Export-LiveKitWorkspaceLicenseProvenance.ps
 if (-not (Test-Path -LiteralPath $exporter -PathType Leaf)) {
     throw "LiveKit workspace provenance exporter not found: $exporter"
 }
+$exporterText = Get-Content -LiteralPath $exporter -Raw
+if ($exporterText -notmatch 'PinnedGitSourceEvidence\\.psm1' -or
+    $exporterText -notmatch 'Get-PinnedGitSourceFile' -or
+    $exporterText -notmatch 'Clear-PinnedGitSourceStores') {
+    throw "LiveKit workspace provenance exporter must use and clean up the shared pinned-Git source helper."
+}
+if ($exporterText -match 'Invoke-WebRequest') {
+    throw "LiveKit workspace provenance exporter must not fetch each source file from raw.githubusercontent.com."
+}
 
 function Assert-Equal {
     param([object]$Actual, [object]$Expected, [string]$Description)
