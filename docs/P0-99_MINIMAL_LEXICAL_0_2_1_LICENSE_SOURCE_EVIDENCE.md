@@ -1,6 +1,6 @@
 # P0.99 minimal-lexical 0.2.1 archive and source evidence
 
-**Status:** Evidence capture in progress; the human dependency license-review row remains OPEN.  
+**Status:** Archive and pinned-source evidence capture complete and merged in PR [#139](https://github.com/armanpreet-singh/meowCord/pull/139), merge commit `5e399006821bfe62b30db1c678ab6bbeb9bbc1ed`. Human dependency license-review row remains OPEN.
 **Project:** meowCord  
 **PoC:** \`slint-tokio\`  
 **Package:** \`minimal-lexical 0.2.1\`  
@@ -64,3 +64,12 @@ Preserve \`MIT/Apache-2.0\` exactly as published and retain the inventory classi
 Keep the P1 package-review row OPEN until separate human review determines the applicable grant, notice obligations and treatment of the Go-derived BSD-licensed code. Evidence capture is not license approval or redistribution clearance.
 
 No Cargo manifest, Cargo.lock, dependency declaration, project license decision or runtime source is changed by this evidence task.
+
+
+## Verified result
+
+- PR-head Windows workflow [51724528628](https://github.com/armanpreet-singh/meowCord/actions/runs/51724528628) passed. PR [#139](https://github.com/armanpreet-singh/meowCord/pull/139) merged on 2026-12-25 04:30:12 UTC as `5e399006821bfe62b30db1c678ab6bbeb9bbc1ed`.
+- Exact PR-head artifact [17824652115](https://github.com/armanpreet-singh/meowCord/actions/runs/51724528628/artifacts/17824652115) is 365,244 bytes. It was downloaded independently, its SHA-256 `1154ac906e747b5bff248f8af78ec5cfe810545d096e46dbc25f9db978d699b4` matched GitHub's digest, and ZIP integrity validation passed.
+- The 94,841-byte crate archive SHA-256 equals the unique Slint/Tokio Cargo.lock checksum. All 57 archive members are accounted for: 55 original files match the pinned upstream source by byte size, SHA-256 and Git blob SHA-1; two generated Cargo metadata files are separately classified.
+- Embedded Cargo VCS metadata matches the upstream `v0.2.1` tag commit. All three package-local candidate files were preserved. No `build.rs` is present.
+- The raw Cargo license expression remains `MIT/Apache-2.0` and its interpretation remains `UNRESOLVED_LEGACY_SLASH`. The scoped BSD 3-Clause notice remains a distinct human-review item. The P1 package-review row remains OPEN.
