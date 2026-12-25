@@ -126,6 +126,7 @@ try {
         if ($matches.Count -ne 1) { throw "Package candidate $candidate must match pinned source exactly once." }
     }
 
+    $probeNames = @("LICENSE-APACHE","LICENSE-MIT","LICENSE.md","LICENSE","LICENSE.txt","LICENCE-APACHE","LICENCE-MIT","COPYING","NOTICE","AUTHORS","README.md","Cargo.toml")
     $probes = [System.Collections.Generic.List[object]]::new()
     foreach ($path in $probeNames) {
         $destination = Join-Path $upstreamContextRoot $path
