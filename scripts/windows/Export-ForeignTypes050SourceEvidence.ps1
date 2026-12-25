@@ -21,52 +21,6 @@ if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {
 if ([string]::IsNullOrWhiteSpace($GitRemoteUrl)) {
     $GitRemoteUrl = "https://github.com/sfackler/foreign-types.git"
 }
-function Resolve-PinnedGitSymlinkTargetPath {
-    param(
-        [Parameter(Mandatory = $true)][string]$LinkPath,
-        [Parameter(Mandatory = $true)][AllowEmptyString()][string]$Target
-    )
-    $backslash = [string][char]92
-    $LinkPath = ([string]$LinkPath).Replace($backslash, "/")
-    $Target = ([string]$Target).Replace($backslash, "/")
-    if ([string]::IsNullOrWhiteSpace($Target) -or
-        $Target.StartsWith("/") -or
-        $Target -match '^[A-Za-z]:' -or
-        $Target.Contains(":") -or
-        $Target -match '[\x00-\x1f]') {
-        throw "Pinned Git symlink target is empty, absolute or unsafe: '$Target'."
-    }
-    if ($LinkPath -match '(^|/)\.\.?(/|$)' -or $LinkPath.StartsWith("/") -or $LinkPath.Contains(":")) {
-        throw "Pinned Git symlink source path is unsafe: '$LinkPath'."
-    }
-    $segments = [System.Collections.Generic.List[string]]::new()
-    $linkSegments = @($LinkPath -split "/")
-    for ($i = 0; $i -lt ($linkSegments.Count - 1); $i++) {
-        if ([string]::IsNullOrWhiteSpace($linkSegments[$i])) {
-            throw "Pinned Git symlink source path contains an empty segment."
-        }
-        $segments.Add($linkSegments[$i])
-    }
-    foreach ($segment in ($Target -split "/")) {
-        if ([string]::IsNullOrWhiteSpace($segment) -or $segment -ceq ".") { continue }
-        if ($segment -ceq "..") {
-            if ($segments.Count -eq 0) {
-                throw "Pinned Git symlink target escapes the repository root: '$LinkPath' -> '$Target'."
-            }
-            $segments.RemoveAt($segments.Count - 1)
-            continue
-        }
-        if ($segment.Contains(":") -or $segment -match '[\x00-\x1f]') {
-            throw "Pinned Git symlink target contains an unsafe path segment: '$Target'."
-        }
-        $segments.Add($segment)
-    }
-    if ($segments.Count -eq 0) {
-        throw "Pinned Git symlink target does not resolve to a repository file: '$LinkPath' -> '$Target'."
-    }
-    return ($segments -join "/")
-}
-
 $ArchiveEvidenceDirectory = [System.IO.Path]::GetFullPath($ArchiveEvidenceDirectory)
 $OutputDirectory = [System.IO.Path]::GetFullPath($OutputDirectory)
 $archiveCsv = Join-Path $ArchiveEvidenceDirectory "foreign-types-crate-archive.csv"

@@ -130,6 +130,53 @@ function Get-PinnedGitBlobSha1 {
 }
 
 
+
+function Resolve-PinnedGitSymlinkTargetPath {
+    param(
+        [Parameter(Mandatory = $true)][string]$LinkPath,
+        [Parameter(Mandatory = $true)][AllowEmptyString()][string]$Target
+    )
+    $backslash = [string][char]92
+    $LinkPath = ([string]$LinkPath).Replace($backslash, "/")
+    $Target = ([string]$Target).Replace($backslash, "/")
+    if ([string]::IsNullOrWhiteSpace($Target) -or
+        $Target.StartsWith("/") -or
+        $Target -match '^[A-Za-z]:' -or
+        $Target.Contains(":") -or
+        $Target -match '[\x00-\x1f]') {
+        throw "Pinned Git symlink target is empty, absolute or unsafe: '$Target'."
+    }
+    if ($LinkPath -match '(^|/)\.\.?(/|$)' -or $LinkPath.StartsWith("/") -or $LinkPath.Contains(":")) {
+        throw "Pinned Git symlink source path is unsafe: '$LinkPath'."
+    }
+    $segments = [System.Collections.Generic.List[string]]::new()
+    $linkSegments = @($LinkPath -split "/")
+    for ($i = 0; $i -lt ($linkSegments.Count - 1); $i++) {
+        if ([string]::IsNullOrWhiteSpace($linkSegments[$i])) {
+            throw "Pinned Git symlink source path contains an empty segment."
+        }
+        $segments.Add($linkSegments[$i])
+    }
+    foreach ($segment in ($Target -split "/")) {
+        if ([string]::IsNullOrWhiteSpace($segment) -or $segment -ceq ".") { continue }
+        if ($segment -ceq "..") {
+            if ($segments.Count -eq 0) {
+                throw "Pinned Git symlink target escapes the repository root: '$LinkPath' -> '$Target'."
+            }
+            $segments.RemoveAt($segments.Count - 1)
+            continue
+        }
+        if ($segment.Contains(":") -or $segment -match '[\x00-\x1f]') {
+            throw "Pinned Git symlink target contains an unsafe path segment: '$Target'."
+        }
+        $segments.Add($segment)
+    }
+    if ($segments.Count -eq 0) {
+        throw "Pinned Git symlink target does not resolve to a repository file: '$LinkPath' -> '$Target'."
+    }
+    return ($segments -join "/")
+}
+
 function Get-PinnedGitTreeEntry {
     param(
         [Parameter(Mandatory = $true)][string]$Repository,
@@ -284,4 +331,4 @@ function Clear-PinnedGitSourceStores {
     $script:PinnedGitStores.Clear()
 }
 
-Export-ModuleMember -Function Test-PinnedGitTransientTransportFailure, Get-GitBlobSha1FromBytes, Get-PinnedRawSourceUrl, Get-PinnedGitBlobSha1, Get-PinnedGitTreeEntry, Get-PinnedGitSourceFile, Clear-PinnedGitSourceStores
+Export-ModuleMember -Function Test-PinnedGitTransientTransportFailure, Get-GitBlobSha1FromBytes, Get-PinnedRawSourceUrl, Get-PinnedGitBlobSha1, Get-PinnedGitTreeEntry, Resolve-PinnedGitSymlinkTargetPath, Get-PinnedGitSourceFile, Clear-PinnedGitSourceStores
