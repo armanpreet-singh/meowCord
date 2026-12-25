@@ -56,7 +56,7 @@ $releaseTag = ""
 $sourceIdentityMethod = ""
 if ($archiveVcsPresent) {
     $sourceCommit = ([string]$archive.VcsCommit).ToLowerInvariant()
-    $packagePath = ([string]$archive.VcsPathInRepository).Replace("\\","/").Trim("/")
+    $packagePath = ([string]$archive.VcsPathInRepository).Replace("\","/").Trim("/")
     if ($sourceCommit -notmatch '^[0-9a-f]{40}$') {
         throw "foreign-types archive claims Cargo VCS metadata but has no valid pinned commit."
     }
