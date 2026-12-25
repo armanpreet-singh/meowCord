@@ -1,0 +1,45 @@
+[CmdletBinding()]
+param([string]$CargoLockPath,[string]$RegistryCacheRoot,[string]$OutputRoot)
+Set-StrictMode -Version Latest
+$ErrorActionPreference = "Stop"
+if ([string]::IsNullOrWhiteSpace($OutputRoot)) {
+    $OutputRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("meowCord-quick-error-2.0.1-" + (Get-Date -Format "yyyyMMdd-HHmmss"))
+}
+$OutputRoot = [System.IO.Path]::GetFullPath($OutputRoot)
+$archiveOut = Join-Path $OutputRoot "crate-archive-evidence"
+$sourceOut = Join-Path $OutputRoot "upstream-source-evidence"
+New-Item -ItemType Directory -Path $OutputRoot -Force | Out-Null
+& (Join-Path $PSScriptRoot "Export-QuickError201ArchiveEvidence.ps1") -CargoLockPath $CargoLockPath -RegistryCacheRoot $RegistryCacheRoot -OutputDirectory $archiveOut
+if ($LASTEXITCODE -ne 0) { throw "quick-error archive exporter failed." }
+& (Join-Path $PSScriptRoot "Export-QuickError201SourceEvidence.ps1") -ArchiveEvidenceDirectory $archiveOut -OutputDirectory $sourceOut
+if ($LASTEXITCODE -ne 0) { throw "quick-error pinned source exporter failed." }
+$archiveRows = @(Import-Csv -LiteralPath (Join-Path $archiveOut "quick-error-crate-archive.csv"))
+$crosswalk = @(Import-Csv -LiteralPath (Join-Path $sourceOut "quick-error-source-crosswalk.csv"))
+$identity = @(Import-Csv -LiteralPath (Join-Path $sourceOut "quick-error-source-identity.csv"))
+$matched = @($crosswalk | Where-Object Result -ceq "True")
+$generated = @($crosswalk | Where-Object Result -ceq "GENERATED_PACKAGE_METADATA")
+if ($archiveRows.Count -ne 1 -or
+    $archiveRows[0].ArchiveChecksumMatchesCargoLock -cne "True" -or
+    $archiveRows[0].LicenseExpressionOriginal -cne "MIT/Apache-2.0" -or
+    $archiveRows[0].LicenseExpressionInterpretation -cne "UNRESOLVED_LEGACY_SLASH" -or
+    $archiveRows[0].CargoVcsMetadataPresent -cne "True" -or
+    $archiveRows[0].VcsCommit -cne "25ab982bb0c43130ae48485151f4a232eeab7d0c" -or
+    $archiveRows[0].ReleaseTagCommit -cne $archiveRows[0].VcsCommit -or
+    $archiveRows[0].LicenseNoticeCandidateCount -ne "2" -or
+    $archiveRows[0].LicenseNoticeCandidatePaths -cne "LICENSE-APACHE;LICENSE-MIT" -or
+    $identity.Count -ne 1 -or $identity[0].Commit -cne $archiveRows[0].VcsCommit -or
+    $matched.Count -eq 0 -or $matched.Count -ne ($crosswalk.Count - $generated.Count)) {
+    throw "Final quick-error archive/source evidence assertions failed."
+}
+$summary = @(
+    "# P0.106 quick-error 2.0.1 Evidence Summary",
+    "",
+    "- Exact crates.io archive SHA-256 matches the unique Slint/Tokio Cargo.lock row.",
+    "- Every original published package file is crosswalked to the embedded immutable upstream commit by byte size, SHA-256 and Git blob SHA-1.",
+    "- Package-local candidates LICENSE-APACHE and LICENSE-MIT are separately captured and hash-verified.",
+    "- Original Cargo license expression remains MIT/Apache-2.0; interpretation remains unresolved legacy slash.",
+    "- The embedded Cargo VCS commit is corroborated by upstream release tag v2.0.1.",
+    "- No license approval, SPDX operator or redistribution conclusion is made; the P1 human review row remains OPEN."
+)
+Set-Content -LiteralPath (Join-Path $OutputRoot "quick-error-2.0.1-evidence-summary.md") -Value $summary -Encoding UTF8
+Write-Host "[PASS] P0.106 quick-error 2.0.1 archive, immutable source crosswalk and license candidate evidence are internally consistent."
