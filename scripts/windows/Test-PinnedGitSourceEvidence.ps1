@@ -27,8 +27,11 @@ name = "fixture"
 version = "1.0.0"
 '@
     [System.IO.File]::WriteAllText($fixturePath, $fixtureText, (New-Object System.Text.UTF8Encoding($false)))
-    & git -C $repository add -- framework-crates/example/Cargo.toml
-    if ($LASTEXITCODE -ne 0) { throw "Could not stage fixture source." }
+    $binaryFixturePath = Join-Path $repository "framework-crates/example/binary.dat"
+    $binaryFixtureBytes = [byte[]](0..255)
+    [System.IO.File]::WriteAllBytes($binaryFixturePath, $binaryFixtureBytes)
+    & git -C $repository add -- framework-crates/example/Cargo.toml framework-crates/example/binary.dat
+    if ($LASTEXITCODE -ne 0) { throw "Could not stage text and binary fixture sources." }
     & git -C $repository commit --quiet -m "fixture source"
     if ($LASTEXITCODE -ne 0) { throw "Could not commit fixture source." }
 
@@ -68,8 +71,31 @@ version = "1.0.0"
         throw "Canonical Git empty-blob SHA-1 mismatch. Expected $expectedEmptyBlob, found $emptyBlob."
     }
 
+    # Extract text and binary source bytes directly from the fetched immutable Git commit.
+    # The test uses a local Git remote so no network service or raw-content endpoint is involved.
+    $downloadDestination = Join-Path $temp "downloaded-fixture/Cargo.toml"
+    $downloadRecord = Get-PinnedGitSourceFile -Repository "fixture/example" -Commit $commit -Path "framework-crates/example/Cargo.toml" -Destination $downloadDestination -GitRemoteUrl $repository
+    $expectedTextBase64 = [Convert]::ToBase64String([System.IO.File]::ReadAllBytes($fixturePath))
+    $actualTextBase64 = [Convert]::ToBase64String([System.IO.File]::ReadAllBytes($downloadDestination))
+    if ($actualTextBase64 -cne $expectedTextBase64 -or $downloadRecord.ExpectedGitBlobSha1 -cne $expectedBlob -or $downloadRecord.ActualGitBlobSha1 -cne $expectedBlob) {
+        throw "Pinned text source extraction did not preserve the exact committed blob bytes."
+    }
+
+    $binaryObjectSpec = "{0}:{1}" -f $commit, "framework-crates/example/binary.dat"
+    $expectedBinaryBlob = (& git -C $repository rev-parse $binaryObjectSpec | Out-String).Trim().ToLowerInvariant()
+    if ($LASTEXITCODE -ne 0) { throw "Could not resolve expected binary fixture tree blob." }
+    $binaryDestination = Join-Path $temp "downloaded-fixture/binary.dat"
+    $binaryRecord = Get-PinnedGitSourceFile -Repository "fixture/example" -Commit $commit -Path "framework-crates/example/binary.dat" -Destination $binaryDestination -GitRemoteUrl $repository
+    $expectedBinaryBase64 = [Convert]::ToBase64String($binaryFixtureBytes)
+    $actualBinaryBase64 = [Convert]::ToBase64String([System.IO.File]::ReadAllBytes($binaryDestination))
+    if ($actualBinaryBase64 -cne $expectedBinaryBase64 -or $binaryRecord.ExpectedGitBlobSha1 -cne $expectedBinaryBlob -or $binaryRecord.ActualGitBlobSha1 -cne $expectedBinaryBlob) {
+        throw "Pinned binary source extraction did not preserve all committed bytes."
+    }
+    Write-Host "[PASS] Pinned text source bytes are extracted from the immutable Git object store and blob-verified."
+    Write-Host "[PASS] Binary source extraction preserves all 256 byte values without text conversion."
+
     Write-Host "[PASS] Shallow Git fetch and commit:path lookup match a local Git tree blob."
-    Write-Host "[PASS] Commit-pinned raw source URL encoding is exact."
+    Write-Host "[PASS] Commit-pinned source URL reference encoding is exact."
     Write-Host "[PASS] Path traversal, mutable refs and invalid repository slugs are rejected."
     Write-Host "[PASS] Canonical Git blob SHA-1 detects source-content mutation."
 }

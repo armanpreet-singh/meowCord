@@ -129,16 +129,72 @@ function Get-PinnedGitSourceFile {
         [Parameter(Mandatory = $true)][string]$Repository,
         [Parameter(Mandatory = $true)][string]$Commit,
         [Parameter(Mandatory = $true)][string]$Path,
-        [Parameter(Mandatory = $true)][string]$Destination
+        [Parameter(Mandatory = $true)][string]$Destination,
+        [string]$GitRemoteUrl
     )
     $Repository = Assert-PinnedGitRepository -Repository $Repository
     $Commit = Assert-PinnedGitCommit -Commit $Commit
     $Path = Assert-PinnedGitPath -Path $Path
+    if ([string]::IsNullOrWhiteSpace($GitRemoteUrl)) {
+        $GitRemoteUrl = "https://github.com/$Repository.git"
+    }
     $rawUrl = Get-PinnedRawSourceUrl -Repository $Repository -Commit $Commit -Path $Path
-    $expectedBlob = Get-PinnedGitBlobSha1 -Repository $Repository -Commit $Commit -Path $Path
+    $expectedBlob = Get-PinnedGitBlobSha1 -Repository $Repository -Commit $Commit -Path $Path -GitRemoteUrl $GitRemoteUrl
 
+    $storeKey = "$Repository|$Commit|$GitRemoteUrl"
+    if (-not $script:PinnedGitStores.ContainsKey($storeKey)) {
+        throw "Pinned Git source object store was not initialized for $Repository@$Commit."
+    }
+    $gitDirectory = [string]$script:PinnedGitStores[$storeKey]
     New-Item -ItemType Directory -Path (Split-Path -Parent $Destination) -Force | Out-Null
-    Invoke-WebRequest -Uri $rawUrl -OutFile $Destination -UseBasicParsing
+
+    # Read the exact blob bytes from the already-fetched immutable commit. This avoids
+    # a second, independently rate-limited raw.githubusercontent.com request.
+    $gitCommand = Get-Command git -ErrorAction Stop
+    $startInfo = [System.Diagnostics.ProcessStartInfo]::new()
+    $startInfo.FileName = $gitCommand.Source
+    $startInfo.UseShellExecute = $false
+    $startInfo.CreateNoWindow = $true
+    $startInfo.RedirectStandardOutput = $true
+    $startInfo.RedirectStandardError = $true
+    foreach ($argument in @("-C", $gitDirectory, "cat-file", "blob", $expectedBlob)) {
+        $startInfo.ArgumentList.Add([string]$argument)
+    }
+
+    $process = [System.Diagnostics.Process]::new()
+    $process.StartInfo = $startInfo
+    $fileStream = $null
+    try {
+        if (-not $process.Start()) {
+            throw "Could not start Git to read pinned blob $expectedBlob."
+        }
+        $fileStream = [System.IO.File]::Create($Destination)
+        $process.StandardOutput.BaseStream.CopyTo($fileStream)
+        $fileStream.Flush()
+        $fileStream.Dispose()
+        $fileStream = $null
+        $stderr = $process.StandardError.ReadToEnd()
+        $process.WaitForExit()
+        if ($process.ExitCode -ne 0) {
+            if (Test-Path -LiteralPath $Destination) {
+                Remove-Item -LiteralPath $Destination -Force
+            }
+            throw "Could not read pinned Git blob $expectedBlob for $Repository/$Path at commit $Commit. $stderr"
+        }
+    }
+    catch {
+        if (Test-Path -LiteralPath $Destination) {
+            Remove-Item -LiteralPath $Destination -Force
+        }
+        throw
+    }
+    finally {
+        if ($null -ne $fileStream) {
+            $fileStream.Dispose()
+        }
+        $process.Dispose()
+    }
+
     $bytes = [System.IO.File]::ReadAllBytes($Destination)
     if ($bytes.Length -eq 0) {
         # Git represents an empty regular file as the SHA-1 of the "blob 0\\0" header.
