@@ -294,3 +294,4 @@ finally {
 if (Test-Path -LiteralPath $script:GitObjectDirectory) {
     Remove-Item -LiteralPath $script:GitObjectDirectory -Recurse -Force
 }
+}
