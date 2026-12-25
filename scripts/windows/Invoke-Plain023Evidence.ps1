@@ -24,8 +24,10 @@ if ($archiveRows.Count -ne 1 -or
     $archiveRows[0].LicenseExpressionInterpretation -cne "UNRESOLVED_LEGACY_SLASH" -or
     $archiveRows[0].LicenseNoticeCandidateCount -ne "2" -or
     $archiveRows[0].LicenseNoticeCandidatePaths -cne "LICENSE-APACHE;LICENSE-MIT" -or
-    $archiveRows[0].CargoVcsMetadataPresent -cne "True" -or
-    $archiveRows[0].VcsCommit -notmatch '^[0-9a-f]{40}$' -or
+    $archiveRows[0].ReleaseTag -cne "v0.2.3" -or
+    $archiveRows[0].ReleaseTagCommit -cne "af19e083bf302343f3801afff35da660593ba504" -or
+    $archiveRows[0].CargoVcsMetadataPresent -cne "False" -or
+    -not [string]::IsNullOrWhiteSpace([string]$archiveRows[0].VcsCommit) -or
     $identity.Count -ne 1 -or $identity[0].Commit -cne $archiveRows[0].VcsCommit -or
     $matched.Count -eq 0 -or $matched.Count -ne ($crosswalk.Count - $generated.Count)) {
     throw "Final plain archive/source evidence assertions failed."
@@ -34,10 +36,10 @@ $summary = @(
     "# P0.105 plain 0.2.3 Evidence Summary",
     "",
     "- Exact crates.io archive SHA-256 matches the unique Slint/Tokio Cargo.lock row.",
-    "- Every original published package file is crosswalked to the embedded immutable upstream Git commit by byte size, SHA-256 and Git blob SHA-1.",
+    "- Every original published package file is crosswalked to the immutable upstream v0.2.3 release-tag commit by byte size, SHA-256 and Git blob SHA-1.",
     "- Package-local candidates LICENSE-APACHE and LICENSE-MIT are separately captured and hash-verified.",
     "- Original Cargo license expression remains MIT/Apache-2.0; interpretation remains unresolved legacy slash.",
-    "- The source commit and package subdirectory are taken from the published .cargo_vcs_info.json, not a mutable branch or inferred tag.",
+    "- The published archive contains no .cargo_vcs_info.json. Upstream identity is based on the v0.2.3 Git release tag and complete file-level crosswalk, not a mutable branch.",
     "- No build.rs is present in the inventory row; archive build-script presence is recorded independently.",
     "- All package-review rows remain OPEN pending human review; no license approval or redistribution conclusion is made."
 )
