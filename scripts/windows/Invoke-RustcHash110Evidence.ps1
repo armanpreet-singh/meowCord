@@ -23,7 +23,7 @@ if ($archiveRows.Count -ne 1 -or
     $archiveRows[0].LicenseExpressionOriginal -cne "Apache-2.0/MIT" -or
     $archiveRows[0].LicenseExpressionInterpretation -cne "UNRESOLVED_LEGACY_SLASH" -or
     $archiveRows[0].CargoVcsMetadataPresent -cne "True" -or
-    $archiveRows[0].VcsCommit -cne "fbcc67902418573430946cceb308cbe001806c88" -or
+    $archiveRows[0].VcsCommit -cne "6fc9a706a9312ee801c7e77ca06c0782fa9eadef" -or
     $archiveRows[0].LicenseNoticeCandidateCount -ne "2" -or
     $archiveRows[0].LicenseNoticeCandidatePaths -cne "LICENSE-APACHE;LICENSE-MIT" -or
     $identity.Count -ne 1 -or $identity[0].Commit -cne $archiveRows[0].VcsCommit -or
