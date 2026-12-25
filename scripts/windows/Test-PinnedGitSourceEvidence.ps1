@@ -44,6 +44,22 @@ version = "1.0.0"
     $actualBlob = Get-PinnedGitBlobSha1 -Repository "fixture/example" -Commit $commit -Path "framework-crates/example/Cargo.toml" -GitRemoteUrl $repository
     if ($actualBlob -cne $expectedBlob) { throw "Pinned Git fetch/tree lookup mismatch. Expected $expectedBlob, found $actualBlob." }
 
+    if (-not (Test-PinnedGitTransientTransportFailure -Message "fatal: unable to access remote: 503 Backend.max_conn reached")) {
+        throw "Pinned Git transport retry classifier did not recognize a bare HTTP 503 response."
+    }
+    if (-not (Test-PinnedGitTransientTransportFailure -Message "remote: HTTP 429 rate limit exceeded")) {
+        throw "Pinned Git transport retry classifier did not recognize HTTP 429."
+    }
+    if (-not (Test-PinnedGitTransientTransportFailure -Message "remote end hung up unexpectedly")) {
+        throw "Pinned Git transport retry classifier did not recognize a transient disconnect."
+    }
+    if (Test-PinnedGitTransientTransportFailure -Message "fatal: Authentication failed (HTTP 403)") {
+        throw "Pinned Git transport retry classifier treated a permanent authorization failure as transient."
+    }
+    if (Test-PinnedGitTransientTransportFailure -Message "fatal: not our ref 0123456789abcdef") {
+        throw "Pinned Git transport retry classifier treated a missing Git ref as transient."
+    }
+
     $rawUrl = Get-PinnedRawSourceUrl -Repository "madsmtm/objc2" -Commit "e282618be4c3a3b9542957e0c8540e9588472ce8" -Path "framework-crates/objc2-cloud-kit/Cargo.toml"
     $expectedUrl = "https://raw.githubusercontent.com/madsmtm/objc2/e282618be4c3a3b9542957e0c8540e9588472ce8/framework-crates/objc2-cloud-kit/Cargo.toml"
     if ($rawUrl -cne $expectedUrl) { throw "Immutable raw source URL fixture mismatch." }
