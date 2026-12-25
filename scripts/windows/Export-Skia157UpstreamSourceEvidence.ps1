@@ -265,7 +265,42 @@ try {
     }
 
     $apiUrl = "https://api.github.com/repos/rust-skia/skia-binaries/releases/tags/$releaseTag"
-    $release = Invoke-RestMethod -Uri $apiUrl -Headers @{ Accept = "application/vnd.github+json"; "X-GitHub-Api-Version" = "2022-11-28" }
+    $githubToken = [Environment]::GetEnvironmentVariable("GITHUB_TOKEN")
+    if ([string]::IsNullOrWhiteSpace($githubToken)) {
+        throw "GITHUB_TOKEN is required to query GitHub release metadata without exhausting the unauthenticated REST API rate limit."
+    }
+    $apiHeaders = @{
+        Accept = "application/vnd.github+json"
+        "X-GitHub-Api-Version" = "2022-11-28"
+        Authorization = "Bearer $githubToken"
+    }
+    $release = $null
+    for ($attempt = 1; $attempt -le 3; $attempt++) {
+        try {
+            $release = Invoke-RestMethod -Method Get -Uri $apiUrl -Headers $apiHeaders -ErrorAction Stop
+            break
+        }
+        catch {
+            $message = [string]$_.Exception.Message
+            $responseProperty = $_.Exception.PSObject.Properties["Response"]
+            $statusCode = 0
+            if ($null -ne $responseProperty -and $null -ne $responseProperty.Value) {
+                $statusProperty = $responseProperty.Value.PSObject.Properties["StatusCode"]
+                if ($null -ne $statusProperty) {
+                    try { $statusCode = [int]$statusProperty.Value } catch { $statusCode = 0 }
+                }
+            }
+            $rateLimited = $message -match '(?i)API rate limit exceeded|secondary rate limit|rate limit'
+            $transient = $statusCode -in @(429, 500, 502, 503, 504) -or $rateLimited
+            if (-not $transient -or $attempt -eq 3) {
+                throw "Authenticated GitHub release metadata request failed for $apiUrl (attempt $attempt/3, HTTP $statusCode). $message"
+            }
+            $delaySeconds = 5 * $attempt
+            Write-Warning "Transient GitHub release API failure for $apiUrl (attempt $attempt/3). Retrying in $delaySeconds seconds."
+            Start-Sleep -Seconds $delaySeconds
+        }
+    }
+    if ($null -eq $release) { throw "GitHub release API returned no metadata for tag $releaseTag." }
     if ($release.tag_name -cne $releaseTag) { throw "Skia binary release API returned an unexpected tag." }
     $windowsAssets = @($release.assets | Where-Object { $_.name -like "skia-binaries-30669978c3f39a73e8a7-x86_64-pc-windows-msvc-*.tar.gz" } | Sort-Object name)
     if ($windowsAssets.Count -eq 0) { throw "No pinned Windows x64 MSVC Skia binary release assets were found." }
