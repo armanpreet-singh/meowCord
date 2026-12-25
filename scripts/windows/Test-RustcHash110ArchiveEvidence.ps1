@@ -81,7 +81,7 @@ try {
         $rows[0].LicenseNoticeCandidateCount -ne "2" -or
         $rows[0].LicenseNoticeCandidatePaths -cne "LICENSE-APACHE;LICENSE-MIT" -or
         $rows[0].CargoVcsMetadataPresent -cne "True" -or
-        $rows[0].VcsCommit -cne "fbcc67902418573430946cceb308cbe001806c88") {
+        $rows[0].VcsCommit -cne "6fc9a706a9312ee801c7e77ca06c0782fa9eadef") {
         throw "Positive rustc-hash fixture failed raw license, candidate or VCS metadata assertions."
     }
     foreach ($candidate in @("LICENSE-APACHE","LICENSE-MIT")) {
