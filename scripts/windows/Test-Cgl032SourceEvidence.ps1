@@ -18,6 +18,10 @@ function New-SourceFixture([string]$Root) {
     New-Item -ItemType Directory -Path $Root -Force | Out-Null
     & $git.Source -C $Root init | Out-Null
     if ($LASTEXITCODE -ne 0) { throw "Could not initialize local cgl source fixture repository." }
+    # The archive fixture is compared byte-for-byte with Git blobs. Keep the
+    # exact CRLF/LF bytes written by Write-Utf8 instead of Git normalizing them.
+    & $git.Source -C $Root config core.autocrlf false
+    if ($LASTEXITCODE -ne 0) { throw "Could not disable Git line-ending conversion for the cgl fixture." }
     & $git.Source -C $Root config user.email "fixture@example.invalid"
     & $git.Source -C $Root config user.name "cgl fixture"
     $manifest = @(
