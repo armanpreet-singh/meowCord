@@ -121,6 +121,7 @@ if ($release.tag_name -cne "0.157.0" -or
     $release.total_release_assets -ne 152 -or $release.windows_x64_msvc_asset_count -ne 15 -or
     $assets.Count -ne 15 -or $candidate.Count -ne 1 -or
     $candidate[0].Digest -cne $expectedDigest -or $candidate[0].SizeBytes -ne "10163094" -or
+    @($assets | Where-Object MetadataSource -cne "COMMITTED_GITHUB_RELEASE_METADATA_SNAPSHOT").Count -ne 0 -or
     $staticAssets.Count -ne 0 -or @($assets | Where-Object DownloadedInP082 -cne "False").Count -gt 0) {
     throw "Skia release snapshot source, complete Windows asset subset, selected asset metadata or explicit non-download scope validation failed."
 }
