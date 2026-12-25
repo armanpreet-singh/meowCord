@@ -156,7 +156,10 @@ foreach ($text in @($manifestText,$originalManifestText)) {
 
 $vcs = Get-Content -LiteralPath $vcsPath -Raw | ConvertFrom-Json
 $vcsCommit = ([string]$vcs.git.sha1).ToLowerInvariant()
-$vcsPackagePath = ([string]$vcs.path_in_vcs).Replace("\", "/").Trim("/")
+$vcsPackagePath = ""
+if ($null -ne $vcs.PSObject.Properties["path_in_vcs"]) {
+    $vcsPackagePath = ([string]$vcs.PSObject.Properties["path_in_vcs"].Value).Replace("\", "/").Trim("/")
+}
 if ($vcsPackagePath -eq ".") { $vcsPackagePath = "" }
 if ($vcsCommit -notmatch '^[0-9a-f]{40}$' -or
     $vcsCommit -cne $expectedSourceCommit -or
