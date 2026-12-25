@@ -154,8 +154,12 @@ function Get-PinnedGitSourceFile {
             $downloadError = $_
             $message = [string]$_.Exception.Message
             $statusCode = 0
-            if ($null -ne $_.Exception.Response) {
-                try { $statusCode = [int]$_.Exception.Response.StatusCode } catch { $statusCode = 0 }
+            $responseProperty = $_.Exception.PSObject.Properties["Response"]
+            if ($null -ne $responseProperty -and $null -ne $responseProperty.Value) {
+                $statusProperty = $responseProperty.Value.PSObject.Properties["StatusCode"]
+                if ($null -ne $statusProperty) {
+                    try { $statusCode = [int]$statusProperty.Value } catch { $statusCode = 0 }
+                }
             }
             $transientDownloadFailure = $statusCode -in @(408, 429, 500, 502, 503, 504) -or
                 $message -match '(?i)\b(?:408|429|500|502|503|504)\b|timed?\s*out|timeout|connection reset|connection was closed|temporarily unavailable|temporary failure|unexpected eof|name resolution|forcibly closed|remote name could not be resolved|response ended prematurely'
