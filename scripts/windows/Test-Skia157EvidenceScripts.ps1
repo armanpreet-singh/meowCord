@@ -14,6 +14,12 @@ foreach ($name in $paths) {
     if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "P0.82 script is missing: $path" }
     [void][scriptblock]::Create((Get-Content -LiteralPath $path -Raw))
 }
+$upstreamScript = Get-Content -LiteralPath (Join-Path $PSScriptRoot "Export-Skia157UpstreamSourceEvidence.ps1") -Raw
+if ($upstreamScript -notmatch 'GetEnvironmentVariable\("GITHUB_TOKEN"\)' -or
+    $upstreamScript -notmatch 'Authorization\s*=\s*"Bearer \$githubToken"' -or
+    $upstreamScript -notmatch 'Invoke-RestMethod -Method Get') {
+    throw "Skia release metadata requests must use an authenticated GitHub token."
+}
 $helper = Join-Path $PSScriptRoot "PinnedGitSourceEvidence.psm1"
 if (-not (Test-Path -LiteralPath $helper -PathType Leaf)) { throw "Pinned Git source helper is missing." }
 Import-Module $helper -Force
