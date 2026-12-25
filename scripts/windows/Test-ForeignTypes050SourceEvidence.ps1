@@ -30,9 +30,10 @@ resolver = "2"
 "@
     Write-Utf8 (Join-Path $Root "LICENSE-APACHE") "Workspace Apache license fixture."
     Write-Utf8 (Join-Path $Root "LICENSE-MIT") "Workspace MIT license fixture."
+    Write-Utf8 (Join-Path $Root "README.md") "# foreign-types fixture"
 
     $packageRoot = Join-Path $Root "foreign-types"
-    New-Item -ItemType Directory -Path (Join-Path $packageRoot "src") -Force | Out-Null
+    New-Item -ItemType Directory -Path (Join-Path $packageRoot "src"),(Join-Path $packageRoot "tests") -Force | Out-Null
     $manifest = @(
         "[package]",
         'name = "foreign-types"',
@@ -54,11 +55,12 @@ resolver = "2"
     Write-Utf8 (Join-Path $packageRoot "LICENSE-MIT") "Workspace MIT license fixture."
     Write-Utf8 (Join-Path $packageRoot "README.md") "# foreign-types fixture"
     Write-Utf8 (Join-Path $packageRoot "src\lib.rs") "pub fn fixture() {}"
+    Write-Utf8 (Join-Path $packageRoot "tests\test.rs") "#[test] fn fixture() {}"
     & $git.Source -C $Root add .
     if ($LASTEXITCODE -ne 0) { throw "Could not add local foreign-types source fixture files." }
     # Model the upstream package-local license links in the Git tree while keeping
     # their working-tree files materialized for the archive fixture.
-    foreach ($licenseName in @("LICENSE-APACHE","LICENSE-MIT")) {
+    foreach ($licenseName in @("LICENSE-APACHE","LICENSE-MIT","README.md")) {
         $linkTargetFile = Join-Path $Root ("symlink-target-" + $licenseName + ".txt")
         Write-Utf8 $linkTargetFile ("../" + $licenseName)
         $linkBlob = (& $git.Source -C $Root hash-object -w -- $linkTargetFile | Out-String).Trim().ToLowerInvariant()
@@ -80,8 +82,8 @@ resolver = "2"
 function New-ArchiveEvidenceFixture([string]$Root,[string]$SourceRoot,[string]$Commit,[bool]$IncludeVcs=$true,[bool]$IncludeVcsPath=$true,[string]$ExpectedPackagePath="foreign-types") {
     $archiveRoot = Join-Path $Root "archive-evidence"
     $packageRoot = Join-Path $archiveRoot "package-tree\foreign-types-0.5.0"
-    New-Item -ItemType Directory -Path (Join-Path $packageRoot "src") -Force | Out-Null
-    $sourcePaths = @("Cargo.toml","Cargo.toml.orig","LICENSE-APACHE","LICENSE-MIT","README.md","src/lib.rs")
+    New-Item -ItemType Directory -Path (Join-Path $packageRoot "src"),(Join-Path $packageRoot "tests") -Force | Out-Null
+    $sourcePaths = @("Cargo.toml","Cargo.toml.orig","LICENSE-APACHE","LICENSE-MIT","README.md","src/lib.rs","tests/test.rs")
     foreach ($relative in $sourcePaths) {
         $destination = Join-Path $packageRoot ($relative.Replace("/",[System.IO.Path]::DirectorySeparatorChar))
         $sourceRelative = if ($relative -ceq "Cargo.toml.orig") { "Cargo.toml" } else { $relative }
@@ -155,7 +157,7 @@ try {
     if ($identity.Count -ne 1 -or $identity[0].Commit -cne $commit -or
         $identity[0].IdentityBasis -cne "PUBLISHED_CARGO_VCS_METADATA" -or
         $identity[0].PackagePathInRepository -cne "foreign-types" -or
-        $matched.Count -ne 5 -or $generated.Count -ne 2 -or
+        $matched.Count -ne 6 -or $generated.Count -ne 2 -or
         @($crosswalk | Where-Object { $_.ArchivePath -in @("LICENSE-APACHE","LICENSE-MIT") -and $_.Result -ceq "True" }).Count -ne 2) {
         throw "foreign-types VCS-based source crosswalk did not preserve the workspace package path, full fixture source and both license candidates."
     }
@@ -173,10 +175,11 @@ try {
         $pathlessIdentity[0].Commit -cne $commit -or
         $pathlessIdentity[0].PackagePathInRepository -cne "foreign-types" -or
         $pathlessIdentity[0].IdentityBasis -cne "PUBLISHED_CARGO_VCS_METADATA_WITH_VERIFIED_WORKSPACE_PACKAGE_PATH" -or
-        @($pathlessCrosswalk | Where-Object Result -ceq "True").Count -ne 5 -or
+        @($pathlessCrosswalk | Where-Object Result -ceq "True").Count -ne 6 -or
         @($pathlessCrosswalk | Where-Object Result -ceq "GENERATED_PACKAGE_METADATA").Count -ne 2 -or
         @($pathlessCrosswalk | Where-Object { $_.ArchivePath -ceq "LICENSE-APACHE" -and $_.ResolvedSourcePath -ceq "LICENSE-APACHE" -and $_.UpstreamEntryMode -ceq "120000" -and $_.SymlinkTarget -ceq "../LICENSE-APACHE" -and -not [string]::IsNullOrWhiteSpace($_.SymlinkGitBlobSha1) }).Count -ne 1 -or
-        @($pathlessCrosswalk | Where-Object { $_.ArchivePath -ceq "LICENSE-MIT" -and $_.ResolvedSourcePath -ceq "LICENSE-MIT" -and $_.UpstreamEntryMode -ceq "120000" -and $_.SymlinkTarget -ceq "../LICENSE-MIT" -and -not [string]::IsNullOrWhiteSpace($_.SymlinkGitBlobSha1) }).Count -ne 1) {
+        @($pathlessCrosswalk | Where-Object { $_.ArchivePath -ceq "LICENSE-MIT" -and $_.ResolvedSourcePath -ceq "LICENSE-MIT" -and $_.UpstreamEntryMode -ceq "120000" -and $_.SymlinkTarget -ceq "../LICENSE-MIT" -and -not [string]::IsNullOrWhiteSpace($_.SymlinkGitBlobSha1) }).Count -ne 1 -or
+        @($pathlessCrosswalk | Where-Object { $_.ArchivePath -ceq "README.md" -and $_.ResolvedSourcePath -ceq "README.md" -and $_.UpstreamEntryMode -ceq "120000" -and $_.SymlinkTarget -ceq "../README.md" -and -not [string]::IsNullOrWhiteSpace($_.SymlinkGitBlobSha1) }).Count -ne 1) {
         throw "foreign-types VCS metadata without path_in_vcs did not preserve and fully validate the workspace package path."
     }
 

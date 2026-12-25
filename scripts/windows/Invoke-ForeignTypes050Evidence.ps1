@@ -43,7 +43,7 @@ $summary = @(
     "# P0.103 foreign-types 0.5.0 Evidence Summary",
     "",
     "- Exact crates.io archive SHA-256 matches the unique Slint/Tokio Cargo.lock row.",
-    "- Five original published package files crosswalk to the immutable upstream Git commit by byte size, SHA-256 and Git blob SHA-1.",
+    "- Six original published package files crosswalk to the immutable upstream Git commit by byte size, SHA-256 and Git blob SHA-1.",
     "- Two generated Cargo package metadata files are separately itemized and are not treated as upstream source files.",
     "- Package-local LICENSE-APACHE and LICENSE-MIT candidates are separately captured and hash-verified.",
     "- Published Cargo VCS metadata provides the exact commit but omits optional path_in_vcs; the verified workspace member path foreign-types/ is preserved.",
