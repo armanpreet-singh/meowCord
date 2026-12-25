@@ -118,7 +118,8 @@ else {
     }
     $sourceCommit = [string]$uniqueCommits[0]
     $releaseTag = (@($tagCandidates | Where-Object { $_.Commit -ceq $sourceCommit } | Select-Object -ExpandProperty Tag -Unique) -join ";")
-    $sourceIdentityMethod = "VERSION_TAG_CANDIDATE_VALIDATED_BY_COMPLETE_PUBLISHED_FILE_CROSSWALK"}
+    $sourceIdentityMethod = "VERSION_TAG_CANDIDATE_VALIDATED_BY_COMPLETE_PUBLISHED_FILE_CROSSWALK"
+}
 
 $tree = Join-Path $ArchiveEvidenceDirectory "package-tree\cgl-0.3.2"
 if (-not (Test-Path -LiteralPath $tree -PathType Container)) { throw "Extracted cgl package tree is missing." }
