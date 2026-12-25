@@ -26,8 +26,9 @@ function Resolve-PinnedGitSymlinkTargetPath {
         [Parameter(Mandatory = $true)][string]$LinkPath,
         [Parameter(Mandatory = $true)][AllowEmptyString()][string]$Target
     )
-    $LinkPath = ([string]$LinkPath).Replace("\\", "/")
-    $Target = ([string]$Target).Replace("\\", "/")
+    $backslash = [string][char]92
+    $LinkPath = ([string]$LinkPath).Replace($backslash, "/")
+    $Target = ([string]$Target).Replace($backslash, "/")
     if ([string]::IsNullOrWhiteSpace($Target) -or
         $Target.StartsWith("/") -or
         $Target -match '^[A-Za-z]:' -or
@@ -41,7 +42,9 @@ function Resolve-PinnedGitSymlinkTargetPath {
     $segments = [System.Collections.Generic.List[string]]::new()
     $linkSegments = @($LinkPath -split "/")
     for ($i = 0; $i -lt ($linkSegments.Count - 1); $i++) {
-        if ([string]::IsNullOrWhiteSpace($linkSegments[$i])) { throw "Pinned Git symlink source path contains an empty segment." }
+        if ([string]::IsNullOrWhiteSpace($linkSegments[$i])) {
+            throw "Pinned Git symlink source path contains an empty segment."
+        }
         $segments.Add($linkSegments[$i])
     }
     foreach ($segment in ($Target -split "/")) {
@@ -195,7 +198,7 @@ $identity = [pscustomobject]@{
     CargoVcsMetadataPresentInArchive=$archiveVcsPresent.ToString()
     IdentityBasis=$sourceIdentityMethod
     SourceIdentityMethod="Published Cargo VCS metadata when present; otherwise exact 0.5.0 version tag candidate, accepted only after full source crosswalk."
-    AcceptanceRule="Every non-generated published package member must match immutable Git tree file bytes by size, SHA-256 and Git blob SHA-1. For symlink entries, retain the link blob and resolve the target within the same commit."
+    AcceptanceRule="Every original published package member must match pinned Git content by size, SHA-256 and Git blob SHA-1; symlink targets are resolved and link blobs retained."
 }
 try {
         foreach ($fileRow in $packageRows) {
@@ -257,16 +260,13 @@ try {
             SourceCommitEvidenceBasis=$sourceIdentityMethod;Result="True"
         })
         $evidenceRole = "PUBLISHED_PACKAGE_SOURCE"
-        if ($relative -in $expectedCandidates) {
-            $evidenceRole = "PACKAGE_LICENSE_TEXT_CANDIDATE"
-        }
+        if ($relative -in $expectedCandidates) { $evidenceRole = "PACKAGE_LICENSE_TEXT_CANDIDATE" }
         elseif ($relative -ceq "Cargo.toml.orig") { $evidenceRole = "PUBLISHED_SOURCE_PACKAGE_MANIFEST" }
         $source.Add([pscustomobject]@{
             Repository=$repo;Commit=$sourceCommit;SourcePath=$upstreamPath;ResolvedSourcePath=$resolvedUpstreamPath
             UpstreamEntryMode=$treeEntry.Mode;SymlinkTarget=$symlinkTarget;SymlinkGitBlobSha1=$symlinkBlobSha1
             SizeBytes=$record.SizeBytes;Sha256=$record.Sha256;GitBlobSha1=$record.ActualGitBlobSha1
-            EvidencePath=$destination;RawUrl=$record.RawUrl
-            SymlinkEvidencePath=$symlinkDestination
+            EvidencePath=$destination;RawUrl=$record.RawUrl;SymlinkEvidencePath=$symlinkDestination
             SourceCommitEvidenceBasis=$sourceIdentityMethod;EvidenceRole=$evidenceRole
         })
     }
