@@ -1,0 +1,69 @@
+name: P0.104 foreign-types internal crates 0.2.4 and 0.3.1 archive and source evidence
+
+on:
+  push:
+    branches:
+      - audit/p0-104-foreign-types-internal-crates-evidence
+    paths:
+      - ".github/workflows/p0-104-foreign-types-internal-crates-evidence.yml"
+      - "poc/slint-tokio-windows/Cargo.lock"
+      - "scripts/windows/Export-ForeignTypesInternalsArchiveEvidence.ps1"
+      - "scripts/windows/Export-ForeignTypesInternalsSourceEvidence.ps1"
+      - "scripts/windows/Invoke-ForeignTypesInternalsEvidence.ps1"
+      - "scripts/windows/Test-ForeignTypesInternalsEvidence.ps1"
+      - "scripts/windows/Test-ForeignTypesInternalsEvidenceScripts.ps1"
+      - "scripts/windows/PinnedGitSourceEvidence.psm1"
+      - "docs/P0-104_FOREIGN_TYPES_INTERNAL_CRATES_LICENSE_SOURCE_EVIDENCE.md"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/p0-104-foreign-types-internal-crates-evidence.yml"
+      - "poc/slint-tokio-windows/Cargo.lock"
+      - "scripts/windows/Export-ForeignTypesInternalsArchiveEvidence.ps1"
+      - "scripts/windows/Export-ForeignTypesInternalsSourceEvidence.ps1"
+      - "scripts/windows/Invoke-ForeignTypesInternalsEvidence.ps1"
+      - "scripts/windows/Test-ForeignTypesInternalsEvidence.ps1"
+      - "scripts/windows/Test-ForeignTypesInternalsEvidenceScripts.ps1"
+      - "scripts/windows/PinnedGitSourceEvidence.psm1"
+      - "docs/P0-104_FOREIGN_TYPES_INTERNAL_CRATES_LICENSE_SOURCE_EVIDENCE.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  foreign_types_internal:
+    name: Capture foreign-types internal crate archive and pinned source evidence
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@1.95.0
+
+      - name: Fetch locked Slint/Tokio registry archives
+        shell: pwsh
+        run: cargo fetch --locked --manifest-path "poc/slint-tokio-windows/Cargo.toml"
+
+      - name: Test foreign-types internal crate evidence scripts and fixtures
+        shell: pwsh
+        run: ./scripts/windows/Test-ForeignTypesInternalsEvidenceScripts.ps1
+
+      - name: Capture and verify both internal crate archives and pinned source
+        shell: pwsh
+        run: |
+          $output = Join-Path $env:GITHUB_WORKSPACE "meowCord-foreign-types-internal-crates"
+          ./scripts/windows/Invoke-ForeignTypesInternalsEvidence.ps1 -CargoLockPath "poc/slint-tokio-windows/Cargo.lock" -OutputRoot $output
+
+      - name: Upload foreign-types internal crate archive and source evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: meowcord-foreign-types-internal-crates-evidence
+          path: meowCord-foreign-types-internal-crates
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 14

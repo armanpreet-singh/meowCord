@@ -9,6 +9,13 @@ if (-not (Test-Path -LiteralPath $exporter -PathType Leaf)) {
     throw "Selected source include exporter not found: $exporter"
 }
 
+$exporterText = Get-Content -LiteralPath $exporter -Raw
+if ($exporterText -notmatch 'Get-PinnedGitSourceFile' -or
+    $exporterText -notmatch 'PinnedGitSourceEvidence\.psm1' -or
+    $exporterText -match 'Invoke-WebRequest\s+-Uri') {
+    throw "Selected source include exporter must use the shared pinned-Git object-store reader, not raw-content HTTP."
+}
+
 function Assert-Equal {
     param([object]$Actual, [object]$Expected, [string]$Description)
     if ([string]$Actual -cne [string]$Expected) {
