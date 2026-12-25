@@ -158,7 +158,7 @@ function Get-PinnedGitSourceFile {
                 try { $statusCode = [int]$_.Exception.Response.StatusCode } catch { $statusCode = 0 }
             }
             $transientDownloadFailure = $statusCode -in @(408, 429, 500, 502, 503, 504) -or
-                $message -match '(?i)\\b(?:408|429|500|502|503|504)\\b|timed?\\s*out|timeout|connection reset|connection was closed|temporarily unavailable|temporary failure|unexpected eof|name resolution'
+                $message -match '(?i)\b(?:408|429|500|502|503|504)\b|timed?\s*out|timeout|connection reset|connection was closed|temporarily unavailable|temporary failure|unexpected eof|name resolution|forcibly closed|remote name could not be resolved|response ended prematurely'
             if (-not $transientDownloadFailure -or $attempt -eq 4) {
                 throw "Could not download immutable source file $Repository/$Path at commit $Commit (attempt $attempt/4). $message"
             }
