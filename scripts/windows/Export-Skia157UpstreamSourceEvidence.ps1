@@ -264,9 +264,30 @@ try {
         throw "Pinned etc1 README provenance does not match the expected Apache-2.0 / not-shipped note."
     }
 
-    $apiUrl = "https://api.github.com/repos/rust-skia/skia-binaries/releases/tags/$releaseTag"
-    $release = Invoke-RestMethod -Uri $apiUrl -Headers @{ Accept = "application/vnd.github+json"; "X-GitHub-Api-Version" = "2022-11-28" }
-    if ($release.tag_name -cne $releaseTag) { throw "Skia binary release API returned an unexpected tag." }
+    $releaseSnapshotPath = Join-Path $PSScriptRoot "data\skia-binaries-release-0.157.0.json"
+    if (-not (Test-Path -LiteralPath $releaseSnapshotPath -PathType Leaf)) {
+        throw "Pinned Skia 0.157.0 release metadata snapshot is missing: $releaseSnapshotPath"
+    }
+    $releaseSnapshot = Get-Content -LiteralPath $releaseSnapshotPath -Raw | ConvertFrom-Json
+    if ($releaseSnapshot.schema_version -ne 1 -or
+        $releaseSnapshot.repository -cne "rust-skia/skia-binaries" -or
+        $releaseSnapshot.release_tag -cne $releaseTag -or
+        $releaseSnapshot.release_published_at -cne "2026-11-03T11:17:57Z" -or
+        $releaseSnapshot.total_release_assets -ne 152 -or
+        $releaseSnapshot.windows_x64_msvc_asset_count -ne 15 -or
+        @($releaseSnapshot.windows_x64_msvc_assets).Count -ne 15) {
+        throw "Pinned Skia 0.157.0 release metadata snapshot identity or completeness assertion failed."
+    }
+    $release = [pscustomobject]@{
+        tag_name = [string]$releaseSnapshot.release_tag
+        published_at = [string]$releaseSnapshot.release_published_at
+        metadata_source = "COMMITTED_GITHUB_RELEASE_METADATA_SNAPSHOT"
+        metadata_captured_at = [string]$releaseSnapshot.capture_date
+        total_release_assets = [int]$releaseSnapshot.total_release_assets
+        windows_x64_msvc_asset_count = [int]$releaseSnapshot.windows_x64_msvc_asset_count
+        assets = @($releaseSnapshot.windows_x64_msvc_assets)
+    }
+    if ($release.tag_name -cne $releaseTag) { throw "Pinned Skia release metadata snapshot has an unexpected tag." }
     $windowsAssets = @($release.assets | Where-Object { $_.name -like "skia-binaries-30669978c3f39a73e8a7-x86_64-pc-windows-msvc-*.tar.gz" } | Sort-Object name)
     if ($windowsAssets.Count -eq 0) { throw "No pinned Windows x64 MSVC Skia binary release assets were found." }
     $candidate = @($windowsAssets | Where-Object { $_.name -ceq $expectedWindowsAsset })
@@ -290,6 +311,7 @@ try {
             ReleaseTag = $release.tag_name; ReleasePublishedAt = $release.published_at
             AssetName = $asset.name; SizeBytes = [int64]$asset.size; Digest = [string]$asset.digest
             BrowserDownloadUrl = [string]$asset.browser_download_url
+            MetadataSource = [string]$release.metadata_source
             StaticCrtKey = [string]($asset.name -match '-static(?:-|\.tar\.gz$)')
             IsDocumentedCandidate = [string]($asset.name -ceq $expectedWindowsAsset)
             DownloadedInP082 = "False"
@@ -299,7 +321,8 @@ try {
     $releaseSummary = @(
         "Release tag: $($release.tag_name)",
         "Published at: $($release.published_at)",
-        "Windows x64 MSVC assets enumerated: $($windowsAssets.Count)",
+        "Release metadata source: $($release.metadata_source), captured $($release.metadata_captured_at)",
+        "Complete Windows x64 MSVC asset subset enumerated: $($windowsAssets.Count) of $($release.total_release_assets) total release assets",
         "Candidate asset: $expectedWindowsAsset",
         "Candidate size: $expectedWindowsAssetSize bytes",
         "Candidate GitHub digest: sha256:$expectedWindowsAssetSha256",
@@ -334,7 +357,7 @@ $summary = @(
     "- Skia source submodule: $expectedSkiaRepository@$expectedSkiaCommit (tag $expectedSkiaTag), validated against the rust-skia gitlink.",
     "- rust-skia wrapper LICENSE is MIT; Skia submodule LICENSE is a separate BSD-style license.",
     "- Selected Skia third-party license/provenance files and DEPS are captured as source context, not assumed to be a complete or compiled payload list.",
-    "- Binary release metadata is captured separately. The candidate Windows binary is non-static; no static-key asset was present in the inspected release.",
+    "- Binary release metadata is captured separately from a committed snapshot of all 15 Windows x64 MSVC assets in the 152-asset 0.157.0 release. The candidate Windows binary is non-static; no static-key asset appears in that complete Windows subset.",
     "- Current meowCord Windows MSVC configuration requests +crt-static. The non-static prebuilt candidate is not treated as matching this configuration.",
     "- Source build, binary cache, system Skia and environment override routes remain distinct. Actual resolved distribution payload remains unproven.",
     "- No legal approval, redistribution decision or full native SBOM is inferred."

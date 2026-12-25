@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "repository": "rust-skia/skia-binaries",
+  "release_tag": "0.157.0",
+  "release_published_at": "2026-11-03T11:17:57Z",
+  "capture_date": "2026-12-25",
+  "capture_basis": "Pinned release metadata snapshot captured from GitHub release metadata using the connected GitHub integration. CI validates this committed snapshot and makes no cross-repository REST API request.",
+  "total_release_assets": 152,
+  "windows_x64_msvc_asset_count": 15,
+  "windows_x64_msvc_assets": [
+    {
+      "name": "skia-binaries-30669978c3f39a73e8a7-x86_64-pc-windows-msvc-d3d-ganesh-gl-jpegd-jpege-pdf-svg-textlayout-vulkan.tar.gz",
+      "size": 26876799,
+      "digest": "sha256:8c6d208babe9377cbd36d5c502ba7524923725ae60b9c30223e70c235790eb15",
+      "browser_download_url": "https://github.com/rust-skia/skia-binaries/releases/download/0.157.0/skia-binaries-30669978c3f39a73e8a7-x86_64-pc-windows-msvc-d3d-ganesh-gl-jpegd-jpege-pdf-svg-textlayout-vulkan.tar.gz"
+    },
+    {
+      "name": "skia-binaries-30669978c3f39a73e8a7-x86_64-pc-windows-msvc-d3d-ganesh-gl-jpegd-jpege-pdf-textlayout.tar.gz",
+      "size": 26040012,
+      "digest": "sha256:d9a2970ca3929659f83d161c8e4a1a001f57c1fbfb40fee1d347705809d56c0e",
+      "browser_download_url": "https://github.com/rust-skia/skia-binaries/releases/download/0.157.0/skia-binaries-30669978c3f39a73e8a7-x86_64-pc-windows-msvc-d3d-ganesh-gl-jpegd-jpege-pdf-textlayout.tar.gz"
+    },
+    {
+      "name": "skia-binaries-30669978c3f39a73e8a7-x86_64-pc-windows-msvc-d3d-ganesh-gl-jpegd-jpege-pdf.tar.gz",
+      "size": 10163094,
+      "digest": "sha256:5428b8b4b9eadf5fa583d1d583d07e137e239500248531d5366857ee065576d5",
+      "browser_download_url": "https://github.com/rust-skia/skia-binaries/releases/download/0.157.0/skia-binaries-30669978c3f39a73e8a7-x86_64-pc-windows-msvc-d3d-ganesh-gl-jpegd-jpege-pdf.tar.gz"
+    },
+    {
+      "name": "skia-binaries-30669978c3f39a73e8a7-x86_64-pc-windows-msvc-d3d-ganesh-jpegd-jpege-pdf-textlayout.tar.gz",
+      "size": 25732516,
+      "digest": "sha256:7ba57e58a8f268007fbae510167da1135aa367ce3551d8573c0fad1867b78f18",
+      "browser_download_url": "https://github.com/rust-skia/skia-binaries/releases/download/0.157.0/skia-binaries-30669978c3f39a73e8a7-x86_64-pc-windows-msvc-d3d-ganesh-jpegd-jpege-pdf-textlayout.tar.gz"
+    },
+    {
+      "name": "skia-binaries-30669978c3f39a73e8a7-x86_64-pc-windows-msvc-d3d-ganesh-jpegd-jpege-pdf.tar.gz",
+      "size": 9857451,
+      "digest": "sha256:68983371dd59129d771ba798e0e5ed280a7ce5c470f4f4ef40bc4f532daf4ebd",
+      "browser_download_url": "https://github.com/rust-skia/skia-binaries/releases/download/0.157.0/skia-binaries-30669978c3f39a73e8a7-x86_64-pc-windows-msvc-d3d-ganesh-jpegd-jpege-pdf.tar.gz"
+    },
+    {
+      "name": "skia-binaries-30669978c3f39a73e8a7-x86_64-pc-windows-msvc-ganesh-gl-jpegd-jpege-pdf-svg-textlayout.tar.gz",
+      "size": 24347887,
+      "digest": "sha256:024d700a52273e8d005f789154408670f1a492715eea28a36408b9dff776c0bb",
+      "browser_download_url": "https://github.com/rust-skia/skia-binaries/releases/download/0.157.0/skia-binaries-30669978c3f39a73e8a7-x86_64-pc-windows-msvc-ganesh-gl-jpegd-jpege-pdf-svg-textlayout.tar.gz"
+    },
+    {
+      "name": "skia-binaries-30669978c3f39a73e8a7-x86_64-pc-windows-msvc-ganesh-gl-jpegd-jpege-pdf-textlayout-vulkan.tar.gz",
+      "size": 24394609,
+      "digest": "sha256:f5cc79d784a1f8fb235d5b495ad4a69d0f50407c1e63a15bf90ccb44c09ca136",
+      "browser_download_url": "https://github.com/rust-skia/skia-binaries/releases/download/0.157.0/skia-binaries-30669978c3f39a73e8a7-x86_64-pc-windows-msvc-ganesh-gl-jpegd-jpege-pdf-textlayout-vulkan.tar.gz"
+    },
+    {
+      "name": "skia-binaries-30669978c3f39a73e8a7-x86_64-pc-windows-msvc-ganesh-gl-jpegd-jpege-pdf-textlayout.tar.gz",
+      "size": 23945437,
+      "digest": "sha256:1c489db7f3d8722d08e464b81fd9404df8e1f5aff96630371c29fafddb6796be",
+      "browser_download_url": "https://github.com/rust-skia/skia-binaries/releases/download/0.157.0/skia-binaries-30669978c3f39a73e8a7-x86_64-pc-windows-msvc-ganesh-gl-jpegd-jpege-pdf-textlayout.tar.gz"
+    },
+    {
+      "name": "skia-binaries-30669978c3f39a73e8a7-x86_64-pc-windows-msvc-ganesh-gl-jpegd-jpege-pdf.tar.gz",
+      "size": 8075597,
+      "digest": "sha256:630de78b5ba4c496588729e6371db2453008be01ef6f7711235898c97fe7f890",
+      "browser_download_url": "https://github.com/rust-skia/skia-binaries/releases/download/0.157.0/skia-binaries-30669978c3f39a73e8a7-x86_64-pc-windows-msvc-ganesh-gl-jpegd-jpege-pdf.tar.gz"
+    },
+    {
+      "name": "skia-binaries-30669978c3f39a73e8a7-x86_64-pc-windows-msvc-ganesh-jpegd-jpege-pdf-svg-textlayout-vulkan-webpd-webpe.tar.gz",
+      "size": 25002199,
+      "digest": "sha256:a2dbd247fb6c8145826d77fea4653f2e0ebbf6ed61fb4f5d17197e4d9ecf6ee7",
+      "browser_download_url": "https://github.com/rust-skia/skia-binaries/releases/download/0.157.0/skia-binaries-30669978c3f39a73e8a7-x86_64-pc-windows-msvc-ganesh-jpegd-jpege-pdf-svg-textlayout-vulkan-webpd-webpe.tar.gz"
+    },
+    {
+      "name": "skia-binaries-30669978c3f39a73e8a7-x86_64-pc-windows-msvc-ganesh-jpegd-jpege-pdf-textlayout-vulkan.tar.gz",
+      "size": 24087160,
+      "digest": "sha256:01efcb23ec7028ff9848d971a514cd57f0b4f5e5a28a14b3fa2cde38585eb568",
+      "browser_download_url": "https://github.com/rust-skia/skia-binaries/releases/download/0.157.0/skia-binaries-30669978c3f39a73e8a7-x86_64-pc-windows-msvc-ganesh-jpegd-jpege-pdf-textlayout-vulkan.tar.gz"
+    },
+    {
+      "name": "skia-binaries-30669978c3f39a73e8a7-x86_64-pc-windows-msvc-ganesh-jpegd-jpege-pdf-vulkan.tar.gz",
+      "size": 8208082,
+      "digest": "sha256:d3facfce8074834f6d3c244a0c6716b3ecb4d307aca48731ae821fadf174038c",
+      "browser_download_url": "https://github.com/rust-skia/skia-binaries/releases/download/0.157.0/skia-binaries-30669978c3f39a73e8a7-x86_64-pc-windows-msvc-ganesh-jpegd-jpege-pdf-vulkan.tar.gz"
+    },
+    {
+      "name": "skia-binaries-30669978c3f39a73e8a7-x86_64-pc-windows-msvc-graphite-jpegd-jpege-pdf-vulkan.tar.gz",
+      "size": 7330436,
+      "digest": "sha256:703a46e75d34a5ee657bd400d8e417216fc6d0e8fd06638a9ef12ae3d27e3eef",
+      "browser_download_url": "https://github.com/rust-skia/skia-binaries/releases/download/0.157.0/skia-binaries-30669978c3f39a73e8a7-x86_64-pc-windows-msvc-graphite-jpegd-jpege-pdf-vulkan.tar.gz"
+    },
+    {
+      "name": "skia-binaries-30669978c3f39a73e8a7-x86_64-pc-windows-msvc-jpegd-jpege-pdf-textlayout.tar.gz",
+      "size": 21173067,
+      "digest": "sha256:d81e6c72482cb9997d470d18862dad230c17a1f379f5700e256b3422973b72d9",
+      "browser_download_url": "https://github.com/rust-skia/skia-binaries/releases/download/0.157.0/skia-binaries-30669978c3f39a73e8a7-x86_64-pc-windows-msvc-jpegd-jpege-pdf-textlayout.tar.gz"
+    },
+    {
+      "name": "skia-binaries-30669978c3f39a73e8a7-x86_64-pc-windows-msvc-jpegd-jpege-pdf.tar.gz",
+      "size": 5303635,
+      "digest": "sha256:afa2b1fac7365c111a16464e69bdb4a6ae086427fca955d9b6c275dacc19f3c3",
+      "browser_download_url": "https://github.com/rust-skia/skia-binaries/releases/download/0.157.0/skia-binaries-30669978c3f39a73e8a7-x86_64-pc-windows-msvc-jpegd-jpege-pdf.tar.gz"
+    }
+  ]
+}
