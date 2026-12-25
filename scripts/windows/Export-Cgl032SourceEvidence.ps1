@@ -249,15 +249,6 @@ $manifest | Export-Csv -LiteralPath $manifestPath -NoTypeInformation -Encoding U
 Write-Host "[PASS] Every original published cgl 0.3.2 package file matches servo/cgl-rs@$sourceCommit by size, SHA-256 and Git blob SHA-1."
 Write-Host "[PASS] COPYING, LICENSE-APACHE and LICENSE-MIT are preserved as separate package-local evidence candidates."
 Write-Host "[PASS] The original MIT / Apache-2.0 expression remains unresolved; source evidence is not a license conclusion."
-) {
-            $refCommit = $Matches[1].ToLowerInvariant()
-            $ref = [string]$Matches["ref"]
-            $peeled = $ref.EndsWith("^{}", [System.StringComparison]::Ordinal)
-            $tag = if ($peeled) { $ref.Substring(0, $ref.Length - 3) } else { $ref }
-            if ($tag -match '(^|[-_/])v?0\.3\.2
-    $sourceIdentityMethod = "VERSION_TAG_CANDIDATE_VALIDATED_BY_COMPLETE_PUBLISHED_FILE_CROSSWALK"
-}
-
 $tree = Join-Path $ArchiveEvidenceDirectory "package-tree\cgl-0.3.2"
 if (-not (Test-Path -LiteralPath $tree -PathType Container)) { throw "Extracted cgl package tree is missing." }
 New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
