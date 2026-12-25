@@ -8,6 +8,8 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
+Import-Module (Join-Path $PSScriptRoot "PinnedGitSourceEvidence.psm1") -Force
+
 $SourceRepository = "livekit/rust-sdks"
 $SourceCommit = "2a6809013a85f75f3bc3e8767213059e7634f59e"
 $SourceTag = "livekit/v0.12.2"
@@ -104,8 +106,12 @@ try {
         New-Item -ItemType Directory -Path (Split-Path -Parent $sourcePath) -Force | Out-Null
 
         if ([string]::IsNullOrWhiteSpace($SourceRoot)) {
-            $sourceUrl = "https://raw.githubusercontent.com/$SourceRepository/$SourceCommit/$relativePath"
-            Invoke-WebRequest -Uri $sourceUrl -OutFile $sourcePath -MaximumRedirection 5
+            # Read exact source bytes from the immutable Git object store instead of
+            # downloading each file separately from raw.githubusercontent.com.
+            # The shared helper retries transient Git transport failures and verifies
+            # the canonical Git blob SHA-1 before returning the copied file.
+            $sourceRecord = Get-PinnedGitSourceFile -Repository $SourceRepository -Commit $SourceCommit -Path $relativePath -Destination $sourcePath
+            $sourceUrl = $sourceRecord.RawUrl
         }
         else {
             $fixturePath = Join-Path $SourceRoot $relativePath.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
@@ -173,6 +179,7 @@ try {
     }
 }
 finally {
+    Clear-PinnedGitSourceStores
     if (Test-Path -LiteralPath $downloadRoot) {
         Remove-Item -LiteralPath $downloadRoot -Recurse -Force
     }
