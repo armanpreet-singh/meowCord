@@ -1,0 +1,71 @@
+name: P0.101 cgl 0.3.2 archive and source evidence
+
+on:
+  push:
+    branches:
+      - audit/p0-101-cgl-0-3-2-license-source-evidence
+    paths:
+      - ".github/workflows/p0-101-cgl-evidence.yml"
+      - "poc/slint-tokio-windows/Cargo.lock"
+      - "scripts/windows/Export-Cgl032ArchiveEvidence.ps1"
+      - "scripts/windows/Export-Cgl032SourceEvidence.ps1"
+      - "scripts/windows/Invoke-Cgl032Evidence.ps1"
+      - "scripts/windows/Test-Cgl032ArchiveEvidence.ps1"
+      - "scripts/windows/Test-Cgl032SourceEvidence.ps1"
+      - "scripts/windows/Test-Cgl032EvidenceScripts.ps1"
+      - "scripts/windows/PinnedGitSourceEvidence.psm1"
+      - "docs/P0-101_CGL_0_3_2_LICENSE_SOURCE_EVIDENCE.md"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/p0-101-cgl-evidence.yml"
+      - "poc/slint-tokio-windows/Cargo.lock"
+      - "scripts/windows/Export-Cgl032ArchiveEvidence.ps1"
+      - "scripts/windows/Export-Cgl032SourceEvidence.ps1"
+      - "scripts/windows/Invoke-Cgl032Evidence.ps1"
+      - "scripts/windows/Test-Cgl032ArchiveEvidence.ps1"
+      - "scripts/windows/Test-Cgl032SourceEvidence.ps1"
+      - "scripts/windows/Test-Cgl032EvidenceScripts.ps1"
+      - "scripts/windows/PinnedGitSourceEvidence.psm1"
+      - "docs/P0-101_CGL_0_3_2_LICENSE_SOURCE_EVIDENCE.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cgl:
+    name: Capture cgl 0.3.2 archive and pinned source evidence
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@1.95.0
+
+      - name: Fetch locked Slint/Tokio registry archives
+        shell: pwsh
+        run: cargo fetch --locked --manifest-path "poc/slint-tokio-windows/Cargo.toml"
+
+      - name: Test cgl evidence scripts and fixtures
+        shell: pwsh
+        run: ./scripts/windows/Test-Cgl032EvidenceScripts.ps1
+
+      - name: Capture and verify cgl 0.3.2 archive and pinned source evidence
+        shell: pwsh
+        run: |
+          $output = Join-Path $env:GITHUB_WORKSPACE "meowCord-cgl-0.3.2"
+          ./scripts/windows/Invoke-Cgl032Evidence.ps1 -CargoLockPath "poc/slint-tokio-windows/Cargo.lock" -OutputRoot $output
+
+      - name: Upload cgl 0.3.2 archive and source evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: meowcord-cgl-0.3.2-evidence
+          path: meowCord-cgl-0.3.2
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 14
