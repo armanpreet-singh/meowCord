@@ -37,7 +37,7 @@ $summary = @(
     "- Every original published package file is crosswalked to the embedded immutable upstream commit by byte size, SHA-256 and Git blob SHA-1.",
     "- Package-local candidates LICENSE-APACHE and LICENSE-MIT are separately captured and hash-verified.",
     "- Original Cargo license expression remains Apache-2.0/MIT; interpretation remains unresolved legacy slash.",
-    "- The published manifest declares the historical rust-lang-nursery repository URL; the same immutable commit is available in rust-lang/rustc-hash and its versioned Cargo manifest identifies 1.1.0.",
+    "- The published manifest declares the historical rust-lang-nursery repository URL; its embedded VCS commit is fetched from the Android Gitiles mirror and each original package file is checked against the pinned Git object.",
     "- No license approval, SPDX operator or redistribution conclusion is made; the P1 human review row remains OPEN."
 )
 Set-Content -LiteralPath (Join-Path $OutputRoot "rustc-hash-1.1.0-evidence-summary.md") -Value $summary -Encoding UTF8
