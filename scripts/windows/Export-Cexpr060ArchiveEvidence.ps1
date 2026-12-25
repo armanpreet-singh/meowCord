@@ -183,10 +183,210 @@ foreach ($required in @("LICENSE-APACHE","LICENSE-MIT","src/lib.rs")) {
 }
 $normalDependencySection = [regex]::Match($manifestText, '(?ms)^\[dependencies\]\s*(?<body>.*?)(?=^\[|\z)')
 $devDependencySection = [regex]::Match($manifestText, '(?ms)^\[dev-dependencies\]\s*(?<body>.*?)(?=^\[|\z)')
-if (-not $normalDependencySection.Success -or $normalDependencySection.Groups["body"].Value -notmatch '(?m)^\s*nom\s*=') {
+$normalNomPresent = [regex]::IsMatch($manifestText, '(?m)^\[dependencies\.nom\]\s*
+
+$packageRows = [System.Collections.Generic.List[object]]::new()
+$candidatePaths = [System.Collections.Generic.List[string]]::new()
+$expectedCandidates = @("LICENSE-APACHE","LICENSE-MIT")
+foreach ($file in @(Get-ChildItem -LiteralPath $packageDirectory -File -Recurse -Force)) {
+    $relative = $file.FullName.Substring($packageDirectory.Length).TrimStart([System.IO.Path]::DirectorySeparatorChar,[System.IO.Path]::AltDirectorySeparatorChar).Replace("\","/")
+    $leaf = [System.IO.Path]::GetFileName($relative)
+    $role = "PUBLISHED_SOURCE_OR_PACKAGE_CONTEXT"
+    if ($relative -in @("Cargo.lock",".cargo_vcs_info.json","Cargo.toml")) {
+        $role = "GENERATED_CARGO_PACKAGE_METADATA"
+    }
+    elseif ($relative -ceq "Cargo.toml.orig") {
+        $role = "ORIGINAL_PUBLISHED_MANIFEST"
+    }
+    if ($leaf -match '^(?i:LICENSE|COPYING|NOTICE|COPYRIGHT|AUTHORS)([-_.].*)?$') {
+        $candidatePaths.Add($relative)
+        $licensePath = Join-Path $licenseRoot ($relative.Replace("/",[System.IO.Path]::DirectorySeparatorChar))
+        New-Item -ItemType Directory -Path (Split-Path -Parent $licensePath) -Force | Out-Null
+        Copy-Item -LiteralPath $file.FullName -Destination $licensePath -Force
+        if ($leaf -ceq "LICENSE.md") { $role = "PACKAGE_LICENSE_AND_THIRD_PARTY_NOTICE_CONTEXT" }
+        else { $role = "PACKAGE_LICENSE_TEXT_CANDIDATE" }
+    }
+    $packageRows.Add([pscustomobject]@{
+        Package = $packageName
+        Version = $version
+        RelativePath = $relative
+        Role = $role
+        SizeBytes = [int64]$file.Length
+        Sha256 = Get-Sha256 $file.FullName
+    })
+}
+$candidateSet = @($candidatePaths | Sort-Object)
+if ($candidateSet.Count -ne 2 -or ($candidateSet -join ";") -cne ($expectedCandidates -join ";")) {
+    throw "Expected exactly LICENSE-APACHE and LICENSE-MIT candidates; found: $($candidateSet -join ', ')."
+}
+
+$packageRows | Export-Csv -LiteralPath (Join-Path $OutputDirectory "cexpr-package-files.csv") -NoTypeInformation -Encoding UTF8
+
+$lockRow = [pscustomobject]@{
+    Project = "slint-tokio"
+    CargoLockPath = $CargoLockPath
+    Package = $packageName
+    Version = $version
+    CargoLockSha256 = $lockMatches[0].Checksum
+    ArchiveChecksumMatchesCargoLock = "True"
+}
+$lockRow | Export-Csv -LiteralPath (Join-Path $OutputDirectory "cexpr-lock-verification.csv") -NoTypeInformation -Encoding UTF8
+$archiveRow = [pscustomobject]@{
+    Project = "slint-tokio"
+    Package = $packageName
+    Version = $version
+    RegistryArchive = $archiveName
+    CargoLockSha256 = $expectedChecksum
+    ArchiveSha256 = Get-Sha256 $savedArchive
+    ArchiveSizeBytes = [int64](Get-Item -LiteralPath $savedArchive).Length
+    ArchiveChecksumMatchesCargoLock = "True"
+    LicenseExpressionOriginal = $license
+    LicenseExpressionInterpretation = "UNRESOLVED_LEGACY_SLASH"
+    Repository = $repository
+    SourceRepository = $sourceRepository
+    SourceCommit = $sourceCommit
+    SourceCommitIdentityBasis = "PUBLISHED_CARGO_VCS_METADATA"
+    CargoVcsMetadataPresent = $vcsMetadataPresent.ToString()
+    VcsCommit = $vcsCommit
+    VcsPathInRepository = $vcsPackagePath
+    ArchiveMemberCount = $packageRows.Count
+    LicenseNoticeCandidateCount = $candidateSet.Count
+    LicenseNoticeCandidatePaths = ($candidateSet -join ";")
+    BuildScriptPresent = (Test-Path -LiteralPath (Join-Path $packageDirectory "build.rs") -PathType Leaf).ToString()
+    NormalDependencies = "nom"
+    DevDependencies = "clang-sys"
+    DevDependencyBoundary = "clang-sys is a published dev-dependency, not a normal dependency."
+}
+$archiveRow | Export-Csv -LiteralPath (Join-Path $OutputDirectory "cexpr-crate-archive.csv") -NoTypeInformation -Encoding UTF8
+
+$summary = @(
+    "# cexpr 0.6.0 Archive Evidence",
+    "",
+    "- Exact crates.io archive SHA-256: $($archiveRow.ArchiveSha256)",
+    "- Archive size: $($archiveRow.ArchiveSizeBytes) bytes",
+    "- Slint/Tokio Cargo.lock checksum: $expectedChecksum; archive match: True",
+    "- Original Cargo license value: $license",
+    "- Interpretation: unresolved legacy slash; no SPDX operator inferred",
+    "- Upstream repository: $repository",
+    "- Candidate upstream source commit: $sourceCommit",
+    "- Embedded Cargo VCS commit: $vcsCommit",
+    "- Archive member count: $($packageRows.Count)",
+    "- Package-local license candidates: $($candidateSet -join ', ')",
+    "- Normal dependency recorded in published manifest: nom",
+    "- Published dev-dependency recorded separately: clang-sys",
+    "- Build script present: $($archiveRow.BuildScriptPresent)",
+    "- Candidate source commit is accepted only if embedded Cargo VCS metadata matches and every original archive file passes the pinned Git crosswalk."
+)
+Set-Content -LiteralPath (Join-Path $OutputDirectory "cexpr-crate-archive-summary.md") -Value $summary -Encoding UTF8
+Write-Host "[PASS] Exact cexpr 0.6.0 archive matches the Slint/Tokio Cargo.lock checksum."
+Write-Host "[PASS] Published manifest and both package-local license candidates were captured."
+Write-Host "[PASS] Raw license expression and normal/dev dependency context were preserved."
+) -or
+    ($normalDependencySection.Success -and $normalDependencySection.Groups["body"].Value -match '(?m)^\s*nom\s*=')
+$devClangSysPresent = [regex]::IsMatch($manifestText, '(?m)^\[dev-dependencies\.clang-sys\]\s*
+
+$packageRows = [System.Collections.Generic.List[object]]::new()
+$candidatePaths = [System.Collections.Generic.List[string]]::new()
+$expectedCandidates = @("LICENSE-APACHE","LICENSE-MIT")
+foreach ($file in @(Get-ChildItem -LiteralPath $packageDirectory -File -Recurse -Force)) {
+    $relative = $file.FullName.Substring($packageDirectory.Length).TrimStart([System.IO.Path]::DirectorySeparatorChar,[System.IO.Path]::AltDirectorySeparatorChar).Replace("\","/")
+    $leaf = [System.IO.Path]::GetFileName($relative)
+    $role = "PUBLISHED_SOURCE_OR_PACKAGE_CONTEXT"
+    if ($relative -in @("Cargo.lock",".cargo_vcs_info.json","Cargo.toml")) {
+        $role = "GENERATED_CARGO_PACKAGE_METADATA"
+    }
+    elseif ($relative -ceq "Cargo.toml.orig") {
+        $role = "ORIGINAL_PUBLISHED_MANIFEST"
+    }
+    if ($leaf -match '^(?i:LICENSE|COPYING|NOTICE|COPYRIGHT|AUTHORS)([-_.].*)?$') {
+        $candidatePaths.Add($relative)
+        $licensePath = Join-Path $licenseRoot ($relative.Replace("/",[System.IO.Path]::DirectorySeparatorChar))
+        New-Item -ItemType Directory -Path (Split-Path -Parent $licensePath) -Force | Out-Null
+        Copy-Item -LiteralPath $file.FullName -Destination $licensePath -Force
+        if ($leaf -ceq "LICENSE.md") { $role = "PACKAGE_LICENSE_AND_THIRD_PARTY_NOTICE_CONTEXT" }
+        else { $role = "PACKAGE_LICENSE_TEXT_CANDIDATE" }
+    }
+    $packageRows.Add([pscustomobject]@{
+        Package = $packageName
+        Version = $version
+        RelativePath = $relative
+        Role = $role
+        SizeBytes = [int64]$file.Length
+        Sha256 = Get-Sha256 $file.FullName
+    })
+}
+$candidateSet = @($candidatePaths | Sort-Object)
+if ($candidateSet.Count -ne 2 -or ($candidateSet -join ";") -cne ($expectedCandidates -join ";")) {
+    throw "Expected exactly LICENSE-APACHE and LICENSE-MIT candidates; found: $($candidateSet -join ', ')."
+}
+
+$packageRows | Export-Csv -LiteralPath (Join-Path $OutputDirectory "cexpr-package-files.csv") -NoTypeInformation -Encoding UTF8
+
+$lockRow = [pscustomobject]@{
+    Project = "slint-tokio"
+    CargoLockPath = $CargoLockPath
+    Package = $packageName
+    Version = $version
+    CargoLockSha256 = $lockMatches[0].Checksum
+    ArchiveChecksumMatchesCargoLock = "True"
+}
+$lockRow | Export-Csv -LiteralPath (Join-Path $OutputDirectory "cexpr-lock-verification.csv") -NoTypeInformation -Encoding UTF8
+$archiveRow = [pscustomobject]@{
+    Project = "slint-tokio"
+    Package = $packageName
+    Version = $version
+    RegistryArchive = $archiveName
+    CargoLockSha256 = $expectedChecksum
+    ArchiveSha256 = Get-Sha256 $savedArchive
+    ArchiveSizeBytes = [int64](Get-Item -LiteralPath $savedArchive).Length
+    ArchiveChecksumMatchesCargoLock = "True"
+    LicenseExpressionOriginal = $license
+    LicenseExpressionInterpretation = "UNRESOLVED_LEGACY_SLASH"
+    Repository = $repository
+    SourceRepository = $sourceRepository
+    SourceCommit = $sourceCommit
+    SourceCommitIdentityBasis = "PUBLISHED_CARGO_VCS_METADATA"
+    CargoVcsMetadataPresent = $vcsMetadataPresent.ToString()
+    VcsCommit = $vcsCommit
+    VcsPathInRepository = $vcsPackagePath
+    ArchiveMemberCount = $packageRows.Count
+    LicenseNoticeCandidateCount = $candidateSet.Count
+    LicenseNoticeCandidatePaths = ($candidateSet -join ";")
+    BuildScriptPresent = (Test-Path -LiteralPath (Join-Path $packageDirectory "build.rs") -PathType Leaf).ToString()
+    NormalDependencies = "nom"
+    DevDependencies = "clang-sys"
+    DevDependencyBoundary = "clang-sys is a published dev-dependency, not a normal dependency."
+}
+$archiveRow | Export-Csv -LiteralPath (Join-Path $OutputDirectory "cexpr-crate-archive.csv") -NoTypeInformation -Encoding UTF8
+
+$summary = @(
+    "# cexpr 0.6.0 Archive Evidence",
+    "",
+    "- Exact crates.io archive SHA-256: $($archiveRow.ArchiveSha256)",
+    "- Archive size: $($archiveRow.ArchiveSizeBytes) bytes",
+    "- Slint/Tokio Cargo.lock checksum: $expectedChecksum; archive match: True",
+    "- Original Cargo license value: $license",
+    "- Interpretation: unresolved legacy slash; no SPDX operator inferred",
+    "- Upstream repository: $repository",
+    "- Candidate upstream source commit: $sourceCommit",
+    "- Embedded Cargo VCS commit: $vcsCommit",
+    "- Archive member count: $($packageRows.Count)",
+    "- Package-local license candidates: $($candidateSet -join ', ')",
+    "- Normal dependency recorded in published manifest: nom",
+    "- Published dev-dependency recorded separately: clang-sys",
+    "- Build script present: $($archiveRow.BuildScriptPresent)",
+    "- Candidate source commit is accepted only if embedded Cargo VCS metadata matches and every original archive file passes the pinned Git crosswalk."
+)
+Set-Content -LiteralPath (Join-Path $OutputDirectory "cexpr-crate-archive-summary.md") -Value $summary -Encoding UTF8
+Write-Host "[PASS] Exact cexpr 0.6.0 archive matches the Slint/Tokio Cargo.lock checksum."
+Write-Host "[PASS] Published manifest and both package-local license candidates were captured."
+Write-Host "[PASS] Raw license expression and normal/dev dependency context were preserved."
+) -or
+    ($devDependencySection.Success -and $devDependencySection.Groups["body"].Value -match '(?m)^\s*clang-sys\s*=')
+if (-not $normalNomPresent) {
     throw "Published cexpr manifest does not contain the expected normal nom dependency."
 }
-if (-not $devDependencySection.Success -or $devDependencySection.Groups["body"].Value -notmatch '(?m)^\s*clang-sys\s*=') {
+if (-not $devClangSysPresent) {
     throw "Published cexpr manifest does not preserve the expected clang-sys dev-dependency."
 }
 
