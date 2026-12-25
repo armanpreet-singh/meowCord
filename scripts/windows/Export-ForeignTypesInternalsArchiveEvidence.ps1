@@ -259,6 +259,7 @@ foreach ($package in $packages) {
         GeneratedMetadataCount = $generatedCount
         LicenseNoticeCandidateCount = $sortedCandidates.Count
         LicenseNoticeCandidatePaths = ($sortedCandidates -join ";")
+        LicenseNoticeCandidatePaths = ($sortedCandidates -join ";")
         BuildScriptPresent = (Test-Path -LiteralPath (Join-Path $packageDirectory "build.rs") -PathType Leaf).ToString()
         NativeBuildSignal = "False"
     }

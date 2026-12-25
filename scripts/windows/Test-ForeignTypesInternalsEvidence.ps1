@@ -158,7 +158,7 @@ try {
     if ($archiveRows.Count -ne 2 -or @($archiveRows | Where-Object ArchiveChecksumMatchesCargoLock -cne "True").Count -ne 0 -or
         @($archiveRows | Where-Object LicenseExpressionOriginal -cne "MIT/Apache-2.0").Count -ne 0 -or
         @($archiveRows | Where-Object LicenseExpressionInterpretation -cne "UNRESOLVED_LEGACY_SLASH").Count -ne 0 -or
-        @($archiveRows | Where-Object LicenseNoticeCandidateCount -ne "2").Count -ne 0) {
+        @($archiveRows | Where-Object LicenseNoticeCandidateCount -ne "2").Count -ne 0 -or @($archiveRows | Where-Object LicenseNoticeCandidatePaths -ne "LICENSE-APACHE;LICENSE-MIT").Count -ne 0) {
         throw "P0.104 positive archive fixture failed package/checksum/license/candidate assertions."
     }
     foreach ($name in @("foreign-types-macros","foreign-types-shared")) {
