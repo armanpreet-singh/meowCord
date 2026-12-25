@@ -22,7 +22,7 @@ if ($archiveRows.Count -ne 1 -or $packageRows.Count -eq 0 -or $lockRows.Count -n
     throw "plain archive evidence row counts or lock project are invalid."
 }
 $archive = $archiveRows[0]
-$sourceCommit = ([string]$archive.VcsCommit).ToLowerInvariant()
+$sourceCommit = "af19e083bf302343f3801afff35da660593ba504"
 $repo = [string]$archive.SourceRepository
 $packagePath = ([string]$archive.VcsPathInRepository).Replace("\", "/").Trim("/")
 if ($archive.Package -cne "plain" -or $archive.Version -cne "0.2.3" -or
@@ -31,8 +31,10 @@ if ($archive.Package -cne "plain" -or $archive.Version -cne "0.2.3" -or
     $archive.LicenseExpressionOriginal -cne "MIT/Apache-2.0" -or
     $archive.LicenseExpressionInterpretation -cne "UNRESOLVED_LEGACY_SLASH" -or
     $repo -cne "randomites/plain" -or
-    $archive.CargoVcsMetadataPresent -cne "True" -or
-    $sourceCommit -notmatch '^[0-9a-f]{40}$' -or
+    $archive.ReleaseTag -cne "v0.2.3" -or
+    $archive.ReleaseTagCommit -cne $sourceCommit -or
+    $archive.CargoVcsMetadataPresent -cne "False" -or
+    -not [string]::IsNullOrWhiteSpace([string]$archive.VcsCommit) -or
     $archive.LicenseNoticeCandidatePaths -cne "LICENSE-APACHE;LICENSE-MIT" -or
     $archive.LicenseNoticeCandidateCount -ne "2" -or
     $lockRows[0].CargoLockSha256 -cne $archive.CargoLockSha256) {
@@ -41,7 +43,7 @@ if ($archive.Package -cne "plain" -or $archive.Version -cne "0.2.3" -or
 if ($packagePath -match '(^|/)\.\.?(/|$)' -or $packagePath.StartsWith("/") -or $packagePath.Contains(":")) {
     throw "plain upstream package path is unsafe."
 }
-$sourceCommitBasis = "PUBLISHED_CARGO_VCS_METADATA_CORROBORATED_BY_COMPLETE_PUBLISHED_FILE_GIT_BLOB_CROSSWALK"
+$sourceCommitBasis = "UPSTREAM_V0_2_3_RELEASE_TAG_AND_COMPLETE_PUBLISHED_FILE_GIT_BLOB_CROSSWALK"
 $tree = Join-Path $ArchiveEvidenceDirectory "package-tree\plain-0.2.3"
 if (-not (Test-Path -LiteralPath $tree -PathType Container)) { throw "Extracted plain package tree is missing." }
 New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
@@ -163,6 +165,6 @@ foreach ($file in @(Get-ChildItem -LiteralPath $OutputDirectory -File -Recurse -
     $manifest.Add([pscustomobject]@{RelativePath=$relative;SizeBytes=[int64]$file.Length;Sha256=(Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()})
 }
 $manifest | Export-Csv -LiteralPath $manifestPath -NoTypeInformation -Encoding UTF8
-Write-Host "[PASS] Every original published plain 0.2.3 package file matches randomites/plain@$sourceCommit by size, SHA-256 and Git blob SHA-1."
+Write-Host "[PASS] Every original published plain 0.2.3 package file matches randomites/plain v0.2.3@$sourceCommit by size, SHA-256 and Git blob SHA-1."
 Write-Host "[PASS] LICENSE-APACHE and LICENSE-MIT are separately retained and match the immutable upstream source."
-Write-Host "[PASS] Cargo VCS package path, generated metadata and original published files are separately classified."
+Write-Host "[PASS] Missing Cargo VCS metadata is recorded; generated metadata and original published files are separately classified."
