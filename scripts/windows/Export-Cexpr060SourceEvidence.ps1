@@ -44,19 +44,14 @@ if (-not $archiveVcsPresent) {
 }
 if ($archiveVcsPresent) {
     if ([string]$archive.VcsCommit -cne $sourceCommit -or [string]$archive.VcsPathInRepository -cne "") {
-        throw "cexpr Cargo VCS metadata does not match immutable v0.6.0 release tag and repository-root package."
+        throw "cexpr Cargo VCS metadata does not match the candidate source commit and repository-root package."
     }
 }
 elseif (-not [string]::IsNullOrWhiteSpace([string]$archive.VcsCommit) -or
         -not [string]::IsNullOrWhiteSpace([string]$archive.VcsPathInRepository)) {
     throw "cexpr archive reports VCS values while declaring Cargo VCS metadata absent."
 }
-$sourceCommitBasis = if ($archiveVcsPresent) {
-    "CARGO_VCS_COMMIT_CORROBORATED_BY_COMPLETE_PUBLISHED_FILE_GIT_BLOB_CROSSWALK"
-}
-else {
-    "UPSTREAM_V0_2_1_RELEASE_TAG_AND_COMPLETE_PUBLISHED_FILE_GIT_BLOB_CROSSWALK"
-}
+$sourceCommitBasis = "PUBLISHED_CARGO_VCS_METADATA_CORROBORATED_BY_COMPLETE_PUBLISHED_FILE_GIT_BLOB_CROSSWALK"
 $packagePath = ""
 $tree = Join-Path $ArchiveEvidenceDirectory "package-tree\cexpr-0.6.0"
 if (-not (Test-Path -LiteralPath $tree -PathType Container)) { throw "Extracted cexpr package tree is missing." }
