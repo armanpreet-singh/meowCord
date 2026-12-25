@@ -34,11 +34,12 @@ The package manifest declares normal dependencies `foreign-types-macros` (versio
 
 Source identity is established without assuming repository-root package placement:
 
-1. When the published crate contains `.cargo_vcs_info.json`, the source exporter records its 40-character commit and safe `path_in_vcs`. The expected package path is `foreign-types`.
-2. If embedded Cargo VCS metadata is absent, the exporter queries exact release-tag candidates `0.5.0` and `v0.5.0` and requires one unique commit. For this known workspace crate, the fallback package path remains `foreign-types`.
-3. The selected revision is accepted only if every original, non-generated published package member matches the immutable Git tree at `foreign-types/<relative-path>` by byte size, SHA-256 and Git blob SHA-1. A missing tag, ambiguous commit, missing member or byte mismatch fails the capture.
+1. When the published crate contains `.cargo_vcs_info.json`, the source exporter records its 40-character commit. If `path_in_vcs` is present, it must equal the verified workspace member path `foreign-types`; a conflicting value is rejected.
+2. The published `foreign-types 0.5.0` archive contains the exact VCS commit but omits the optional `path_in_vcs` field. In that case, the exporter binds the missing path to the known upstream workspace member `foreign-types`. It does not fall back to the repository root.
+3. If embedded Cargo VCS metadata is absent, the exporter queries exact release-tag candidates `0.5.0` and `v0.5.0` and requires one unique commit. For this known workspace crate, the fallback package path remains `foreign-types`.
+4. The selected revision is accepted only if every original, non-generated published package member matches the immutable Git tree at `foreign-types/<relative-path>` by byte size, SHA-256 and Git blob SHA-1. A missing tag, ambiguous commit, missing member or byte mismatch fails the capture.
 
-The workspace package path is recorded separately in the source identity and every crosswalk row. This prevents an otherwise plausible repository-root match from being accepted for a crate published from a workspace subdirectory.
+The workspace package path is recorded separately in the source identity and every crosswalk row. This prevents an otherwise plausible repository-root match from being accepted for a crate published from a workspace subdirectory. The VCS-path omission case and a conflicting explicit path are covered by offline fixtures.
 
 ## Evidence procedure
 
@@ -50,9 +51,9 @@ The dedicated Windows workflow:
 4. Verifies package name, version, repository and raw license string in normalized and original manifests.
 5. Verifies both declared normal dependency names in the published manifests.
 6. Preserves `LICENSE-APACHE` and `LICENSE-MIT` as separate package-local candidates, including byte size and SHA-256.
-7. Captures the exact upstream workspace package path and crosswalks all original published package files to the immutable Git tree by size, SHA-256 and Git blob SHA-1.
+7. Captures the exact upstream workspace package path, including the known `foreign-types/` path when Cargo's VCS metadata omits the optional path field, and crosswalks all original published package files to the immutable Git tree by size, SHA-256 and Git blob SHA-1.
 8. Captures upstream repository-root license/notice context separately from files present in the package archive.
-9. Runs positive and negative offline fixtures for checksum mismatch, changed raw license text, missing candidate, invalid VCS metadata, workspace package path, exact-tag fallback and mutated source bytes.
+9. Runs positive and negative offline fixtures for checksum mismatch, changed raw license text, missing candidate, invalid VCS metadata, present/missing/conflicting workspace package paths, exact-tag fallback and mutated source bytes.
 
 ## Review boundary
 

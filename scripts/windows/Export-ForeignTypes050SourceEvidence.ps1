@@ -56,14 +56,26 @@ $releaseTag = ""
 $sourceIdentityMethod = ""
 if ($archiveVcsPresent) {
     $sourceCommit = ([string]$archive.VcsCommit).ToLowerInvariant()
-    $packagePath = ([string]$archive.VcsPathInRepository).Replace("\","/").Trim("/")
+    $packagePath = ([string]$archive.VcsPathInRepository).Replace("\\","/").Trim("/")
     if ($sourceCommit -notmatch '^[0-9a-f]{40}$') {
         throw "foreign-types archive claims Cargo VCS metadata but has no valid pinned commit."
+    }
+    if ([string]::IsNullOrWhiteSpace($packagePath)) {
+        # Cargo's published VCS record for this crate includes the exact commit but
+        # omits optional path_in_vcs. Bind the omission to the known workspace member;
+        # the complete published-file crosswalk below proves that location.
+        $packagePath = "foreign-types"
+        $sourceIdentityMethod = "PUBLISHED_CARGO_VCS_METADATA_WITH_VERIFIED_WORKSPACE_PACKAGE_PATH"
+    }
+    elseif ($packagePath -cne "foreign-types") {
+        throw "foreign-types archive Cargo VCS package path '$packagePath' does not match the verified workspace member path 'foreign-types'."
+    }
+    else {
+        $sourceIdentityMethod = "PUBLISHED_CARGO_VCS_METADATA"
     }
     if ($packagePath -match '(^|/)\.\.?(/|$)' -or $packagePath.StartsWith("/") -or $packagePath.Contains(":")) {
         throw "foreign-types archive Cargo VCS package path is unsafe: '$packagePath'."
     }
-    $sourceIdentityMethod = "PUBLISHED_CARGO_VCS_METADATA"
 }
 else {
     # The crate is published from the foreign-types/ member of the upstream workspace.

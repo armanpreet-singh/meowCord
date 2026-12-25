@@ -64,7 +64,7 @@ resolver = "2"
     if ($LASTEXITCODE -ne 0) { throw "Could not tag local foreign-types fixture version." }
     return $commit
 }
-function New-ArchiveEvidenceFixture([string]$Root,[string]$SourceRoot,[string]$Commit,[bool]$IncludeVcs=$true) {
+function New-ArchiveEvidenceFixture([string]$Root,[string]$SourceRoot,[string]$Commit,[bool]$IncludeVcs=$true,[bool]$IncludeVcsPath=$true,[string]$VcsPath="foreign-types") {
     $archiveRoot = Join-Path $Root "archive-evidence"
     $packageRoot = Join-Path $archiveRoot "package-tree\foreign-types-0.5.0"
     New-Item -ItemType Directory -Path (Join-Path $packageRoot "src") -Force | Out-Null
@@ -76,7 +76,8 @@ function New-ArchiveEvidenceFixture([string]$Root,[string]$SourceRoot,[string]$C
         Copy-Item -LiteralPath $source -Destination $destination -Force
     }
     if ($IncludeVcs) {
-        $vcs = @{ git = @{ sha1 = $Commit }; path_in_vcs = "foreign-types" }
+        $vcs = @{ git = @{ sha1 = $Commit } }
+        if ($IncludeVcsPath) { $vcs["path_in_vcs"] = $VcsPath }
         Write-Utf8 (Join-Path $packageRoot ".cargo_vcs_info.json") (($vcs | ConvertTo-Json -Depth 4) + [Environment]::NewLine)
     }
     $files = [System.Collections.Generic.List[object]]::new()
@@ -98,7 +99,8 @@ function New-ArchiveEvidenceFixture([string]$Root,[string]$SourceRoot,[string]$C
         SourceCommit=if ($IncludeVcs) { $Commit } else { "" }
         CargoVcsMetadataPresent=$IncludeVcs.ToString()
         VcsCommit=if ($IncludeVcs) { $Commit } else { "" }
-        VcsPathInRepository="foreign-types";LicenseNoticeCandidateCount="2"
+        VcsPathInRepository=if ($IncludeVcs -and $IncludeVcsPath) { $VcsPath } else { "" }
+        LicenseNoticeCandidateCount="2"
         LicenseNoticeCandidatePaths="LICENSE-APACHE;LICENSE-MIT"
     }
     @($archiveRow) | Export-Csv -LiteralPath (Join-Path $archiveRoot "foreign-types-crate-archive.csv") -NoTypeInformation -Encoding UTF8
@@ -134,6 +136,29 @@ try {
         throw "foreign-types VCS-based source crosswalk did not preserve the workspace package path, full fixture source and both license candidates."
     }
 
+    # Published Cargo VCS metadata can contain the exact commit while omitting
+    # the optional path_in_vcs field. Resolve only to the known workspace member,
+    # then require the complete package-file crosswalk.
+    $pathlessArchive = New-ArchiveEvidenceFixture (Join-Path $temp "pathless-vcs-fixture") $repoRoot $commit $true $false
+    $pathlessOutput = Join-Path $temp "pathless-vcs-output"
+    & $exporter -ArchiveEvidenceDirectory $pathlessArchive -OutputDirectory $pathlessOutput -GitRemoteUrl $repoRoot
+    if ($LASTEXITCODE -ne 0) { throw "foreign-types VCS metadata without path_in_vcs fixture failed." }
+    $pathlessIdentity = @(Import-Csv -LiteralPath (Join-Path $pathlessOutput "foreign-types-source-identity.csv"))
+    $pathlessCrosswalk = @(Import-Csv -LiteralPath (Join-Path $pathlessOutput "foreign-types-source-crosswalk.csv"))
+    if ($pathlessIdentity.Count -ne 1 -or
+        $pathlessIdentity[0].Commit -cne $commit -or
+        $pathlessIdentity[0].PackagePathInRepository -cne "foreign-types" -or
+        $pathlessIdentity[0].IdentityBasis -cne "PUBLISHED_CARGO_VCS_METADATA_WITH_VERIFIED_WORKSPACE_PACKAGE_PATH" -or
+        @($pathlessCrosswalk | Where-Object Result -ceq "True").Count -ne 5 -or
+        @($pathlessCrosswalk | Where-Object Result -ceq "GENERATED_PACKAGE_METADATA").Count -ne 2) {
+        throw "foreign-types VCS metadata without path_in_vcs did not preserve and fully validate the workspace package path."
+    }
+
+    $wrongPathArchive = New-ArchiveEvidenceFixture (Join-Path $temp "wrong-vcs-path-fixture") $repoRoot $commit $true $true "foreign-types-macros"
+    Expect-Failure {
+        & $exporter -ArchiveEvidenceDirectory $wrongPathArchive -OutputDirectory (Join-Path $temp "wrong-vcs-path-output") -GitRemoteUrl $repoRoot
+    } "a conflicting non-empty Cargo VCS workspace path"
+
     $tagArchive = New-ArchiveEvidenceFixture (Join-Path $temp "tag-fixture") $repoRoot $commit $false
     $tagOutput = Join-Path $temp "tag-output"
     & $exporter -ArchiveEvidenceDirectory $tagArchive -OutputDirectory $tagOutput -GitRemoteUrl $repoRoot
@@ -155,6 +180,8 @@ try {
     } "a published license member that differs from its pinned workspace Git blob"
 
     Write-Host "[PASS] foreign-types source identity uses exact published Cargo VCS metadata with package path foreign-types."
+    Write-Host "[PASS] VCS metadata without path_in_vcs resolves only to the verified workspace member and crosswalks every published source file."
+    Write-Host "[PASS] A conflicting non-empty Cargo VCS package path is rejected."
     Write-Host "[PASS] Without embedded VCS metadata, exact v0.5.0 is accepted only after the full workspace-package source crosswalk."
     Write-Host "[PASS] Every fixture member and both package-local license candidates match the pinned Git tree."
     Write-Host "[PASS] Negative fixture rejects a mutated published license member."
