@@ -64,7 +64,7 @@ resolver = "2"
     if ($LASTEXITCODE -ne 0) { throw "Could not tag local foreign-types fixture version." }
     return $commit
 }
-function New-ArchiveEvidenceFixture([string]$Root,[string]$SourceRoot,[string]$Commit,[bool]$IncludeVcs=$true,[bool]$IncludeVcsPath=$true,[string]$VcsPath="foreign-types") {
+function New-ArchiveEvidenceFixture([string]$Root,[string]$SourceRoot,[string]$Commit,[bool]$IncludeVcs=$true,[bool]$IncludeVcsPath=$true,[string]$ExpectedPackagePath="foreign-types") {
     $archiveRoot = Join-Path $Root "archive-evidence"
     $packageRoot = Join-Path $archiveRoot "package-tree\foreign-types-0.5.0"
     New-Item -ItemType Directory -Path (Join-Path $packageRoot "src") -Force | Out-Null
@@ -77,7 +77,7 @@ function New-ArchiveEvidenceFixture([string]$Root,[string]$SourceRoot,[string]$C
     }
     if ($IncludeVcs) {
         $vcs = @{ git = @{ sha1 = $Commit } }
-        if ($IncludeVcsPath) { $vcs["path_in_vcs"] = $VcsPath }
+        if ($IncludeVcsPath) { $vcs["path_in_vcs"] = $ExpectedPackagePath }
         Write-Utf8 (Join-Path $packageRoot ".cargo_vcs_info.json") (($vcs | ConvertTo-Json -Depth 4) + [Environment]::NewLine)
     }
     $files = [System.Collections.Generic.List[object]]::new()
@@ -87,8 +87,8 @@ function New-ArchiveEvidenceFixture([string]$Root,[string]$SourceRoot,[string]$C
         $files.Add([pscustomobject]@{Package="foreign-types";Version="0.5.0";RelativePath=$relative;Role=$role;SizeBytes=[int64](Get-Item -LiteralPath $path).Length;Sha256=(Get-Sha256 $path)})
     }
     if ($IncludeVcs) {
-        $vcsPath = Join-Path $packageRoot ".cargo_vcs_info.json"
-        $files.Add([pscustomobject]@{Package="foreign-types";Version="0.5.0";RelativePath=".cargo_vcs_info.json";Role="GENERATED_CARGO_PACKAGE_METADATA";SizeBytes=[int64](Get-Item -LiteralPath $vcsPath).Length;Sha256=(Get-Sha256 $vcsPath)})
+        $vcsMetadataFilePath = Join-Path $packageRoot ".cargo_vcs_info.json"
+        $files.Add([pscustomobject]@{Package="foreign-types";Version="0.5.0";RelativePath=".cargo_vcs_info.json";Role="GENERATED_CARGO_PACKAGE_METADATA";SizeBytes=[int64](Get-Item -LiteralPath $vcsMetadataFilePath).Length;Sha256=(Get-Sha256 $vcsMetadataFilePath)})
     }
     $files | Export-Csv -LiteralPath (Join-Path $archiveRoot "foreign-types-package-files.csv") -NoTypeInformation -Encoding UTF8
     $archiveRow = [pscustomobject]@{
@@ -99,7 +99,7 @@ function New-ArchiveEvidenceFixture([string]$Root,[string]$SourceRoot,[string]$C
         SourceCommit=if ($IncludeVcs) { $Commit } else { "" }
         CargoVcsMetadataPresent=$IncludeVcs.ToString()
         VcsCommit=if ($IncludeVcs) { $Commit } else { "" }
-        VcsPathInRepository=if ($IncludeVcs -and $IncludeVcsPath) { $VcsPath } else { "" }
+        VcsPathInRepository=if ($IncludeVcs -and $IncludeVcsPath) { $ExpectedPackagePath } else { "" }
         LicenseNoticeCandidateCount="2"
         LicenseNoticeCandidatePaths="LICENSE-APACHE;LICENSE-MIT"
     }
