@@ -892,3 +892,21 @@ P0.99 captures the exact published crates.io archive and immutable upstream sour
 Keep the `minimal-lexical` P1 row OPEN pending separate human review. No SPDX rewrite, package-wide license interpretation, compatibility approval or redistribution clearance is made. No Cargo manifest, Cargo.lock, dependency version or runtime source was changed.
 
 **Next selected evidence target:** `slint-tokio / cexpr 0.6.0`, P1 / LEGACY_SEPARATOR_SOURCE_TEXT / OPEN, raw Cargo expression `Apache-2.0/MIT`, two package-local license candidates and no native-build signal. Its Cargo.lock checksum is `6fac387a98bb7c37292057cffc56d62ecb629900026402633ae9160df93a8766`. Preserve this raw string; the slash remains unresolved.
+
+
+## Mainline Dependency License Inventory Skia API failure resolved
+
+The latest failure on main before PR #141 was run [51727096870](https://github.com/armanpreet-singh/meowCord/actions/runs/51727096870), on commit `85310f68eb0b6786f82ec0585486d51f882f9cf0`. The 293-step inventory failed at Skia 0.157.0 step 283 because `Export-Skia157UpstreamSourceEvidence.ps1` queried the public GitHub Releases REST endpoint for the separate `rust-skia/skia-binaries` repository without authentication. GitHub returned an API rate-limit response. This was not a Rust build failure. The partial artifact from that failed run is not a valid fresh inventory.
+
+PR [#141](https://github.com/armanpreet-singh/meowCord/pull/141), merged as `21a3663ca30a28973b902609c3f2db88413c3d1e`, removed the REST request from CI and added a versioned snapshot at `scripts/windows/data/skia-binaries-release-0.157.0.json`. The snapshot captures release `0.157.0` from `rust-skia/skia-binaries`: 152 total assets and the complete 15-entry Windows x64 MSVC asset subset. The tests validate every entry's filename, size, SHA-256 digest and release URL, along with the selected candidate's exact 10,163,094-byte size and SHA-256. They also verify that no static-key asset occurs in the complete Windows subset and that no cross-repository REST call remains in the exporter.
+
+The first snapshot-backed PR run exposed a malformed PowerShell regex assertion in `Test-Skia157EvidenceScripts.ps1`. That file was rebuilt cleanly with parser validation and snapshot completeness checks, and the final exact-head run passed:
+- PR-head Dependency License Inventory [51751170681](https://github.com/armanpreet-singh/meowCord/actions/runs/51751170681), 294/294 reported steps, success.
+- PR-head workflow syntax check [51751170768](https://github.com/armanpreet-singh/meowCord/actions/runs/51751170768), success.
+- PR #141 merged to main as `21a3663ca30a28973b902609c3f2db88413c3d1e`.
+
+The decisive post-merge main push run [51751939933](https://github.com/armanpreet-singh/meowCord/actions/runs/51751939933) also passed **294/294 steps** on the merge commit. In particular, Skia step 283 passed on main, followed by `from_variants`, SPDX expression validation, captured source-license verification, native-build footprint verification, package queue generation, queue tests and artifact upload.
+
+Mainline inventory artifact [17835721142](https://github.com/armanpreet-singh/meowCord/actions/runs/51751939933/artifacts/17835721142) is 18,687,688 bytes with SHA-256 `ec52ddb0816520e7b8e9bea6d47290ab3a7a0f225db3db4f874e8e42c8d99f3f`. It was independently downloaded; the local digest matched GitHub's artifact digest and ZIP integrity validation passed. The package review queue has 839 OPEN rows: 45 P1, 88 P2 and 706 P3. All human license-review rows remain OPEN; this CI fix changes no package license disposition.
+
+The release snapshot is metadata only. It records all 15 Windows x64 MSVC assets from the 152-asset release, the selected candidate's exact digest/size, and no static-key entry in that complete Windows subset. No Skia release binary bytes were downloaded. The existing source/native-build evidence remains separate from any renderer activation or distribution decision.
