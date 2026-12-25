@@ -160,7 +160,9 @@ if ((Get-TomlString $manifestText "name") -cne $packageName -or
     throw "Published cexpr Cargo.toml identity, repository or raw license metadata mismatch."
 }
 $originalManifestPath = Join-Path $packageDirectory "Cargo.toml.orig"
-if (Test-Path -LiteralPath $originalManifestPath -PathType Leaf) {
+$originalManifestPresent = Test-Path -LiteralPath $originalManifestPath -PathType Leaf
+$originalManifestText = ""
+if ($originalManifestPresent) {
     $originalManifestText = Get-Content -LiteralPath $originalManifestPath -Raw
     if ((Get-TomlString $originalManifestText "name") -cne $packageName -or
         (Get-TomlString $originalManifestText "version") -cne $version -or
