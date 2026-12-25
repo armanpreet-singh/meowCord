@@ -83,17 +83,19 @@ try {
         if ($archiveRows.Count -ne 1 -or $fileRows.Count -eq 0) { throw "Invalid archive evidence row count for $($package.Name)." }
         $archive = $archiveRows[0]
         $candidatePaths = @(([string]$archive.LicenseNoticeCandidatePaths -split ";") | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Sort-Object)
-        if ($archive.Package -cne $package.Name -or
-            $archive.Version -cne $package.Version -or
-            $archive.CargoLockSha256 -cne $package.Checksum -or
-            $archive.ArchiveChecksumMatchesCargoLock -cne "True" -or
-            $archive.LicenseExpressionOriginal -cne $expectedLicense -or
-            $archive.LicenseExpressionInterpretation -cne "UNRESOLVED_LEGACY_SLASH" -or
-            $archive.Repository -cne $repositoryUrl -or
-            $archive.SourceRepository -cne $repo -or
-            $archive.LicenseNoticeCandidateCount -ne "2" -or
-            ($candidatePaths -join ";") -cne "LICENSE-APACHE;LICENSE-MIT") {
-            throw "Archive identity, checksum, license string or candidate boundary failed for $($package.Name)."
+        $archiveMismatches = [System.Collections.Generic.List[string]]::new()
+        if ($archive.Package -cne $package.Name) { $archiveMismatches.Add("Package='$($archive.Package)' expected '$($package.Name)'") }
+        if ($archive.Version -cne $package.Version) { $archiveMismatches.Add("Version='$($archive.Version)' expected '$($package.Version)'") }
+        if ($archive.CargoLockSha256 -cne $package.Checksum) { $archiveMismatches.Add("CargoLockSha256='$($archive.CargoLockSha256)' expected '$($package.Checksum)'") }
+        if ($archive.ArchiveChecksumMatchesCargoLock -cne "True") { $archiveMismatches.Add("ArchiveChecksumMatchesCargoLock='$($archive.ArchiveChecksumMatchesCargoLock)'") }
+        if ($archive.LicenseExpressionOriginal -cne $expectedLicense) { $archiveMismatches.Add("LicenseExpressionOriginal='$($archive.LicenseExpressionOriginal)' expected '$expectedLicense'") }
+        if ($archive.LicenseExpressionInterpretation -cne "UNRESOLVED_LEGACY_SLASH") { $archiveMismatches.Add("LicenseExpressionInterpretation='$($archive.LicenseExpressionInterpretation)'") }
+        if ($archive.Repository -cne $repositoryUrl) { $archiveMismatches.Add("Repository='$($archive.Repository)' expected '$repositoryUrl'") }
+        if ($archive.SourceRepository -cne $repo) { $archiveMismatches.Add("SourceRepository='$($archive.SourceRepository)' expected '$repo'") }
+        if ($archive.LicenseNoticeCandidateCount -ne "2") { $archiveMismatches.Add("LicenseNoticeCandidateCount='$($archive.LicenseNoticeCandidateCount)'") }
+        if (($candidatePaths -join ";") -cne "LICENSE-APACHE;LICENSE-MIT") { $archiveMismatches.Add("CandidatePaths='$($candidatePaths -join ';')'") }
+        if ($archiveMismatches.Count -gt 0) {
+            throw "Archive metadata mismatch for $($package.Name): $($archiveMismatches -join '; ')."
         }
 
         $archiveVcsPresent = [string]$archive.CargoVcsMetadataPresent -ceq "True"
