@@ -2,7 +2,8 @@
 param(
     [string]$ArchiveEvidenceDirectory,
     [string]$OutputDirectory,
-    [string]$GitRemoteUrl
+    [string]$GitRemoteUrl,
+    [hashtable]$ExpectedChecksumsForFixture
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
@@ -83,10 +84,14 @@ try {
         if ($archiveRows.Count -ne 1 -or $fileRows.Count -eq 0) { throw "Invalid archive evidence row count for $($package.Name)." }
         $archive = $archiveRows[0]
         $candidatePaths = @(([string]$archive.LicenseNoticeCandidatePaths -split ";") | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Sort-Object)
+        $expectedLockChecksum = [string]$package.Checksum
+        if ($null -ne $ExpectedChecksumsForFixture -and $ExpectedChecksumsForFixture.ContainsKey($package.Name)) {
+            $expectedLockChecksum = ([string]$ExpectedChecksumsForFixture[$package.Name]).ToLowerInvariant()
+        }
         $archiveMismatches = [System.Collections.Generic.List[string]]::new()
         if ($archive.Package -cne $package.Name) { $archiveMismatches.Add("Package='$($archive.Package)' expected '$($package.Name)'") }
         if ($archive.Version -cne $package.Version) { $archiveMismatches.Add("Version='$($archive.Version)' expected '$($package.Version)'") }
-        if ($archive.CargoLockSha256 -cne $package.Checksum) { $archiveMismatches.Add("CargoLockSha256='$($archive.CargoLockSha256)' expected '$($package.Checksum)'") }
+        if ($archive.CargoLockSha256 -cne $expectedLockChecksum) { $archiveMismatches.Add("CargoLockSha256='$($archive.CargoLockSha256)' expected '$expectedLockChecksum'") }
         if ($archive.ArchiveChecksumMatchesCargoLock -cne "True") { $archiveMismatches.Add("ArchiveChecksumMatchesCargoLock='$($archive.ArchiveChecksumMatchesCargoLock)'") }
         if ($archive.LicenseExpressionOriginal -cne $expectedLicense) { $archiveMismatches.Add("LicenseExpressionOriginal='$($archive.LicenseExpressionOriginal)' expected '$expectedLicense'") }
         if ($archive.LicenseExpressionInterpretation -cne "UNRESOLVED_LEGACY_SLASH") { $archiveMismatches.Add("LicenseExpressionInterpretation='$($archive.LicenseExpressionInterpretation)'") }

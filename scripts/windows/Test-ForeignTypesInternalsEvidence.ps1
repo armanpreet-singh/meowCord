@@ -170,7 +170,7 @@ try {
     }
 
     $sourceOutput = Join-Path $temp "source-output"
-    & $sourceExporter -ArchiveEvidenceDirectory $archiveOutput -OutputDirectory $sourceOutput -GitRemoteUrl $sourceRoot
+    & $sourceExporter -ArchiveEvidenceDirectory $archiveOutput -OutputDirectory $sourceOutput -GitRemoteUrl $sourceRoot -ExpectedChecksumsForFixture $expected
     if ($LASTEXITCODE -ne 0) { throw "Positive P0.104 source fixture failed." }
     $identities = @(Import-Csv -LiteralPath (Join-Path $sourceOutput "foreign-types-internal-source-identities.csv"))
     $crosswalk = @(Import-Csv -LiteralPath (Join-Path $sourceOutput "foreign-types-internal-source-crosswalk.csv"))
