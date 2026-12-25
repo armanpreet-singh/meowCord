@@ -10,6 +10,7 @@ on:
       - ".github/workflows/dependency-inventory-license-regression.yml"
       - ".github/workflows/p0-101-cgl-evidence.yml"
       - ".github/workflows/p0-102-downcast-rs-evidence.yml"
+      - ".github/workflows/p0-103-foreign-types-evidence.yml"
       - ".github/workflows/mergeguard.yml"
       - ".github/workflows/workflow-yaml-syntax-check.yml"
   pull_request:
@@ -20,6 +21,7 @@ on:
       - ".github/workflows/dependency-inventory-license-regression.yml"
       - ".github/workflows/p0-101-cgl-evidence.yml"
       - ".github/workflows/p0-102-downcast-rs-evidence.yml"
+      - ".github/workflows/p0-103-foreign-types-evidence.yml"
       - ".github/workflows/mergeguard.yml"
       - ".github/workflows/workflow-yaml-syntax-check.yml"
 
@@ -34,7 +36,7 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
       - name: Parse workflow YAML
-        run: ruby -e "require 'yaml'; ARGV.each { |path| YAML.parse_file(path) }" .github/workflows/dependency-license-inventory.yml .github/workflows/p0-101-cgl-evidence.yml .github/workflows/p0-102-downcast-rs-evidence.yml .github/workflows/mergeguard.yml
+        run: ruby -e "require 'yaml'; ARGV.each { |path| YAML.parse_file(path) }" .github/workflows/dependency-license-inventory.yml .github/workflows/p0-101-cgl-evidence.yml .github/workflows/p0-102-downcast-rs-evidence.yml .github/workflows/mergeguard.yml .github/workflows/p0-103-foreign-types-evidence.yml .github/workflows/p0-103-foreign-types-evidence.yml
       - name: Syntax-check embedded MergeGuard JavaScript
         shell: bash
         run: |
