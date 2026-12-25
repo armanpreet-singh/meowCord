@@ -28,7 +28,7 @@ if ($archiveRows.Count -ne 1 -or
     $archiveRows[0].ReleaseTagCommit -cne "af19e083bf302343f3801afff35da660593ba504" -or
     $archiveRows[0].CargoVcsMetadataPresent -cne "False" -or
     -not [string]::IsNullOrWhiteSpace([string]$archiveRows[0].VcsCommit) -or
-    $identity.Count -ne 1 -or $identity[0].Commit -cne $archiveRows[0].VcsCommit -or
+    $identity.Count -ne 1 -or $identity[0].Commit -cne $archiveRows[0].ReleaseTagCommit -or
     $matched.Count -eq 0 -or $matched.Count -ne ($crosswalk.Count - $generated.Count)) {
     throw "Final plain archive/source evidence assertions failed."
 }
