@@ -31,9 +31,9 @@ if ($archive.Package -cne "rustc-hash" -or $archive.Version -cne "1.1.0" -or
     $archive.ArchiveChecksumMatchesCargoLock -cne "True" -or
     $archive.LicenseExpressionOriginal -cne "Apache-2.0/MIT" -or
     $archive.LicenseExpressionInterpretation -cne "UNRESOLVED_LEGACY_SLASH" -or
-    $repo -cne "rust-lang/rustc-hash" -or
+    $repo -cne "rust-lang-nursery/rustc-hash" -or
     $declaredRepo -cne "rust-lang-nursery/rustc-hash" -or
-    $sourceCommit -cne "fbcc67902418573430946cceb308cbe001806c88" -or
+    $sourceCommit -cne "6fc9a706a9312ee801c7e77ca06c0782fa9eadef" -or
     $archive.CargoVcsMetadataPresent -cne "True" -or
     $packagePath -cne "" -or
     $archive.LicenseNoticeCandidatePaths -cne "LICENSE-APACHE;LICENSE-MIT" -or
@@ -51,6 +51,8 @@ $crosswalk = [System.Collections.Generic.List[object]]::new()
 $source = [System.Collections.Generic.List[object]]::new()
 $identity = @([pscustomobject]@{
     Repository=$repo
+    GitRemoteUrl=$gitRemoteUrl
+    SourceMirrorRef=[string]$archive.SourceMirrorRef
     DeclaredRepositoryUrl=[string]$archive.RepositoryUrl
     DeclaredRepository=$declaredRepo
     ResolvedRepository=$repo
@@ -58,8 +60,8 @@ $identity = @([pscustomobject]@{
     ReleaseTag=""
     PackagePathInRepository=$packagePath
     CargoVcsMetadataPresentInArchive="True"
-    IdentityBasis="PUBLISHED_CARGO_VCS_METADATA_CORROBORATED_BY_VERSIONED_MANIFEST_AT_IMMUTABLE_COMMIT"
-    SourceIdentityMethod="Published .cargo_vcs_info.json pins this immutable commit; the same commit is present in the current rust-lang/rustc-hash repository history and its Cargo manifest identifies version 1.1.0."
+    IdentityBasis="PUBLISHED_CARGO_VCS_METADATA_AND_GITILES_MIRROR_SNAPSHOT_CROSSWALK"
+    SourceIdentityMethod="Published .cargo_vcs_info.json pins this immutable upstream commit. The Android Gitiles mirror tag contains the same VCS metadata and the original package files are individually verified against Git objects at the pinned commit fetched from that mirror."
 })
 try {
     $hasOriginalManifest = @($packageRows | Where-Object RelativePath -ceq "Cargo.toml.orig").Count -eq 1
@@ -83,7 +85,7 @@ try {
         $archiveFile = Join-Path $tree ($relative.Replace("/",[System.IO.Path]::DirectorySeparatorChar))
         if (-not (Test-Path -LiteralPath $archiveFile -PathType Leaf)) { throw "Archive package member is missing: $relative" }
         $destination = Join-Path $upstreamFilesRoot ($relative.Replace("/",[System.IO.Path]::DirectorySeparatorChar))
-        $record = Get-PinnedGitSourceFile -Repository $repo -Commit $sourceCommit -Path $upstreamPath -Destination $destination
+        $record = Get-PinnedGitSourceFile -Repository $repo -Commit $sourceCommit -Path $upstreamPath -Destination $destination -GitRemoteUrl $gitRemoteUrl
         $archiveSha = (Get-FileHash -LiteralPath $archiveFile -Algorithm SHA256).Hash.ToLowerInvariant()
         $archiveSize = [int64](Get-Item -LiteralPath $archiveFile).Length
         if ($archiveSha -cne $record.Sha256 -or $archiveSize -ne [int64]$record.SizeBytes) {
@@ -104,7 +106,7 @@ try {
         elseif ($relative -ceq "Cargo.toml.orig") { $evidenceRole = "PUBLISHED_SOURCE_PACKAGE_MANIFEST" }
         $source.Add([pscustomobject]@{
             Repository=$repo;Commit=$sourceCommit;SourcePath=$upstreamPath;SizeBytes=$record.SizeBytes
-            Sha256=$record.Sha256;GitBlobSha1=$record.ActualGitBlobSha1;EvidencePath=$destination;RawUrl=$record.RawUrl
+            Sha256=$record.Sha256;GitBlobSha1=$record.ActualGitBlobSha1;EvidencePath=$destination;RawUrl="https://android.googlesource.com/platform/external/rust/crates/rustc-hash/+/$sourceCommit/$upstreamPath"
             SourceCommitEvidenceBasis=$identity[0].IdentityBasis;EvidenceRole=$evidenceRole
         })
     }
@@ -122,7 +124,7 @@ try {
     $probes = [System.Collections.Generic.List[object]]::new()
     foreach ($path in $probeNames) {
         try {
-            $record = Get-PinnedGitSourceFile -Repository $repo -Commit $sourceCommit -Path $path -Destination (Join-Path $upstreamContextRoot $path)
+            $record = Get-PinnedGitSourceFile -Repository $repo -Commit $sourceCommit -Path $path -Destination (Join-Path $upstreamContextRoot $path) -GitRemoteUrl $gitRemoteUrl
             $probes.Add([pscustomobject]@{
                 Scope="UPSTREAM_REPOSITORY_ROOT";Path=$path;Exists="True";SizeBytes=$record.SizeBytes
                 Sha256=$record.Sha256;GitBlobSha1=$record.ActualGitBlobSha1;EvidencePath=(Join-Path $upstreamContextRoot $path)
@@ -157,6 +159,6 @@ foreach ($file in @(Get-ChildItem -LiteralPath $OutputDirectory -File -Recurse -
     $manifest.Add([pscustomobject]@{RelativePath=$relative;SizeBytes=[int64]$file.Length;Sha256=(Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()})
 }
 $manifest | Export-Csv -LiteralPath $manifestPath -NoTypeInformation -Encoding UTF8
-Write-Host "[PASS] Every original rustc-hash 1.1.0 package file matches rust-lang/rustc-hash@$sourceCommit by size, SHA-256 and Git blob SHA-1."
+Write-Host "[PASS] Every original rustc-hash 1.1.0 package file matches the archive-pinned commit at the Android Gitiles mirror by size, SHA-256 and Git blob SHA-1."
 Write-Host "[PASS] LICENSE-APACHE and LICENSE-MIT are separately retained and match immutable upstream source."
 Write-Host "[PASS] The historical manifest repository URL and resolved immutable source repository are recorded separately."
