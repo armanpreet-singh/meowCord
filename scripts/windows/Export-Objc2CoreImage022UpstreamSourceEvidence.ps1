@@ -110,6 +110,7 @@ function Get-SourceFile {
     if ([string]::IsNullOrWhiteSpace($Path)) { throw "Cannot fetch an empty upstream source path." }
     return Get-PinnedGitSourceFile -Repository $Repository -Commit $Commit -Path $Path -Destination $Destination
 }
+try {
 $archives = @(Import-Csv -LiteralPath $archiveCsv)
 if ($archives.Count -ne 1) { throw "Expected exactly one unique objc2-core-image 0.2.2 archive row; found $($archives.Count)." }
 $archive = $archives[0]
@@ -275,7 +276,9 @@ Write-Host "[PASS] Captured version-pinned LICENSE.txt with MIT grant and condit
 Write-Host "[PASS] Verified all three source files against Git blob SHA-1, byte size and SHA-256."
 Write-Host "[PASS] The P0.17 slint-tokio objc2-core-image 0.2.2 record remains OPEN."
 
-Clear-PinnedGitSourceStores
+}
+finally {
+    Clear-PinnedGitSourceStores
 if (Test-Path -LiteralPath $script:GitObjectDirectory) {
     Remove-Item -LiteralPath $script:GitObjectDirectory -Recurse -Force
 }
