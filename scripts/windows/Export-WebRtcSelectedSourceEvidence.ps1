@@ -11,6 +11,7 @@ param(
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
+Import-Module (Join-Path $PSScriptRoot "PinnedGitSourceEvidence.psm1") -Force
 
 $SourceRepository = "livekit/libwebrtc"
 $SourceCommit = "a545de45259b47dfac5f3635863e47cb601f1bb2"
@@ -92,7 +93,9 @@ function Get-ContentBytes {
         return [System.IO.File]::ReadAllBytes($localPath)
     }
 
-    Invoke-WebRequest -Uri $Url -OutFile $DestinationPath -MaximumRedirection 5 -ErrorAction Stop
+    # Read source bytes from the immutable Git object store. Do not make a
+    # second raw.githubusercontent.com request after resolving the pinned commit.
+    [void](Get-PinnedGitSourceFile -Repository $SourceRepository -Commit $SourceCommit -Path $RelativePath -Destination $DestinationPath)
     if (-not (Test-Path -LiteralPath $DestinationPath -PathType Leaf)) {
         throw "Source download did not create the expected file: $Url"
     }
@@ -308,6 +311,7 @@ finally {
     if (Test-Path -LiteralPath $tempRoot) {
         Remove-Item -LiteralPath $tempRoot -Recurse -Force
     }
+    Clear-PinnedGitSourceStores
 }
 
 if ($records.Count -ne 8) {

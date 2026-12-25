@@ -6,6 +6,7 @@ on:
       - main
       - audit/p0-100-cexpr-0-6-0-mainline-refresh
       - audit/p0-101-cgl-0-3-2-license-source-evidence
+      - audit/p0-102-downcast-rs-1-2-1-license-source-evidence
       - fix/nested-package-license-inventory-rebased
       - audit/p0-27-livekit-crate-archive-evidence
       - audit/p0-28-livekit-workspace-license-provenance
@@ -79,6 +80,14 @@ on:
       - ".github/workflows/dependency-license-inventory.yml"
       - ".github/workflows/p0-100-cexpr-evidence.yml"
       - ".github/workflows/p0-101-cgl-evidence.yml"
+      - ".github/workflows/p0-102-downcast-rs-evidence.yml"
+      - "scripts/windows/Export-DowncastRs121ArchiveEvidence.ps1"
+      - "scripts/windows/Export-DowncastRs121SourceEvidence.ps1"
+      - "scripts/windows/Test-DowncastRs121ArchiveEvidence.ps1"
+      - "scripts/windows/Test-DowncastRs121SourceEvidence.ps1"
+      - "scripts/windows/Test-DowncastRs121EvidenceScripts.ps1"
+      - "scripts/windows/Invoke-DowncastRs121Evidence.ps1"
+      - "docs/P0-102_DOWNCAST_RS_1_2_1_LICENSE_SOURCE_EVIDENCE.md"
       - "scripts/windows/Export-Cexpr060ArchiveEvidence.ps1"
       - "scripts/windows/Export-Cexpr060SourceEvidence.ps1"
       - "scripts/windows/Test-Cexpr060ArchiveEvidence.ps1"
@@ -446,6 +455,14 @@ on:
       - ".github/workflows/dependency-license-inventory.yml"
       - ".github/workflows/p0-100-cexpr-evidence.yml"
       - ".github/workflows/p0-101-cgl-evidence.yml"
+      - ".github/workflows/p0-102-downcast-rs-evidence.yml"
+      - "scripts/windows/Export-DowncastRs121ArchiveEvidence.ps1"
+      - "scripts/windows/Export-DowncastRs121SourceEvidence.ps1"
+      - "scripts/windows/Test-DowncastRs121ArchiveEvidence.ps1"
+      - "scripts/windows/Test-DowncastRs121SourceEvidence.ps1"
+      - "scripts/windows/Test-DowncastRs121EvidenceScripts.ps1"
+      - "scripts/windows/Invoke-DowncastRs121Evidence.ps1"
+      - "docs/P0-102_DOWNCAST_RS_1_2_1_LICENSE_SOURCE_EVIDENCE.md"
       - "scripts/windows/Export-Cexpr060ArchiveEvidence.ps1"
       - "scripts/windows/Export-Cexpr060SourceEvidence.ps1"
       - "scripts/windows/Test-Cexpr060ArchiveEvidence.ps1"

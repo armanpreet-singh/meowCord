@@ -9,6 +9,8 @@ on:
       - ".github/workflows/dependency-license-inventory.yml"
       - ".github/workflows/dependency-inventory-license-regression.yml"
       - ".github/workflows/p0-101-cgl-evidence.yml"
+      - ".github/workflows/p0-102-downcast-rs-evidence.yml"
+      - ".github/workflows/mergeguard.yml"
       - ".github/workflows/workflow-yaml-syntax-check.yml"
   pull_request:
     branches:
@@ -17,6 +19,8 @@ on:
       - ".github/workflows/dependency-license-inventory.yml"
       - ".github/workflows/dependency-inventory-license-regression.yml"
       - ".github/workflows/p0-101-cgl-evidence.yml"
+      - ".github/workflows/p0-102-downcast-rs-evidence.yml"
+      - ".github/workflows/mergeguard.yml"
       - ".github/workflows/workflow-yaml-syntax-check.yml"
 
 permissions:
@@ -30,7 +34,19 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
       - name: Parse workflow YAML
-        run: ruby -e "require 'yaml'; ARGV.each { |path| YAML.parse_file(path) }" .github/workflows/dependency-license-inventory.yml .github/workflows/p0-101-cgl-evidence.yml
+        run: ruby -e "require 'yaml'; ARGV.each { |path| YAML.parse_file(path) }" .github/workflows/dependency-license-inventory.yml .github/workflows/p0-101-cgl-evidence.yml .github/workflows/p0-102-downcast-rs-evidence.yml .github/workflows/mergeguard.yml
+      - name: Syntax-check embedded MergeGuard JavaScript
+        shell: bash
+        run: |
+          ruby <<'RUBY'
+          require 'yaml'
+          workflow = YAML.load_file('.github/workflows/mergeguard.yml')
+          step = workflow.fetch('jobs').fetch('merge').fetch('steps').find { |item| item['name'] == 'Verify exact-head checks and merge with the dedicated bot' }
+          abort 'MergeGuard github-script step is missing.' unless step && step.dig('with', 'script')
+          source = "(async () => {\n" + step.dig('with', 'script') + "\n})();\n"
+          File.write(File.join(ENV.fetch('RUNNER_TEMP'), 'mergeguard-script.js'), source)
+          RUBY
+          node --check "$RUNNER_TEMP/mergeguard-script.js"
       - name: Set up Go for actionlint
         uses: actions/setup-go@v5
         with:
@@ -38,4 +54,4 @@ jobs:
       - name: Install actionlint
         run: go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.7
       - name: Validate GitHub Actions workflow schema
-        run: $HOME/go/bin/actionlint .github/workflows/dependency-license-inventory.yml .github/workflows/dependency-inventory-license-regression.yml .github/workflows/p0-101-cgl-evidence.yml
+        run: $HOME/go/bin/actionlint .github/workflows/dependency-license-inventory.yml .github/workflows/dependency-inventory-license-regression.yml .github/workflows/p0-101-cgl-evidence.yml .github/workflows/p0-102-downcast-rs-evidence.yml .github/workflows/mergeguard.yml

@@ -12,6 +12,13 @@ trap {
 }
 
 $exporter = Join-Path $PSScriptRoot "Export-WebRtcSelectedSourceEvidence.ps1"
+$exporterText = Get-Content -LiteralPath $exporter -Raw
+if ($exporterText -match '(?im)^\s*Invoke-WebRequest\b') {
+    throw "Selected WebRTC source exporter must not fetch source files through direct HTTP."
+}
+if ($exporterText -notmatch 'Get-PinnedGitSourceFile') {
+    throw "Selected WebRTC source exporter must read exact source blobs through PinnedGitSourceEvidence."
+}
 if (-not (Test-Path -LiteralPath $exporter -PathType Leaf)) {
     throw "Selected source evidence exporter not found: $exporter"
 }
