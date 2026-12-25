@@ -135,46 +135,66 @@ function Get-PinnedGitSourceFile {
     $Repository = Assert-PinnedGitRepository -Repository $Repository
     $Commit = Assert-PinnedGitCommit -Commit $Commit
     $Path = Assert-PinnedGitPath -Path $Path
+    if ([string]::IsNullOrWhiteSpace($GitRemoteUrl)) {
+        $GitRemoteUrl = "https://github.com/$Repository.git"
+    }
     $rawUrl = Get-PinnedRawSourceUrl -Repository $Repository -Commit $Commit -Path $Path
     $expectedBlob = Get-PinnedGitBlobSha1 -Repository $Repository -Commit $Commit -Path $Path -GitRemoteUrl $GitRemoteUrl
 
+    $storeKey = "$Repository|$Commit|$GitRemoteUrl"
+    if (-not $script:PinnedGitStores.ContainsKey($storeKey)) {
+        throw "Pinned Git source object store was not initialized for $Repository@$Commit."
+    }
+    $gitDirectory = [string]$script:PinnedGitStores[$storeKey]
     New-Item -ItemType Directory -Path (Split-Path -Parent $Destination) -Force | Out-Null
-    $downloadSucceeded = $false
-    $downloadError = $null
-    for ($attempt = 1; $attempt -le 4; $attempt++) {
+
+    # Read the exact blob bytes from the already-fetched immutable commit. This avoids
+    # a second, independently rate-limited raw.githubusercontent.com request.
+    $gitCommand = Get-Command git -ErrorAction Stop
+    $startInfo = [System.Diagnostics.ProcessStartInfo]::new()
+    $startInfo.FileName = $gitCommand.Source
+    $startInfo.UseShellExecute = $false
+    $startInfo.CreateNoWindow = $true
+    $startInfo.RedirectStandardOutput = $true
+    $startInfo.RedirectStandardError = $true
+    foreach ($argument in @("-C", $gitDirectory, "cat-file", "blob", $expectedBlob)) {
+        $startInfo.ArgumentList.Add([string]$argument)
+    }
+
+    $process = [System.Diagnostics.Process]::new()
+    $process.StartInfo = $startInfo
+    $fileStream = $null
+    try {
+        if (-not $process.Start()) {
+            throw "Could not start Git to read pinned blob $expectedBlob."
+        }
+        $fileStream = [System.IO.File]::Create($Destination)
+        $process.StandardOutput.BaseStream.CopyTo($fileStream)
+        $fileStream.Flush()
+        $fileStream.Dispose()
+        $fileStream = $null
+        $stderr = $process.StandardError.ReadToEnd()
+        $process.WaitForExit()
+        if ($process.ExitCode -ne 0) {
+            if (Test-Path -LiteralPath $Destination) {
+                Remove-Item -LiteralPath $Destination -Force
+            }
+            throw "Could not read pinned Git blob $expectedBlob for $Repository/$Path at commit $Commit. $stderr"
+        }
+    }
+    catch {
         if (Test-Path -LiteralPath $Destination) {
             Remove-Item -LiteralPath $Destination -Force
         }
-        try {
-            Invoke-WebRequest -Uri $rawUrl -OutFile $Destination -UseBasicParsing -ErrorAction Stop
-            $downloadSucceeded = $true
-            break
-        }
-        catch {
-            $downloadError = $_
-            $message = [string]$_.Exception.Message
-            $statusCode = 0
-            $responseProperty = $_.Exception.PSObject.Properties["Response"]
-            if ($null -ne $responseProperty -and $null -ne $responseProperty.Value) {
-                $statusProperty = $responseProperty.Value.PSObject.Properties["StatusCode"]
-                if ($null -ne $statusProperty) {
-                    try { $statusCode = [int]$statusProperty.Value } catch { $statusCode = 0 }
-                }
-            }
-            $transientDownloadFailure = $statusCode -in @(408, 429, 500, 502, 503, 504) -or
-                $message -match '(?i)\b(?:408|429|500|502|503|504)\b|timed?\s*out|timeout|connection reset|connection was closed|temporarily unavailable|temporary failure|unexpected eof|name resolution|forcibly closed|remote name could not be resolved|response ended prematurely'
-            if (-not $transientDownloadFailure -or $attempt -eq 4) {
-                throw "Could not download immutable source file $Repository/$Path at commit $Commit (attempt $attempt/4). $message"
-            }
-            $delaySeconds = 5 * $attempt
-            Write-Warning "Transient raw-source download failure for $Repository/$Path at $Commit (attempt $attempt/4). Retrying in $delaySeconds seconds."
-            Start-Sleep -Seconds $delaySeconds
-        }
+        throw
     }
-    if (-not $downloadSucceeded -or -not (Test-Path -LiteralPath $Destination -PathType Leaf)) {
-        $message = if ($null -ne $downloadError) { [string]$downloadError.Exception.Message } else { "The download did not create the destination file." }
-        throw "Could not download immutable source file $Repository/$Path at commit $Commit after four attempts. $message"
+    finally {
+        if ($null -ne $fileStream) {
+            $fileStream.Dispose()
+        }
+        $process.Dispose()
     }
+
     $bytes = [System.IO.File]::ReadAllBytes($Destination)
     if ($bytes.Length -eq 0) {
         # Git represents an empty regular file as the SHA-1 of the "blob 0\\0" header.
