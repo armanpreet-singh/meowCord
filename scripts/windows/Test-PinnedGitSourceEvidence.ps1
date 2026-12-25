@@ -27,8 +27,11 @@ name = "fixture"
 version = "1.0.0"
 '@
     [System.IO.File]::WriteAllText($fixturePath, $fixtureText, (New-Object System.Text.UTF8Encoding($false)))
-    & git -C $repository add -- framework-crates/example/Cargo.toml
-    if ($LASTEXITCODE -ne 0) { throw "Could not stage fixture source." }
+    $binaryFixturePath = Join-Path $repository "framework-crates/example/binary.dat"
+    $binaryFixtureBytes = [byte[]](0..255)
+    [System.IO.File]::WriteAllBytes($binaryFixturePath, $binaryFixtureBytes)
+    & git -C $repository add -- framework-crates/example/Cargo.toml framework-crates/example/binary.dat
+    if ($LASTEXITCODE -ne 0) { throw "Could not stage text and binary fixture sources." }
     & git -C $repository commit --quiet -m "fixture source"
     if ($LASTEXITCODE -ne 0) { throw "Could not commit fixture source." }
 
@@ -68,62 +71,31 @@ version = "1.0.0"
         throw "Canonical Git empty-blob SHA-1 mismatch. Expected $expectedEmptyBlob, found $emptyBlob."
     }
 
-    # Simulate two transient raw-source HTTP 503 responses, then serve the exact
-    # committed fixture bytes. The immutable Git blob check must still pass.
-    $global:PinnedGitSourceEvidenceDownloadAttempts = 0
-    $global:PinnedGitSourceEvidenceDownloadFixture = $fixturePath
-    $global:PinnedGitSourceEvidenceDownloadMode = "transient-then-success"
-    function global:Invoke-WebRequest {
-        param(
-            [string]$Uri,
-            [string]$OutFile,
-            [switch]$UseBasicParsing,
-            [System.Management.Automation.ActionPreference]$ErrorAction
-        )
-        $global:PinnedGitSourceEvidenceDownloadAttempts++
-        if ($global:PinnedGitSourceEvidenceDownloadMode -eq "not-found") {
-            throw "404 Not Found"
-        }
-        if ($global:PinnedGitSourceEvidenceDownloadAttempts -le 2) {
-            [System.IO.File]::WriteAllText($OutFile, "partial-response-$global:PinnedGitSourceEvidenceDownloadAttempts")
-            throw "503 Backend.max_conn reached"
-        }
-        [System.IO.File]::Copy($global:PinnedGitSourceEvidenceDownloadFixture, $OutFile, $true)
+    # Extract text and binary source bytes directly from the fetched immutable Git commit.
+    # The test uses a local Git remote so no network service or raw-content endpoint is involved.
+    $downloadDestination = Join-Path $temp "downloaded-fixture/Cargo.toml"
+    $downloadRecord = Get-PinnedGitSourceFile -Repository "fixture/example" -Commit $commit -Path "framework-crates/example/Cargo.toml" -Destination $downloadDestination -GitRemoteUrl $repository
+    $expectedTextBase64 = [Convert]::ToBase64String([System.IO.File]::ReadAllBytes($fixturePath))
+    $actualTextBase64 = [Convert]::ToBase64String([System.IO.File]::ReadAllBytes($downloadDestination))
+    if ($actualTextBase64 -cne $expectedTextBase64 -or $downloadRecord.ExpectedGitBlobSha1 -cne $expectedBlob -or $downloadRecord.ActualGitBlobSha1 -cne $expectedBlob) {
+        throw "Pinned text source extraction did not preserve the exact committed blob bytes."
     }
-    try {
-        $downloadDestination = Join-Path $temp "downloaded-fixture/Cargo.toml"
-        $downloadRecord = Get-PinnedGitSourceFile -Repository "fixture/example" -Commit $commit -Path "framework-crates/example/Cargo.toml" -Destination $downloadDestination -GitRemoteUrl $repository
-        if ($global:PinnedGitSourceEvidenceDownloadAttempts -ne 3) {
-            throw "Transient raw-source download retry count mismatch. Expected 3 attempts, found $global:PinnedGitSourceEvidenceDownloadAttempts."
-        }
-        if ($downloadRecord.ExpectedGitBlobSha1 -cne $expectedBlob -or $downloadRecord.ActualGitBlobSha1 -cne $expectedBlob) {
-            throw "Retrying raw-source download did not preserve immutable Git blob verification."
-        }
-        Write-Host "[PASS] Raw-source download retries transient HTTP 503 responses and verifies the immutable Git blob."
-        $global:PinnedGitSourceEvidenceDownloadAttempts = 0
-        $global:PinnedGitSourceEvidenceDownloadMode = "not-found"
-        $notFoundRejected = $false
-        try {
-            [void](Get-PinnedGitSourceFile -Repository "fixture/example" -Commit $commit -Path "framework-crates/example/Cargo.toml" -Destination (Join-Path $temp "not-found/Cargo.toml") -GitRemoteUrl $repository)
-        }
-        catch {
-            $notFoundRejected = $_.Exception.Message -match "404 Not Found"
-        }
-        if (-not $notFoundRejected -or $global:PinnedGitSourceEvidenceDownloadAttempts -ne 1) {
-            throw "Non-transient HTTP 404 response was not rejected immediately."
-        }
-        Write-Host "[PASS] Non-transient HTTP 404 responses are not retried."
 
+    $binaryObjectSpec = "{0}:{1}" -f $commit, "framework-crates/example/binary.dat"
+    $expectedBinaryBlob = (& git -C $repository rev-parse $binaryObjectSpec | Out-String).Trim().ToLowerInvariant()
+    if ($LASTEXITCODE -ne 0) { throw "Could not resolve expected binary fixture tree blob." }
+    $binaryDestination = Join-Path $temp "downloaded-fixture/binary.dat"
+    $binaryRecord = Get-PinnedGitSourceFile -Repository "fixture/example" -Commit $commit -Path "framework-crates/example/binary.dat" -Destination $binaryDestination -GitRemoteUrl $repository
+    $expectedBinaryBase64 = [Convert]::ToBase64String($binaryFixtureBytes)
+    $actualBinaryBase64 = [Convert]::ToBase64String([System.IO.File]::ReadAllBytes($binaryDestination))
+    if ($actualBinaryBase64 -cne $expectedBinaryBase64 -or $binaryRecord.ExpectedGitBlobSha1 -cne $expectedBinaryBlob -or $binaryRecord.ActualGitBlobSha1 -cne $expectedBinaryBlob) {
+        throw "Pinned binary source extraction did not preserve all committed bytes."
     }
-    finally {
-        Remove-Item Function:\global:Invoke-WebRequest -ErrorAction SilentlyContinue
-        Remove-Variable PinnedGitSourceEvidenceDownloadAttempts -Scope Global -ErrorAction SilentlyContinue
-        Remove-Variable PinnedGitSourceEvidenceDownloadFixture -Scope Global -ErrorAction SilentlyContinue
-        Remove-Variable PinnedGitSourceEvidenceDownloadMode -Scope Global -ErrorAction SilentlyContinue
-    }
+    Write-Host "[PASS] Pinned text source bytes are extracted from the immutable Git object store and blob-verified."
+    Write-Host "[PASS] Binary source extraction preserves all 256 byte values without text conversion."
 
     Write-Host "[PASS] Shallow Git fetch and commit:path lookup match a local Git tree blob."
-    Write-Host "[PASS] Commit-pinned raw source URL encoding is exact."
+    Write-Host "[PASS] Commit-pinned source URL reference encoding is exact."
     Write-Host "[PASS] Path traversal, mutable refs and invalid repository slugs are rejected."
     Write-Host "[PASS] Canonical Git blob SHA-1 detects source-content mutation."
 }
