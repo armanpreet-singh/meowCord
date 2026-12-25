@@ -36,7 +36,23 @@ function New-CexprArchive(
         'clang-sys = ">= 0.13.0, < 0.29.0"'
     ) -join [Environment]::NewLine
     $manifest += [Environment]::NewLine
-    Write-Utf8 (Join-Path $package "Cargo.toml") $manifest
+    $normalizedManifest = @(
+        "[package]",
+        'name = "cexpr"',
+        'version = "0.6.0"',
+        'repository = "https://github.com/jethrogb/rust-cexpr"',
+        ('license = "'+$License+'"'),
+        "",
+        "[dependencies.nom]",
+        'version = "7"',
+        "default-features = false",
+        'features = ["std"]',
+        "",
+        "[dev-dependencies.clang-sys]",
+        'version = ">= 0.13.0, < 0.29.0"'
+    ) -join [Environment]::NewLine
+    $normalizedManifest += [Environment]::NewLine
+    Write-Utf8 (Join-Path $package "Cargo.toml") $normalizedManifest
     Write-Utf8 (Join-Path $package "Cargo.toml.orig") $manifest
     Write-Utf8 (Join-Path $package "LICENSE-APACHE") "Apache license fixture candidate."
     if ($IncludeLicenseMit) {
