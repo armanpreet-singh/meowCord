@@ -92,7 +92,7 @@ function Get-PinnedGitBlobSha1 {
                     break
                 }
                 $fetchMessage = $fetchOutput -join [Environment]::NewLine
-                $transientTransportFailure = $fetchMessage -match '(?i)empty reply from server|remote end hung up unexpectedly|early EOF|connection reset|failed to connect|operation timed out|timed out|HTTP/2 stream .* was not closed cleanly|TLS connection was non-properly terminated|HTTP 429|HTTP 502|HTTP 503|HTTP 504'
+                $transientTransportFailure = $fetchMessage -match '(?i)empty reply from server|remote end hung up unexpectedly|early EOF|connection reset|failed to connect|operation timed out|timed out|HTTP/2 stream .* was not closed cleanly|TLS connection was non-properly terminated|HTTP 429|HTTP 502|HTTP 503|HTTP 504|\\b429\\b|\\b502\\b|\\b503\\b|\\b504\\b'
                 if (-not $transientTransportFailure -or $attempt -eq 4) {
                     throw "Could not fetch immutable commit $Commit from $GitRemoteUrl using Git transport (exit $fetchExitCode). $fetchMessage"
                 }
