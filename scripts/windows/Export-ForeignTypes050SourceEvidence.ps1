@@ -21,6 +21,49 @@ if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {
 if ([string]::IsNullOrWhiteSpace($GitRemoteUrl)) {
     $GitRemoteUrl = "https://github.com/sfackler/foreign-types.git"
 }
+function Resolve-PinnedGitSymlinkTargetPath {
+    param(
+        [Parameter(Mandatory = $true)][string]$LinkPath,
+        [Parameter(Mandatory = $true)][AllowEmptyString()][string]$Target
+    )
+    $LinkPath = ([string]$LinkPath).Replace("\\", "/")
+    $Target = ([string]$Target).Replace("\\", "/")
+    if ([string]::IsNullOrWhiteSpace($Target) -or
+        $Target.StartsWith("/") -or
+        $Target -match '^[A-Za-z]:' -or
+        $Target.Contains(":") -or
+        $Target -match '[\x00-\x1f]') {
+        throw "Pinned Git symlink target is empty, absolute or unsafe: '$Target'."
+    }
+    if ($LinkPath -match '(^|/)\.\.?(/|$)' -or $LinkPath.StartsWith("/") -or $LinkPath.Contains(":")) {
+        throw "Pinned Git symlink source path is unsafe: '$LinkPath'."
+    }
+    $segments = [System.Collections.Generic.List[string]]::new()
+    $linkSegments = @($LinkPath -split "/")
+    for ($i = 0; $i -lt ($linkSegments.Count - 1); $i++) {
+        if ([string]::IsNullOrWhiteSpace($linkSegments[$i])) { throw "Pinned Git symlink source path contains an empty segment." }
+        $segments.Add($linkSegments[$i])
+    }
+    foreach ($segment in ($Target -split "/")) {
+        if ([string]::IsNullOrWhiteSpace($segment) -or $segment -ceq ".") { continue }
+        if ($segment -ceq "..") {
+            if ($segments.Count -eq 0) {
+                throw "Pinned Git symlink target escapes the repository root: '$LinkPath' -> '$Target'."
+            }
+            $segments.RemoveAt($segments.Count - 1)
+            continue
+        }
+        if ($segment.Contains(":") -or $segment -match '[\x00-\x1f]') {
+            throw "Pinned Git symlink target contains an unsafe path segment: '$Target'."
+        }
+        $segments.Add($segment)
+    }
+    if ($segments.Count -eq 0) {
+        throw "Pinned Git symlink target does not resolve to a repository file: '$LinkPath' -> '$Target'."
+    }
+    return ($segments -join "/")
+}
+
 $ArchiveEvidenceDirectory = [System.IO.Path]::GetFullPath($ArchiveEvidenceDirectory)
 $OutputDirectory = [System.IO.Path]::GetFullPath($OutputDirectory)
 $archiveCsv = Join-Path $ArchiveEvidenceDirectory "foreign-types-crate-archive.csv"
@@ -152,7 +195,7 @@ $identity = [pscustomobject]@{
     CargoVcsMetadataPresentInArchive=$archiveVcsPresent.ToString()
     IdentityBasis=$sourceIdentityMethod
     SourceIdentityMethod="Published Cargo VCS metadata when present; otherwise exact 0.5.0 version tag candidate, accepted only after full source crosswalk."
-    AcceptanceRule="Every non-generated published package member must match the immutable Git tree by byte size, SHA-256 and Git blob SHA-1."
+    AcceptanceRule="Every non-generated published package member must match immutable Git tree file bytes by size, SHA-256 and Git blob SHA-1. For symlink entries, retain the link blob and resolve the target within the same commit."
 }
 try {
         foreach ($fileRow in $packageRows) {
@@ -163,7 +206,8 @@ try {
         }
         if ($relative -in @("Cargo.lock",".cargo_vcs_info.json","Cargo.toml")) {
             $crosswalk.Add([pscustomobject]@{
-                ArchivePath=$relative;UpstreamPath="";Commit=$sourceCommit;Role=$fileRow.Role
+                ArchivePath=$relative;UpstreamPath="";ResolvedSourcePath="";UpstreamEntryMode="";SymlinkTarget="";SymlinkGitBlobSha1=""
+                Commit=$sourceCommit;Role=$fileRow.Role
                 ArchiveSizeBytes=[int64]$fileRow.SizeBytes;ArchiveSha256=$fileRow.Sha256
                 SourceSizeBytes="";SourceSha256="";ExpectedGitBlobSha1="";ActualGitBlobSha1=""
                 SourceCommitEvidenceBasis=$sourceIdentityMethod;Result="GENERATED_PACKAGE_METADATA"
@@ -175,17 +219,38 @@ try {
         $archiveFile = Join-Path $tree ($relative.Replace("/",[System.IO.Path]::DirectorySeparatorChar))
         if (-not (Test-Path -LiteralPath $archiveFile -PathType Leaf)) { throw "Archive package member is missing: $relative" }
         $destination = Join-Path $upstreamFilesRoot ($relative.Replace("/",[System.IO.Path]::DirectorySeparatorChar))
-        $record = Get-PinnedGitSourceFile -Repository $repo -Commit $sourceCommit -Path $upstreamPath -Destination $destination -GitRemoteUrl $GitRemoteUrl
+        $treeEntry = Get-PinnedGitTreeEntry -Repository $repo -Commit $sourceCommit -Path $upstreamPath -GitRemoteUrl $GitRemoteUrl
+        $resolvedUpstreamPath = $upstreamPath
+        $symlinkTarget = ""
+        $symlinkBlobSha1 = ""
+        $symlinkDestination = ""
+        if ($treeEntry.Mode -ceq "120000") {
+            $symlinkDestination = "$destination.symlink"
+            $symlinkRecord = Get-PinnedGitSourceFile -Repository $repo -Commit $sourceCommit -Path $upstreamPath -Destination $symlinkDestination -GitRemoteUrl $GitRemoteUrl
+            $symlinkTarget = [System.IO.File]::ReadAllText($symlinkDestination)
+            $symlinkBlobSha1 = $symlinkRecord.ActualGitBlobSha1
+            $resolvedUpstreamPath = Resolve-PinnedGitSymlinkTargetPath -LinkPath $upstreamPath -Target $symlinkTarget
+            $resolvedEntry = Get-PinnedGitTreeEntry -Repository $repo -Commit $sourceCommit -Path $resolvedUpstreamPath -GitRemoteUrl $GitRemoteUrl
+            if ($resolvedEntry.Type -cne "blob" -or $resolvedEntry.Mode -notin @("100644","100755")) {
+                throw "Pinned Git symlink target '$resolvedUpstreamPath' for '$upstreamPath' is not a regular source file."
+            }
+        }
+        elseif ($treeEntry.Mode -notin @("100644","100755")) {
+            throw "Pinned foreign-types source entry '$upstreamPath' has unsupported Git mode $($treeEntry.Mode)."
+        }
+        $record = Get-PinnedGitSourceFile -Repository $repo -Commit $sourceCommit -Path $resolvedUpstreamPath -Destination $destination -GitRemoteUrl $GitRemoteUrl
         $archiveSha = (Get-FileHash -LiteralPath $archiveFile -Algorithm SHA256).Hash.ToLowerInvariant()
         $archiveSize = [int64](Get-Item -LiteralPath $archiveFile).Length
         if ($archiveSha -cne $record.Sha256 -or $archiveSize -ne [int64]$record.SizeBytes) {
-            throw "Published foreign-types archive member '$relative' does not match pinned upstream '$upstreamPath' at $sourceCommit."
+            throw "Published foreign-types archive member '$relative' does not match pinned upstream content '$resolvedUpstreamPath' (tree entry '$upstreamPath') at $sourceCommit."
         }
         if ($record.ExpectedGitBlobSha1 -cne $record.ActualGitBlobSha1) {
-            throw "Git blob identity mismatch for foreign-types upstream path '$upstreamPath'."
+            throw "Git blob identity mismatch for foreign-types resolved source path '$resolvedUpstreamPath'."
         }
         $crosswalk.Add([pscustomobject]@{
-            ArchivePath=$relative;UpstreamPath=$upstreamPath;Commit=$sourceCommit;Role=$fileRow.Role
+            ArchivePath=$relative;UpstreamPath=$upstreamPath;ResolvedSourcePath=$resolvedUpstreamPath
+            UpstreamEntryMode=$treeEntry.Mode;SymlinkTarget=$symlinkTarget;SymlinkGitBlobSha1=$symlinkBlobSha1
+            Commit=$sourceCommit;Role=$fileRow.Role
             ArchiveSizeBytes=$archiveSize;ArchiveSha256=$archiveSha
             SourceSizeBytes=$record.SizeBytes;SourceSha256=$record.Sha256
             ExpectedGitBlobSha1=$record.ExpectedGitBlobSha1;ActualGitBlobSha1=$record.ActualGitBlobSha1
@@ -193,12 +258,15 @@ try {
         })
         $evidenceRole = "PUBLISHED_PACKAGE_SOURCE"
         if ($relative -in $expectedCandidates) {
-            if ($relative -in $expectedCandidates) { $evidenceRole = "PACKAGE_LICENSE_TEXT_CANDIDATE" }
+            $evidenceRole = "PACKAGE_LICENSE_TEXT_CANDIDATE"
         }
         elseif ($relative -ceq "Cargo.toml.orig") { $evidenceRole = "PUBLISHED_SOURCE_PACKAGE_MANIFEST" }
         $source.Add([pscustomobject]@{
-            Repository=$repo;Commit=$sourceCommit;SourcePath=$upstreamPath;SizeBytes=$record.SizeBytes
-            Sha256=$record.Sha256;GitBlobSha1=$record.ActualGitBlobSha1;EvidencePath=$destination;RawUrl=$record.RawUrl
+            Repository=$repo;Commit=$sourceCommit;SourcePath=$upstreamPath;ResolvedSourcePath=$resolvedUpstreamPath
+            UpstreamEntryMode=$treeEntry.Mode;SymlinkTarget=$symlinkTarget;SymlinkGitBlobSha1=$symlinkBlobSha1
+            SizeBytes=$record.SizeBytes;Sha256=$record.Sha256;GitBlobSha1=$record.ActualGitBlobSha1
+            EvidencePath=$destination;RawUrl=$record.RawUrl
+            SymlinkEvidencePath=$symlinkDestination
             SourceCommitEvidenceBasis=$sourceIdentityMethod;EvidenceRole=$evidenceRole
         })
     }
@@ -225,8 +293,10 @@ try {
             })
             if (-not @($source | Where-Object { $_.SourcePath -ceq $path }).Count) {
                 $source.Add([pscustomobject]@{
-                    Repository=$repo;Commit=$sourceCommit;SourcePath=$path;SizeBytes=$record.SizeBytes
-                    Sha256=$record.Sha256;GitBlobSha1=$record.ActualGitBlobSha1;EvidencePath=$destination;RawUrl=$record.RawUrl
+                    Repository=$repo;Commit=$sourceCommit;SourcePath=$path;ResolvedSourcePath=$path
+                    UpstreamEntryMode="";SymlinkTarget="";SymlinkGitBlobSha1=""
+                    SizeBytes=$record.SizeBytes;Sha256=$record.Sha256;GitBlobSha1=$record.ActualGitBlobSha1
+                    EvidencePath=$destination;RawUrl=$record.RawUrl;SymlinkEvidencePath=""
                     SourceCommitEvidenceBasis=$sourceIdentityMethod;EvidenceRole="UPSTREAM_LICENSE_OR_PACKAGE_CONTEXT"
                 })
             }

@@ -129,6 +129,162 @@ function Get-PinnedGitBlobSha1 {
     return $blob
 }
 
+
+function Get-PinnedGitTreeEntry {
+    param(
+        [Parameter(Mandatory = $true)][string]$Repository,
+        [Parameter(Mandatory = $true)][string]$Commit,
+        [Parameter(Mandatory = $true)][string]$Path,
+        [string]$GitRemoteUrl
+    )
+    $Repository = Assert-PinnedGitRepository -Repository $Repository
+    $Commit = Assert-PinnedGitCommit -Commit $Commit
+    $Path = Assert-PinnedGitPath -Path $Path
+    if ([string]::IsNullOrWhiteSpace($GitRemoteUrl)) {
+        $GitRemoteUrl = "https://github.com/$Repository.git"
+    }
+
+    # Ensure the immutable commit is present in the isolated object store.
+    $blob = Get-PinnedGitBlobSha1 -Repository $Repository -Commit $Commit -Path $Path -GitRemoteUrl $GitRemoteUrl
+    $storeKey = "$Repository|$Commit|$GitRemoteUrl"
+    $gitDirectory = [string]$script:PinnedGitStores[$storeKey]
+    $entryOutput = @(& git -C $gitDirectory ls-tree $Commit -- $Path 2>&1)
+    $gitExitCode = $LASTEXITCODE
+    if ($gitExitCode -ne 0) {
+        throw "Could not inspect pinned Git tree entry for $Repository/$Path at $Commit. $($entryOutput -join [Environment]::NewLine)"
+    }
+    $entries = @()
+    foreach ($line in $entryOutput) {
+        $text = $line.ToString()
+        if ($text -match '^([0-7]{6})\s+(blob|tree|commit)\s+([0-9a-f]{40})\t(.+)
+    param(
+        [Parameter(Mandatory = $true)][string]$Repository,
+        [Parameter(Mandatory = $true)][string]$Commit,
+        [Parameter(Mandatory = $true)][string]$Path,
+        [Parameter(Mandatory = $true)][string]$Destination,
+        [string]$GitRemoteUrl
+    )
+    $Repository = Assert-PinnedGitRepository -Repository $Repository
+    $Commit = Assert-PinnedGitCommit -Commit $Commit
+    $Path = Assert-PinnedGitPath -Path $Path
+    if ([string]::IsNullOrWhiteSpace($GitRemoteUrl)) {
+        $GitRemoteUrl = "https://github.com/$Repository.git"
+    }
+    $rawUrl = Get-PinnedRawSourceUrl -Repository $Repository -Commit $Commit -Path $Path
+    $expectedBlob = Get-PinnedGitBlobSha1 -Repository $Repository -Commit $Commit -Path $Path -GitRemoteUrl $GitRemoteUrl
+
+    $storeKey = "$Repository|$Commit|$GitRemoteUrl"
+    if (-not $script:PinnedGitStores.ContainsKey($storeKey)) {
+        throw "Pinned Git source object store was not initialized for $Repository@$Commit."
+    }
+    $gitDirectory = [string]$script:PinnedGitStores[$storeKey]
+    New-Item -ItemType Directory -Path (Split-Path -Parent $Destination) -Force | Out-Null
+
+    # Read the exact blob bytes from the already-fetched immutable commit. This avoids
+    # a second, independently rate-limited raw.githubusercontent.com request.
+    $gitCommand = Get-Command git -ErrorAction Stop
+    $startInfo = [System.Diagnostics.ProcessStartInfo]::new()
+    $startInfo.FileName = $gitCommand.Source
+    $startInfo.UseShellExecute = $false
+    $startInfo.CreateNoWindow = $true
+    $startInfo.RedirectStandardOutput = $true
+    $startInfo.RedirectStandardError = $true
+    foreach ($argument in @("-C", $gitDirectory, "cat-file", "blob", $expectedBlob)) {
+        $startInfo.ArgumentList.Add([string]$argument)
+    }
+
+    $process = [System.Diagnostics.Process]::new()
+    $process.StartInfo = $startInfo
+    $fileStream = $null
+    try {
+        if (-not $process.Start()) {
+            throw "Could not start Git to read pinned blob $expectedBlob."
+        }
+        $fileStream = [System.IO.File]::Create($Destination)
+        $process.StandardOutput.BaseStream.CopyTo($fileStream)
+        $fileStream.Flush()
+        $fileStream.Dispose()
+        $fileStream = $null
+        $stderr = $process.StandardError.ReadToEnd()
+        $process.WaitForExit()
+        if ($process.ExitCode -ne 0) {
+            if (Test-Path -LiteralPath $Destination) {
+                Remove-Item -LiteralPath $Destination -Force
+            }
+            throw "Could not read pinned Git blob $expectedBlob for $Repository/$Path at commit $Commit. $stderr"
+        }
+    }
+    catch {
+        if (Test-Path -LiteralPath $Destination) {
+            Remove-Item -LiteralPath $Destination -Force
+        }
+        throw
+    }
+    finally {
+        if ($null -ne $fileStream) {
+            $fileStream.Dispose()
+        }
+        $process.Dispose()
+    }
+
+    $bytes = [System.IO.File]::ReadAllBytes($Destination)
+    if ($bytes.Length -eq 0) {
+        # Git represents an empty regular file as the SHA-1 of the "blob 0\\0" header.
+        $emptyBlobHeader = [System.Text.Encoding]::UTF8.GetBytes(("blob {0}" -f 0) + [char]0)
+        $emptyBlobHasher = [System.Security.Cryptography.SHA1]::Create()
+        try {
+            $actualBlob = ([System.BitConverter]::ToString($emptyBlobHasher.ComputeHash($emptyBlobHeader))).Replace("-", "").ToLowerInvariant()
+        }
+        finally {
+            $emptyBlobHasher.Dispose()
+        }
+    }
+    else {
+        $actualBlob = Get-GitBlobSha1FromBytes -Bytes $bytes
+    }
+    if ($actualBlob -cne $expectedBlob) {
+        throw "Pinned Git blob mismatch for $Repository/$Path at commit $Commit. Expected $expectedBlob, found $actualBlob."
+    }
+    $sha256 = (Get-FileHash -LiteralPath $Destination -Algorithm SHA256).Hash.ToLowerInvariant()
+    return [pscustomobject]@{
+        Repository = $Repository
+        Commit = $Commit
+        SourcePath = $Path
+        RawUrl = $rawUrl
+        ExpectedGitBlobSha1 = $expectedBlob
+        ActualGitBlobSha1 = $actualBlob
+        SizeBytes = [int64](Get-Item -LiteralPath $Destination).Length
+        Sha256 = $sha256
+    }
+}
+
+function Clear-PinnedGitSourceStores {
+    foreach ($gitDirectory in @($script:PinnedGitStores.Values)) {
+        if (Test-Path -LiteralPath $gitDirectory) {
+            Remove-Item -LiteralPath $gitDirectory -Recurse -Force
+        }
+    }
+    $script:PinnedGitStores.Clear()
+}
+
+Export-ModuleMember -Function Test-PinnedGitTransientTransportFailure, Get-GitBlobSha1FromBytes, Get-PinnedRawSourceUrl, Get-PinnedGitBlobSha1, Get-PinnedGitTreeEntry, Get-PinnedGitSourceFile, Clear-PinnedGitSourceStores
+) {
+            if ($Matches[4] -ceq $Path) {
+                $entries += [pscustomobject]@{
+                    Mode = $Matches[1]
+                    Type = $Matches[2]
+                    ObjectSha = $Matches[3]
+                    Path = $Matches[4]
+                }
+            }
+        }
+    }
+    if ($entries.Count -ne 1 -or $entries[0].Type -cne "blob" -or $entries[0].ObjectSha -cne $blob) {
+        throw "Pinned Git tree entry is missing, ambiguous or inconsistent for $Repository/$Path at $Commit."
+    }
+    return $entries[0]
+}
+
 function Get-PinnedGitSourceFile {
     param(
         [Parameter(Mandatory = $true)][string]$Repository,
