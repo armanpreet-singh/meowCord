@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - fix/livekit-workspace-pinned-git-provenance
       - fix/nested-package-license-inventory-rebased
     paths:
       - ".github/workflows/dependency-license-inventory.yml"
