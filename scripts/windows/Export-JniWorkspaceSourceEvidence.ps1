@@ -4,6 +4,8 @@ param([string]$OutputDirectory)
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
+Import-Module (Join-Path $PSScriptRoot "PinnedGitSourceEvidence.psm1") -Force
+
 if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {
     $OutputDirectory = Join-Path ([System.IO.Path]::GetTempPath()) ("meowCord-jni-source-evidence-" + (Get-Date -Format "yyyyMMdd-HHmmss"))
 }
@@ -27,54 +29,43 @@ function Get-Sha256 {
     param([Parameter(Mandatory = $true)][string]$Path)
     return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()
 }
-function Get-GitBlobSha1 {
-    param([Parameter(Mandatory = $true)][string]$Path)
-    $bytes = [System.IO.File]::ReadAllBytes($Path)
-    $prefixText = "blob $($bytes.Length)"
-    $prefix = [System.Text.Encoding]::UTF8.GetBytes($prefixText + [char]0)
-    $payload = New-Object byte[] ($prefix.Length + $bytes.Length)
-    [System.Buffer]::BlockCopy($prefix, 0, $payload, 0, $prefix.Length)
-    [System.Buffer]::BlockCopy($bytes, 0, $payload, $prefix.Length, $bytes.Length)
-    $sha = [System.Security.Cryptography.SHA1]::Create()
-    try {
-        return ([System.BitConverter]::ToString($sha.ComputeHash($payload))).Replace("-", "").ToLowerInvariant()
-    }
-    finally { $sha.Dispose() }
-}
-
 $records = New-Object System.Collections.Generic.List[object]
-foreach ($spec in $specs) {
-    $folder = $spec.Repository.Replace("/", "--")
-    $relativeSourcePath = "$folder/$($spec.Path)"
-    $destination = Join-Path $sourceRoot $relativeSourcePath.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
-    New-Item -ItemType Directory -Path (Split-Path -Parent $destination) -Force | Out-Null
-    $url = "https://raw.githubusercontent.com/$($spec.Repository)/$($spec.Commit)/$($spec.Path)"
-    Invoke-WebRequest -Uri $url -OutFile $destination -UseBasicParsing
+try {
+    foreach ($spec in $specs) {
+        $folder = $spec.Repository.Replace("/", "--")
+        $relativeSourcePath = "$folder/$($spec.Path)"
+        $destination = Join-Path $sourceRoot $relativeSourcePath.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
+        New-Item -ItemType Directory -Path (Split-Path -Parent $destination) -Force | Out-Null
 
-    $actualSize = [int64](Get-Item -LiteralPath $destination).Length
-    if ($actualSize -ne [int64]$spec.Bytes) {
-        throw "Pinned JNI source size mismatch for $($spec.Repository)/$($spec.Path): expected $($spec.Bytes), found $actualSize."
-    }
-    $actualBlob = Get-GitBlobSha1 -Path $destination
-    if ($actualBlob -cne $spec.Blob) {
-        throw "Pinned JNI Git blob identity mismatch for $($spec.Repository)/$($spec.Path): expected $($spec.Blob), found $actualBlob."
-    }
+        $pinnedSource = Get-PinnedGitSourceFile -Repository $spec.Repository -Commit $spec.Commit -Path $spec.Path -Destination $destination
+        $actualSize = [int64]$pinnedSource.SizeBytes
+        if ($actualSize -ne [int64]$spec.Bytes) {
+            throw "Pinned JNI source size mismatch for $($spec.Repository)/$($spec.Path): expected $($spec.Bytes), found $actualSize."
+        }
+        $actualBlob = [string]$pinnedSource.ActualGitBlobSha1
+        if ($actualBlob -cne $spec.Blob) {
+            throw "Pinned JNI Git blob identity mismatch for $($spec.Repository)/$($spec.Path): expected $($spec.Blob), found $actualBlob."
+        }
 
-    $records.Add([pscustomobject]@{
-        SourceRepository = $spec.Repository
-        SourceTag = $spec.Tag
-        SourceCommit = $spec.Commit
-        SourcePath = $spec.Path
-        SourceUrl = $url
-        EvidenceType = $spec.Type
-        PackageName = $spec.Package
-        PackageVersion = $spec.Version
-        ExpectedGitBlobSha1 = $spec.Blob
-        ActualGitBlobSha1 = $actualBlob
-        SizeBytes = $actualSize
-        Sha256 = (Get-Sha256 -Path $destination)
-        RelativePath = "jni-source-evidence/$relativeSourcePath"
-    })
+        $records.Add([pscustomobject]@{
+            SourceRepository = $spec.Repository
+            SourceTag = $spec.Tag
+            SourceCommit = $spec.Commit
+            SourcePath = $spec.Path
+            SourceUrl = $pinnedSource.RawUrl
+            EvidenceType = $spec.Type
+            PackageName = $spec.Package
+            PackageVersion = $spec.Version
+            ExpectedGitBlobSha1 = $spec.Blob
+            ActualGitBlobSha1 = $actualBlob
+            SizeBytes = $actualSize
+            Sha256 = $pinnedSource.Sha256
+            RelativePath = "jni-source-evidence/$relativeSourcePath"
+        })
+    }
+}
+finally {
+    Clear-PinnedGitSourceStores
 }
 
 $sourceByKey = @{}
