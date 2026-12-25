@@ -4,6 +4,21 @@ param()
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
+$exporterPath = Join-Path $PSScriptRoot "Export-JniWorkspaceSourceEvidence.ps1"
+$exporterText = Get-Content -LiteralPath $exporterPath -Raw
+if ($exporterText -notmatch 'Import-Module\s+\(Join-Path\s+\$PSScriptRoot\s+"PinnedGitSourceEvidence\.psm1"\)') {
+    throw "JNI source exporter must import the shared pinned Git source evidence module."
+}
+if ($exporterText -notmatch 'Get-PinnedGitSourceFile') {
+    throw "JNI source exporter must read source files from immutable pinned Git objects."
+}
+if ($exporterText -notmatch 'Clear-PinnedGitSourceStores') {
+    throw "JNI source exporter must clean up the pinned Git object stores."
+}
+if ($exporterText -match 'Invoke-WebRequest') {
+    throw "JNI source exporter must not make direct raw-content HTTP requests."
+}
+
 function Get-GitBlobSha1FromBytes {
     param([Parameter(Mandatory = $true)][byte[]]$Bytes)
     $prefix = [System.Text.Encoding]::UTF8.GetBytes(("blob {0}" -f $Bytes.Length) + [char]0)
