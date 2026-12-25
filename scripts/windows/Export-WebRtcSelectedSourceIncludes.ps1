@@ -2,15 +2,20 @@
 param(
     [Parameter(Mandatory = $true)][string]$SourceEvidencePath,
     [Parameter(Mandatory = $true)][string]$OutputDirectory,
-    [string]$SourceRoot
+    [string]$SourceRoot,
+    [string]$GitRemoteUrl
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
+Import-Module (Join-Path $PSScriptRoot "PinnedGitSourceEvidence.psm1") -Force
 
 $SourceRepository = "livekit/libwebrtc"
 $SourceCommit = "a545de45259b47dfac5f3635863e47cb601f1bb2"
 $RawBaseUrl = "https://raw.githubusercontent.com/$SourceRepository/$SourceCommit"
+if ([string]::IsNullOrWhiteSpace($GitRemoteUrl)) {
+    $GitRemoteUrl = "https://github.com/$SourceRepository.git"
+}
 $ExpectedSources = @(
     [pscustomobject]@{ Path = "modules/desktop_capture/cropping_window_capturer_win.cc"; GitBlobSha1 = "7ea6c8526b351e0e9dff092515a8583bb6d59767" },
     [pscustomobject]@{ Path = "modules/desktop_capture/win/dxgi_duplicator_controller.cc"; GitBlobSha1 = "a140029d783406d43926da9a81460af9925e07fa" },
@@ -48,8 +53,7 @@ function Get-GitBlobSha1 {
 function Get-SourceBytes {
     param(
         [Parameter(Mandatory = $true)][string]$RelativePath,
-        [Parameter(Mandatory = $true)][string]$DestinationPath,
-        [Parameter(Mandatory = $true)][string]$Url
+        [Parameter(Mandatory = $true)][string]$DestinationPath
     )
 
     if (-not [string]::IsNullOrWhiteSpace($SourceRoot)) {
@@ -60,9 +64,12 @@ function Get-SourceBytes {
         return [System.IO.File]::ReadAllBytes($localPath)
     }
 
-    Invoke-WebRequest -Uri $Url -OutFile $DestinationPath -MaximumRedirection 5
-    if (-not (Test-Path -LiteralPath $DestinationPath -PathType Leaf)) {
-        throw "Source download did not produce a file: $RelativePath"
+    # Fetch the immutable Git commit through the shared retrying transport helper,
+    # then read the exact blob from its local object store. Do not depend on the
+    # separately rate-limited raw.githubusercontent.com content cache.
+    $sourceRecord = Get-PinnedGitSourceFile -Repository $SourceRepository -Commit $SourceCommit -Path $RelativePath -Destination $DestinationPath -GitRemoteUrl $GitRemoteUrl
+    if ($sourceRecord.ExpectedGitBlobSha1 -cne $sourceRecord.ActualGitBlobSha1) {
+        throw "Pinned Git source helper returned a mismatched blob for '$RelativePath'."
     }
     return [System.IO.File]::ReadAllBytes($DestinationPath)
 }
@@ -119,7 +126,7 @@ try {
         }
 
         $downloadPath = Join-Path $tempRoot ([guid]::NewGuid().ToString("N") + ".bin")
-        $bytes = Get-SourceBytes -RelativePath $relativePath -DestinationPath $downloadPath -Url $expectedUrl
+        $bytes = Get-SourceBytes -RelativePath $relativePath -DestinationPath $downloadPath
         $gitBlobSha1 = Get-GitBlobSha1 -ContentBytes $bytes
         $sha256 = (ConvertTo-HexString -Bytes ([System.Security.Cryptography.SHA256]::HashData($bytes)))
         if ([int64]$bytes.Length -ne [int64]$evidence.SizeBytes) {
@@ -241,6 +248,7 @@ finally {
     if (Test-Path -LiteralPath $tempRoot) {
         Remove-Item -LiteralPath $tempRoot -Recurse -Force
     }
+    Clear-PinnedGitSourceStores
 }
 
 if ($includeRecords.Count -eq 0 -or $sourceSummary.Count -ne 5) {
