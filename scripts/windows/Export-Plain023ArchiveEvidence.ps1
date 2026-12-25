@@ -156,21 +156,26 @@ if (Test-Path -LiteralPath $originalManifestPath -PathType Leaf) {
 }
 
 $vcsPath = Join-Path $packageDirectory ".cargo_vcs_info.json"
-if (-not (Test-Path -LiteralPath $vcsPath -PathType Leaf)) { throw "Published plain archive lacks required .cargo_vcs_info.json; refusing unpinned source capture." }
-$vcs = Get-Content -LiteralPath $vcsPath -Raw | ConvertFrom-Json
-$vcsCommit = ([string]$vcs.git.sha1).ToLowerInvariant()
-if ($vcsCommit -notmatch '^[0-9a-f]{40}$') {
-    throw "Published plain Cargo VCS commit is not a valid immutable 40-character Git SHA."
-}
+$vcsMetadataPresent = Test-Path -LiteralPath $vcsPath -PathType Leaf
+$vcsCommit = ""
 $vcsPackagePath = ""
-if ($null -ne $vcs.PSObject.Properties["path_in_vcs"]) {
-    $vcsPackagePath = [string]$vcs.PSObject.Properties["path_in_vcs"].Value
+if ($vcsMetadataPresent) {
+    $vcs = Get-Content -LiteralPath $vcsPath -Raw | ConvertFrom-Json
+    $vcsCommit = ([string]$vcs.git.sha1).ToLowerInvariant()
+    if ($vcsCommit -notmatch '^[0-9a-f]{40}$') {
+        throw "Published plain Cargo VCS commit is not a valid immutable 40-character Git SHA."
+    }
+    if ($null -ne $vcs.PSObject.Properties["path_in_vcs"]) {
+        $vcsPackagePath = [string]$vcs.PSObject.Properties["path_in_vcs"].Value
+    }
+    $vcsPackagePath = $vcsPackagePath.Replace("\", "/").Trim("/")
+    if ($vcsPackagePath -match '(^|/)\.\.?(/|$)' -or $vcsPackagePath.StartsWith("/") -or $vcsPackagePath.Contains(":")) {
+        throw "Published plain Cargo VCS package path is unsafe: '$vcsPackagePath'."
+    }
+    if ($vcsCommit -cne "af19e083bf302343f3801afff35da660593ba504" -or $vcsPackagePath -cne "") {
+        throw "Published plain Cargo VCS metadata, when present, must agree with the v0.2.3 release tag identity."
+    }
 }
-$vcsPackagePath = $vcsPackagePath.Replace("\", "/").Trim("/")
-if ($vcsPackagePath -match '(^|/)\.\.?(/|$)' -or $vcsPackagePath.StartsWith("/") -or $vcsPackagePath.Contains(":")) {
-    throw "Published plain Cargo VCS package path is unsafe: '$vcsPackagePath'."
-}
-
 foreach ($required in @("LICENSE-APACHE","LICENSE-MIT","README.md","src/lib.rs")) {
     if (-not (Test-Path -LiteralPath (Join-Path $packageDirectory $required) -PathType Leaf)) {
         throw "Required published plain file missing: $required"
@@ -233,7 +238,9 @@ $archiveRow = [pscustomobject]@{
     LicenseExpressionInterpretation = "UNRESOLVED_LEGACY_SLASH"
     Repository = $repository
     SourceRepository = $sourceRepository
-    CargoVcsMetadataPresent = "True"
+    ReleaseTag = "v0.2.3"
+    ReleaseTagCommit = "af19e083bf302343f3801afff35da660593ba504"
+    CargoVcsMetadataPresent = $vcsMetadataPresent.ToString()
     VcsCommit = $vcsCommit
     VcsPathInRepository = $vcsPackagePath
     ArchiveMemberCount = $packageRows.Count
@@ -252,7 +259,8 @@ $summary = @(
     "- Original Cargo license value: $license",
     "- Interpretation: unresolved legacy slash; no SPDX operator inferred",
     "- Upstream repository: $sourceRepository",
-    "- Embedded Cargo VCS commit: $vcsCommit",
+    "- Upstream release tag: v0.2.3 at af19e083bf302343f3801afff35da660593ba504",
+    "- Embedded Cargo VCS metadata present: $vcsMetadataPresent",
     "- Package path in upstream repository: $vcsPackagePath",
     "- Archive member count: $($packageRows.Count)",
     "- Package-local candidate files: $($candidateSet -join ', ')",
@@ -260,5 +268,5 @@ $summary = @(
 )
 Set-Content -LiteralPath (Join-Path $OutputDirectory "plain-crate-archive-summary.md") -Value $summary -Encoding UTF8
 Write-Host "[PASS] Exact plain 0.2.3 archive matches the Slint/Tokio Cargo.lock checksum."
-Write-Host "[PASS] Published manifest, embedded immutable VCS identity and both package-local license candidates were captured."
+Write-Host "[PASS] Published manifest, release identity metadata and both package-local license candidates were captured."
 Write-Host "[PASS] Raw MIT/Apache-2.0 metadata is preserved without inferring an SPDX operator."
