@@ -15,6 +15,7 @@ on:
       - P0.100 cexpr 0.6.0 archive and source evidence
       - P0.101 cgl 0.3.2 archive and source evidence
       - P0.102 downcast-rs 1.2.1 archive and source evidence
+      - P0.103 foreign-types 0.5.0 archive and source evidence
     types: [completed]
 
 permissions:
@@ -48,7 +49,8 @@ jobs:
               'P0.99 minimal-lexical 0.2.1 archive and source evidence',
               'P0.100 cexpr 0.6.0 archive and source evidence',
               'P0.101 cgl 0.3.2 archive and source evidence',
-              'P0.102 downcast-rs 1.2.1 archive and source evidence'
+              'P0.102 downcast-rs 1.2.1 archive and source evidence',
+              'P0.103 foreign-types 0.5.0 archive and source evidence'
             ]);
 
             let headSha;
