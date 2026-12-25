@@ -12,6 +12,16 @@ $SourceRepository = "livekit/rust-sdks"
 $SourceCommit = "2a6809013a85f75f3bc3e8767213059e7634f59e"
 $SourceTag = "livekit/v0.12.2"
 
+# Production capture reads exact file bytes from the immutable Git commit object
+# store. This avoids a second raw.githubusercontent.com request for every file.
+if ([string]::IsNullOrWhiteSpace($SourceRoot)) {
+    Import-Module (Join-Path $PSScriptRoot "PinnedGitSourceEvidence.psm1") -Force
+    if (-not (Get-Command Get-PinnedGitSourceFile -ErrorAction SilentlyContinue) -or
+        -not (Get-Command Clear-PinnedGitSourceStores -ErrorAction SilentlyContinue)) {
+        throw "Pinned Git source evidence helper did not import."
+    }
+}
+
 if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {
     $OutputDirectory = Join-Path ([System.IO.Path]::GetTempPath()) ("meowCord-livekit-workspace-evidence-" + (Get-Date -Format "yyyyMMdd-HHmmss"))
 }
@@ -104,8 +114,8 @@ try {
         New-Item -ItemType Directory -Path (Split-Path -Parent $sourcePath) -Force | Out-Null
 
         if ([string]::IsNullOrWhiteSpace($SourceRoot)) {
-            $sourceUrl = "https://raw.githubusercontent.com/$SourceRepository/$SourceCommit/$relativePath"
-            Invoke-WebRequest -Uri $sourceUrl -OutFile $sourcePath -MaximumRedirection 5
+            $sourceRecord = Get-PinnedGitSourceFile -Repository $SourceRepository -Commit $SourceCommit -Path $relativePath -Destination $sourcePath
+            $sourceUrl = [string]$sourceRecord.RawUrl
         }
         else {
             $fixturePath = Join-Path $SourceRoot $relativePath.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
@@ -173,6 +183,9 @@ try {
     }
 }
 finally {
+    if ([string]::IsNullOrWhiteSpace($SourceRoot)) {
+        Clear-PinnedGitSourceStores
+    }
     if (Test-Path -LiteralPath $downloadRoot) {
         Remove-Item -LiteralPath $downloadRoot -Recurse -Force
     }
@@ -236,7 +249,7 @@ foreach ($file in $allFiles) {
 }
 $hashRows | Export-Csv -LiteralPath $manifestPath -NoTypeInformation -Encoding UTF8
 
-Write-Host "[PASS] Re-downloaded $($records.Count) upstream files from immutable $SourceCommit."
+Write-Host "[PASS] Read $($records.Count) upstream files from the immutable Git object store at $SourceCommit."
 Write-Host "[PASS] Matched every source file's byte size and Git blob SHA-1 to the pinned tree."
 Write-Host "[PASS] Verified root workspace Apache-2.0 declaration and $($packageManifests.Count) package manifest identities."
 Write-Host "[PASS] Captured root LICENSE and NOTICE as separate workspace evidence."
