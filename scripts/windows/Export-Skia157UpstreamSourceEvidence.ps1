@@ -311,6 +311,7 @@ try {
             ReleaseTag = $release.tag_name; ReleasePublishedAt = $release.published_at
             AssetName = $asset.name; SizeBytes = [int64]$asset.size; Digest = [string]$asset.digest
             BrowserDownloadUrl = [string]$asset.browser_download_url
+            MetadataSource = [string]$release.metadata_source
             StaticCrtKey = [string]($asset.name -match '-static(?:-|\.tar\.gz$)')
             IsDocumentedCandidate = [string]($asset.name -ceq $expectedWindowsAsset)
             DownloadedInP082 = "False"
