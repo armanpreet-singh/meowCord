@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - fix/livekit-workspace-pinned-git-provenance
       - audit/p0-100-cexpr-0-6-0-mainline-refresh
       - fix/nested-package-license-inventory-rebased
       - audit/p0-27-livekit-crate-archive-evidence
