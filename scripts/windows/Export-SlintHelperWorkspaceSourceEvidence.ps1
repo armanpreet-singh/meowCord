@@ -8,6 +8,8 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
+Import-Module (Join-Path $PSScriptRoot "PinnedGitSourceEvidence.psm1") -Force
+
 $SourceRepository = "slint-ui/slint"
 $SourceTag = "v1.19.1"
 $SourceCommit = "5d235f5fbf237c74d18c1c6af4dd1821fe46acd0"
@@ -67,8 +69,8 @@ try {
         $source=Join-Path $downloadRoot $relative.Replace("/",[System.IO.Path]::DirectorySeparatorChar)
         New-Item -ItemType Directory -Path (Split-Path -Parent $source) -Force | Out-Null
         if([string]::IsNullOrWhiteSpace($SourceRoot)) {
-            $url="https://raw.githubusercontent.com/$SourceRepository/$SourceCommit/$relative"
-            Invoke-WebRequest -Uri $url -OutFile $source -MaximumRedirection 5
+            $pinned=Get-PinnedGitSourceFile -Repository $SourceRepository -Commit $SourceCommit -Path $relative -Destination $source
+            $url=$pinned.RawUrl
         } else {
             $fixture=Join-Path $SourceRoot $relative.Replace("/",[System.IO.Path]::DirectorySeparatorChar)
             if(-not (Test-Path -LiteralPath $fixture -PathType Leaf)){throw "Fixture file missing: $fixture"}
@@ -112,6 +114,7 @@ try {
         })
     }
 } finally {
+    Clear-PinnedGitSourceStores
     if(Test-Path -LiteralPath $downloadRoot){Remove-Item -LiteralPath $downloadRoot -Recurse -Force}
 }
 

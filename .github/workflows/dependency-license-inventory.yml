@@ -97,6 +97,7 @@ on:
       - "scripts/windows/Test-ForeignTypesInternalsEvidenceScripts.ps1"
       - "scripts/windows/Invoke-ForeignTypesInternalsEvidence.ps1"
       - "scripts/windows/PinnedGitSourceEvidence.psm1"
+      - "scripts/windows/Test-InventoryPinnedSourceReaders.ps1"
       - "docs/P0-103_FOREIGN_TYPES_0_5_0_LICENSE_SOURCE_EVIDENCE.md"
       - "docs/P0-104_FOREIGN_TYPES_INTERNAL_CRATES_LICENSE_SOURCE_EVIDENCE.md"
       - "scripts/windows/Export-DowncastRs121ArchiveEvidence.ps1"
@@ -669,6 +670,10 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+
+      - name: Guard pinned source evidence against raw GitHub CDN requests
+        shell: pwsh
+        run: ./scripts/windows/Test-InventoryPinnedSourceReaders.ps1
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@1.95.0

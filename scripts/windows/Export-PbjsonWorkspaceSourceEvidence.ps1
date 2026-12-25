@@ -4,6 +4,8 @@ param([string]$OutputDirectory)
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
+Import-Module (Join-Path $PSScriptRoot "PinnedGitSourceEvidence.psm1") -Force
+
 if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {
     $OutputDirectory = Join-Path ([System.IO.Path]::GetTempPath()) ("meowCord-pbjson-source-evidence-" + (Get-Date -Format "yyyyMMdd-HHmmss"))
 }
@@ -43,34 +45,39 @@ function Get-GitBlobSha1 {
 }
 
 $records = New-Object System.Collections.Generic.List[object]
-foreach ($spec in $specs) {
-    $destination = Join-Path $sourceRoot $spec.Path.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
-    New-Item -ItemType Directory -Path (Split-Path -Parent $destination) -Force | Out-Null
-    $url = "https://raw.githubusercontent.com/$repository/$commit/$($spec.Path)"
-    Invoke-WebRequest -Uri $url -OutFile $destination -UseBasicParsing
+try {
+    foreach ($spec in $specs) {
+        $destination = Join-Path $sourceRoot $spec.Path.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
+        New-Item -ItemType Directory -Path (Split-Path -Parent $destination) -Force | Out-Null
+        $pinned = Get-PinnedGitSourceFile -Repository $repository -Commit $commit -Path $spec.Path -Destination $destination
+        $url = $pinned.RawUrl
 
-    $actualSize = [int64](Get-Item -LiteralPath $destination).Length
-    if ($actualSize -ne [int64]$spec.Bytes) {
-        throw "Pinned pbjson source size mismatch for $($spec.Path): expected $($spec.Bytes), found $actualSize."
+        $actualSize = [int64]$pinned.SizeBytes
+        if ($actualSize -ne [int64]$spec.Bytes) {
+            throw "Pinned pbjson source size mismatch for $($spec.Path): expected $($spec.Bytes), found $actualSize."
+        }
+        $actualBlob = [string]$pinned.ActualGitBlobSha1
+        if ($actualBlob -cne $spec.Blob) {
+            throw "Pinned pbjson Git blob mismatch for $($spec.Path): expected $($spec.Blob), found $actualBlob."
+        }
+        $records.Add([pscustomobject]@{
+            SourceRepository = $repository
+            SourceTag = $tag
+            SourceCommit = $commit
+            SourcePath = $spec.Path
+            SourceUrl = $url
+            EvidenceType = $spec.Type
+            PackageName = $spec.Package
+            ExpectedGitBlobSha1 = $spec.Blob
+            ActualGitBlobSha1 = $actualBlob
+            SizeBytes = $actualSize
+            Sha256 = (Get-Sha256 -Path $destination)
+            RelativePath = "pbjson-source-evidence/$($spec.Path)"
+        })
     }
-    $actualBlob = Get-GitBlobSha1 -Path $destination
-    if ($actualBlob -cne $spec.Blob) {
-        throw "Pinned pbjson Git blob mismatch for $($spec.Path): expected $($spec.Blob), found $actualBlob."
-    }
-    $records.Add([pscustomobject]@{
-        SourceRepository = $repository
-        SourceTag = $tag
-        SourceCommit = $commit
-        SourcePath = $spec.Path
-        SourceUrl = $url
-        EvidenceType = $spec.Type
-        PackageName = $spec.Package
-        ExpectedGitBlobSha1 = $spec.Blob
-        ActualGitBlobSha1 = $actualBlob
-        SizeBytes = $actualSize
-        Sha256 = (Get-Sha256 -Path $destination)
-        RelativePath = "pbjson-source-evidence/$($spec.Path)"
-    })
+}
+finally {
+    Clear-PinnedGitSourceStores
 }
 
 $workspacePath = Join-Path $sourceRoot "Cargo.toml"
