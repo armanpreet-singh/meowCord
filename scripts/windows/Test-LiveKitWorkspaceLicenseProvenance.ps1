@@ -5,6 +5,13 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
 $exporter = Join-Path $PSScriptRoot "Export-LiveKitWorkspaceLicenseProvenance.ps1"
+$exporterText = Get-Content -LiteralPath $exporter -Raw
+if ($exporterText -match 'Invoke-WebRequest' -or
+    $exporterText -notmatch 'Get-PinnedGitSourceFile' -or
+    $exporterText -notmatch 'PinnedGitSourceEvidence\.psm1' -or
+    $exporterText -notmatch 'Clear-PinnedGitSourceStores') {
+    throw "Production LiveKit workspace provenance must read immutable Git blobs and clean its object store without raw HTTP downloads."
+}
 if (-not (Test-Path -LiteralPath $exporter -PathType Leaf)) {
     throw "LiveKit workspace provenance exporter not found: $exporter"
 }
