@@ -48,6 +48,7 @@ function New-SourceFixture([string]$Root) {
 }
 function New-ArchiveEvidenceFixture(
     [string]$Root,
+    [string]$SourceRoot,
     [string]$Commit,
     [bool]$IncludeVcs = $true
 ) {
@@ -57,7 +58,7 @@ function New-ArchiveEvidenceFixture(
     $sourcePaths = @("Cargo.toml","COPYING","LICENSE-APACHE","LICENSE-MIT","src/lib.rs")
     foreach ($relative in $sourcePaths) {
         $destination = Join-Path $packageRoot ($relative.Replace("/",[System.IO.Path]::DirectorySeparatorChar))
-        $source = Join-Path $Root "source-repo" ($relative.Replace("/",[System.IO.Path]::DirectorySeparatorChar))
+        $source = Join-Path $SourceRoot ($relative.Replace("/",[System.IO.Path]::DirectorySeparatorChar))
         Copy-Item -LiteralPath $source -Destination $destination -Force
     }
     if ($IncludeVcs) {
@@ -106,7 +107,7 @@ $temp = Join-Path ([System.IO.Path]::GetTempPath()) ("meowCord-cgl-032-source-te
 try {
     $repoRoot = Join-Path $temp "source-repo"
     $commit = New-SourceFixture $repoRoot
-    $archiveRoot = New-ArchiveEvidenceFixture $temp $commit $true
+    $archiveRoot = New-ArchiveEvidenceFixture $temp $repoRoot $commit $true
     $output = Join-Path $temp "vcs-output"
     & $exporter -ArchiveEvidenceDirectory $archiveRoot -OutputDirectory $output -GitRemoteUrl $repoRoot
     if ($LASTEXITCODE -ne 0) { throw "cgl Cargo VCS source identity fixture failed." }
@@ -123,20 +124,20 @@ try {
 
     # Exercise the no-embedded-VCS fallback. The exact version tag is resolved from
     # the local Git remote; the full archive-source crosswalk must still pass.
-    $tagArchive = New-ArchiveEvidenceFixture (Join-Path $temp "tag-fixture") $commit $false
+    $tagArchive = New-ArchiveEvidenceFixture (Join-Path $temp "tag-fixture") $repoRoot $commit $false
     $tagOutput = Join-Path $temp "tag-output"
     & $exporter -ArchiveEvidenceDirectory $tagArchive -OutputDirectory $tagOutput -GitRemoteUrl $repoRoot
     if ($LASTEXITCODE -ne 0) { throw "cgl version-tag fallback fixture failed." }
     $tagIdentity = @(Import-Csv -LiteralPath (Join-Path $tagOutput "cgl-source-identity.csv"))
     if ($tagIdentity.Count -ne 1 -or
         $tagIdentity[0].Commit -cne $commit -or
-        $tagIdentity[0].ReleaseTag -notmatch '(^|;)v0\.3\.2($|;)'-or
+        $tagIdentity[0].ReleaseTag -notmatch '(^|;)v0\.3\.2($|;)' -or
         $tagIdentity[0].IdentityBasis -cne "VERSION_TAG_CANDIDATE_VALIDATED_BY_COMPLETE_PUBLISHED_FILE_CROSSWALK") {
         throw "cgl version-tag fallback did not record the exact tag candidate and validated commit."
     }
 
     # A single changed published member must invalidate the source crosswalk.
-    $badArchive = New-ArchiveEvidenceFixture (Join-Path $temp "bad-crosswalk-fixture") $commit $true
+    $badArchive = New-ArchiveEvidenceFixture (Join-Path $temp "bad-crosswalk-fixture") $repoRoot $commit $true
     $badMember = Join-Path $badArchive "package-tree\cgl-0.3.2\COPYING"
     Write-Utf8 $badMember "mutated published notice bytes."
     Expect-Failure {
