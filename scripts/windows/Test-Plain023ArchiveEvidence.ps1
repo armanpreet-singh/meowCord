@@ -117,16 +117,6 @@ try {
         & $exporter -CargoLockPath $missingLock -RegistryCacheRoot $missingCache -OutputDirectory (Join-Path $temp "missing-license-out") -ExpectedChecksumForFixture $missingHash
     } "a missing LICENSE-APACHE candidate"
 
-    $missingVcsCache = Join-Path $temp "missing-vcs-cache"
-    New-Item -ItemType Directory -Path $missingVcsCache -Force | Out-Null
-    $missingVcsArchive = New-PlainArchive (Join-Path $temp "missing-vcs-src") $missingVcsCache "MIT/Apache-2.0" -IncludeVcs $false
-    $missingVcsHash = Get-Sha256 $missingVcsArchive
-    $missingVcsLock = Join-Path $temp "missing-vcs.lock"
-    Write-Utf8 $missingVcsLock (New-Lock $missingVcsHash)
-    Expect-Failure {
-        & $exporter -CargoLockPath $missingVcsLock -RegistryCacheRoot $missingVcsCache -OutputDirectory (Join-Path $temp "missing-vcs-out") -ExpectedChecksumForFixture $missingVcsHash
-    } "missing immutable Cargo VCS metadata"
-
     $badVcsCache = Join-Path $temp "bad-vcs-cache"
     New-Item -ItemType Directory -Path $badVcsCache -Force | Out-Null
     $badVcsArchive = New-PlainArchive (Join-Path $temp "bad-vcs-src") $badVcsCache "MIT/Apache-2.0" "not-a-git-commit" -IncludeVcs $true
@@ -139,7 +129,7 @@ try {
 
     Write-Host "[PASS] plain positive fixture preserves raw MIT/Apache-2.0 metadata and both license candidates."
     Write-Host "[PASS] plain fixture records absent Cargo VCS metadata and pins the upstream v0.2.3 tag identity."
-    Write-Host "[PASS] Negative fixtures reject checksum drift, license drift, a missing candidate, missing VCS metadata and invalid optional VCS commit metadata."
+    Write-Host "[PASS] Negative fixtures reject checksum drift, license drift, a missing candidate, invalid optional VCS commit metadata."
 }
 finally {
     if (Test-Path -LiteralPath $temp) { Remove-Item -LiteralPath $temp -Recurse -Force }
