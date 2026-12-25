@@ -30,7 +30,7 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
       - name: Parse workflow YAML
-        run: ruby -e 'require "yaml"; ARGV.each { |path| YAML.parse_file(path); puts "[PASS] #{path} parses as YAML" }' .github/workflows/dependency-license-inventory.yml .github/workflows/p0-101-cgl-evidence.yml
+        run: ruby -e "require 'yaml'; ARGV.each { |path| YAML.parse_file(path) }" .github/workflows/dependency-license-inventory.yml .github/workflows/p0-101-cgl-evidence.yml
       - name: Set up Go for actionlint
         uses: actions/setup-go@v5
         with:
