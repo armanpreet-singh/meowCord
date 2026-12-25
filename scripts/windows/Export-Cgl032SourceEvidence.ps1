@@ -79,9 +79,46 @@ else {
     if ($tagExit -ne 0) { throw "Could not list cgl upstream tags from $GitRemoteUrl. $($tagOutput -join ' ')" }
     $tagRows = [System.Collections.Generic.List[object]]::new()
     foreach ($line in $tagOutput) {
-        if ($line -match '^([0-9a-fA-F]{40})\s+refs/tags/(?<ref>.+)
-    $sourceIdentityMethod = "VERSION_TAG_CANDIDATE_VALIDATED_BY_COMPLETE_PUBLISHED_FILE_CROSSWALK"
-}
+        if ($line -match '^([0-9a-fA-F]{40})\s+refs/tags/(?<ref>.+)$') {
+            $refCommit = $Matches[1].ToLowerInvariant()
+            $ref = [string]$Matches["ref"]
+            $peeled = $ref.EndsWith("^{}", [System.StringComparison]::Ordinal)
+            $tag = $ref
+            if ($peeled) {
+                $tag = $ref.Substring(0, $ref.Length - 3)
+            }
+            if ($tag -in @("0.3.2","v0.3.2")) {
+                $tagRows.Add([pscustomobject]@{ Commit=$refCommit; Tag=$tag; Peeled=$peeled })
+            }
+        }
+    }
+    $tagCandidates = [System.Collections.Generic.List[object]]::new()
+    $tagNames = @($tagRows | Select-Object -ExpandProperty Tag -Unique)
+    foreach ($tagName in $tagNames) {
+        $tagForName = @($tagRows | Where-Object { $_.Tag -ceq $tagName })
+        $peeledRows = @($tagForName | Where-Object { $_.Peeled })
+        $baseRows = @($tagForName | Where-Object { -not $_.Peeled })
+        if ($peeledRows.Count -gt 1 -or $baseRows.Count -gt 1) {
+            throw "Upstream cgl version tag '$tagName' has ambiguous Git refs."
+        }
+        $selected = $null
+        if ($peeledRows.Count -eq 1) {
+            $selected = $peeledRows[0]
+        }
+        elseif ($baseRows.Count -eq 1) {
+            $selected = $baseRows[0]
+        }
+        if ($null -ne $selected) {
+            $tagCandidates.Add([pscustomobject]@{ Commit=$selected.Commit; Tag=$tagName })
+        }
+    }
+    $uniqueCommits = @($tagCandidates | Select-Object -ExpandProperty Commit -Unique)
+    if ($uniqueCommits.Count -ne 1) {
+        throw "Expected one unique upstream tag commit identifying cgl 0.3.2; found $($uniqueCommits.Count). Refusing to guess a source revision."
+    }
+    $sourceCommit = [string]$uniqueCommits[0]
+    $releaseTag = (@($tagCandidates | Where-Object { $_.Commit -ceq $sourceCommit } | Select-Object -ExpandProperty Tag -Unique) -join ";")
+    $sourceIdentityMethod = "VERSION_TAG_CANDIDATE_VALIDATED_BY_COMPLETE_PUBLISHED_FILE_CROSSWALK"}
 
 $tree = Join-Path $ArchiveEvidenceDirectory "package-tree\cgl-0.3.2"
 if (-not (Test-Path -LiteralPath $tree -PathType Container)) { throw "Extracted cgl package tree is missing." }
