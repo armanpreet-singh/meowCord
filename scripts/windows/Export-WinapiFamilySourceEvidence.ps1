@@ -93,27 +93,33 @@ function Save-Probe([string]$Path,[string]$Label,[string]$SourceCommit,$SourceIn
  if (-not $SourceIndex.ContainsKey($Path)) {throw ("Pinned source probe absent at "+$SourceCommit+": "+$Path)}
  $entry=$SourceIndex[$Path]
  $destination=Join-Path $probeRoot ($Label -replace '[^A-Za-z0-9_.-]','_')
- $uri="https://raw.githubusercontent.com/$repo/$($SourceCommit)/$Path"
- Invoke-WebRequest -Uri $uri -OutFile $destination -UseBasicParsing
- $size=[int64](Get-Item -LiteralPath $destination).Length
- $blob=Get-GitBlobForFile $destination
+  $pinned=Get-PinnedGitSourceFile -Repository $repo -Commit $SourceCommit -Path $Path -Destination $destination
+  $uri=[string]$pinned.RawUrl
+  $size=[int64]$pinned.SizeBytes
+  $blob=[string]$pinned.ActualGitBlobSha1
  if ($size -ne [int64]$entry.size -or $blob -cne ([string]$entry.sha).ToLowerInvariant()) {throw ("Pinned text probe failed Git identity: "+$Path+" at "+$SourceCommit)}
  $probes.Add([pscustomobject]@{Path=$Path;Label=$Label;SourceCommit=$SourceCommit;EvidenceScope=$EvidenceScope;SizeBytes=$size;Sha256=Get-Sha256 $destination;GitBlobSha1=$blob;Result="True"})
  return $destination
 }
-$rootBuild=Save-Probe "build.rs" "root-build-rs" $commit $rootIndex
-$null=Save-Probe "Cargo.toml" "root-cargo-toml" $commit $rootIndex
-$null=Save-Probe "README.md" "root-readme" $commit $rootIndex
-$null=Save-Probe "LICENSE-APACHE" "root-license-apache" $commit $rootIndex
-$null=Save-Probe "LICENSE-MIT" "root-license-mit" $commit $rootIndex
-$null=Save-Probe "src/um/mod.rs" "root-um-mod-header" $commit $rootIndex
-foreach ($architecture in @("i686","x86_64")) {
- foreach ($path in @("Cargo.toml","build.rs","src/lib.rs")) {
-  $null=Save-Probe "$architecture/$path" ("$architecture-"+($path -replace '/','-')) $helperCommit $helperIndex
- }
+try {
+ $rootBuild=Save-Probe "build.rs" "root-build-rs" $commit $rootIndex
+ $null=Save-Probe "Cargo.toml" "root-cargo-toml" $commit $rootIndex
+ $null=Save-Probe "README.md" "root-readme" $commit $rootIndex
+ $null=Save-Probe "LICENSE-APACHE" "root-license-apache" $commit $rootIndex
+ $null=Save-Probe "LICENSE-MIT" "root-license-mit" $commit $rootIndex
+ $null=Save-Probe "src/um/mod.rs" "root-um-mod-header" $commit $rootIndex
 }
-$null=Save-Probe "LICENSE-APACHE" "helper-source-root-LICENSE-APACHE" $helperCommit $helperIndex "REPOSITORY_ROOT_LICENSE_CONTEXT_NOT_IN_HELPER_PACKAGE_ARCHIVE"
-$null=Save-Probe "LICENSE-MIT" "helper-source-root-LICENSE-MIT" $helperCommit $helperIndex "REPOSITORY_ROOT_LICENSE_CONTEXT_NOT_IN_HELPER_PACKAGE_ARCHIVE"
+finally { Clear-PinnedGitSourceStores }
+try {
+ foreach ($architecture in @("i686","x86_64")) {
+  foreach ($path in @("Cargo.toml","build.rs","src/lib.rs")) {
+   $null=Save-Probe "$architecture/$path" ("$architecture-"+($path -replace '/','-')) $helperCommit $helperIndex
+  }
+ }
+ $null=Save-Probe "LICENSE-APACHE" "helper-source-root-LICENSE-APACHE" $helperCommit $helperIndex "REPOSITORY_ROOT_LICENSE_CONTEXT_NOT_IN_HELPER_PACKAGE_ARCHIVE"
+ $null=Save-Probe "LICENSE-MIT" "helper-source-root-LICENSE-MIT" $helperCommit $helperIndex "REPOSITORY_ROOT_LICENSE_CONTEXT_NOT_IN_HELPER_PACKAGE_ARCHIVE"
+}
+finally { Clear-PinnedGitSourceStores }
 
 $features=@{};$buildRows=[System.Collections.Generic.List[object]]::new()
 $tuple='^\s*\("(?<name>[^"]+)",\s*&\[(?<deps>[^\]]*)\],\s*&\[(?<libs>[^\]]*)\]\),'
