@@ -24,6 +24,7 @@ if ($archiveRows.Count -ne 1 -or $packageRows.Count -eq 0 -or $lockRows.Count -n
 $archive = $archiveRows[0]
 $sourceCommit = ([string]$archive.VcsCommit).ToLowerInvariant()
 $repo = [string]$archive.ResolvedSourceRepository
+$gitRemoteUrl = [string]$archive.SourceMirrorRemoteUrl
 $declaredRepo = [string]$archive.DeclaredSourceRepository
 $packagePath = ([string]$archive.VcsPathInRepository).Replace("\", "/").Trim("/")
 if ($archive.Package -cne "rustc-hash" -or $archive.Version -cne "1.1.0" -or
