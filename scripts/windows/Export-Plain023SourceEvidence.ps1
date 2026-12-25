@@ -53,11 +53,11 @@ New-Item -ItemType Directory -Path $upstreamFilesRoot,$upstreamContextRoot -Forc
 $crosswalk = [System.Collections.Generic.List[object]]::new()
 $source = [System.Collections.Generic.List[object]]::new()
 $identity = @([pscustomobject]@{
-    Repository=$repo; Commit=$sourceCommit; ReleaseTag=""
+    Repository=$repo; Commit=$sourceCommit; ReleaseTag="v0.2.3"
     PackagePathInRepository=$packagePath
-    CargoVcsMetadataPresentInArchive="True"
+    CargoVcsMetadataPresentInArchive="False"
     IdentityBasis=$sourceCommitBasis
-    SourceIdentityMethod="Published .cargo_vcs_info.json commit and package path; the immutable commit is verified against every original published file."
+    SourceIdentityMethod="GitHub v0.2.3 release tag resolves to this immutable commit; every original published file is checked against that commit."
     AcceptanceRule="Every non-generated published package file must match this immutable Git tree by byte size, SHA-256 and Git blob SHA-1."
 })
 try {
