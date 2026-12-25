@@ -10,8 +10,8 @@ Import-Module (Join-Path $PSScriptRoot "PinnedGitSourceEvidence.psm1") -Force
 
 $packageName = "downcast-rs"
 $version = "1.2.1"
-$repo = "servo/downcast-rs-rs"
-$expectedChecksum = "0ced0551234e87afee12411d535648dd89d2e7f34c78b753395567aff3d447ff"
+$repo = "marcianx/downcast-rs"
+$expectedChecksum = "75b325c5dbd37f80359721ad39aca5a29fb04c89279657cffdda8736d0c0b9d2"
 $expectedLicense = "MIT/Apache-2.0"
 $expectedCandidates = @("LICENSE-APACHE","LICENSE-MIT")
 if ([string]::IsNullOrWhiteSpace($ArchiveEvidenceDirectory)) { throw "ArchiveEvidenceDirectory is required." }
@@ -19,7 +19,7 @@ if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {
     $OutputDirectory = Join-Path ([System.IO.Path]::GetTempPath()) ("meowCord-downcast-rs-1.2.1-source-" + (Get-Date -Format "yyyyMMdd-HHmmss"))
 }
 if ([string]::IsNullOrWhiteSpace($GitRemoteUrl)) {
-    $GitRemoteUrl = "https://github.com/marcianx/downcast-rs-rs.git"
+    $GitRemoteUrl = "https://github.com/marcianx/downcast-rs.git"
 }
 $ArchiveEvidenceDirectory = [System.IO.Path]::GetFullPath($ArchiveEvidenceDirectory)
 $OutputDirectory = [System.IO.Path]::GetFullPath($OutputDirectory)
@@ -178,8 +178,7 @@ try {
         })
         $evidenceRole = "PUBLISHED_PACKAGE_SOURCE"
         if ($relative -in $expectedCandidates) {
-            if ($relative -ceq "COPYING") { $evidenceRole = "PACKAGE_LICENSE_AND_NOTICE_CONTEXT" }
-            else { $evidenceRole = "PACKAGE_LICENSE_TEXT_CANDIDATE" }
+            if ($relative -in $expectedCandidates) { $evidenceRole = "PACKAGE_LICENSE_TEXT_CANDIDATE" }
         }
         elseif ($relative -ceq "Cargo.toml.orig") { $evidenceRole = "PUBLISHED_SOURCE_PACKAGE_MANIFEST" }
         $source.Add([pscustomobject]@{
@@ -245,6 +244,6 @@ foreach ($file in @(Get-ChildItem -LiteralPath $OutputDirectory -File -Recurse -
     $manifest.Add([pscustomobject]@{RelativePath=$relative;SizeBytes=[int64]$file.Length;Sha256=(Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()})
 }
 $manifest | Export-Csv -LiteralPath $manifestPath -NoTypeInformation -Encoding UTF8
-Write-Host "[PASS] Every original published downcast-rs 1.2.1 package file matches servo/downcast-rs-rs@$sourceCommit by size, SHA-256 and Git blob SHA-1."
-Write-Host "[PASS] COPYING, LICENSE-APACHE and LICENSE-MIT are preserved as separate package-local evidence candidates."
+Write-Host "[PASS] Every original published downcast-rs 1.2.1 package file matches marcianx/downcast-rs@$sourceCommit by size, SHA-256 and Git blob SHA-1."
+Write-Host "[PASS] LICENSE-APACHE and LICENSE-MIT are preserved as separate package-local evidence candidates."
 Write-Host "[PASS] The original MIT/Apache-2.0 expression remains unresolved; source evidence is not a license conclusion."
