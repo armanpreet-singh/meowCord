@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - audit/p0-100-cexpr-0-6-0-mainline-refresh
       - fix/nested-package-license-inventory-rebased
       - audit/p0-27-livekit-crate-archive-evidence
       - audit/p0-28-livekit-workspace-license-provenance
@@ -75,6 +76,13 @@ on:
       - "poc/livekit-windows/Cargo.lock"
       - ".cargo/config.toml"
       - ".github/workflows/dependency-license-inventory.yml"
+      - ".github/workflows/p0-100-cexpr-evidence.yml"
+      - "scripts/windows/Export-Cexpr060ArchiveEvidence.ps1"
+      - "scripts/windows/Export-Cexpr060SourceEvidence.ps1"
+      - "scripts/windows/Test-Cexpr060ArchiveEvidence.ps1"
+      - "scripts/windows/Test-Cexpr060EvidenceScripts.ps1"
+      - "scripts/windows/Invoke-Cexpr060Evidence.ps1"
+      - "docs/P0-100_CEXPR_0_6_0_LICENSE_SOURCE_EVIDENCE.md"
       - "scripts/windows/Export-DependencyLicenseInventory.ps1"
       - "scripts/windows/Validate-DependencyLicenseExpressions.ps1"
       - "scripts/windows/New-PackageLicenseReviewQueue.ps1"
@@ -395,6 +403,7 @@ on:
   pull_request:
     branches:
       - main
+      - audit/p0-100-cexpr-0-6-0-mainline-refresh
       - fix/nested-package-license-inventory-rebased
       - audit/p0-87-fs2-0-4-3-archive-source-evidence
       - audit/p0-66-objc2-quartz-core-0-3-2-evidence-mainline
@@ -426,6 +435,13 @@ on:
     paths:
       - "scripts/windows/Test-DependencyInventoryScriptSyntax.ps1"
       - ".github/workflows/dependency-license-inventory.yml"
+      - ".github/workflows/p0-100-cexpr-evidence.yml"
+      - "scripts/windows/Export-Cexpr060ArchiveEvidence.ps1"
+      - "scripts/windows/Export-Cexpr060SourceEvidence.ps1"
+      - "scripts/windows/Test-Cexpr060ArchiveEvidence.ps1"
+      - "scripts/windows/Test-Cexpr060EvidenceScripts.ps1"
+      - "scripts/windows/Invoke-Cexpr060Evidence.ps1"
+      - "docs/P0-100_CEXPR_0_6_0_LICENSE_SOURCE_EVIDENCE.md"
       - ".github/workflows/workflow-yaml-syntax-check.yml"
       - "scripts/windows/Export-DependencyLicenseInventory.ps1"
       - "scripts/windows/Export-Objc2FrameworkCrateArchiveEvidence.ps1"
