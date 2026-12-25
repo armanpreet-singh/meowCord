@@ -19,6 +19,7 @@ on:
       - P0.104 foreign-types internal crates 0.2.4 and 0.3.1 archive and source evidence
       - P0.105 plain 0.2.3 archive and source evidence
       - P0.106 quick-error 2.0.1 archive and source evidence
+      - P0.107 rustc-hash 1.1.0 archive and source evidence
     types: [completed]
 
 permissions:
@@ -56,7 +57,8 @@ jobs:
               'P0.103 foreign-types 0.5.0 archive and source evidence',
               'P0.104 foreign-types internal crates 0.2.4 and 0.3.1 archive and source evidence',
               'P0.105 plain 0.2.3 archive and source evidence',
-              'P0.106 quick-error 2.0.1 archive and source evidence'
+              'P0.106 quick-error 2.0.1 archive and source evidence',
+              'P0.107 rustc-hash 1.1.0 archive and source evidence'
             ]);
 
             let headSha;
