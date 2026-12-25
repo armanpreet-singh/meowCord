@@ -81,6 +81,7 @@ version = "1.0.0"
         )
         $global:PinnedGitSourceEvidenceDownloadAttempts++
         if ($global:PinnedGitSourceEvidenceDownloadAttempts -le 2) {
+            [System.IO.File]::WriteAllText($OutFile, "partial-response-$global:PinnedGitSourceEvidenceDownloadAttempts")
             throw "503 Backend.max_conn reached"
         }
         [System.IO.File]::Copy($global:PinnedGitSourceEvidenceDownloadFixture, $OutFile, $true)
