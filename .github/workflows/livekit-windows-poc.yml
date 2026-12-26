@@ -10,10 +10,18 @@ on:
       - audit/p0-93-serde-urlencoded-0-7-1-archive-source-evidence
       - audit/p0-94-unicode-vo-0-1-0-archive-source-evidence
       - audit/p0-95-winapi-0-3-9-archive-source-build-evidence
+      - audit/p0-109-scoped-tls-hkt-0-1-5-archive-source-evidence
     paths:
       - "poc/livekit-windows/**"
       - ".cargo/config.toml"
       - ".github/workflows/livekit-windows-poc.yml"
+      - ".github/workflows/p0-109-scoped-tls-hkt-evidence.yml"
+      - "scripts/windows/Export-ScopedTlsHkt015ArchiveEvidence.ps1"
+      - "scripts/windows/Export-ScopedTlsHkt015SourceEvidence.ps1"
+      - "scripts/windows/Invoke-ScopedTlsHkt015Evidence.ps1"
+      - "scripts/windows/Test-ScopedTlsHkt015ArchiveEvidence.ps1"
+      - "scripts/windows/Test-ScopedTlsHkt015EvidenceScripts.ps1"
+      - "docs/P0-109_SCOPED_TLS_HKT_0_1_5_LICENSE_SOURCE_EVIDENCE.md"
       - ".github/workflows/p0-92-version-check-evidence.yml"
       - "scripts/windows/Export-VersionCheck095ArchiveEvidence.ps1"
       - "scripts/windows/Export-VersionCheck095SourceEvidence.ps1"
@@ -72,6 +80,13 @@ on:
       - "scripts/windows/Invoke-Phase0Acceptance.ps1"
       - ".cargo/config.toml"
       - ".github/workflows/livekit-windows-poc.yml"
+      - ".github/workflows/p0-109-scoped-tls-hkt-evidence.yml"
+      - "scripts/windows/Export-ScopedTlsHkt015ArchiveEvidence.ps1"
+      - "scripts/windows/Export-ScopedTlsHkt015SourceEvidence.ps1"
+      - "scripts/windows/Invoke-ScopedTlsHkt015Evidence.ps1"
+      - "scripts/windows/Test-ScopedTlsHkt015ArchiveEvidence.ps1"
+      - "scripts/windows/Test-ScopedTlsHkt015EvidenceScripts.ps1"
+      - "docs/P0-109_SCOPED_TLS_HKT_0_1_5_LICENSE_SOURCE_EVIDENCE.md"
       - ".github/workflows/p0-92-version-check-evidence.yml"
       - "scripts/windows/Export-VersionCheck095ArchiveEvidence.ps1"
       - "scripts/windows/Export-VersionCheck095SourceEvidence.ps1"
