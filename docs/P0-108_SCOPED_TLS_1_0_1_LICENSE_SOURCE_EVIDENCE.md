@@ -1,6 +1,6 @@
 # P0.108 scoped-tls 1.0.1 archive and pinned-source evidence
 
-**Status:** Implementation and dedicated Windows validation pending.
+**Status:** Corrected dedicated Windows archive/source capture passed; exact-head PR and post-merge checks remain pending.
 **Project:** meowCord
 **PoC:** `slint-tokio`
 **Package:** `scoped-tls 1.0.1`
@@ -13,12 +13,13 @@ Selected as the next uncovered P1 / LEGACY_SEPARATOR_SOURCE_TEXT row after P0.10
 
 ## Published archive identity
 
-- Crates.io archive: `scoped-tls-1.0.1.crate`.
+- Crates.io archive: `scoped-tls-1.0.1.crate`, 8,202 bytes.
 - Cargo.lock SHA-256: `e1cf6437eb19a8f4a6cc0f7dca544973b0b78843adbfeb3683d1a94a0024a294`.
 - Raw package metadata: `MIT/Apache-2.0`; preserve this exact text and `UNRESOLVED_LEGACY_SLASH`.
 - Declared repository: `https://github.com/alexcrichton/scoped-tls`.
 - Expected release tag `1.0.1` and commit `c0ff7bf6d33e568353ed863d90f893e7e80a0ed1`.
 - Expected package-local license candidates: `LICENSE-APACHE` and `LICENSE-MIT`.
+- Observed candidate SHA-256: `LICENSE-APACHE` `a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2`; `LICENSE-MIT` `378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397`.
 - No build script/native-build signal is expected; the final artifact records the observed archive members and native-build inventory classification.
 
 The archive exporter must locate the unique registry-sourced Cargo.lock row, match the exact cached crate bytes to the lock checksum, validate package name/version/repository/raw license in both manifest forms, require the embedded Cargo VCS commit and root path, reject unsafe archive entries/types, and retain each package member with size and SHA-256.
@@ -49,6 +50,6 @@ This evidence records provenance and observed wording only. Preserve the origina
 
 ## Validation and evidence artifact
 
-The dedicated Windows workflow runs locked Cargo fetch, PowerShell parser/positive-negative fixture tests, exact archive capture, immutable-source Git fetch, complete file-level crosswalk, README wording assertions and final consistency checks. The final PR and post-merge workflow IDs, artifact digest and independently verified ZIP result will be recorded after the workflows finish.
+The corrected dedicated Windows workflow [51922519613](https://github.com/armanpreet-singh/meowCord/actions/runs/51922519613) passed all 9 job steps: locked Cargo fetch, PowerShell parser/positive-negative fixture tests, exact archive capture, immutable-source Git fetch, complete file-level crosswalk, README wording assertions and final consistency checks. The artifact [17901274108](https://github.com/armanpreet-singh/meowCord/actions/runs/51922519613/artifacts/17901274108) is 48,035 bytes with SHA-256 `a2b825dcfd3e0964a7364372e09fd89a48a2b0fc05053ef4b9aa41967a7d3335`; it was independently downloaded, the digest matched GitHub and ZIP integrity passed. The corrected identity basis records `PUBLISHED_CARGO_VCS_METADATA_CORROBORATED_BY_V1_0_1_RELEASE_TAG_AND_COMPLETE_PUBLISHED_FILE_GIT_BLOB_CROSSWALK`. Its crosswalk has seven exact original-file matches and two separately classified generated Cargo metadata rows. The workflow YAML/actionlint validation [51922359077](https://github.com/armanpreet-singh/meowCord/actions/runs/51922359077) passed 10/10 on branch head `c22d5e3f2bd0f211f3342eaeac74512ccb276714`; exact-current-head pull-request checks remain to be completed.
 
 No Cargo manifest, Cargo.lock, dependency version, project license decision or runtime source is changed by this task.
