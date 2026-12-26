@@ -37,6 +37,8 @@ if ($archiveRows.Count -ne 1 -or
     $archiveRows[0].LicenseNoticeCandidateCount -ne "2" -or
     $archiveRows[0].LicenseNoticeCandidatePaths -cne "LICENSE-APACHE;LICENSE-MIT" -or
     $identity.Count -ne 1 -or $identity[0].Commit -cne $archiveRows[0].VcsCommit -or
+    $identity[0].ReleaseTag -cne "1.0.1" -or
+    $identity[0].IdentityBasis -cne "PUBLISHED_CARGO_VCS_METADATA_CORROBORATED_BY_V1_0_1_RELEASE_TAG_AND_COMPLETE_PUBLISHED_FILE_GIT_BLOB_CROSSWALK" -or
     $matched.Count -eq 0 -or $matched.Count -ne ($crosswalk.Count - $generated.Count)) {
     throw "Final scoped-tls archive/source evidence assertions failed."
 }
