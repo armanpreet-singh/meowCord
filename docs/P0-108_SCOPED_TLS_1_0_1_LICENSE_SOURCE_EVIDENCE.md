@@ -9,7 +9,7 @@
 
 ## Selection basis
 
-Selected as the next uncovered P1 / LEGACY_SEPARATOR_SOURCE_TEXT row after P0.107 `rustc-hash 1.1.0`. The exact-head Dependency License Inventory for P0.107 passed 295/295 at [run 51919583961](https://github.com/armanpreet-singh/meowCord/actions/runs/51919583961), and its queue artifact [17900874704](https://github.com/armanpreet-singh/meowCord/actions/runs/51919583961/artifacts/17900874704) records the package as P1 / OPEN with two package-local candidate files. The post-merge main inventory run is being verified separately before this selection is treated as the refreshed-main queue baseline.
+Selected as the next uncovered P1 / LEGACY_SEPARATOR_SOURCE_TEXT row after P0.107 `rustc-hash 1.1.0`. The post-merge main Dependency License Inventory for merge commit `3e5548949b088dbcdb7c5054759a9e25b091a5f1` passed 295/295 at [run 51921033060](https://github.com/armanpreet-singh/meowCord/actions/runs/51921033060). Its artifact [17901497279](https://github.com/armanpreet-singh/meowCord/actions/runs/51921033060/artifacts/17901497279) is 18,687,687 bytes, SHA-256 `a7040e1b04e4a2872b1e5594fdd31852fa1a68f7d61cce3e63129df08d032692`; the download digest matched and ZIP integrity passed. The refreshed queue still contains 839 OPEN rows, including 45 P1 rows. After excluding already completed P0 archive/source tasks, `scoped-tls 1.0.1` is the next uncovered Slint/Tokio P1 / LEGACY_SEPARATOR_SOURCE_TEXT row. Its queue record remains OPEN and lists exactly two package-local license candidates. `scoped-tls-hkt 0.1.5` is the next separate row and is not included in this task.
 
 ## Published archive identity
 
