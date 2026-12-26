@@ -28,7 +28,7 @@ The archive exporter must locate the unique registry-sourced Cargo.lock row, mat
 - Repository: [alexcrichton/scoped-tls](https://github.com/alexcrichton/scoped-tls).
 - Release tag: [1.0.1](https://github.com/alexcrichton/scoped-tls/tree/1.0.1).
 - Immutable tag commit: `c0ff7bf6d33e568353ed863d90f893e7e80a0ed1`.
-- GitHub reports the tag commit as unsigned.
+- GitHub reports the tag commit as unsigned. The upstream repository commit and release tag are corroborated by the embedded `.cargo_vcs_info.json` and full original-file crosswalk.
 - The commit message is `Bump to 1.0.1` and updates the manifest version to 1.0.1.
 
 The immutable Git tree includes the original published files:
