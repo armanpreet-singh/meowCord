@@ -496,6 +496,13 @@ on:
     paths:
       - "scripts/windows/Test-DependencyInventoryScriptSyntax.ps1"
       - ".github/workflows/dependency-license-inventory.yml"
+      - ".github/workflows/p0-108-scoped-tls-evidence.yml"
+      - "scripts/windows/Export-ScopedTls101ArchiveEvidence.ps1"
+      - "scripts/windows/Export-ScopedTls101SourceEvidence.ps1"
+      - "scripts/windows/Invoke-ScopedTls101Evidence.ps1"
+      - "scripts/windows/Test-ScopedTls101ArchiveEvidence.ps1"
+      - "scripts/windows/Test-ScopedTls101EvidenceScripts.ps1"
+      - "docs/P0-108_SCOPED_TLS_1_0_1_LICENSE_SOURCE_EVIDENCE.md"
       - ".github/workflows/p0-100-cexpr-evidence.yml"
       - ".github/workflows/p0-101-cgl-evidence.yml"
       - ".github/workflows/p0-102-downcast-rs-evidence.yml"
