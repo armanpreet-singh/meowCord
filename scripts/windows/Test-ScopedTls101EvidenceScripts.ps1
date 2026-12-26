@@ -11,7 +11,7 @@ $names = @(
 )
 foreach ($scriptName in $names) {
     $path = Join-Path $PSScriptRoot $scriptName
-    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Required P0.106 script missing: $scriptName" }
+    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Required P0.108 script missing: $scriptName" }
     $tokens = $null
     $errors = $null
     [System.Management.Automation.Language.Parser]::ParseFile($path,[ref]$tokens,[ref]$errors) | Out-Null
@@ -19,4 +19,4 @@ foreach ($scriptName in $names) {
 }
 & (Join-Path $PSScriptRoot "Test-ScopedTls101ArchiveEvidence.ps1")
 if ($LASTEXITCODE -ne 0) { throw "scoped-tls archive regression fixtures failed." }
-Write-Host "[PASS] P0.106 PowerShell parser and scoped-tls archive fixtures passed."
+Write-Host "[PASS] P0.108 PowerShell parser and scoped-tls archive fixtures passed."
