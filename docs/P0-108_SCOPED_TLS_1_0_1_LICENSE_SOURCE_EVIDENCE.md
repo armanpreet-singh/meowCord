@@ -1,0 +1,54 @@
+# P0.108 scoped-tls 1.0.1 archive and pinned-source evidence
+
+**Status:** Implementation and dedicated Windows validation pending.
+**Project:** meowCord
+**PoC:** `slint-tokio`
+**Package:** `scoped-tls 1.0.1`
+**Review row:** P1 / LEGACY_SEPARATOR_SOURCE_TEXT / OPEN
+**Original Cargo expression:** `MIT/Apache-2.0`
+
+## Selection basis
+
+Selected as the next uncovered P1 / LEGACY_SEPARATOR_SOURCE_TEXT row after P0.107 `rustc-hash 1.1.0`. The exact-head Dependency License Inventory for P0.107 passed 295/295 at [run 51919583961](https://github.com/armanpreet-singh/meowCord/actions/runs/51919583961), and its queue artifact [17900874704](https://github.com/armanpreet-singh/meowCord/actions/runs/51919583961/artifacts/17900874704) records the package as P1 / OPEN with two package-local candidate files. The post-merge main inventory run is being verified separately before this selection is treated as the refreshed-main queue baseline.
+
+## Published archive identity
+
+- Crates.io archive: `scoped-tls-1.0.1.crate`.
+- Cargo.lock SHA-256: `e1cf6437eb19a8f4a6cc0f7dca544973b0b78843adbfeb3683d1a94a0024a294`.
+- Raw package metadata: `MIT/Apache-2.0`; preserve this exact text and `UNRESOLVED_LEGACY_SLASH`.
+- Declared repository: `https://github.com/alexcrichton/scoped-tls`.
+- Expected release tag `1.0.1` and commit `c0ff7bf6d33e568353ed863d90f893e7e80a0ed1`.
+- Expected package-local license candidates: `LICENSE-APACHE` and `LICENSE-MIT`.
+- No build script/native-build signal is expected; the final artifact records the observed archive members and native-build inventory classification.
+
+The archive exporter must locate the unique registry-sourced Cargo.lock row, match the exact cached crate bytes to the lock checksum, validate package name/version/repository/raw license in both manifest forms, require the embedded Cargo VCS commit and root path, reject unsafe archive entries/types, and retain each package member with size and SHA-256.
+
+## Immutable upstream source identity
+
+- Repository: [alexcrichton/scoped-tls](https://github.com/alexcrichton/scoped-tls).
+- Release tag: [1.0.1](https://github.com/alexcrichton/scoped-tls/tree/1.0.1).
+- Immutable tag commit: `c0ff7bf6d33e568353ed863d90f893e7e80a0ed1`.
+- GitHub reports the tag commit as unsigned.
+- The commit message is `Bump to 1.0.1` and updates the manifest version to 1.0.1.
+
+The immutable Git tree includes the original published files:
+- `.gitignore`: Git blob `a9d37c560c6ab8d4afbf47eda643e8c42e857716`, 18 bytes.
+- `Cargo.toml.orig` maps to upstream `Cargo.toml`: blob `6ef9917cf2d9da005d2a1f64f34937ac5df09890`, 528 bytes.
+- `LICENSE-APACHE`: blob `16fe87b06e802f094b3fbb0894b137bca2b16ef1`, 10,847 bytes.
+- `LICENSE-MIT`: blob `39e0ed6602151f235148e6c08413aa7eda5b9038`, 1,057 bytes.
+- `README.md`: blob `36e6480e2c69260b3ad687f9a6ab14723ecbcc9a`, 1,035 bytes.
+- `src/lib.rs`: blob `d4567c2bcbd7ce1642b576d39340bea3d3e65732`, 7,273 bytes.
+
+The source exporter fetches the immutable commit with Git transport, then crosswalks every original published archive member by byte size, SHA-256 and Git blob SHA-1. `Cargo.toml.orig` is compared against the upstream `Cargo.toml`; generated Cargo package metadata is recorded separately. The published README must also retain the explicit Apache-2.0 or MIT “at your option” wording, and the same upstream README is crosswalked to the pinned commit.
+
+## License wording and review boundary
+
+The package metadata and source manifest preserve `MIT/Apache-2.0`. The pinned README states that the project is licensed under either Apache License 2.0 or MIT at the recipient's option; the source header in `src/lib.rs` also states the alternatives. The package archive carries separate `LICENSE-APACHE` and `LICENSE-MIT` candidates.
+
+This evidence records provenance and observed wording only. Preserve the original Cargo expression, do not infer an SPDX operator from the slash, and keep the P1 human review OPEN pending the separate review of grant, attribution and notice requirements. No license selection, compatibility approval or redistribution clearance is made.
+
+## Validation and evidence artifact
+
+The dedicated Windows workflow runs locked Cargo fetch, PowerShell parser/positive-negative fixture tests, exact archive capture, immutable-source Git fetch, complete file-level crosswalk, README wording assertions and final consistency checks. The final PR and post-merge workflow IDs, artifact digest and independently verified ZIP result will be recorded after the workflows finish.
+
+No Cargo manifest, Cargo.lock, dependency version, project license decision or runtime source is changed by this task.
