@@ -3,7 +3,7 @@ name: P0.108 scoped-tls 1.0.1 archive and source evidence
 on:
   push:
     branches:
-      - audit/p0-108-scoped-tls-2-0-1-archive-source-evidence
+      - audit/p0-108-scoped-tls-1-0-1-archive-source-evidence
     paths:
       - ".github/workflows/p0-108-scoped-tls-evidence.yml"
       - "poc/slint-tokio-windows/Cargo.lock"
