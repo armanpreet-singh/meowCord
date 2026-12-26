@@ -1,9 +1,9 @@
 # P1 Human License Review Index
 
 **Snapshot date:** 2026-12-26  
-**Inventory source commit:** `57e76b34d6dbbc9508cabaabfc1d5e49703ce1f2` (mainline commit used for Inventory run 51929130551)  
-**Inventory:** [Dependency License Inventory run 51929130551](https://github.com/armanpreet-singh/meowCord/actions/runs/51929130551)  
-**Artifact:** [17904238666](https://github.com/armanpreet-singh/meowCord/actions/runs/51929130551/artifacts/17904238666), 18,687,688 bytes, SHA-256 `67308724265a753b6bf0b4f8121a660cd1bf7c2ffc2d62098422d95ef96b1627`. The artifact was independently downloaded, matched against GitHub's digest and passed ZIP integrity verification.
+**Inventory source commit:** `9d71aee071ca012d13f88a7f3291ed176d9ffb33` (mainline merge commit for PR #158)  
+**Inventory:** [Post-merge Dependency License Inventory run 51932800461](https://github.com/armanpreet-singh/meowCord/actions/runs/51932800461), passed 295/295  
+**Artifact:** [17906453107](https://github.com/armanpreet-singh/meowCord/actions/runs/51932800461/artifacts/17906453107), 18,687,687 bytes, SHA-256 `12e988893bdd45e518905d1f164b392e14b03c0f2049c3a9866b014497258267`. The artifact was independently downloaded; its SHA-256 matched GitHub's digest and ZIP integrity verification passed.
 
 ## Current review state
 
@@ -33,7 +33,7 @@ The merged evidence records covering the P1 set are:
 | Slint/Tokio P1 dependency archive/source sequence | `docs/P0-97` through `docs/P0-109` package-specific evidence records |
 | Recent exact package records | `docs/P0-107_RUSTC_HASH_1_1_0_LICENSE_SOURCE_EVIDENCE.md`, `docs/P0-108_SCOPED_TLS_1_0_1_LICENSE_SOURCE_EVIDENCE.md`, and `docs/P0-109_SCOPED_TLS_HKT_0_1_5_LICENSE_SOURCE_EVIDENCE.md` |
 
-P0.95 specifically documents that the two GNU helper crates have zero package-local license candidates in their published archives. Their separately captured upstream subdirectory license files are source-context evidence and are not silently promoted into package-local archive evidence. P0.96 separately captures the Slint package-local license symlinks and published files; it does not select a Slint distribution route.
+The current queue identifies four P1 rows with zero package-local license/notice candidates: `from_variants 1.0.2`, `from_variants_impl 1.0.2`, `winapi-i686-pc-windows-gnu 0.4.0`, and `winapi-x86_64-pc-windows-gnu 0.4.0`. P0.84 captures archive/source evidence for the `from_variants` pair. P0.95 documents that the two GNU helper crates have zero package-local candidates in their published archives; their separately captured upstream subdirectory license files are source-context evidence and are not silently promoted into package-local archive evidence. P0.96 separately captures the Slint package-local license symlinks and published files; it does not select a Slint distribution route.
 
 ## Human review procedure
 
