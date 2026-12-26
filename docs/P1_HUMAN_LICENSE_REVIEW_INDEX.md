@@ -1,7 +1,7 @@
 # P1 Human License Review Index
 
 **Snapshot date:** 2026-12-26  
-**Main commit:** `57e76b34d6dbbc9508cabaabfc1d5e49703ce1f2`  
+**Inventory source commit:** `57e76b34d6dbbc9508cabaabfc1d5e49703ce1f2` (mainline commit used for Inventory run 51929130551)  
 **Inventory:** [Dependency License Inventory run 51929130551](https://github.com/armanpreet-singh/meowCord/actions/runs/51929130551)  
 **Artifact:** [17904238666](https://github.com/armanpreet-singh/meowCord/actions/runs/51929130551/artifacts/17904238666), 18,687,688 bytes, SHA-256 `67308724265a753b6bf0b4f8121a660cd1bf7c2ffc2d62098422d95ef96b1627`. The artifact was independently downloaded, matched against GitHub's digest and passed ZIP integrity verification.
 
