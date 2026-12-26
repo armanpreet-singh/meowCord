@@ -27,7 +27,7 @@ The repository currently contains isolated proof-of-concepts, not a complete end
 - Original MeowCord-authored code and both PoC packages use MIT, copyright © 2027 Armanpreet Singh. Slint 1.19.1 uses its Royalty-free Desktop, Mobile, and Web Applications License 2.0 when integrated into the desktop application. Implement the AboutSlint widget in an accessible top-level About dialog, or display the Slint attribution badge clearly on the public binary-download page, before distributing binaries.
 - The official beta invitation gate protects the official backend and token service. It does not override the reuse, fork, or self-hosting rights granted by the MIT license.
 
-See `docs/PRODUCT_AND_DISTRIBUTION_DECISIONS.md` and `docs/P0-83_REPOSITORY_OWNED_POC_LICENSE_DECISION.md`.
+See `docs/PRODUCT_AND_DISTRIBUTION_DECISIONS.md`, `docs/P0-83_REPOSITORY_OWNED_POC_LICENSE_DECISION.md` and `docs/P1_HUMAN_LICENSE_REVIEW_INDEX.md`.
 
 ## Status key
 
