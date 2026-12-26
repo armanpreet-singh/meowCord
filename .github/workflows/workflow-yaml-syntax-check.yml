@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - fix/nested-package-license-inventory-rebased
+      - audit/p0-108-scoped-tls-1-0-1-archive-source-evidence
     paths:
       - ".github/workflows/dependency-license-inventory.yml"
       - ".github/workflows/dependency-inventory-license-regression.yml"
