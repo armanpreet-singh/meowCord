@@ -1,0 +1,69 @@
+name: P0.107 rustc-hash 1.1.0 archive and source evidence
+
+on:
+  push:
+    branches:
+      - audit/p0-107-rustc-hash-1-1-0-archive-source-evidence
+    paths:
+      - ".github/workflows/p0-107-rustc-hash-evidence.yml"
+      - "poc/slint-tokio-windows/Cargo.lock"
+      - "scripts/windows/Export-RustcHash110ArchiveEvidence.ps1"
+      - "scripts/windows/Export-RustcHash110SourceEvidence.ps1"
+      - "scripts/windows/Invoke-RustcHash110Evidence.ps1"
+      - "scripts/windows/Test-RustcHash110ArchiveEvidence.ps1"
+      - "scripts/windows/Test-RustcHash110EvidenceScripts.ps1"
+      - "scripts/windows/PinnedGitSourceEvidence.psm1"
+      - "docs/P0-107_RUSTC_HASH_1_1_0_LICENSE_SOURCE_EVIDENCE.md"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/p0-107-rustc-hash-evidence.yml"
+      - "poc/slint-tokio-windows/Cargo.lock"
+      - "scripts/windows/Export-RustcHash110ArchiveEvidence.ps1"
+      - "scripts/windows/Export-RustcHash110SourceEvidence.ps1"
+      - "scripts/windows/Invoke-RustcHash110Evidence.ps1"
+      - "scripts/windows/Test-RustcHash110ArchiveEvidence.ps1"
+      - "scripts/windows/Test-RustcHash110EvidenceScripts.ps1"
+      - "scripts/windows/PinnedGitSourceEvidence.psm1"
+      - "docs/P0-107_RUSTC_HASH_1_1_0_LICENSE_SOURCE_EVIDENCE.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rustc-hash:
+    name: Capture rustc-hash 1.1.0 archive and pinned source evidence
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@1.95.0
+
+      - name: Fetch locked Slint/Tokio registry archives
+        shell: pwsh
+        run: cargo fetch --locked --manifest-path "poc/slint-tokio-windows/Cargo.toml"
+
+      - name: Test rustc-hash evidence scripts and fixtures
+        shell: pwsh
+        run: ./scripts/windows/Test-RustcHash110EvidenceScripts.ps1
+
+      - name: Capture and verify rustc-hash 1.1.0 archive and pinned source evidence
+        shell: pwsh
+        run: |
+          $output = Join-Path $env:GITHUB_WORKSPACE "meowCord-rustc-hash-1.1.0"
+          ./scripts/windows/Invoke-RustcHash110Evidence.ps1 -CargoLockPath "poc/slint-tokio-windows/Cargo.lock" -OutputRoot $output
+
+      - name: Upload rustc-hash 1.1.0 archive and source evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: meowcord-rustc-hash-1.1.0-evidence
+          path: meowCord-rustc-hash-1.1.0
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 14
