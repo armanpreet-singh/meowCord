@@ -64,7 +64,7 @@ function Expect-Failure([scriptblock]$Action,[string]$Description) {
     if (-not $failed) { throw "Negative fixture did not reject $Description." }
 }
 
-$temp = Join-Path ([System.IO.Path]::GetTempPath()) ("meowCord-scoped-tls-201-archive-test-" + [guid]::NewGuid().ToString("N"))
+$temp = Join-Path ([System.IO.Path]::GetTempPath()) ("meowCord-scoped-tls-101-archive-test-" + [guid]::NewGuid().ToString("N"))
 try {
     $cache = Join-Path $temp "cache"
     New-Item -ItemType Directory -Path $cache -Force | Out-Null
