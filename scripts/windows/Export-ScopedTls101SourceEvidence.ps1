@@ -55,7 +55,7 @@ $identity = @([pscustomobject]@{
     ReleaseTag="1.0.1"
     PackagePathInRepository=$packagePath
     CargoVcsMetadataPresentInArchive="True"
-    IdentityBasis="PUBLISHED_CARGO_VCS_METADATA_CORROBORATED_BY_V2_0_1_RELEASE_TAG_AND_COMPLETE_PUBLISHED_FILE_GIT_BLOB_CROSSWALK"
+    IdentityBasis="PUBLISHED_CARGO_VCS_METADATA_CORROBORATED_BY_V1_0_1_RELEASE_TAG_AND_COMPLETE_PUBLISHED_FILE_GIT_BLOB_CROSSWALK"
     SourceIdentityMethod="Published .cargo_vcs_info.json commit and package path are required to match the immutable 1.0.1 release tag; every original published file is verified against that Git tree."
 })
 try {
