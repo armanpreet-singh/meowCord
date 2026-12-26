@@ -271,6 +271,7 @@ The repository contains isolated proof-of-concepts, not a complete end-user app:
 - P0.107 evidence: `docs/P0-107_RUSTC_HASH_1_1_0_LICENSE_SOURCE_EVIDENCE.md`.
 - P0.108 evidence: `docs/P0-108_SCOPED_TLS_1_0_1_LICENSE_SOURCE_EVIDENCE.md`.
 - P0.109 evidence: `docs/P0-109_SCOPED_TLS_HKT_0_1_5_LICENSE_SOURCE_EVIDENCE.md`.
+- P1 human license-review index: `docs/P1_HUMAN_LICENSE_REVIEW_INDEX.md`.
 - P0.28 LiveKit workspace provenance and current transport fix: `docs/P0-28_LIVEKIT_WORKSPACE_LICENSE_PROVENANCE.md`.
 - P0.83 implementation/decision record: `docs/P0-83_REPOSITORY_OWNED_POC_LICENSE_DECISION.md`.
 - Product and beta distribution decisions: `docs/PRODUCT_AND_DISTRIBUTION_DECISIONS.md`.
