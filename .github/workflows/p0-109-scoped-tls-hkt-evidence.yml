@@ -7,6 +7,7 @@ on:
     paths:
       - ".github/workflows/p0-109-scoped-tls-hkt-evidence.yml"
       - "docs/P0-109_SCOPED_TLS_HKT_0_1_5_LICENSE_SOURCE_EVIDENCE.md"
+      - "docs/DEPENDENCY_LICENSE_AUDIT.md"
       - "poc/slint-tokio-windows/Cargo.lock"
       - "scripts/windows/Export-ScopedTlsHkt015ArchiveEvidence.ps1"
       - "scripts/windows/Export-ScopedTlsHkt015SourceEvidence.ps1"
@@ -20,6 +21,7 @@ on:
     paths:
       - ".github/workflows/p0-109-scoped-tls-hkt-evidence.yml"
       - "docs/P0-109_SCOPED_TLS_HKT_0_1_5_LICENSE_SOURCE_EVIDENCE.md"
+      - "docs/DEPENDENCY_LICENSE_AUDIT.md"
       - "poc/slint-tokio-windows/Cargo.lock"
       - "scripts/windows/Export-ScopedTlsHkt015ArchiveEvidence.ps1"
       - "scripts/windows/Export-ScopedTlsHkt015SourceEvidence.ps1"
