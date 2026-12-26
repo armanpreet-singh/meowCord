@@ -30,6 +30,7 @@ on:
       - ".github/workflows/p0-103-foreign-types-evidence.yml"
       - ".github/workflows/p0-107-rustc-hash-evidence.yml"
       - ".github/workflows/p0-108-scoped-tls-evidence.yml"
+      - ".github/workflows/p0-109-scoped-tls-hkt-evidence.yml"
       - ".github/workflows/mergeguard.yml"
       - ".github/workflows/workflow-yaml-syntax-check.yml"
 
