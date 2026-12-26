@@ -21,6 +21,7 @@ on:
       - P0.106 quick-error 2.0.1 archive and source evidence
       - P0.107 rustc-hash 1.1.0 archive and source evidence
       - P0.108 scoped-tls 1.0.1 archive and source evidence
+      - P0.109 scoped-tls-hkt 0.1.5 archive and source evidence
     types: [completed]
 
 permissions:
@@ -60,7 +61,8 @@ jobs:
               'P0.105 plain 0.2.3 archive and source evidence',
               'P0.106 quick-error 2.0.1 archive and source evidence',
               'P0.107 rustc-hash 1.1.0 archive and source evidence',
-              'P0.108 scoped-tls 1.0.1 archive and source evidence'
+              'P0.108 scoped-tls 1.0.1 archive and source evidence',
+              'P0.109 scoped-tls-hkt 0.1.5 archive and source evidence'
             ]);
 
             let headSha;

@@ -6,6 +6,7 @@ on:
       - main
       - fix/nested-package-license-inventory-rebased
       - audit/p0-108-scoped-tls-1-0-1-archive-source-evidence
+      - audit/p0-109-scoped-tls-hkt-0-1-5-archive-source-evidence
     paths:
       - ".github/workflows/dependency-license-inventory.yml"
       - ".github/workflows/dependency-inventory-license-regression.yml"
@@ -15,6 +16,9 @@ on:
       - ".github/workflows/p0-104-foreign-types-internal-crates-evidence.yml"
       - ".github/workflows/p0-107-rustc-hash-evidence.yml"
       - ".github/workflows/p0-108-scoped-tls-evidence.yml"
+      - ".github/workflows/p0-109-scoped-tls-hkt-evidence.yml"
+      - "docs/P0-109_SCOPED_TLS_HKT_0_1_5_LICENSE_SOURCE_EVIDENCE.md"
+      - "docs/DEPENDENCY_LICENSE_AUDIT.md"
       - ".github/workflows/mergeguard.yml"
       - ".github/workflows/workflow-yaml-syntax-check.yml"
   pull_request:
@@ -28,6 +32,9 @@ on:
       - ".github/workflows/p0-103-foreign-types-evidence.yml"
       - ".github/workflows/p0-107-rustc-hash-evidence.yml"
       - ".github/workflows/p0-108-scoped-tls-evidence.yml"
+      - ".github/workflows/p0-109-scoped-tls-hkt-evidence.yml"
+      - "docs/P0-109_SCOPED_TLS_HKT_0_1_5_LICENSE_SOURCE_EVIDENCE.md"
+      - "docs/DEPENDENCY_LICENSE_AUDIT.md"
       - ".github/workflows/mergeguard.yml"
       - ".github/workflows/workflow-yaml-syntax-check.yml"
 
@@ -42,7 +49,7 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
       - name: Parse workflow YAML
-        run: ruby -e "require 'yaml'; ARGV.each { |path| YAML.parse_file(path) }" .github/workflows/dependency-license-inventory.yml .github/workflows/p0-101-cgl-evidence.yml .github/workflows/p0-102-downcast-rs-evidence.yml .github/workflows/p0-103-foreign-types-evidence.yml .github/workflows/p0-104-foreign-types-internal-crates-evidence.yml .github/workflows/p0-107-rustc-hash-evidence.yml .github/workflows/p0-108-scoped-tls-evidence.yml .github/workflows/mergeguard.yml
+        run: ruby -e "require 'yaml'; ARGV.each { |path| YAML.parse_file(path) }" .github/workflows/dependency-license-inventory.yml .github/workflows/p0-101-cgl-evidence.yml .github/workflows/p0-102-downcast-rs-evidence.yml .github/workflows/p0-103-foreign-types-evidence.yml .github/workflows/p0-104-foreign-types-internal-crates-evidence.yml .github/workflows/p0-107-rustc-hash-evidence.yml .github/workflows/p0-108-scoped-tls-evidence.yml .github/workflows/p0-109-scoped-tls-hkt-evidence.yml .github/workflows/mergeguard.yml
       - name: Syntax-check embedded MergeGuard JavaScript
         shell: bash
         run: |
@@ -62,4 +69,4 @@ jobs:
       - name: Install actionlint
         run: go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.7
       - name: Validate GitHub Actions workflow schema
-        run: $HOME/go/bin/actionlint .github/workflows/dependency-license-inventory.yml .github/workflows/dependency-inventory-license-regression.yml .github/workflows/p0-101-cgl-evidence.yml .github/workflows/p0-102-downcast-rs-evidence.yml .github/workflows/p0-103-foreign-types-evidence.yml .github/workflows/p0-104-foreign-types-internal-crates-evidence.yml .github/workflows/p0-107-rustc-hash-evidence.yml .github/workflows/p0-108-scoped-tls-evidence.yml .github/workflows/mergeguard.yml
+        run: $HOME/go/bin/actionlint .github/workflows/dependency-license-inventory.yml .github/workflows/dependency-inventory-license-regression.yml .github/workflows/p0-101-cgl-evidence.yml .github/workflows/p0-102-downcast-rs-evidence.yml .github/workflows/p0-103-foreign-types-evidence.yml .github/workflows/p0-104-foreign-types-internal-crates-evidence.yml .github/workflows/p0-107-rustc-hash-evidence.yml .github/workflows/p0-108-scoped-tls-evidence.yml .github/workflows/p0-109-scoped-tls-hkt-evidence.yml .github/workflows/mergeguard.yml
