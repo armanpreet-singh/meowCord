@@ -19,7 +19,7 @@ The GitHub repository and its verified development records are the primary sourc
 
 Project: meowCord
 
-Repository URL: [INSERT GITHUB REPOSITORY URL]
+Repository URL: https://github.com/armanpreet-singh/meowCord
 
 Architecture:
 - Rust-first application.
