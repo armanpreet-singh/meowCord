@@ -46,7 +46,7 @@ All four records are P1 / `LEGACY_SEPARATOR_MISSING_EVIDENCE` / OPEN with `Candi
 | `from_variants` | `4e859c8f2057687618905dbe99fc76e836e0a69738865ef90e46fc214a41bbf2` | 4,357 bytes | `MIT/Apache-2.0` | `TedDriggs/from_variants@5ced1950ed3f5bc01b10cf8c036588ac4b02558a`, repository root |
 | `from_variants_impl` | `55a5e644a80e6d96b2b4910fa7993301d7b7926c045b475b62202b20a36ce69e` | 3,745 bytes | `MIT/Apache-2.0` | Same commit, package path `from_variants_impl` |
 
-The exact crates.io archive hashes match the LiveKit Cargo.lock entries. The two published archives contain zero package-local license/notice filename candidates. Their original `Cargo.toml` metadata preserves `MIT/Apache-2.0`; the captured README files are project documentation and do not include a full license text or an explicit license-choice statement.
+The exact crates.io archive hashes match the LiveKit Cargo.lock entries. The two published archives contain zero package-local license/notice filename candidates. The original Cargo manifests preserve `MIT/Apache-2.0`. The `from_variants` README present in its crate is project documentation and does not include a full license text or explicit license-choice statement; the `from_variants_impl` archive does not include a README.
 
 The pinned source crosswalk contains 21 rows: 16 published source members and five generated Cargo metadata records. Every published source member matches the immutable Git tree by size, SHA-256 and Git blob SHA-1. The 33 source license/context probes found five non-license context files (README and Cargo manifests) and no `LICENSE`, `COPYING`, `NOTICE` or `AUTHORS` file at the probed repository root or package paths. Both records have no P0.17 native-build signal.
 
