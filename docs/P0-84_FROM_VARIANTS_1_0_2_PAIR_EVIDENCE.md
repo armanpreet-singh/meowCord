@@ -1,6 +1,6 @@
 # P0.84: from_variants 1.0.2 Archive and Source Evidence
 
-**Status:** Complete as exact-head engineering evidence capture. PR #102 merged to main as `4f70f227c0c04012a58ae07fe0c73dc83ca8b2fa`. Exact-head Inventory, LiveKit Windows and MergeGuard passed; the PR artifact passed independent digest/ZIP and manifest verification. Post-merge main inventory remains in progress.
+**Status:** Complete as exact-head engineering evidence capture. PR #102 merged to main as `4f70f227c0c04012a58ae07fe0c73dc83ca8b2fa`. Exact-head Inventory, LiveKit Windows and MergeGuard passed; the PR artifact passed independent digest/ZIP and manifest verification. Post-merge main Inventory [49956080804](https://github.com/armanpreet-singh/meowCord/actions/runs/49956080804) passed all 288 steps. Post-merge artifact [17073050008](https://github.com/armanpreet-singh/meowCord/actions/runs/49956080804/artifacts/17073050008), 18,266,073 bytes, SHA-256 `530d96f1b38cc76f525d4228faab9d15ca07fde14d04a2e05bdd502c53a300f4`, passed independent digest and ZIP integrity verification.
 
 **Branch:** `audit/p0-84-from-variants-1-0-2-pair-evidence`
 
