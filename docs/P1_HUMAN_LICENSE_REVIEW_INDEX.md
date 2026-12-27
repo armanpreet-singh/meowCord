@@ -1,9 +1,9 @@
 # P1 Human License Review Index
 
 **Snapshot date:** 2026-12-26  
-**Inventory source commit:** `9d71aee071ca012d13f88a7f3291ed176d9ffb33` (mainline merge commit for PR #158)  
-**Inventory:** [Post-merge Dependency License Inventory run 51932800461](https://github.com/armanpreet-singh/meowCord/actions/runs/51932800461), passed 295/295  
-**Artifact:** [17906453107](https://github.com/armanpreet-singh/meowCord/actions/runs/51932800461/artifacts/17906453107), 18,687,687 bytes, SHA-256 `12e988893bdd45e518905d1f164b392e14b03c0f2049c3a9866b014497258267`. The artifact was independently downloaded; its SHA-256 matched GitHub's digest and ZIP integrity verification passed.
+**Inventory source commit:** `2855e166c23586464c878b1ca187f2c3213edcdb` (mainline documentation reconciliation commit)  
+**Inventory:** [Dependency License Inventory run 51934028705](https://github.com/armanpreet-singh/meowCord/actions/runs/51934028705), passed 295/295  
+**Artifact:** [17906353315](https://github.com/armanpreet-singh/meowCord/actions/runs/51934028705/artifacts/17906353315), 18,687,687 bytes, SHA-256 `a1fad1de28e89b77b7a0d204454a465d89ff78b2779c2fccd3a310b6b14f52a6`. The artifact was independently downloaded; its SHA-256 matched GitHub's digest and ZIP integrity verification passed.
 
 ## Current review state
 
@@ -34,6 +34,47 @@ The merged evidence records covering the P1 set are:
 | Recent exact package records | `docs/P0-107_RUSTC_HASH_1_1_0_LICENSE_SOURCE_EVIDENCE.md`, `docs/P0-108_SCOPED_TLS_1_0_1_LICENSE_SOURCE_EVIDENCE.md`, and `docs/P0-109_SCOPED_TLS_HKT_0_1_5_LICENSE_SOURCE_EVIDENCE.md` |
 
 The current queue identifies four P1 rows with zero package-local license/notice candidates: `from_variants 1.0.2`, `from_variants_impl 1.0.2`, `winapi-i686-pc-windows-gnu 0.4.0`, and `winapi-x86_64-pc-windows-gnu 0.4.0`. P0.84 captures archive/source evidence for the `from_variants` pair. P0.95 documents that the two GNU helper crates have zero package-local candidates in their published archives; their separately captured upstream subdirectory license files are source-context evidence and are not silently promoted into package-local archive evidence. P0.96 separately captures the Slint package-local license symlinks and published files; it does not select a Slint distribution route.
+
+## Priority review tranche: four zero-package-candidate records
+
+All four records are P1 / `LEGACY_SEPARATOR_MISSING_EVIDENCE` / OPEN with `CandidateEvidenceCount=0`. The evidence below separates the contents of each published crate from material captured only from its pinned upstream source. None of these facts selects an SPDX operator, supplies legal clearance, or closes a queue row.
+
+### `from_variants` pair, version 1.0.2
+
+| Package | Cargo.lock and published-archive SHA-256 | Archive size | Raw Cargo expression | Pinned source |
+|---|---|---:|---|---|
+| `from_variants` | `4e859c8f2057687618905dbe99fc76e836e0a69738865ef90e46fc214a41bbf2` | 4,357 bytes | `MIT/Apache-2.0` | `TedDriggs/from_variants@5ced1950ed3f5bc01b10cf8c036588ac4b02558a`, repository root |
+| `from_variants_impl` | `55a5e644a80e6d96b2b4910fa7993301d7b7926c045b475b62202b20a36ce69e` | 3,745 bytes | `MIT/Apache-2.0` | Same commit, package path `from_variants_impl` |
+
+The exact crates.io archive hashes match the LiveKit Cargo.lock entries. The two published archives contain zero package-local license/notice filename candidates. Their original `Cargo.toml` metadata preserves `MIT/Apache-2.0`; the captured README files are project documentation and do not include a full license text or an explicit license-choice statement.
+
+The pinned source crosswalk contains 21 rows: 16 published source members and five generated Cargo metadata records. Every published source member matches the immutable Git tree by size, SHA-256 and Git blob SHA-1. The 33 source license/context probes found five non-license context files (README and Cargo manifests) and no `LICENSE`, `COPYING`, `NOTICE` or `AUTHORS` file at the probed repository root or package paths. Both records have no P0.17 native-build signal.
+
+- Evidence record: [P0.84](https://github.com/armanpreet-singh/meowCord/blob/main/docs/P0-84_FROM_VARIANTS_1_0_2_PAIR_EVIDENCE.md).
+- Independently downloaded and verified evidence artifact: [17071501810](https://github.com/armanpreet-singh/meowCord/actions/runs/49954835950/artifacts/17071501810), 18,266,080 bytes, SHA-256 `1ec1b45de747dcb7635b4f7558d7bb962e3223df609a5a61aec3ecb20cc3c746`; ZIP integrity passed.
+- Post-merge main Inventory: [49956080804](https://github.com/armanpreet-singh/meowCord/actions/runs/49956080804), 288/288; artifact [17073050008](https://github.com/armanpreet-singh/meowCord/actions/runs/49956080804/artifacts/17073050008), 18,266,073 bytes, SHA-256 `530d96f1b38cc76f525d4228faab9d15ca07fde14d04a2e05bdd502c53a300f4`.
+
+### GNU `winapi` helpers, version 0.4.0
+
+| Package | Cargo.lock and published-archive SHA-256 | Raw Cargo expression | Pinned source location |
+|---|---|---|---|
+| `winapi-i686-pc-windows-gnu` | `ac3b87c63620426dd9b991e5ce0329eff545bccbbb34f3be09ff6fb6ab51b7b6` | `MIT/Apache-2.0` | `winapi-rs@b76bbbf40dbfe5bec35a566caa70fd852824213a/i686` |
+| `winapi-x86_64-pc-windows-gnu` | `712e227841d057c1ee1cd2fb22fa7e5a5461ae8e48fa2ca79ec42cfc1931183f` | `MIT/Apache-2.0` | `winapi-rs@b76bbbf40dbfe5bec35a566caa70fd852824213a/x86_64` |
+
+Both exact published archive hashes match Cargo.lock. The helper archives contain zero filename-based package-local license/notice candidates and omit `.cargo_vcs_info.json`; P0.95 crosswalks their published files to the separate architecture subtrees at the pinned source commit. Each published `build.rs` contains a copyright/license header stating Apache-2.0 or MIT at the recipient's option and references `LICENSE-APACHE` and `LICENSE-MIT`. The full helper-source-root license texts were separately captured outside the crate archives: `LICENSE-APACHE` SHA-256 `b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1`; `LICENSE-MIT` SHA-256 `5b19674a1db628a475850a131956ed49521b744e3dda8f5a94141f9aba681219`. Do not describe those upstream files as package-local archive contents.
+
+Both helper build scripts add a package-local native library search path only when the build target exactly matches that helper's GNU architecture and `WINAPI_NO_BUNDLED_LIBRARIES` is absent; neither helper build script itself emits `cargo:rustc-link-lib`. The published crates contain architecture-specific `.a` import-library payloads. Their presence does not establish that these helper libraries are active in the project's current `x86_64-pc-windows-msvc` application link. P0.95 records the three `winapi` family rows as having custom-build signals, but does not assert that the GNU helper payloads are linked into the MSVC binary.
+
+- Evidence record: [P0.95](https://github.com/armanpreet-singh/meowCord/blob/main/docs/P0-95_WINAPI_0_3_9_FAMILY_LICENSE_SOURCE_BUILD_EVIDENCE.md).
+- Independently downloaded and verified evidence artifact: [17450146130](https://github.com/armanpreet-singh/meowCord/actions/runs/50828777949/artifacts/17450146130), 17,725,823 bytes, SHA-256 `2837d27679a7af365bc64c4aeb19f4a23d1b4c387c6d30ebdd85952d8ea2ad86`; ZIP integrity passed.
+
+### Human disposition record, intentionally pending
+
+For each of the four rows, the reviewer must record the reviewer identity, date, exact package/archive and source evidence inspected, conclusion on the applicable license grant, whether a full license text or notice must accompany redistribution, any build/distribution scope assumptions, rationale, and follow-up action. In particular:
+
+1. Determine whether the `from_variants` maintainers' applicable license grant can be established from the published metadata and pinned source despite the absence of an explicit license text or source-file notice in the captured crate/source paths. Do not infer a dual-license choice from the slash alone.
+2. For each GNU helper, evaluate the scope of the published `build.rs` license header separately from the absent package-local license files and the separately captured upstream helper-source-root license texts. Decide what full-text notice obligations apply before any redistribution.
+3. Keep each queue row OPEN until an authorized human reviewer records a supported disposition. The evidence-only work in P0.84 and P0.95 is not itself that disposition.
 
 ## Human review procedure
 
