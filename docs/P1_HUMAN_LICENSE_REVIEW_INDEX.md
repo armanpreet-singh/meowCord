@@ -1,9 +1,10 @@
 # P1 Human License Review Index
 
-**Snapshot date:** 2026-12-26  
-**Inventory source commit:** `2855e166c23586464c878b1ca187f2c3213edcdb` (mainline documentation reconciliation commit)  
-**Inventory:** [Dependency License Inventory run 51934028705](https://github.com/armanpreet-singh/meowCord/actions/runs/51934028705), passed 295/295  
-**Artifact:** [17906353315](https://github.com/armanpreet-singh/meowCord/actions/runs/51934028705/artifacts/17906353315), 18,687,687 bytes, SHA-256 `a1fad1de28e89b77b7a0d204454a465d89ff78b2779c2fccd3a310b6b14f52a6`. The artifact was independently downloaded; its SHA-256 matched GitHub's digest and ZIP integrity verification passed.
+**Snapshot date:** 2026-12-27  
+**Inventory source commit:** `76f4c0afad6be5133fa0f55b2c9737e34df7f261` (PR #159 mainline merge)  
+**Inventory:** [Post-PR #159 Dependency License Inventory run 52056248976](https://github.com/armanpreet-singh/meowCord/actions/runs/52056248976), passed 295/295  
+**Artifact:** [17954049767](https://github.com/armanpreet-singh/meowCord/actions/runs/52056248976/artifacts/17954049767), 18,687,688 bytes, SHA-256 `7baf725da7c1ef95fdb6357192ef9c5f71a0a6cd6b2850a5c18334760917d208`. Independently downloaded on 2026-12-28; the local SHA-256 matched GitHub's digest and ZIP integrity verification passed.  
+**Queue reconciliation:** Compared with the preceding main inventory artifact [17906353315](https://github.com/armanpreet-singh/meowCord/actions/runs/51934028705/artifacts/17906353315), all 839 inventory rows and all 839 package-review queue rows are identical. Counts remain 45 P1, 88 P2 and 706 P3; all 839 review rows remain OPEN. No review disposition changed.
 
 ## Current review state
 
