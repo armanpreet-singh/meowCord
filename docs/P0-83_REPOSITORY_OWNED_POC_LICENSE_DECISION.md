@@ -45,6 +45,12 @@ Before distributing a binary that includes Slint under the selected royalty-free
 
 Preserve Slint's own license notices. Do not treat the root MIT license as a license for Slint or any other third-party dependency.
 
+### Attribution implementation checkpoint
+
+P0.111 adds Slint 1.19.1's `AboutSlint` widget to the existing Slint/Tokio Windows PoC. The widget is reachable through the top-level `Help → About meowCord` menu and the About screen's Back button returns to the task screen. The implementation imports the widget from the version-pinned `std-widgets.slint`; no dependency or lockfile change is required.
+
+This is a PoC-level implementation only. It does not establish that a future production client has the required attribution surface, and it does not authorize binary distribution by itself. The production client must preserve the accessible top-level About route, or use the approved public-download-page badge alternative. The P0.111 code has not been compiled or manually exercised because the project owner requested that testing remain postponed on 2026-12-28.
+
 ## 4. Official beta access boundary
 
 The approved distribution model is:
