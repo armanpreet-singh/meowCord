@@ -6,8 +6,8 @@
 **Latest verified main tip before this documentation branch:** `2df928e06a925ea9cd1379b1196eded019addb5e` (`Update GPT_new-session.txt`, 2026-12-27 04:24:23 UTC; prompt-only change).
 **Latest relevant merge:** PR [#159](https://github.com/armanpreet-singh/meowCord/pull/159), merged 2026-12-27 04:22:44 UTC as `76f4c0afad6be5133fa0f55b2c9737e34df7f261`.
 **Current phase:** Phase 0, Windows technical validation, dependency provenance, and merge-governance hardening.
-**Active development branch:** `docs/p0-110-post-p159-checkpoint` (documentation-only; branched from `2df928e06a925ea9cd1379b1196eded019addb5e`; not yet merged).
-**Current task:** P0.110, reconcile the post-#159 dependency inventory and LiveKit Windows validation into the existing handoff, roadmap and P1 review index.
+**Active development branch:** `feat/p0-111-slint-aboutslint-attribution` (stacked on `docs/p0-110-post-p159-checkpoint`; neither branch is merged).
+**Last completed documentation task:** P0.110, post-#159 handoff/roadmap/P1-index reconciliation, committed on parent branch `docs/p0-110-post-p159-checkpoint`. **Current task:** P0.111, implement the owner-selected Slint AboutSlint attribution surface in the existing Slint/Tokio PoC.
 **Current status:** PR #159's documentation updates are merged. Post-merge Dependency License Inventory [52056248976](https://github.com/armanpreet-singh/meowCord/actions/runs/52056248976) passed 295/295; artifact [17954049767](https://github.com/armanpreet-singh/meowCord/actions/runs/52056248976/artifacts/17954049767), 18,687,688 bytes, SHA-256 `7baf725da7c1ef95fdb6357192ef9c5f71a0a6cd6b2850a5c18334760917d208`, independently passed digest and ZIP verification. The inventory and review queue remain 839 rows (45 P1, 88 P2, 706 P3), with no row-level changes from run 51934028705. Post-merge LiveKit Windows [52056248943](https://github.com/armanpreet-singh/meowCord/actions/runs/52056248943) passed 31/31. These CI results do not satisfy P0.3's physical two-client voice acceptance. The owner requested postponing that physical testing on 2026-12-28; P0.3 remains partial and P0.4 remains blocked. All P1 human license reviews remain OPEN; Slint attribution remains a binary-distribution gate.
 
 ## P0.110 post-PR #159 checkpoint reconciliation (2026-12-28)
@@ -20,6 +20,16 @@
 - **P1 review boundary:** all four zero-package-candidate records remain OPEN, as do all other P1 rows. No SPDX operator, package license choice, notice obligation, compatibility determination or redistribution approval was inferred.
 - **Task scope and files:** P0.110 updates only `docs/DEVELOPMENT_HANDOFF.md`, `ROADMAP.md` and `docs/P1_HUMAN_LICENSE_REVIEW_INDEX.md`. No Rust source, Cargo manifest, lockfile, dependency, workflow or runtime behavior changed. No new tests were run or workflows triggered for this documentation update.
 - **Branch:** `docs/p0-110-post-p159-checkpoint`, based on main tip `2df928e06a925ea9cd1379b1196eded019addb5e`. The PR has intentionally not been opened so that PR-triggered checks are not started while testing is deferred.
+
+## P0.111 Slint AboutSlint attribution surface (2026-12-28)
+
+- **Decision source:** The owner-approved Slint route is already recorded in `docs/PRODUCT_AND_DISTRIBUTION_DECISIONS.md` and `docs/P0-83_REPOSITORY_OWNED_POC_LICENSE_DECISION.md`: Slint 1.19.1 under the Royalty-free Desktop, Mobile, and Web Applications License 2.0. The remaining engineering requirement is to provide the accessible attribution surface; this task does not revisit or alter the licensing decision.
+- **Implementation:** `poc/slint-tokio-windows/ui/main.slint` imports `AboutSlint` from the pinned Slint `std-widgets.slint`, adds a top-level Help menu and an `About meowCord` screen, and provides a Back button to return to the Tokio task screen.
+- **Documentation:** `poc/slint-tokio-windows/README.md` documents the menu route and adds it to the manual acceptance checklist. `docs/P0-83_REPOSITORY_OWNED_POC_LICENSE_DECISION.md` records that this is a PoC-only implementation and not proof that the future production client satisfies the binary-distribution gate.
+- **Scope:** No crate or dependency was added; Slint is already pinned to 1.19.1. No Cargo manifest, Cargo.lock, Tokio lifecycle code, LiveKit code or workflow definition was changed.
+- **Validation:** Not run by owner request. The Slint UI has not been compiled or manually exercised in this task. No PR was opened and no workflow was triggered. The existing Slint Windows workflow is configured to run on PR changes to `poc/slint-tokio-windows/**`; opening the PR while tests remain postponed would start validation, so the branch remains unmerged.
+- **Branch:** `feat/p0-111-slint-aboutslint-attribution`, stacked on `docs/p0-110-post-p159-checkpoint`. The feature branch must remain a draft/dependent branch until the P0.110 parent is merged, then be retargeted to `main`.
+- **Distribution boundary:** The attribution UI in this PoC does not alone satisfy the future production-binary requirement. Retain this accessible top-level About route in the integrated production client, or place the Slint badge clearly on the public download page before distributing binaries.
 
 ## Verified checkpoint
 ## Mainline dependency-inventory failure resolved
@@ -296,4 +306,4 @@ The repository contains isolated proof-of-concepts, not a complete end-user app:
 
 ## Exact next action
 
-P0.110 documentation reconciliation is committed on `docs/p0-110-post-p159-checkpoint` but is not yet merged. The project owner requested postponing testing, so no PR has been opened and no PR-triggered checks have been started. When validation resumes, open a PR targeting `main`, run the required exact-head checks and MergeGuard, then record the merge commit and post-merge workflow results here. After that, continue with owner-led human disposition of the P1 package-review queue, starting with the four zero-package-candidate rows. Keep every row OPEN until an authorized human disposition is recorded. P0.3 two-client physical voice acceptance remains postponed; P0.4 remains blocked.
+P0.111 is committed on `feat/p0-111-slint-aboutslint-attribution`, stacked on the unmerged P0.110 documentation branch. Keep both branches unmerged and do not open a PR while the owner has testing postponed. When validation resumes, first integrate P0.110 to `main`; then retarget the P0.111 branch to `main`, run the Slint Windows workflow and inspect the About menu/widget manually. Record those results before claiming the attribution gate is implemented for a distributable client. P0.3 two-client physical voice acceptance remains postponed; P0.4 remains blocked.
