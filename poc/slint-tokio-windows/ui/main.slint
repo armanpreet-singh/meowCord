@@ -1,60 +1,124 @@
-import { Button } from "std-widgets.slint";
+import { AboutSlint, Button } from "std-widgets.slint";
 
 export component MainWindow inherits Window {
     title: "meowCord | Slint + Tokio PoC";
     width: 440px;
-    height: 220px;
+    height: 300px;
     background: #17191c;
 
     in-out property <string> status: "Ready";
+    in-out property <bool> show_about: false;
     callback start_task();
     callback cancel_task();
 
-    Text {
-        x: 24px;
-        y: 24px;
-        width: 392px;
-        height: 30px;
-        text: "meowCord Phase 0";
-        color: #f4f4f5;
-        font-size: 22px;
+    MenuBar {
+        Menu {
+            title: "Help";
+
+            MenuItem {
+                title: "About meowCord";
+                activated => { root.show_about = true; }
+            }
+        }
     }
 
-    Text {
-        x: 24px;
-        y: 68px;
-        width: 392px;
-        height: 24px;
-        text: "Slint UI stays responsive while Tokio works.";
-        color: #a1a1aa;
-        font-size: 14px;
+    if root.show_about: Rectangle {
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        height: 100%;
+        background: #17191c;
+
+        Text {
+            x: 24px;
+            y: 24px;
+            width: 392px;
+            height: 30px;
+            text: "About meowCord";
+            color: #f4f4f5;
+            font-size: 22px;
+        }
+
+        Text {
+            x: 24px;
+            y: 64px;
+            width: 392px;
+            height: 24px;
+            text: "A lightweight voice communication experiment.";
+            color: #a1a1aa;
+            font-size: 14px;
+        }
+
+        AboutSlint {
+            x: 92px;
+            y: 100px;
+            width: 256px;
+            height: 112px;
+        }
+
+        Button {
+            x: 24px;
+            y: 228px;
+            width: 104px;
+            height: 40px;
+            text: "Back";
+            clicked => { root.show_about = false; }
+        }
     }
 
-    Text {
-        x: 24px;
-        y: 104px;
-        width: 392px;
-        height: 24px;
-        text: root.status;
-        color: #d4d4d8;
-        font-size: 14px;
-    }
+    if !root.show_about: Rectangle {
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        height: 100%;
+        background: #17191c;
 
-    Button {
-        x: 24px;
-        y: 154px;
-        width: 160px;
-        height: 40px;
-        text: "Start async task";
-        clicked => { root.start_task(); }
-    }
+        Text {
+            x: 24px;
+            y: 24px;
+            width: 392px;
+            height: 30px;
+            text: "meowCord Phase 0";
+            color: #f4f4f5;
+            font-size: 22px;
+        }
 
-    Button {
-        x: 200px;
-        y: 154px;
-        width: 120px;
-        height: 40px;
-        text: "Cancel";
-        clicked => { root.cancel_task(); }
+        Text {
+            x: 24px;
+            y: 68px;
+            width: 392px;
+            height: 24px;
+            text: "Slint UI stays responsive while Tokio works.";
+            color: #a1a1aa;
+            font-size: 14px;
+        }
+
+        Text {
+            x: 24px;
+            y: 104px;
+            width: 392px;
+            height: 24px;
+            text: root.status;
+            color: #d4d4d8;
+            font-size: 14px;
+        }
+
+        Button {
+            x: 24px;
+            y: 154px;
+            width: 160px;
+            height: 40px;
+            text: "Start async task";
+            clicked => { root.start_task(); }
+        }
+
+        Button {
+            x: 200px;
+            y: 154px;
+            width: 120px;
+            height: 40px;
+            text: "Cancel";
+            clicked => { root.cancel_task(); }
+        }
     }
 }
