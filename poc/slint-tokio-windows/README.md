@@ -5,6 +5,8 @@ This isolated Phase 0 sample tests the proposed desktop event-loop boundary. It 
 ## What it demonstrates
 
 - A native Slint window with Start and Cancel buttons.
+- A top-level Help menu with an About meowCord screen.
+- Slint 1.19.1's `AboutSlint` widget on that screen, displaying the framework attribution.
 - A dedicated Tokio multi-thread runtime configured with one worker.
 - A cancellable asynchronous task that does not block the Slint event loop.
 - Result delivery back to the UI using `slint::invoke_from_event_loop`.
@@ -43,9 +45,12 @@ The Windows GitHub Actions workflow performs the formatting, check, test, Clippy
 4. Clicking **Cancel** before completion cancels the task.
 5. Starting a new task replaces/cancels any still-running prior task.
 6. Closing the window while work is pending exits without leaving an application task behind.
+7. The top-level **Help → About meowCord** menu opens the About screen, displays the **Made with Slint** attribution widget, and the Back button returns to the task screen.
 
 Record the Windows version, Rust version, target triple, build logs, and manual observations in the project handoff. A passing compile is not proof of correct GUI runtime behavior.
 
 ## Slint licensing
 
-Original MeowCord-authored code in this repository is licensed under MIT; see the repository-root LICENSE and this package's LICENSE file. The Slint 1.19.1 framework is selected under the [Slint Royalty-free Desktop, Mobile, and Web Applications License 2.0](https://slint.dev/legal/royalty-free/2.0/) when integrated into the application. Preserve Slint's own notices. Before distributing an application binary, display the AboutSlint widget in an About dialog accessible from the top-level menu, or display the Slint attribution badge clearly on the public download webpage. This PoC does not yet implement that production attribution surface.
+Original MeowCord-authored code in this repository is licensed under MIT; see the repository-root LICENSE and this package's LICENSE file. The Slint 1.19.1 framework is selected under the [Slint Royalty-free Desktop, Mobile, and Web Applications License 2.0](https://slint.dev/legal/royalty-free/2.0/) when integrated into the application. This PoC now demonstrates the selected attribution surface through **Help → About meowCord** and Slint's `AboutSlint` widget.
+
+This PoC implementation is not a substitute for carrying the attribution surface into the future production client. Before distributing any application binary that uses Slint under the selected route, the AboutSlint widget must be accessible from the production application's top-level About dialog, or the Slint attribution badge must be clearly displayed on the public download webpage. Preserve Slint's own notices.
