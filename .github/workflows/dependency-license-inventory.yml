@@ -82,6 +82,7 @@ on:
       - "poc/livekit-windows/Cargo.toml"
       - "poc/slint-tokio-windows/Cargo.lock"
       - "poc/livekit-windows/Cargo.lock"
+      - "tools/spdx-validator/**"
       - ".cargo/config.toml"
       - ".github/workflows/dependency-license-inventory.yml"
       - ".github/workflows/p0-100-cexpr-evidence.yml"
@@ -571,6 +572,7 @@ on:
       - "poc/livekit-windows/Cargo.toml"
       - "poc/slint-tokio-windows/Cargo.lock"
       - "poc/livekit-windows/Cargo.lock"
+      - "tools/spdx-validator/**"
       - ".cargo/config.toml"
       - ".github/workflows/dependency-license-inventory.yml"
       - "scripts/windows/Export-DependencyLicenseInventory.ps1"
@@ -725,6 +727,12 @@ jobs:
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@1.95.0
+
+      - name: Build standalone SPDX validator
+        shell: pwsh
+        run: |
+          cargo build --release --locked --manifest-path "tools/spdx-validator/Cargo.toml"
+          if ($LASTEXITCODE -ne 0) { throw "Standalone SPDX validator release build failed." }
 
       - name: Validate inventory script syntax
         shell: pwsh

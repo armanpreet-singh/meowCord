@@ -1,0 +1,15 @@
+[package]
+name = "meowcord-spdx-validator"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+license = "MIT"
+
+[lib]
+name = "meowcord_spdx_validator"
+path = "src/lib.rs"
+
+[[bin]]
+name = "spdx-validator"
+path = "src/main.rs"

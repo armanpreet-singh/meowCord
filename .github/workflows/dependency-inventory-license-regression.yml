@@ -17,6 +17,7 @@ on:
       - "poc/livekit-windows/Cargo.toml"
       - "poc/slint-tokio-windows/LICENSE"
       - "poc/livekit-windows/LICENSE"
+      - "tools/spdx-validator/**"
   pull_request:
     branches:
       - main
@@ -32,6 +33,7 @@ on:
       - "poc/livekit-windows/Cargo.toml"
       - "poc/slint-tokio-windows/LICENSE"
       - "poc/livekit-windows/LICENSE"
+      - "tools/spdx-validator/**"
 
 permissions:
   contents: read
@@ -47,6 +49,12 @@ jobs:
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@1.95.0
+
+      - name: Build standalone SPDX validator
+        shell: pwsh
+        run: |
+          cargo build --release --locked --manifest-path "tools/spdx-validator/Cargo.toml"
+          if ($LASTEXITCODE -ne 0) { throw "Standalone SPDX validator release build failed." }
 
       - name: Fetch exact locked registry archives
         shell: pwsh

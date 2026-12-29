@@ -260,3 +260,17 @@ The candidate deserialization dependency is `serde_json = 1.0.154`, using `serde
 ## P0.118 testing resumption
 
 The owner lifted the prior testing/CI/PR deferral on 2026-12-29. See [`TESTING_RESUMPTION_CHECKPOINT.md`](../TESTING_RESUMPTION_CHECKPOINT.md) for the authorization and validation sequence. The parser's current PowerShell implementation is the reference baseline: first execute full six-field G01–G20 assertions, then run the existing Windows regression and inventory workflows before beginning Rust work.
+
+
+## P0.120 Rust parser core implementation
+
+The first Rust slice now exists at `tools/spdx-validator` as a dependency-free library and batch binary. Its parser implements the P0.116 contract and contains the twenty golden assertions as test source, but they have not been executed for this crate. The pinned JSON catalogue is projected to a compact TSV checked into the crate; a PowerShell generator makes the projection reproducible without adding `serde_json`.
+
+`Export-DependencyLicenseInventory.ps1` now enumerates `tools/spdx-validator/Cargo.toml` as a third project target. The full inventory and nested-license regression workflows include `tools/spdx-validator/**` in their path filters. The existing PowerShell validator has not yet been switched to the Rust batch binary; the framed-stream adapter and build invocation remain the next implementation task. No P0.120 build/test/CI/PR validation was run after the owner reinstated the testing pause.
+
+
+## P0.121 SPDX validator adapter boundary
+
+Validate-DependencyLicenseExpressions.ps1 remains the orchestration boundary while calling tools/spdx-validator/target/release/spdx-validator.exe once per batch. Input records are inventory-order expressions preceded by the twenty frozen golden cases. The binary boundary is length-prefixed UTF-8 over stdin/stdout and returns exactly six parser fields per input record, flushing each record for streaming.
+
+The adapter owns frame validation, process lifecycle, mapping parser results to the existing package rows, six-field golden assertions, six-field Rust-vs-PowerShell row parity, and fail-closed behavior. CSV/report generation and strict-failure policy remain in PowerShell. The two inventory workflows build the standalone crate with --release --locked before invoking the adapter. This integration has not been executed because testing remains paused.

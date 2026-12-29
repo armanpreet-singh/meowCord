@@ -2,7 +2,7 @@
 
 **Recorded:** 2026-12-29  
 **Authorization:** The repository owner explicitly lifted the testing deferral in the project conversation on 2026-12-29.  
-**Status:** Testing and CI are authorized to resume. This record clears the previous blanket pause; it does not claim that any test has passed.
+**Status:** Testing pause reinstated. The initial P0.118 regression passed before the pause was reinstated; merge of PR #160 did not authorize further validation.
 
 ## 1. Scope of the authorization
 
@@ -31,6 +31,21 @@ The repository owner requested clearing the testing pause before implementation.
 
 The current PowerShell validator's prior seven status-only smoke checks have been replaced with twenty P0.116 golden cases. Each case asserts all six parser result fields: `ValidationStatus`, `UsedLicenseIds`, `UsedExceptionIds`, `CustomLicenseRefs`, `CustomExceptionRefs`, and `Diagnostics`. Cases include exact diagnostic strings, catalogue-dependent deprecated identifiers, case-sensitive unknown IDs, slash handling, duplicate de-duplication, and partial result fields on syntax errors. The assertions are committed but are not considered passed until the Windows workflows execute them.
 
+## 3.2 Regression result and testing pause reinstated (2026-12-29)
+
+The first resumed regression check completed successfully before the owner reinstated the testing pause:
+
+- [Dependency inventory nested license evidence regression run 52470909772](https://github.com/armanpreet-singh/meowCord/actions/runs/52470909772) passed.
+- Its log confirms all 20 P0.116 golden cases passed with all six parser result fields asserted.
+- The validator exported all 839 package rows: 794 `VALID`, 32 `NON_STANDARD_SEPARATOR`, 13 `VALID_WITH_CUSTOM_REFERENCE`. No `UNKNOWN_IDENTIFIER` or `INVALID_SYNTAX` strict failure was logged.
+- Queue generation/classification passed. All thirteen Slint custom-reference rows remained P1 / CUSTOM_REFERENCE_TEXT_MATCH / OPEN.
+- Regression artifact [18124365248](https://github.com/armanpreet-singh/meowCord/actions/runs/52470909772/artifacts/18124365248): 3,369,716 bytes, SHA-256 `d928d7965b51cfd56f93cf41a3eda6db2c2624a49889aea337eb93855083333f`.
+- [P0.96 Slint source-evidence run 52470909657](https://github.com/armanpreet-singh/meowCord/actions/runs/52470909657) also passed.
+
+After these results, the owner explicitly instructed: "defer the testing for now proceed to next implementation". This reinstates the testing pause for subsequent work. Do not start additional builds, tests, formatting checks, Clippy, CI runs, or PR validation until the owner lifts the pause again.
+
+PR [#160](https://github.com/armanpreet-singh/meowCord/pull/160) was subsequently merged on 2026-12-29 at 1fdaa3ffdd53ca3666bb4a352799785f59253ad5. That merge does not lift the testing pause. Its remaining Windows inventory and PoC checks had already been triggered by the earlier authorization; they are pre-existing runs, not new validation for P0.120 or P0.121. No P0.120 build or test has been run. No merge is authorized by the prior regression pass.
+
 ## 3. Safety and review boundaries
 
 - Do not convert legacy slash expressions to `OR`.
@@ -42,4 +57,11 @@ The current PowerShell validator's prior seven status-only smoke checks have bee
 
 ## 4. Completion criteria
 
-The testing deferral is cleared as of the recorded owner authorization. P0.118 is complete only when the full parser golden assertions have run successfully on Windows, the relevant inventory/regression workflows have completed, their outputs have been inspected, and the resulting evidence has been recorded in the handoff. A failed or incomplete run must be reported as such rather than described as a completed baseline.
+The owner lifted the testing deferral for the initial P0.118 validation attempt, and the Dependency Inventory Regression workflow passed all twenty full-result golden cases. The owner then reinstated the testing pause while requesting the next implementation. P0.118 is therefore **partially complete**: the regression result is recorded above, while the full Dependency License Inventory and app Windows workflows had already been triggered and were not established as complete in this checkpoint. No new builds, tests, Clippy, Actions runs, or PR validation should be initiated until the owner lifts the pause again. P0.120 has not been built or tested.
+
+
+## P0.121 implementation status
+
+The Rust CLI is now wired into scripts/windows/Validate-DependencyLicenseExpressions.ps1. The adapter batches all twenty golden expressions and the full package inventory, validates each six-field record, and compares every package result to the retained PowerShell parser before CSV/report output. Both inventory workflows contain a locked release-build step for the standalone validator. The CLI flushes each output record so the PowerShell adapter can stream safely.
+
+These are implementation changes only. Do not run cargo build, cargo fmt, cargo check, cargo test, Clippy, PowerShell validation, GitHub Actions, CI, or PR validation until the owner explicitly lifts the pause. No P0.121 validation was started, and no P0.121 PR has been opened.

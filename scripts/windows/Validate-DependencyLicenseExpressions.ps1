@@ -281,6 +281,189 @@ function Invoke-SpdxExpressionValidation {
     }
 }
 
+
+function Read-SpdxRustFrame {
+    param(
+        [Parameter(Mandatory = $true)]
+        [System.IO.Stream]$Stream,
+
+        [Parameter(Mandatory = $true)]
+        [System.Text.Encoding]$Encoding,
+
+        [Parameter(Mandatory = $true)]
+        [string]$FieldName
+    )
+
+    $lengthBytes = New-Object byte[] 4
+    $offset = 0
+    while ($offset -lt 4) {
+        $read = $Stream.Read($lengthBytes, $offset, 4 - $offset)
+        if ($read -le 0) {
+            throw "Rust SPDX validator ended before output field '$FieldName'."
+        }
+        $offset += $read
+    }
+
+    $length = [System.BitConverter]::ToUInt32($lengthBytes, 0)
+    if ($length -gt 4194304) {
+        throw "Rust SPDX validator output field '$FieldName' exceeds the 4 MiB safety limit."
+    }
+
+    if ($length -eq 0) {
+        return ""
+    }
+
+    $payload = New-Object byte[] ([int]$length)
+    $offset = 0
+    while ($offset -lt $payload.Length) {
+        $read = $Stream.Read($payload, $offset, $payload.Length - $offset)
+        if ($read -le 0) {
+            throw "Rust SPDX validator returned a truncated output field '$FieldName'."
+        }
+        $offset += $read
+    }
+
+    try {
+        return $Encoding.GetString($payload)
+    }
+    catch {
+        throw "Rust SPDX validator output field '$FieldName' is not valid UTF-8."
+    }
+}
+
+function Invoke-SpdxRustValidationBatch {
+    param(
+        [Parameter(Mandatory = $true)]
+        [AllowEmptyCollection()]
+        [string[]]$Expressions,
+
+        [Parameter(Mandatory = $true)]
+        [string]$ExecutablePath
+    )
+
+    if (-not (Test-Path -LiteralPath $ExecutablePath -PathType Leaf)) {
+        throw "Rust SPDX validator executable not found: $ExecutablePath. Build it with cargo build --release --locked --manifest-path tools/spdx-validator/Cargo.toml."
+    }
+    if (-not [System.BitConverter]::IsLittleEndian) {
+        throw "The SPDX validator framing protocol requires a little-endian host."
+    }
+
+    $utf8 = [System.Text.UTF8Encoding]::new($false, $true)
+    $startInfo = New-Object System.Diagnostics.ProcessStartInfo
+    $startInfo.FileName = $ExecutablePath
+    $startInfo.WorkingDirectory = $RepoRoot
+    $startInfo.UseShellExecute = $false
+    $startInfo.CreateNoWindow = $true
+    $startInfo.RedirectStandardInput = $true
+    $startInfo.RedirectStandardOutput = $true
+    $startInfo.RedirectStandardError = $true
+
+    $process = New-Object System.Diagnostics.Process
+    $process.StartInfo = $startInfo
+    $records = New-Object System.Collections.Generic.List[object]
+
+    try {
+        if (-not $process.Start()) {
+            throw "The Rust SPDX validator process could not be started."
+        }
+
+        $inputStream = $process.StandardInput.BaseStream
+        $outputStream = $process.StandardOutput.BaseStream
+        $fieldNames = @(
+            "ValidationStatus",
+            "UsedLicenseIds",
+            "UsedExceptionIds",
+            "CustomLicenseRefs",
+            "CustomExceptionRefs",
+            "Diagnostics"
+        )
+        $allowedStatuses = @(
+            "VALID",
+            "VALID_WITH_CUSTOM_REFERENCE",
+            "DEPRECATED_IDENTIFIER",
+            "UNKNOWN_IDENTIFIER",
+            "INVALID_SYNTAX",
+            "NON_STANDARD_SEPARATOR",
+            "NO_LICENSE_DECLARATION"
+        )
+
+        foreach ($expression in $Expressions) {
+            if ($null -eq $expression) {
+                $expression = ""
+            }
+
+            $payload = $utf8.GetBytes([string]$expression)
+            if ($payload.Length -gt 1048576) {
+                throw "An SPDX expression exceeds the Rust validator's 1 MiB input limit."
+            }
+
+            $lengthBytes = [System.BitConverter]::GetBytes([uint32]$payload.Length)
+            $inputStream.Write($lengthBytes, 0, $lengthBytes.Length)
+            if ($payload.Length -gt 0) {
+                $inputStream.Write($payload, 0, $payload.Length)
+            }
+            $inputStream.Flush()
+
+            [string[]]$fields = New-Object string[] 6
+            for ($fieldIndex = 0; $fieldIndex -lt 6; $fieldIndex++) {
+                $fields[$fieldIndex] = Read-SpdxRustFrame -Stream $outputStream -Encoding $utf8 -FieldName $fieldNames[$fieldIndex]
+            }
+
+            if ($allowedStatuses -notcontains $fields[0]) {
+                throw "Rust SPDX validator returned an unsupported status '$($fields[0])'."
+            }
+
+            [void]$records.Add([pscustomobject]@{
+                ValidationStatus = $fields[0]
+                UsedLicenseIds = $fields[1]
+                UsedExceptionIds = $fields[2]
+                CustomLicenseRefs = $fields[3]
+                CustomExceptionRefs = $fields[4]
+                Diagnostics = $fields[5]
+            })
+        }
+
+        $process.StandardInput.Close()
+        $trailingByte = $outputStream.ReadByte()
+        if ($trailingByte -ne -1) {
+            throw "Rust SPDX validator returned unexpected bytes after the final six-field record."
+        }
+
+        $process.WaitForExit()
+        $standardError = $process.StandardError.ReadToEnd()
+        if ($process.ExitCode -ne 0) {
+            throw "Rust SPDX validator exited with code $($process.ExitCode). $standardError"
+        }
+
+        return $records.ToArray()
+    }
+    catch {
+        $failureMessage = $_.Exception.Message
+        $standardError = ""
+        try {
+            if (-not $process.HasExited) {
+                $process.Kill()
+                $process.WaitForExit()
+            }
+        }
+        catch {
+        }
+        try {
+            $standardError = $process.StandardError.ReadToEnd()
+        }
+        catch {
+        }
+
+        if ([string]::IsNullOrWhiteSpace($standardError)) {
+            throw "Rust SPDX validator failed: $failureMessage"
+        }
+        throw "Rust SPDX validator failed: $failureMessage Stderr: $standardError"
+    }
+    finally {
+        $process.Dispose()
+    }
+}
+
 # Full-result golden tests are derived from docs/architecture/SPDX_VALIDATOR_RUST_PORT_SPEC.md.
 # Keep the field assertions here so the Windows inventory/regression workflows validate the
 # PowerShell reference implementation before it is replaced by the Rust parser.
@@ -332,9 +515,48 @@ if ($packageRows.Count -eq 0) {
     throw "Dependency inventory CSV is empty: $InventoryCsvPath"
 }
 
-$validationRows = New-Object System.Collections.Generic.List[object]
+$rustExpressions = New-Object System.Collections.Generic.List[string]
+foreach ($testCase in $testCases) {
+    [void]$rustExpressions.Add([string]$testCase.Expression)
+}
 foreach ($package in $packageRows) {
-    $result = Invoke-SpdxExpressionValidation -Expression ([string]$package.LicenseExpression)
+    [void]$rustExpressions.Add([string]$package.LicenseExpression)
+}
+
+$rustValidatorPath = Join-Path $RepoRoot "tools\spdx-validator\target\release\spdx-validator.exe"
+$rustResults = @(Invoke-SpdxRustValidationBatch -Expressions $rustExpressions.ToArray() -ExecutablePath $rustValidatorPath)
+$expectedResultCount = $testCases.Count + $packageRows.Count
+if ($rustResults.Count -ne $expectedResultCount) {
+    throw "Rust SPDX validator returned $($rustResults.Count) records; expected $expectedResultCount."
+}
+
+foreach ($testCaseIndex in 0..($testCases.Count - 1)) {
+    $testCase = $testCases[$testCaseIndex]
+    $rustResult = $rustResults[$testCaseIndex]
+    foreach ($field in $expectedFields) {
+        $actual = [string]$rustResult.$field
+        $expected = [string]$testCase.$field
+        if ($actual -cne $expected) {
+            throw "Rust SPDX parser golden $($testCase.Id) failed for '$($testCase.Expression)' field '$field': expected '$expected', got '$actual'."
+        }
+    }
+}
+Write-Host "[PASS] Rust SPDX parser matched all $($testCases.Count) full-result golden cases (six fields each)."
+
+$validationRows = New-Object System.Collections.Generic.List[object]
+for ($packageIndex = 0; $packageIndex -lt $packageRows.Count; $packageIndex++) {
+    $package = $packageRows[$packageIndex]
+    $result = $rustResults[$testCases.Count + $packageIndex]
+    $referenceResult = Invoke-SpdxExpressionValidation -Expression ([string]$package.LicenseExpression)
+
+    foreach ($field in $expectedFields) {
+        $rustValue = [string]$result.$field
+        $referenceValue = [string]$referenceResult.$field
+        if ($rustValue -cne $referenceValue) {
+            throw "Rust/PowerShell SPDX parser parity failed for package '$($package.PackageId)' field '$field': PowerShell='$referenceValue', Rust='$rustValue'."
+        }
+    }
+
     [void]$validationRows.Add([pscustomobject]@{
         Project = $package.Project
         Kind = $package.Kind
@@ -350,6 +572,7 @@ foreach ($package in $packageRows) {
         Diagnostics = $result.Diagnostics
     })
 }
+Write-Host "[PASS] Rust SPDX parser matched the retained PowerShell reference for all $($packageRows.Count) inventory rows (six fields each)."
 
 $csvPath = Join-Path $OutputDirectory "spdx-license-expression-validation.csv"
 $validationRows.ToArray() | Export-Csv -LiteralPath $csvPath -NoTypeInformation -Encoding UTF8

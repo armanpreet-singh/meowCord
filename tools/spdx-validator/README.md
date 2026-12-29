@@ -1,0 +1,55 @@
+# meowCord SPDX Validator
+
+A standalone, unpublished Rust library for deterministic validation of Cargo SPDX license-expression metadata.
+
+## Scope
+
+The library owns only expression tokenization, parsing, exact-case identifier lookup, de-duplication, status selection, and the six parser result fields. It does not read Cargo metadata/CSV files, write the review queue, infer legal compatibility, resolve custom references to actual license texts, or make a package license decision.
+
+The PowerShell inventory adapter remains authoritative for CSV row identity/order, report generation, and the existing strict-failure set (`INVALID_SYNTAX` and `UNKNOWN_IDENTIFIER`). The CLI is invoked by the PowerShell inventory adapter. The adapter sends the twenty frozen golden expressions and all package expressions in one framed batch, checks every Rust golden against the full six-field contract, and compares every inventory result against the retained PowerShell reference before emitting CSV.
+
+## Pinned data
+
+- Canonical source: `../../scripts/windows/data/spdx-license-list-3.29.0.json`
+- SPDX License List: 3.29.0
+- Upstream repository: `https://github.com/spdx/license-list-data`
+- Upstream tag: `v3.29.0`
+- Upstream commit: `31ba1a50e5397e00a304dbadc76531740e89ee48`
+- Canonical JSON Git blob SHA-1: `6cd3d6ebf9167a45f07ba36237e0c9b620801744`
+- Projected catalogue: `data/spdx-license-list-3.29.0.tsv`
+- Projected rows: 740 license identifiers and 86 exception identifiers.
+
+The TSV is a deterministic projection of only `licenseListVersion`, each `licenses[].id/deprecated`, and each `exceptions[].id/deprecated`. It is generated from the pinned JSON, not downloaded independently. Regenerate it with `scripts/Export-SpdxCatalogue.ps1`; the Rust loader checks version, row structure, uniqueness, and declared counts before accepting it.
+
+## Dependency policy
+
+This crate intentionally has zero third-party dependencies. The parser core therefore does not add `serde_json` (or any other crate) as a direct dependency. This avoids expanding the application dependency graph for a repository-only validator. A future CLI/inventory adapter must keep this property unless a separate reviewed decision approves dependencies.
+
+## API
+
+- `Catalogue::from_tsv` parses and validates the compact pinned catalogue.
+- `pinned_catalogue` lazily loads the checked-in catalogue once per process.
+- `validate_expression` validates one expression and returns `SpdxValidationRecord`.
+
+The record preserves the PowerShell names' meaning. In particular, `used_license_ids` uses the legacy ` AND/OR ` separator and does not preserve operators/grouping; exception and custom-reference fields use semicolons with no spaces.
+
+The `spdx-validator` binary reads a stream of expressions framed as a 4-byte little-endian unsigned byte length followed by that many UTF-8 bytes. For every input frame, it writes six consecutive frames in P0.116 order: status, used license IDs, used exception IDs, custom license refs, custom exception refs, diagnostics. Empty expressions are valid zero-byte frames. Input frames are limited to 1 MiB. A truncated frame, invalid UTF-8 input, catalogue error, or I/O failure exits non-zero; expression validation outcomes remain ordinary six-field output records.
+
+## Golden coverage
+
+The crate contains the full twenty-case P0.116 golden matrix under `#[cfg(test)]`. These tests have been authored but have **not** been run, in accordance with the current testing pause. No build, format, test, Clippy, CI, or PR validation has been performed for this implementation branch.
+
+## Build and test status
+
+Not validated. Testing/CI is currently deferred by owner instruction. The PowerShell adapter calls the batch CLI and retains the original parser as a fail-closed six-field parity oracle. Both Windows inventory workflows now include the locked standalone release-build step. The inventory exporter now includes this crate as a third Cargo project alongside the two application PoCs.
+
+
+## P0.121 adapter integration
+
+P0.121 wires spdx-validator.exe into scripts/windows/Validate-DependencyLicenseExpressions.ps1. The adapter uses the documented four-byte little-endian length-prefixed UTF-8 protocol, rejects truncated/oversized/malformed output and non-zero process exits, and validates the seven allowed status values. It batches the P0.116 G01-G20 golden expressions together with the complete inventory in row order.
+
+The Rust result for each golden is checked against all six frozen expected fields. Each inventory row is then compared across all six fields with the retained PowerShell parser. Any difference stops the pipeline before CSV/report output. On parity, the Rust records populate the unchanged twelve-column CSV; PowerShell continues to own package identity, row order, Markdown reporting, and the strict-failure policy. The two established Windows workflows now build the tool with cargo build --release --locked --manifest-path tools/spdx-validator/Cargo.toml before invoking the adapter.
+
+The CLI flushes each six-field response record before reading the next expression, preventing the streaming PowerShell adapter and Rust process from waiting on each other's buffers.
+
+No build, test, formatting, Clippy, Actions run, or PR validation has been performed for P0.121. The adapter is implemented but unvalidated under the current owner-requested testing pause.
