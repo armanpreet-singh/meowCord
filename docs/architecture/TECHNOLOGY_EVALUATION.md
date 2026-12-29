@@ -321,3 +321,14 @@ The approved V1 direction is Windows-first, audio-first group voice for two to f
 The architecture remains a minimal Axum/Tokio coordination and token service with LiveKit SFU media, free-tier-first hosting, no automatic paid upgrades, no paid database/analytics by default, and graceful quota exhaustion. Exact providers, invitation lifecycle, and quota-exhaustion behavior remain open.
 
 See [Product and Distribution Decisions](../PRODUCT_AND_DISTRIBUTION_DECISIONS.md) and [P0.83 License Decision](../P0-83_REPOSITORY_OWNED_POC_LICENSE_DECISION.md). The third-party dependency queue and native/WebRTC notice review remain open; this project decision is not blanket legal clearance.
+
+
+## 13. Rust-first application and tooling language strategy (2026-12-29)
+
+The product remains Rust-first. A repository audit at P0.113 head `aec3bc92c792fef6caa296af0e0efaaa7c0956d7` found 384 PowerShell scripts (383 under `scripts/windows/` and one PoC preflight script), three Rust files (two PoC application entrypoints and one build script), one shared PowerShell module, and 28 workflow YAML files. The PowerShell set contains 167 `Export-*`, 177 `Test-*`, and 36 `Invoke-*` files; 364 filenames contain `Evidence`. This is primarily historical Windows/dependency-provenance infrastructure, not product runtime code.
+
+**Target boundary:** Rust owns the application and reusable, deterministic, cross-platform engineering logic. PowerShell remains for Windows host integration, MSVC/Windows SDK/native checks, interactive physical acceptance, and thin Windows adapters. GitHub Actions remains the orchestration layer. Existing historical evidence scripts are retained for reproducibility and are not bulk-translated or deleted.
+
+The intended consolidation sequence starts with a documented workflow/input/output call-graph inventory, then introduces a Rust verification core behind stable artifact contracts. Existing scripts remain until a replacement produces equivalent outputs and passes exact-head Windows/cross-platform validation. No Rust tooling migration or test was started in this documentation task; validation remains postponed at the owner's request.
+
+See [Rust-First Application and Tooling Language Strategy](TOOLING_LANGUAGE_STRATEGY.md) for repository counts, responsibility boundaries, candidate components, migration stages and acceptance gates.
