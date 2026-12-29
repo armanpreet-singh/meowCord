@@ -33,6 +33,22 @@ $exportedCommands = @(Get-Command -Module SpdxValidatorOrchestration)
 Assert-Equal -Name "single public orchestration command" -Expected 1 -Actual $exportedCommands.Count
 Assert-Equal -Name "public command name" -Expected "Invoke-SpdxDependencyLicenseValidation" -Actual $exportedCommands[0].Name
 
+$orchestrationModuleText = Get-Content -LiteralPath (Join-Path $PSScriptRoot "SpdxValidatorOrchestration.psm1") -Raw
+$expectedComponentImports = @(
+    "SpdxRustBatchAdapter.psm1",
+    "SpdxInventoryMapping.psm1",
+    "SpdxValidationReport.psm1",
+    "SpdxPowerShellReferenceParser.psm1",
+    "SpdxParserCompatibility.psm1"
+)
+foreach ($componentModule in $expectedComponentImports) {
+    Assert-Equal -Name "component imported by orchestration module: $componentModule" -Expected $true -Actual $orchestrationModuleText.Contains($componentModule)
+}
+$topLevelImportCount = [regex]::Matches($orchestrationModuleText, "(?m)^Import-Module ").Count
+Assert-Equal -Name "component imports are declared once at module scope" -Expected 5 -Actual $topLevelImportCount
+$exportStatementCount = [regex]::Matches($orchestrationModuleText, "(?m)^Export-ModuleMember ").Count
+Assert-Equal -Name "module declares one explicit export statement" -Expected 1 -Actual $exportStatementCount
+
 Assert-Throws -Name "missing inventory argument" -ExpectedMessage "InventoryCsvPath is required" -Action {
     Invoke-SpdxDependencyLicenseValidation
 }
