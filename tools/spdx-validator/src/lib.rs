@@ -250,10 +250,10 @@ pub fn validate_expression(expression: &str, catalogue: &Catalogue) -> SpdxValid
 }
 
 fn unique_values(values: &[String]) -> Vec<String> {
-    let mut seen = HashSet::new();
+    let mut seen: HashSet<&str> = HashSet::new();
     values
         .iter()
-        .filter(|value| seen.insert((*value).clone()))
+        .filter(|value| seen.insert(value.as_str()))
         .cloned()
         .collect()
 }
