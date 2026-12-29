@@ -1,0 +1,187 @@
+# SPDX Validator Rust Port Contract
+
+**Task:** P0.116  
+**Status:** Behavior and compatibility contract documented; Rust implementation not started  
+**Baseline:** `docs/p0-115-tooling-callgraph-contract-inventory.md` (architecture inventory) and `scripts/windows/Validate-DependencyLicenseExpressions.ps1`  
+**Catalogue:** `scripts/windows/data/spdx-license-list-3.29.0.json`
+
+## 1. Purpose and migration boundary
+
+The first Rust tooling slice is the deterministic SPDX expression parser currently embedded in `scripts/windows/Validate-DependencyLicenseExpressions.ps1`. This task freezes the observable behavior before any implementation is moved.
+
+The first port must replace only expression parsing and identifier validation. Keep the PowerShell workflow adapter responsible for importing `dependency-license-inventory.csv`, preserving package identity and row order, mapping parser results into `spdx-license-expression-validation.csv`, writing the Markdown report, and applying the existing strict-failure policy. Do not migrate the entire dependency inventory pipeline as part of this slice.
+
+This is a compatibility port, not an opportunity to reinterpret package metadata or SPDX licensing semantics. In particular:
+
+- A slash is not an implicit `OR`. Any expression containing `/` is classified as `NON_STANDARD_SEPARATOR` before tokenization.
+- A syntactically valid `LicenseRef-` or `AdditionRef-` does not resolve the underlying package license text and is not legal approval.
+- Do not change package expressions, SPDX data, review-queue dispositions, CSV columns, or workflow triggers in this task.
+- Preserve the current output quirks until downstream consumers have been deliberately migrated. The current `UsedLicenseIds` field joins unique identifiers with ` AND/OR `; it does not preserve the original operator tree.
+
+## 2. Pinned catalogue contract
+
+The current parser reads the repository-pinned SPDX JSON file and rejects a catalogue whose `licenseListVersion` is not exactly `3.29.0`.
+
+| Property | Baseline |
+|---|---|
+| Repository path | `scripts/windows/data/spdx-license-list-3.29.0.json` |
+| SPDX License List version | `3.29.0` |
+| File size | 56,055 bytes |
+| Git blob SHA-1 | `6cd3d6ebf9167a45f07ba36237e0c9b620801744` |
+| License identifiers | 740 |
+| Exception identifiers | 86 |
+| Upstream repository | `https://github.com/spdx/license-list-data` |
+| Upstream tag | `v3.29.0` |
+| Upstream commit | `31ba1a50e5397e00a304dbadc76531740e89ee48` |
+
+The catalogue supplies identifier spelling and each entry's `deprecated` flag. Lookup must be exact-case: an identifier that differs in case from the catalogue entry is unknown, even if a case-insensitive map implementation could find a similar key. The catalogue version must be checked before parsing any package expression.
+
+The counts and identity above describe the checked-in baseline, not a request to refresh SPDX data during the parser port.
+
+## 3. Supported grammar and token rules
+
+The current recursive-descent parser implements this precedence, from tightest to loosest:
+
+```text
+Expression    := OrExpression
+OrExpression  := AndExpression ( "OR" AndExpression )*
+AndExpression := WithExpression ( "AND" WithExpression )*
+WithExpression:= Primary ( "WITH" ExceptionIdentifier )?
+Primary       := Identifier | "(" OrExpression ")"
+```
+
+The grammar is deliberately narrower than a complete general-purpose SPDX document parser. Match the existing implementation:
+
+- Operators are the exact uppercase tokens `AND`, `OR`, and `WITH`.
+- `WITH` can follow one license identifier, including a custom `LicenseRef-` identifier. It cannot follow a parenthesized expression.
+- A standard license identifier must exist in the catalogue's `licenses` array. A standard exception must exist in `exceptions`.
+- A custom license reference is accepted only when it matches `^LicenseRef-[A-Za-z0-9.-]+$`.
+- A custom exception reference is accepted after `WITH` when it matches either `^LicenseRef-[A-Za-z0-9.-]+$` or `^AdditionRef-[A-Za-z0-9.-]+$`.
+- `AdditionRef-` is not accepted as a primary license identifier.
+- Parentheses group expressions. Nested groups are supported.
+- Tokens are parentheses or strings matching `[A-Za-z0-9][A-Za-z0-9.+-]*`. Characters between tokens must be whitespace; any other character sequence is invalid syntax.
+- Leading, trailing, and inter-token whitespace are accepted. A null/empty/whitespace-only value is handled before tokenization as `NO_LICENSE_DECLARATION`.
+- The slash check is performed before lexing and wins over other syntax checks whenever the expression contains `/`.
+
+The grammar above is a behavioral description of the existing implementation. Do not broaden it to include unsupported SPDX constructs as part of a parity port.
+
+## 4. Validation result contract
+
+The parser returns these exact status strings:
+
+| Status | Meaning in the current implementation |
+|---|---|
+| `VALID` | Grammar is accepted; all standard identifiers are present and not deprecated; no custom references were used. |
+| `VALID_WITH_CUSTOM_REFERENCE` | Grammar is accepted and at least one custom LicenseRef/AdditionRef was used. A human must still match it to package evidence. |
+| `DEPRECATED_IDENTIFIER` | At least one recognized license or exception identifier is deprecated. |
+| `UNKNOWN_IDENTIFIER` | At least one identifier is absent from the pinned catalogue or has incorrect case. |
+| `INVALID_SYNTAX` | Tokenization or parsing failed. |
+| `NON_STANDARD_SEPARATOR` | The raw expression contains a slash. |
+| `NO_LICENSE_DECLARATION` | The expression is null, empty, or whitespace-only. |
+
+For a successfully parsed expression, status precedence is:
+
+1. `UNKNOWN_IDENTIFIER`
+2. `DEPRECATED_IDENTIFIER`
+3. `VALID_WITH_CUSTOM_REFERENCE`
+4. `VALID`
+
+Thus an expression containing both an unknown and a deprecated identifier reports `UNKNOWN_IDENTIFIER`, while diagnostics can mention both. Syntax errors return `INVALID_SYNTAX` regardless of identifiers already encountered.
+
+The parser result must expose these ordered fields, matching the PowerShell object's meaning:
+
+| Field | Required behavior |
+|---|---|
+| `ValidationStatus` | One of the seven exact status strings above. |
+| `UsedLicenseIds` | Unique recognized standard license IDs, in first-seen order, joined with literal ` AND/OR `. This field does not retain actual operators or grouping. |
+| `UsedExceptionIds` | Unique recognized standard exception IDs, in first-seen order, joined with `; ` (semicolon only, with no spaces). |
+| `CustomLicenseRefs` | Unique custom license references, first-seen order, joined with `; `. |
+| `CustomExceptionRefs` | Unique custom exception references, first-seen order, joined with `; `. |
+| `Diagnostics` | Exact user-facing diagnostic text and ordering described below. |
+
+For `INVALID_SYNTAX`, the PowerShell parser can return identifiers accumulated before the failure. Preserve these partial fields. For `NO_LICENSE_DECLARATION` and `NON_STANDARD_SEPARATOR`, all four identifier fields are empty.
+
+Diagnostic compatibility:
+
+- No declaration: `Cargo metadata does not declare a license expression.`
+- Slash expression: `The expression contains '/'. Cargo package metadata commonly uses this legacy separator, but it is not SPDX AND/OR syntax and requires source-text review.`
+- Unknown identifiers: `Unknown SPDX identifiers: <unique IDs in first-seen order>.`
+- Deprecated identifiers: `Deprecated SPDX identifiers: <unique IDs in first-seen order>.`
+- Custom references: `Custom LicenseRef/AdditionRef identifiers are syntactically permitted but must be matched to the package's actual license text.`
+- If more than one of the unknown/deprecated/custom conditions applies, append those diagnostic sentences in that order, separated by one space.
+- If none applies after a successful parse: `SPDX expression syntax and identifiers match the pinned SPDX License List.`
+- On invalid syntax, preserve the parser's current error wording, including whether it reports a token, end-of-expression, or unexpected character sequence. The golden cases below lock representative messages.
+
+The PowerShell consumer writes these parser fields alongside package identity fields in `spdx-license-expression-validation.csv`. Its column order is:
+
+```text
+Project,Kind,Name,Version,PackageId,LicenseExpression,ValidationStatus,UsedLicenseIds,UsedExceptionIds,CustomLicenseRefs,CustomExceptionRefs,Diagnostics
+```
+
+The consumer's strict-failure set is exactly `INVALID_SYNTAX` and `UNKNOWN_IDENTIFIER`. Do not silently make `DEPRECATED_IDENTIFIER`, `NON_STANDARD_SEPARATOR`, `NO_LICENSE_DECLARATION`, or `VALID_WITH_CUSTOM_REFERENCE` fatal in this port.
+
+## 5. Behavior-derived golden case matrix
+
+These expectations are derived by tracing the current PowerShell implementation and its pinned catalogue. **They have not been executed as a new test suite.** They are proposed frozen goldens for use when the owner lifts the testing deferral. The Rust implementation must match all result fields, not merely the status.
+
+| ID | Input expression | Expected status | Expected non-empty identifier fields / notable result |
+|---|---|---|---|
+| G01 | empty string | `NO_LICENSE_DECLARATION` | All identifier fields empty; no-declaration diagnostic. |
+| G02 | `"  \t "` | `NO_LICENSE_DECLARATION` | All identifier fields empty; same diagnostic as G01. |
+| G03 | `MIT OR Apache-2.0` | `VALID` | `UsedLicenseIds = MIT AND/OR Apache-2.0`; valid diagnostic. |
+| G04 | `(MIT OR Apache-2.0) AND Unicode-3.0` | `VALID` | `UsedLicenseIds = MIT AND/OR Apache-2.0 AND/OR Unicode-3.0`; checks grouping and precedence. |
+| G05 | `Apache-2.0 WITH LLVM-exception` | `VALID` | `UsedLicenseIds = Apache-2.0`; `UsedExceptionIds = LLVM-exception`. |
+| G06 | `LicenseRef-Slint-Royalty-free-2.0 OR MIT` | `VALID_WITH_CUSTOM_REFERENCE` | `UsedLicenseIds = MIT`; `CustomLicenseRefs = LicenseRef-Slint-Royalty-free-2.0`. |
+| G07 | `MIT WITH AdditionRef-third-party` | `VALID_WITH_CUSTOM_REFERENCE` | `UsedLicenseIds = MIT`; `CustomExceptionRefs = AdditionRef-third-party`. |
+| G08 | `MIT WITH LicenseRef-exception` | `VALID_WITH_CUSTOM_REFERENCE` | `UsedLicenseIds = MIT`; `CustomExceptionRefs = LicenseRef-exception`. |
+| G09 | `AGPL-1.0` | `DEPRECATED_IDENTIFIER` | `UsedLicenseIds = AGPL-1.0`; deprecated diagnostic names `AGPL-1.0`. |
+| G10 | `Apache-2.0 WITH Nokia-Qt-exception-1.1` | `DEPRECATED_IDENTIFIER` | `UsedLicenseIds = Apache-2.0`; `UsedExceptionIds = Nokia-Qt-exception-1.1`; deprecated diagnostic names the exception. |
+| G11 | `Not-A-Real-SPDX-License` | `UNKNOWN_IDENTIFIER` | Unknown diagnostic names `Not-A-Real-SPDX-License`. |
+| G12 | `mit` | `UNKNOWN_IDENTIFIER` | Lowercase identifier is not accepted as the exact-case `MIT` catalogue entry; unknown diagnostic names `mit`. |
+| G13 | `Apache-2.0 AND` | `INVALID_SYNTAX` | `UsedLicenseIds = Apache-2.0`; diagnostic: `Expected a license identifier or opening parenthesis.` |
+| G14 | `(MIT OR Apache-2.0) WITH LLVM-exception` | `INVALID_SYNTAX` | The two license IDs remain in `UsedLicenseIds`; diagnostic: `WITH may only follow a single license identifier, not a parenthesized expression.` |
+| G15 | `MIT/Apache-2.0` | `NON_STANDARD_SEPARATOR` | All identifier fields empty; slash diagnostic. |
+| G16 | `MIT OR MIT` | `VALID` | `UsedLicenseIds = MIT`; duplicates are removed in first-seen order. |
+| G17 | `MIT:Apache-2.0` | `INVALID_SYNTAX` | Identifier fields empty because lexing fails before parsing; diagnostic: `Unexpected character sequence ':'.` |
+| G18 | `MIT OR OR Apache-2.0` | `INVALID_SYNTAX` | `UsedLicenseIds = MIT`; diagnostic: `Expected a license identifier but found 'OR'.` |
+| G19 | `AdditionRef-third-party` | `UNKNOWN_IDENTIFIER` | AdditionRef is not a primary license reference; unknown diagnostic names the identifier. |
+| G20 | `AGPL-1.0 OR Not-A-Real-SPDX-License` | `UNKNOWN_IDENTIFIER` | `UsedLicenseIds = AGPL-1.0`; diagnostics mention unknown first and deprecated second. |
+
+When converting this table into machine-readable fixtures, record the full six-field parser result for every case, including exact diagnostics and empty strings. The current inline PowerShell smoke tests assert only expected status for seven expressions; they do not establish complete record parity.
+
+## 6. Rust boundary and staged integration
+
+The Rust core should be a deterministic library boundary, conceptually:
+
+```text
+validate_expression(expression, pinned_catalogue) -> SpdxValidationRecord
+```
+
+The record should use a typed status enum and ordered collections internally. Formatting into the legacy PowerShell fields happens at the adapter boundary, using the exact separators and diagnostics above. Keep parsing independent of filesystem discovery, CSV I/O, Windows APIs, network access, and workflow orchestration.
+
+Required implementation sequence after testing resumes:
+
+1. **Freeze goldens:** Convert G01–G20 into machine-readable fixtures containing every result field and exact diagnostic. Confirm any catalogue-dependent expectation from the pinned JSON.
+2. **Implement the pure parser:** Load only the pinned catalogue version; implement the grammar, case sensitivity, status precedence, partial-result behavior and deterministic first-seen de-duplication.
+3. **Prove parser parity:** Run the Rust goldens and compare each full result to the frozen PowerShell reference output.
+4. **Integrate behind the adapter:** Keep PowerShell CSV import/export, package identity mapping, report writing and strict-failure policy unchanged. Invoke the Rust boundary once per expression or through a documented batch interface.
+5. **Prove repository-level parity:** On the same input inventory, compare all rows and all twelve CSV columns in order, compare status counts and strict-failure examples, and require zero unexplained differences before making Rust authoritative.
+6. **Retire old parser code only after parity:** Preserve the PowerShell adapter and historical evidence workflow until exact-head Windows validation and the established regression workflow prove the new path.
+
+A failure to load the pinned catalogue, a catalogue-version mismatch, or a Rust process failure must fail closed. It must never turn into `VALID`, an empty successful result, or a silent fallback that changes status.
+
+## 7. Dependency and legal-review gate
+
+This document does not approve a Rust crate or a third-party dependency. A direct dependency must be declared and reviewed even when the same crate appears transitively in an unrelated PoC lockfile. Before implementation, choose the catalogue deserialization approach, record exact crate versions and provenance, and route its license/notice evidence through the existing review process. Do not add or update Cargo manifests/lockfiles in this documentation task.
+
+## 8. Explicit non-goals
+
+- No Rust source, CLI, Cargo manifest, lockfile, dependency, PowerShell script, workflow, artifact schema, or package expression changes.
+- No SPDX catalogue refresh or upstream network lookup at runtime.
+- No automatic conversion of slash-separated expressions to `OR`.
+- No inference that syntax validation resolves a LicenseRef, determines the applicable source license, establishes compatibility, or grants legal approval.
+- No tests, Actions runs, CI jobs, or pull request creation while the owner-requested testing deferral remains active.
+
+## 9. Exit criteria for P0.116
+
+P0.116 is complete when this contract is linked from the tooling strategy, call-graph inventory, roadmap and development handoff; the active branch contains only the documentation changes described above; and no validation or PR-triggered workflow has been started. Rust implementation remains a later task gated on the owner's testing decision.
