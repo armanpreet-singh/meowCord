@@ -94,6 +94,14 @@
 - **Scope:** P0.118 is a validation-baseline task; it does not implement Rust, add a Cargo crate/dependency, change raw license expressions, or alter queue dispositions. Slashes remain `NON_STANDARD_SEPARATOR`; SPDX syntax success is not legal approval.
 - **Branch:** `test/p0-118-resume-spdx-golden-validation`, stacked on P0.117. Windows workflow results and artifact hashes will be recorded here after the runs complete.
 
+## P0.118 PowerShell SPDX golden assertions prepared (2026-12-29)
+
+- **Deferral status:** Cleared by explicit owner authorization on 2026-12-29. The record is `docs/TESTING_RESUMPTION_CHECKPOINT.md`.
+- **Code change:** `scripts/windows/Validate-DependencyLicenseExpressions.ps1` now asserts all six parser result fields for the twenty P0.116 G01–G20 cases. This strengthens the existing inline smoke tests; it does not yet change parser behavior or add Rust code.
+- **Workflow trigger:** The modified script is watched by both the Dependency Inventory Regression workflow and the full Dependency License Inventory workflow. A draft PR against `main` is required to execute those pull-request path filters.
+- **Current result:** Assertions are prepared but not yet run. No pass claim is made until the Windows runs complete. The next checkpoint must inspect both workflow results and any generated inventory/queue artifacts.
+- **Scope:** No dependency, Cargo manifest/lockfile, workflow definition, raw package expression, or queue disposition changed. The PR is draft-only for validation; merging remains a separate decision.
+
 ## Verified checkpoint
 ## Mainline dependency-inventory failure resolved
 
