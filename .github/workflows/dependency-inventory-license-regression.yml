@@ -96,6 +96,9 @@ jobs:
       - name: Test SPDX parser golden compatibility contract
         shell: pwsh
         run: ./scripts/windows/Test-SpdxParserCompatibility.ps1
+
+      - name: Test SPDX validator orchestration
+        shell: pwsh
         run: ./scripts/windows/Test-SpdxValidatorOrchestration.ps1
 
       - name: Install Rust toolchain
