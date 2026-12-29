@@ -17,6 +17,7 @@ on:
       - "poc/livekit-windows/Cargo.toml"
       - "poc/slint-tokio-windows/LICENSE"
       - "poc/livekit-windows/LICENSE"
+      - "tools/spdx-validator/**"
   pull_request:
     branches:
       - main
@@ -32,6 +33,7 @@ on:
       - "poc/livekit-windows/Cargo.toml"
       - "poc/slint-tokio-windows/LICENSE"
       - "poc/livekit-windows/LICENSE"
+      - "tools/spdx-validator/**"
 
 permissions:
   contents: read
