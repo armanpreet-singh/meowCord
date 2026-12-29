@@ -569,7 +569,7 @@ if ($LASTEXITCODE -ne 0) {
 }
 $report.Add("- Generated: $generatedAt")
 $report.Add("- Cargo: $cargoVersion")
-$report.Add('- Resolution: `cargo metadata --all-features --locked` for each isolated PoC')
+$report.Add('- Resolution: `cargo metadata --all-features --locked` for each isolated Cargo project (the two application PoCs and the standalone SPDX validator tool)')
 $report.Add('- Additional Windows graph: `cargo metadata --all-features --filter-platform x86_64-pc-windows-msvc --format-version 1 --locked`')
 $report.Add('- Output directory: ' + $OutputDirectory)
 $report.Add("")
@@ -642,7 +642,7 @@ $report.Add("")
 
 $report.Add("## Target-filtered Windows x64 MSVC native build/link footprint")
 $report.Add("")
-$report.Add("`windows-x64-msvc-native-build-footprint.csv` contains native build/link signal rows from an additional `cargo metadata --all-features --filter-platform x86_64-pc-windows-msvc --format-version 1 --locked` resolution for each PoC.")
+$report.Add("`windows-x64-msvc-native-build-footprint.csv` contains native build/link signal rows from an additional `cargo metadata --all-features --filter-platform x86_64-pc-windows-msvc --format-version 1 --locked` resolution for each isolated Cargo project, including the standalone SPDX validator tool.")
 $report.Add("")
 $report.Add("> Cargo filters the resolved dependency graph for the requested target triple. The metadata packages array still describes package manifests, and package target summaries can contain non-Windows targets. This CSV is a target-filtered dependency-graph signal inventory, not a record of libraries actually linked into the executable or an SBOM of shipped payloads.")
 $report.Add("")
