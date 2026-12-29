@@ -241,3 +241,10 @@ Do not begin this migration while testing remains postponed. The next action is 
 ## 9. Scope and validation
 
 This P0.115 change is documentation-only. No PowerShell/Rust source, Cargo manifest/lockfile, workflow YAML, output artifact, dependency version, license expression or review-queue disposition changed. No tests were run, no Actions workflow was started, and no PR was opened because testing remains postponed at the project owner's request.
+
+
+## P0.116 SPDX parser contract follow-through
+
+The recommended first Rust slice is specified in [`SPDX_VALIDATOR_RUST_PORT_SPEC.md`](SPDX_VALIDATOR_RUST_PORT_SPEC.md). The specification makes the existing PowerShell parser's grammar, pinned catalogue, result fields, diagnostic behavior, status precedence, strict-failure policy, and PowerShell adapter boundary explicit. Its G01–G20 matrix is behavior-derived from the current implementation and catalogue; it is not represented as executed test evidence. The first migration must preserve the current CSV contract and treat slash expressions as `NON_STANDARD_SEPARATOR`, never as `OR`.
+
+No Rust code, PowerShell code, Cargo manifest/lockfile, dependency, workflow, or artifact schema changed in P0.116. The implementation and golden execution remain deferred until testing resumes.
