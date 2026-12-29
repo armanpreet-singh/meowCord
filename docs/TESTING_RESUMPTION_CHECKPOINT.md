@@ -31,6 +31,19 @@ The repository owner requested clearing the testing pause before implementation.
 
 The current PowerShell validator's prior seven status-only smoke checks have been replaced with twenty P0.116 golden cases. Each case asserts all six parser result fields: `ValidationStatus`, `UsedLicenseIds`, `UsedExceptionIds`, `CustomLicenseRefs`, `CustomExceptionRefs`, and `Diagnostics`. Cases include exact diagnostic strings, catalogue-dependent deprecated identifiers, case-sensitive unknown IDs, slash handling, duplicate de-duplication, and partial result fields on syntax errors. The assertions are committed but are not considered passed until the Windows workflows execute them.
 
+## 3.1 First Windows regression result (2026-12-29)
+
+**Status:** PASS on PR #160 exact head `bb631929a9c701106794c81b03dd29b87220e3fd`.
+
+- Workflow: [Dependency inventory nested license evidence regression](https://github.com/armanpreet-singh/meowCord/actions/runs/52470909772).
+- The job completed successfully. The PowerShell parser emitted `[PASS] SPDX expression parser full-result golden cases passed (20 cases, 6 fields each).`
+- The same job exported SPDX validation for all 839 dependency inventory rows. Logged status totals: `VALID: 794`, `NON_STANDARD_SEPARATOR: 32`, `VALID_WITH_CUSTOM_REFERENCE: 13`. These totals sum to 839; no `UNKNOWN_IDENTIFIER` or `INVALID_SYNTAX` strict failure was reported.
+- The package license review queue generator and its classification tests passed. The workflow verified all thirteen Slint custom-reference rows remained `P1 / CUSTOM_REFERENCE_TEXT_MATCH / OPEN`.
+- Captured source-license evidence and nested Slint file checks passed. The regression artifact uploaded successfully: [artifact 18124365248](https://github.com/armanpreet-singh/meowCord/actions/runs/52470909772/artifacts/18124365248), 3,369,716 bytes, SHA-256 `d928d7965b51cfd56f93cf41a3eda6db2c2624a49889aea337eb93855083333f`.
+- Separate Slint 1.19.1 source-evidence workflow also passed: [run 52470909657](https://github.com/armanpreet-singh/meowCord/actions/runs/52470909657).
+
+**Still pending at this checkpoint:** Full Dependency License Inventory run [52470909683](https://github.com/armanpreet-singh/meowCord/actions/runs/52470909683), Slint/Tokio Windows run [52470909633](https://github.com/armanpreet-singh/meowCord/actions/runs/52470909633), and LiveKit Windows run [52470909988](https://github.com/armanpreet-singh/meowCord/actions/runs/52470909988) were still in progress when this record was written. P0.118 remains partially complete until these workflows finish and their results/artifacts are inspected.
+
 ## 3. Safety and review boundaries
 
 - Do not convert legacy slash expressions to `OR`.
