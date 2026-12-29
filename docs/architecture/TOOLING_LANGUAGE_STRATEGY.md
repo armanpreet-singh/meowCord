@@ -122,3 +122,8 @@ The smallest first Rust migration candidate is the deterministic SPDX expression
 - Beginning production Phase 1 before Phase 0 acceptance gates are satisfied.
 
 **Decision summary:** Rust owns meowCord and reusable cross-platform engineering logic. PowerShell is retained as a thin Windows-specific adapter and as a historical evidence-reproduction layer. Consolidation is incremental, contract-preserving, dependency-conscious, and test-gated.
+
+
+## P0.116 parser-port contract
+
+The first Rust migration candidate now has a behavior-level compatibility specification at [`SPDX_VALIDATOR_RUST_PORT_SPEC.md`](SPDX_VALIDATOR_RUST_PORT_SPEC.md). It pins the SPDX 3.29.0 catalogue identity, current grammar and status precedence, exact parser result fields, legacy slash handling, and a behavior-derived golden matrix. The Rust parser is not implemented; no dependency or Cargo manifest change is approved by this specification. Implementation remains gated on the owner's testing decision.
