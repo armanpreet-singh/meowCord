@@ -11,6 +11,7 @@ $ErrorActionPreference = "Stop"
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 Import-Module (Join-Path $PSScriptRoot "SpdxValidatorProtocol.psm1") -Force
 Import-Module (Join-Path $PSScriptRoot "SpdxInventoryMapping.psm1") -Force
+Import-Module (Join-Path $PSScriptRoot "SpdxValidationReport.psm1") -Force
 $DataPath = Join-Path $PSScriptRoot "data\spdx-license-list-3.29.0.json"
 
 if ([string]::IsNullOrWhiteSpace($InventoryCsvPath)) {
@@ -486,50 +487,17 @@ for ($columnIndex = 0; $columnIndex -lt $expectedCsvColumns.Count; $columnIndex+
 $csvPath = Join-Path $OutputDirectory "spdx-license-expression-validation.csv"
 $validationRows.ToArray() | Export-Csv -LiteralPath $csvPath -NoTypeInformation -Encoding UTF8
 
-$groups = @($validationRows.ToArray() | Group-Object ValidationStatus | Sort-Object Name)
-$reportLines = @(
-    "# SPDX license-expression validation",
-    "",
-    "- Packages examined: $($validationRows.Count)",
-    "- SPDX License List version: $($spdxData.licenseListVersion)",
-    "- License identifiers: $($spdxData.licenses.Count)",
-    "- Exception identifiers: $($spdxData.exceptions.Count)",
-    "- Source: $($spdxData.sourceRepository), tag $($spdxData.sourceTag), commit $($spdxData.sourceCommit)",
-    "- Results CSV: spdx-license-expression-validation.csv",
-    "",
-    "## Results by status",
-    ""
-)
-foreach ($group in $groups) {
-    $reportLines += "- $($group.Name): $($group.Count)"
-}
-$reportLines += @(
-    "",
-    "## Interpretation",
-    "",
-    "- VALID: expression grammar and standard identifiers match the pinned SPDX data.",
-    "- VALID_WITH_CUSTOM_REFERENCE: grammar is valid, but LicenseRef/AdditionRef text must be manually matched to package evidence.",
-    "- DEPRECATED_IDENTIFIER: a listed SPDX identifier or exception is deprecated and requires review.",
-    "- UNKNOWN_IDENTIFIER: an identifier is not in the pinned SPDX License List and is not a permitted custom reference.",
-    "- INVALID_SYNTAX: the expression does not conform to the supported SPDX expression grammar.",
-    "- NON_STANDARD_SEPARATOR: slash-separated Cargo metadata is preserved for manual review; it is not silently rewritten as SPDX.",
-    "- NO_LICENSE_DECLARATION: Cargo metadata has no license expression.",
-    "",
-    "This check validates expression syntax and identifier spelling only. It does not establish which license text applies, that a custom LicenseRef has been resolved, that candidate source files are complete, or that licenses are compatible with one another or with a project distribution model. It is not legal approval."
-)
+$groups = @(Get-SpdxValidationStatusGroups -ValidationRows $validationRows.ToArray())
+$reportLines = @(New-SpdxValidationMarkdownReportLines -ValidationRows $validationRows.ToArray() -SpdxData $spdxData)
 Set-Content -LiteralPath (Join-Path $OutputDirectory "spdx-license-expression-validation.md") -Value $reportLines -Encoding UTF8
 
-$strictFailures = @($validationRows.ToArray() | Where-Object {
-    $_.ValidationStatus -eq "INVALID_SYNTAX" -or $_.ValidationStatus -eq "UNKNOWN_IDENTIFIER"
-})
+$strictFailures = @(Get-SpdxStrictFailureRows -ValidationRows $validationRows.ToArray())
 Write-Host "[PASS] Exported SPDX validation results for $($validationRows.Count) package rows."
 foreach ($group in $groups) {
     Write-Host "[INFO] $($group.Name): $($group.Count)"
 }
 
 if ($strictFailures.Count -gt 0) {
-    $examples = @($strictFailures | Select-Object -First 10 | ForEach-Object {
-        "$($_.Project):$($_.Name) $($_.LicenseExpression) [$($_.ValidationStatus)]"
-    }) -join "; "
+    $examples = @(Format-SpdxStrictFailureExamples -StrictFailures $strictFailures -MaximumExamples 10) -join "; "
     throw "SPDX license-expression validation found $($strictFailures.Count) strict failure(s): $examples. Inspect '$csvPath'."
 }
