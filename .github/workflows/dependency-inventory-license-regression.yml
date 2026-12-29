@@ -19,6 +19,8 @@ on:
       - "scripts/windows/Test-SpdxPowerShellReferenceParser.ps1"
       - "scripts/windows/SpdxRustBatchAdapter.psm1"
       - "scripts/windows/Test-SpdxRustBatchAdapter.ps1"
+      - "scripts/windows/SpdxParserCompatibility.psm1"
+      - "scripts/windows/Test-SpdxParserCompatibility.ps1"
       - "scripts/windows/New-PackageLicenseReviewQueue.ps1"
       - "scripts/windows/Test-PackageLicenseReviewQueue.ps1"
       - "poc/slint-tokio-windows/Cargo.lock"
@@ -45,6 +47,8 @@ on:
       - "scripts/windows/Test-SpdxPowerShellReferenceParser.ps1"
       - "scripts/windows/SpdxRustBatchAdapter.psm1"
       - "scripts/windows/Test-SpdxRustBatchAdapter.ps1"
+      - "scripts/windows/SpdxParserCompatibility.psm1"
+      - "scripts/windows/Test-SpdxParserCompatibility.ps1"
       - "scripts/windows/New-PackageLicenseReviewQueue.ps1"
       - "scripts/windows/Test-PackageLicenseReviewQueue.ps1"
       - "poc/slint-tokio-windows/Cargo.lock"
@@ -86,6 +90,10 @@ jobs:
       - name: Test SPDX Rust batch adapter preflight
         shell: pwsh
         run: ./scripts/windows/Test-SpdxRustBatchAdapter.ps1
+
+      - name: Test SPDX parser golden compatibility contract
+        shell: pwsh
+        run: ./scripts/windows/Test-SpdxParserCompatibility.ps1
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@1.95.0
