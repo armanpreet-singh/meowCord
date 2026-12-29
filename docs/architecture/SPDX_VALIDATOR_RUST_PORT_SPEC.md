@@ -172,7 +172,7 @@ A failure to load the pinned catalogue, a catalogue-version mismatch, or a Rust 
 
 ## 7. Dependency and legal-review gate
 
-This document does not approve a Rust crate or a third-party dependency. A direct dependency must be declared and reviewed even when the same crate appears transitively in an unrelated PoC lockfile. Before implementation, choose the catalogue deserialization approach, record exact crate versions and provenance, and route its license/notice evidence through the existing review process. Do not add or update Cargo manifests/lockfiles in this documentation task.
+This document does not approve a Rust crate or a third-party dependency. A direct dependency must be declared and reviewed even when the same crate appears transitively in an unrelated PoC lockfile. The repository-specific crate-placement, `serde_json` candidate, and third-target dependency-inventory decision is recorded in [`SPDX_TOOLING_CRATE_INTEGRATION.md`](SPDX_TOOLING_CRATE_INTEGRATION.md). Do not add or update Cargo manifests/lockfiles in this documentation task.
 
 ## 8. Explicit non-goals
 
