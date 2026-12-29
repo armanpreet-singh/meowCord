@@ -332,3 +332,14 @@ The product remains Rust-first. A repository audit at P0.113 head `aec3bc92c792f
 The intended consolidation sequence starts with a documented workflow/input/output call-graph inventory, then introduces a Rust verification core behind stable artifact contracts. Existing scripts remain until a replacement produces equivalent outputs and passes exact-head Windows/cross-platform validation. No Rust tooling migration or test was started in this documentation task; validation remains postponed at the owner's request.
 
 See [Rust-First Application and Tooling Language Strategy](TOOLING_LANGUAGE_STRATEGY.md) for repository counts, responsibility boundaries, candidate components, migration stages and acceptance gates.
+
+
+## 14. Tooling call graph and Rust migration candidate (2026-12-29)
+
+P0.115 mapped the existing PowerShell callers and contracts. The repository has 28 workflow YAML files: one central Dependency License Inventory workflow (6,515 lines), one nested-license regression workflow, 22 dedicated P0 package-evidence workflows (P0-88 through P0-109), the LiveKit and Slint/Tokio Windows PoC workflows, workflow syntax validation, and MergeGuard. The central inventory workflow repeats many package-specific evidence steps and also runs the generic inventory, SPDX-validation, review-queue and native-build pipeline.
+
+The main generic artifact chain is `dependency-license-inventory.csv` → `spdx-license-expression-validation.csv` → `package-license-review-queue.csv`, accompanied by package evidence, broad native-build and target-filtered Windows MSVC CSVs. Native PE/DLL inventory and WebRTC linker/build provenance remain Windows-specific. The existing `PinnedGitSourceEvidence.psm1` module is a shared source-evidence boundary already in use.
+
+The first proposed Rust migration is the pure SPDX expression parser in `Validate-DependencyLicenseExpressions.ps1`, not the full inventory workflow. A Rust parser can return typed validation records while PowerShell temporarily retains CSV I/O and workflow orchestration. It must preserve the pinned SPDX 3.29.0 catalogue, precedence, exceptions, custom references, diagnostics and `NON_STANDARD_SEPARATOR` behavior for legacy slash expressions.
+
+See [P0.115 Tooling Call Graph and Contract Inventory](TOOLING_CALLGRAPH_AND_CONTRACT_INVENTORY.md). No source or workflow was changed; testing and migration remain deferred.
