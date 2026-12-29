@@ -255,3 +255,8 @@ No Rust code, PowerShell code, Cargo manifest/lockfile, dependency, workflow, or
 The P0.116 parser contract is followed by the repository-specific packaging/inventory decision in [`SPDX_TOOLING_CRATE_INTEGRATION.md`](SPDX_TOOLING_CRATE_INTEGRATION.md). The proposed location is a separate, non-published `tools/spdx-validator` Cargo package. The two current app PoC manifests do not declare `serde_json`; both lockfiles resolve `serde_json 1.0.154` transitively with the same checksum. The inventory exporter and its two workflows currently enumerate only the Slint/Tokio and LiveKit PoC manifests, so a standalone parser crate requires an explicit third project target, lockfile/fetch and path-filter coverage, regression coverage, and dependency evidence capture.
 
 The candidate deserialization dependency is `serde_json = 1.0.154`, using `serde_json::Value` to avoid an unnecessary direct `serde` dependency. This is not dependency approval. A P1 index search found no dedicated `serde_json` entry; that absence is not a license finding. No code, manifest, lockfile, workflow, dependency or artifact schema changed in P0.117.
+
+
+## P0.118 testing resumption
+
+The owner lifted the prior testing/CI/PR deferral on 2026-12-29. See [`TESTING_RESUMPTION_CHECKPOINT.md`](../TESTING_RESUMPTION_CHECKPOINT.md) for the authorization and validation sequence. The parser's current PowerShell implementation is the reference baseline: first execute full six-field G01–G20 assertions, then run the existing Windows regression and inventory workflows before beginning Rust work.
