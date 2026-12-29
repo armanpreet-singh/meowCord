@@ -2,7 +2,7 @@
 
 **Recorded:** 2026-12-29  
 **Authorization:** The repository owner explicitly lifted the testing deferral in the project conversation on 2026-12-29.  
-**Status:** Testing pause reinstated. The initial P0.118 regression passed before the pause was reinstated; merge of PR #160 did not authorize further validation.
+**Status:** Testing resumed under owner authorization on 2026-12-29. P0.120-P0.131 implementation and exact-head Windows validation completed and merged in PR #161. This checkpoint records the final successful runs and merge; it does not approve any third-party license.
 
 ## 1. Scope of the authorization
 
@@ -16,7 +16,7 @@ The following work is now authorized:
 - Open a draft pull request when needed to trigger the repository's path-filtered Windows workflows and inspect their results.
 - Update the handoff and roadmap with actual workflow/artifact results, including failures and unresolved issues.
 
-This authorization does not authorize merging a pull request or approving a third-party license. Merge remains subject to repository governance and exact-head checks. Human license review remains separate from syntactic SPDX parser validation.
+This authorization did not request a manual merge or approve any third-party license. In the recorded outcome, GitHub timeline shows the MergeGuard bot marked PR #161 ready for review at 11:55:10 UTC and merged it at 11:55:14 UTC after final-head checks passed. Human license review remains separate from syntactic SPDX parser validation.
 
 ## 2. First resumed validation slice
 
@@ -125,17 +125,15 @@ On PR #161 head `c35188b64bd40e1cae935b38220a351feead1d99`, the P0.129 orchestra
 P0.130 introduces explicit per-target policy: Slint/Tokio and LiveKit remain `Required`; the standalone SPDX CLI is `NotRequired`. A new offline test checks fail-closed behavior for required targets and the single tooling exception. Both inventory workflows include the policy module/test in path filters and run it before inventory export. The correction is committed source only until exact-head Actions validation passes.
 
 
-## P0.131 zero-length SPDX expression adapter correction
+## P0.129-P0.131 final validation and merge record (2026-12-29)
 
-On P0.130 PR head `b0d98a7975ad7de5f32b5f721ea43846a4d89f20`, Regression [52509919652](https://github.com/armanpreet-singh/meowCord/actions/runs/52509919652) passed the native-signal policy preflight and completed inventory export, then failed when PowerShell rejected the empty G01 expression in the `[string[]]$Expressions` parameter. P0.131 added `AllowEmptyString` and a regression test confirming an empty expression reaches executable preflight without starting a process.
+PR [#161](https://github.com/armanpreet-singh/meowCord/pull/161) merged to `main` as `47f5890cf2ebd840f2780a5988a687e72340b7be` at 11:55:14 UTC. Final PR head: `31f000fcc0e7f5cad666042e725d175794b33c28`. GitHub timeline records `FunctionFox-star` marking the PR ready for review at 11:55:10 UTC and merging it four seconds later after exact-head checks had passed.
 
-This correction is validated on PR #161 source head `faddbd9fa788ca972e48342ad4b7e83df0d3c450`:
-- `Test-SpdxRustBatchAdapter.ps1` passed in both inventory workflows, including the empty-expression binder case.
-- Nested inventory regression [52510670902](https://github.com/armanpreet-singh/meowCord/actions/runs/52510670902) passed all 20 PowerShell goldens, 20 Rust goldens, and six-field Rust/PowerShell parity for all 840 inventory rows; inventory export and review queue passed.
-- Full Dependency License Inventory [52510670920](https://github.com/armanpreet-singh/meowCord/actions/runs/52510670920) passed the same 20/20/840 parser checks and all inventory/source/native-footprint/review-queue steps.
-- Regression artifact [18139629326](https://github.com/armanpreet-singh/meowCord/actions/runs/52510670902/artifacts/18139629326), 3,371,946 bytes, SHA-256 `611ca301803417830ac18ac4de83ad4a3a76669221872b7757374720837f2f85`.
-- Full inventory artifact [18140307794](https://github.com/armanpreet-singh/meowCord/actions/runs/52510670920/artifacts/18140307794), 18,689,918 bytes, SHA-256 `355f78004d5abf3615a61129ab3cb1ddc30f20454ae7e1ebccc9c00b3df90d9f`.
-- Workflow YAML/actionlint [52510670945](https://github.com/armanpreet-singh/meowCord/actions/runs/52510670945) passed. MergeGuard [52510670968](https://github.com/armanpreet-singh/meowCord/actions/runs/52510670968) succeeded without merging the draft PR.
-- LiveKit Windows [52510670934](https://github.com/armanpreet-singh/meowCord/actions/runs/52510670934) passed. Format, Check, Test, environment-preflight smoke, Clippy, Release link, linker-map capture, DLL import verification, WebRTC member hashes, Ninja mapping, source/object/include captures and both evidence uploads succeeded. Compact provenance audit [18141601118](https://github.com/armanpreet-singh/meowCord/actions/runs/52510670934/artifacts/18141601118), 11,067,432 bytes, SHA-256 `26ec23219751e1ab7b985f71104a3ea805739ebb791926ad5435f23c0483e34e`; native binary/WebRTC payload [18139204744](https://github.com/armanpreet-singh/meowCord/actions/runs/52510670934/artifacts/18139204744), 243,727,221 bytes, SHA-256 `9a879cf5103c2c46798a7c3dbd9a11fb3b41789033fb9b7ddfd401ac452e7b21`.
+**Final-head checks:**
+- Nested inventory regression [52513621613](https://github.com/armanpreet-singh/meowCord/actions/runs/52513621613): success. Six native-signal policy assertions passed. Inventory generated 527 Slint/Tokio packages, 312 LiveKit packages and 1 SPDX tooling package. Slint/Tokio retained 56 native rows; LiveKit retained 36. The tooling target had zero native signal rows, as expected. All 20 PowerShell goldens, all 20 Rust goldens and six-field parity for all 840 inventory rows passed. Artifact [18141901519](https://github.com/armanpreet-singh/meowCord/actions/runs/52513621613/artifacts/18141901519), 3,371,946 bytes, SHA-256 `3b14141677b0e7a04a897712b8ddc07795edbd2dddc2d57f932a1b267f7e5b20`.
+- Full Dependency License Inventory [52513621743](https://github.com/armanpreet-singh/meowCord/actions/runs/52513621743): success. Same 20/20/840 parser validation, 840-row CSV and source-license/native-footprint/review-queue checks passed. Artifact [18142226067](https://github.com/armanpreet-singh/meowCord/actions/runs/52513621743/artifacts/18142226067), 18,689,918 bytes, SHA-256 `4107847b2c8bd360fff207585368de3c439e8bd044c9043d6b431e206e68a54d`.
+- Workflow syntax/actionlint [52513621636](https://github.com/armanpreet-singh/meowCord/actions/runs/52513621636): success.
+- LiveKit Windows [52513621969](https://github.com/armanpreet-singh/meowCord/actions/runs/52513621969): success. Format, check, tests, environment smoke, Clippy, release link, linker map, DLL imports, WebRTC member hashes, static-library/Ninja mapping, source/object/include evidence and both uploads passed. Provenance artifact [18140794258](https://github.com/armanpreet-singh/meowCord/actions/runs/52513621969/artifacts/18140794258), 11,067,430 bytes, SHA-256 `7b5651ff85a31f8baa1d02256be0684a9d1156104f58e3450c70c903d60256c7`; native payload [18142855169](https://github.com/armanpreet-singh/meowCord/actions/runs/52513621969/artifacts/18142855169), 243,727,219 bytes, SHA-256 `ea7c32644cb674a501d868a6d19746b525d2b398e14a383c958dde068ae8d55b`.
+- MergeGuard [52513621737](https://github.com/armanpreet-singh/meowCord/actions/runs/52513621737): success. Final merge commit verified as above.
 
-PR #161 remains draft and unmerged. P0.3 physical voice acceptance is still postponed and P0.4 remains blocked. SPDX parser success is syntactic evidence only and is not legal license compatibility approval.
+P0.3 physical two-client voice acceptance remains postponed; P0.4 remains blocked. Third-party P1 human license reviews remain OPEN. Parser success is not legal compatibility approval.
