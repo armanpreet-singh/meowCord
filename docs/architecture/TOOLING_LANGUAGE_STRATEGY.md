@@ -127,3 +127,8 @@ The smallest first Rust migration candidate is the deterministic SPDX expression
 ## P0.116 parser-port contract
 
 The first Rust migration candidate now has a behavior-level compatibility specification at [`SPDX_VALIDATOR_RUST_PORT_SPEC.md`](SPDX_VALIDATOR_RUST_PORT_SPEC.md). It pins the SPDX 3.29.0 catalogue identity, current grammar and status precedence, exact parser result fields, legacy slash handling, and a behavior-derived golden matrix. The Rust parser is not implemented; no dependency or Cargo manifest change is approved by this specification. Implementation remains gated on the owner's testing decision.
+
+
+## P0.117 standalone tooling crate boundary
+
+The repository-specific implementation boundary is recorded in [`SPDX_TOOLING_CRATE_INTEGRATION.md`](SPDX_TOOLING_CRATE_INTEGRATION.md). When implementation resumes, the parser belongs in a separate `tools/spdx-validator` crate, not in either application PoC. The existing Dependency License Inventory and regression paths must be extended to cover that third Cargo target, or its dependencies will remain outside the repository's established inventory. `serde_json = 1.0.154` is only a candidate direct dependency; its current transitive presence in both PoC lockfiles does not constitute approval. No crate, direct dependency, manifest, lockfile or workflow is added by this decision.
