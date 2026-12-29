@@ -41,7 +41,7 @@ The library contains the full twenty-case P0.116 parser golden matrix under #[cf
 
 ## Build and test status
 
-P0.120-P0.132 is implemented and validated on Windows CI. Both inventory workflows run the standalone Rust unit suite and release build before the existing end-to-end adapter, golden and six-field parity checks. The PowerShell adapter still uses the retained parser as a fail-closed parity oracle, and the inventory exporter includes this crate as a third Cargo project alongside the two application PoCs. P0.133 catalogue-count hardening is implemented on a feature branch and awaits exact-head validation.
+P0.120-P0.132 is implemented and validated on Windows CI. Both inventory workflows run the standalone Rust unit suite and release build before the existing end-to-end adapter, golden and six-field parity checks. The PowerShell adapter still uses the retained parser as a fail-closed parity oracle, and the inventory exporter includes this crate as a third Cargo project alongside the two application PoCs. P0.133 validates the SPDX 3.29.0 header's exact 740-license/86-exception cardinality before allocation and is merged in PR [#164](https://github.com/armanpreet-singh/meowCord/pull/164). P0.134 rejects the first excess unique row before a lookup map can grow beyond that fixed cardinality; exact-head validation is pending.
 
 
 ## P0.121 adapter integration
@@ -114,3 +114,8 @@ On PR #161 source head `faddbd9fa788ca972e48342ad4b7e83df0d3c450`, both Windows 
 ## P0.120-P0.131 merged validation
 
 PR #161 merged to `main` as `47f5890cf2ebd840f2780a5988a687e72340b7be`. On final PR head `31f000fcc0e7f5cad666042e725d175794b33c28`, the full inventory and nested regression both passed the twenty PowerShell and twenty Rust six-field golden cases, plus Rust/PowerShell parity for all 840 inventory rows. Empty G01 is transported as a zero-length frame. The policy test keeps native build/link signals required for the two Windows PoCs and exempts only the standalone pure Rust validator CLI. Workflow syntax/actionlint and LiveKit Windows validation also passed. SPDX parsing does not make legal license compatibility decisions.
+
+
+## P0.134 reject excess catalogue rows before map growth
+
+Even when the header declares the pinned 740-license/86-exception cardinality, a malformed TSV could contain additional unique rows and cause a lookup map to grow beyond its already-validated reservation before the final count check. The loader now checks duplicate identity first and then rejects the first unique row beyond its per-category count. Regression tests cover excess license rows, excess exception rows, and preservation of the existing duplicate-ID diagnostic. Catalogue data and parser semantics do not change. Exact-head validation is pending.

@@ -286,3 +286,8 @@ The exact PR-head nested regression [52519253302](https://github.com/armanpreet-
 The supported SPDX 3.29.0 TSV projection is fixed at 740 license identifiers and 86 exception identifiers. `Catalogue::from_tsv` now verifies these exact declared counts before calling `HashMap::with_capacity`, preventing malformed or corrupted header counts from triggering arbitrary reservations. Regression tests cover the loaded pinned cardinalities, `usize::MAX` in either count field, and off-by-one count mismatches.
 
 This change does not alter catalogue contents, parsing grammar, identifier status, output fields, adapter protocol, inventory schema or licensing interpretation. Exact-head validation is pending.
+
+
+## P0.134 early per-category row ceilings
+
+P0.133 validates the pinned catalogue header counts before reserving map capacity. P0.134 completes that allocation boundary by rejecting the first unique license or exception row beyond its declared category count during parsing, before inserting it into the lookup map. Duplicate identifiers retain their existing, more-specific error. Regression tests exercise over-limit license rows, over-limit exception rows, and duplicate-diagnostic precedence. The pinned 740/86 dataset, parser grammar, identifier results, six-field protocol and inventory formats are unchanged. Exact-head CI validation is pending.
