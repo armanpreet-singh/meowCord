@@ -128,3 +128,8 @@ The final field names and JSON spelling should be fixed in the CLI implementatio
 ## 9. Exit criteria
 
 P0.117 is complete when this standalone-crate and inventory-integration decision is linked from the P0.116 parser contract, tooling strategy, call-graph inventory, roadmap and development handoff; the active branch contains documentation-only changes; and no code, dependency, build, test or PR workflow has been started.
+
+
+## P0.118 testing deferral lifted
+
+The owner explicitly lifted the previous testing/CI/PR deferral on 2026-12-29. The current validation sequence is recorded in [`TESTING_RESUMPTION_CHECKPOINT.md`](../TESTING_RESUMPTION_CHECKPOINT.md). This supersedes the earlier planning assumption that P0.116 golden execution must remain postponed; the dependency and legal-review gates in this document remain in force.
