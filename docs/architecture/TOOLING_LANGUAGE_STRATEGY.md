@@ -137,3 +137,10 @@ The repository-specific implementation boundary is recorded in [`SPDX_TOOLING_CR
 ## P0.118 testing authorization
 
 The owner lifted the prior blanket testing/CI/PR deferral on 2026-12-29. The authorization and current baseline plan are recorded in [`TESTING_RESUMPTION_CHECKPOINT.md`](../TESTING_RESUMPTION_CHECKPOINT.md). The first resumed slice validates the existing PowerShell SPDX parser against full P0.116 result goldens and the established Windows inventory/regression workflows before any Rust parser implementation. Historical task records describing the then-active deferral remain unchanged.
+
+
+## P0.120 Rust parser core
+
+Implemented the first standalone tooling component in `tools/spdx-validator`. It contains the pure SPDX expression parser, a six-field typed result, a batch binary with length-prefixed UTF-8 framing, and the P0.116 G01–G20 golden test source. It has zero third-party dependencies. The pinned SPDX 3.29.0 JSON catalogue is projected to a checked-in TSV file by `tools/spdx-validator/scripts/Export-SpdxCatalogue.ps1`.
+
+The dependency inventory exporter now includes the tool as a third project target, and both inventory/regression workflow path filters cover `tools/spdx-validator/**`. The current PowerShell validator still uses its original parser; switching it to the Rust binary is the next implementation slice. The owner reinstated the testing pause during this work, so P0.120 has not been built or tested.
