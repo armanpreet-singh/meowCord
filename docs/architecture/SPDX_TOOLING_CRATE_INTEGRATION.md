@@ -64,13 +64,13 @@ A separate tooling crate will otherwise be invisible to the established inventor
 
 | Integration point | Required change |
 |---|---|
-| Inventory target list | Add a third isolated target, with a distinct project key such as `spdx-validator`, manifest `tools/spdx-validator/Cargo.toml`, and package name fixed by the new manifest. |
-| Dependency License Inventory workflow | Add the tooling manifest/lockfile and crate source paths to both relevant push and pull-request path filters. Add a locked `cargo fetch` step for the tooling manifest. |
-| Inventory generation | Ensure the exporter runs locked Cargo metadata for the third manifest and carries its packages through the existing license/evidence and native-footprint output generation. Do not fold its dependencies into either application project's package identity. |
-| Regression workflow | Add the new manifest/lockfile path filters and locked fetch/inventory coverage so the parser dependency graph cannot drift without the existing regression pipeline noticing. |
-| Rust validation workflow/step | Add a Windows MSVC check/test/build step for the standalone tool when testing resumes. This is separate from the LiveKit and Slint product PoC builds. |
-| Evidence/review queue | Capture package archive/license/notice evidence for newly introduced dependency rows; preserve the existing project + `PackageId` join semantics and leave all human dispositions human-owned. |
-| Documentation | Update the dependency inventory report's “two isolated PoCs” description to distinguish the two app PoCs from the standalone tooling project. |
+| Inventory target list | **Added in P0.120:** third target `spdx-validator`, manifest `tools/spdx-validator/Cargo.toml`, package `meowcord-spdx-validator`. |
+| Dependency License Inventory workflow | **Path coverage added in P0.120** via `tools/spdx-validator/**`. No fetch step is needed while the crate has zero third-party dependencies. |
+| Inventory generation | **Third manifest added in P0.120**; the existing generic locked metadata/evidence/native-footprint pipeline processes it under the separate `spdx-validator` project key. |
+| Regression workflow | **Path coverage added in P0.120** via `tools/spdx-validator/**`. The existing regression still exercises the PowerShell reference parser until the adapter is wired to Rust. |
+| Rust validation workflow/step | **Pending:** add the locked release build of the tool to the inventory/regression jobs when the PowerShell adapter is wired. No P0.120 build step has been run or validated. |
+| Evidence/review queue | The crate currently has no third-party dependencies and carries the repository MIT LICENSE. Preserve the existing project + `PackageId` join semantics; any future dependency still requires provenance and human review. |
+| Documentation | **Updated in P0.120:** inventory report descriptions distinguish the two application PoCs from the standalone tooling project. |
 
 The main dependency inventory workflow currently has long, package-specific evidence sections tied to the two PoC lockfiles. The new tool project must not be assumed covered merely because the workflow trigger watches its manifest. The generated inventory, evidence capture, SPDX validation and review-queue regression must actually consume its third target. Any special evidence exporter needed for a package should be added only after inspecting the generated row and missing evidence, not preemptively.
 
