@@ -1,6 +1,13 @@
 # P0.96: Slint 1.19.1 Custom License-Reference and Source Evidence
 
-**Status:** Complete evidence capture on exact PR head; all thirteen package-review rows remain `P1 / OPEN`. No Slint license route has been selected.
+**Status:** Complete evidence capture on exact PR head. The project owner selected the Slint Royalty-free Desktop, Mobile, and Web Applications License 2.0 for integrating Slint 1.19.1 into the desktop application; the decision is recorded in P0.83. All thirteen package-review rows remain `P1 / OPEN`; this evidence record does not make package-level license or notice decisions.
+
+## Decision and attribution status reconciliation (2026-12-29)
+
+- The current owner-approved route is Slint Royalty-free Desktop, Mobile, and Web Applications License 2.0 for Slint 1.19.1 integrated into the desktop application. The project MIT license applies to MeowCord-authored material and does not relicense Slint. See `docs/P0-83_REPOSITORY_OWNED_POC_LICENSE_DECISION.md` and `docs/PRODUCT_AND_DISTRIBUTION_DECISIONS.md`.
+- P0.111 adds Slint's `AboutSlint` widget to the existing Slint/Tokio PoC through the top-level Help → About meowCord route. The change has not been compiled or manually exercised because testing is postponed. It is PoC-level implementation evidence, not proof that a future production client satisfies the distribution requirement.
+- Before distributing a binary, the integrated production client must display the AboutSlint widget in an accessible top-level About screen/dialog, or the public download page must clearly display the Slint attribution badge.
+- The owner-selected framework route and PoC attribution implementation do not close the thirteen Slint package-review rows. Keep all thirteen `P1 / OPEN`; do not alter their raw Cargo expressions or infer package-level legal clearance.
 
 ## Why this task was selected
 
@@ -61,7 +68,7 @@ The pinned upstream tree contains:
 
 The pinned source tree contains 39 package-local `LICENSES/` symlinks, all with Git mode `120000`. The evidence runner verified all 39 symlink targets and all 39 published crate license files. Every archive file is byte-identical to the corresponding pinned root license text (`EXACT_ROOT_LICENSE_TEXT`). The normalized archive comparison CSV now records the verified result rather than a pending placeholder. This distinguishes the upstream source-tree link from the materialized file inside each published crate.
 
-The upstream `LICENSE.md` describes the Slint framework's three licensing routes: GPLv3, a royalty-free desktop/mobile/web license with attribution conditions and an embedded-use exclusion, and a paid commercial license. This summary is not a compatibility opinion and is not a selection on behalf of meowCord. The owner must decide the project's intended distribution model and confirm applicable rights and conditions before making that choice.
+The upstream `LICENSE.md` describes the Slint framework's three licensing routes: GPLv3, a royalty-free desktop/mobile/web license with attribution conditions and an embedded-use exclusion, and a paid commercial license. This summary is not a compatibility opinion. The project owner subsequently selected the Royalty-free Desktop, Mobile, and Web Applications License 2.0 for integrating Slint 1.19.1 into the desktop application, as recorded in P0.83. That project-level route selection remains subject to its conditions and does not resolve the thirteen package-specific human reviews.
 
 ## Validation workflow
 
@@ -84,7 +91,7 @@ The target-specific normal/build tree contains ten of the thirteen locked Slint 
 - Do not rewrite the raw Cargo expression, choose GPL/royalty-free/commercial terms, or infer that the SPDX `OR` settles product compatibility.
 - Do not infer that every lockfile package is linked into the Windows executable. Use the captured target-specific normal/build dependency tree; dev-only and inactive optional/platform packages remain distinct.
 - Do not interpret `custom-build` signals as proof of shipped native code. Native artifacts and upstream notices require separate review.
-- P0.83 remains blocked on the project owner's explicit license/distribution decision for the two repository-owned PoC packages. Do not add a root LICENSE or package license metadata without that decision.
-- P0.2 Slint physical GUI acceptance and P0.3 real two-client audio acceptance still require a physical Windows host; P0.4 remains blocked on both. Do not advance Phase 1 on CI alone.
+- P0.83 is complete for the owner-approved project license decision and repository-owned package metadata. The selected route is MIT for MeowCord-authored code plus Slint Royalty-free 2.0 for Slint integrated into the desktop application. This does not close any of the thirteen Slint package-review rows or provide blanket compatibility approval.
+- P0.2 Slint GUI acceptance passed by owner-reported manual Windows 10 Enterprise testing on 2026-12-23 (see `docs/WINDOWS_PHASE0_ACCEPTANCE.md`). P0.3 remains partial: two-client room join, microphone publication, bidirectional audible playback, mute propagation, and disconnect/device lifecycle remain unverified. The owner postponed those physical checks on 2026-12-28. P0.4 remains blocked on P0.3. Do not advance Phase 1 on CI alone.
 
 This task changes no dependency versions, manifests, Cargo.lock files, package license declarations, runtime source or architecture.
