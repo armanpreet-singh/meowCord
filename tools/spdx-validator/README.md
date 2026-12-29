@@ -19,7 +19,7 @@ The PowerShell inventory adapter remains authoritative for CSV row identity/orde
 - Projected catalogue: `data/spdx-license-list-3.29.0.tsv`
 - Projected rows: 740 license identifiers and 86 exception identifiers.
 
-The TSV is a deterministic projection of only `licenseListVersion`, each `licenses[].id/deprecated`, and each `exceptions[].id/deprecated`. It is generated from the pinned JSON, not downloaded independently. Regenerate it with `scripts/Export-SpdxCatalogue.ps1`; the Rust loader checks version, row structure, uniqueness, and declared counts before accepting it.
+The TSV is a deterministic projection of only `licenseListVersion`, each `licenses[].id/deprecated`, and each `exceptions[].id/deprecated`. It is generated from the pinned JSON, not downloaded independently. Regenerate it with `scripts/Export-SpdxCatalogue.ps1`. The Rust loader requires SPDX 3.29.0 and the exact 740-license/86-exception cardinality before reserving map capacity, then checks row structure, identifier validity, uniqueness and actual row counts. A malformed count header therefore cannot drive an arbitrary allocation.
 
 ## Dependency policy
 
@@ -37,11 +37,11 @@ The `spdx-validator` binary reads a stream of expressions framed as a 4-byte lit
 
 ## Golden coverage
 
-The library contains the full twenty-case P0.116 parser golden matrix under #[cfg(test)]. The CLI contains protocol-level unit tests for clean EOF, zero-length and consecutive frames, fragmented/interrupted reads, truncated headers/payloads, invalid UTF-8, the 1 MiB input limit, UTF-8 output framing, and exact six-field response ordering. All test source is authored but has **not** been run, in accordance with the current testing pause. No build, format, test, Clippy, CI, or PR validation has been performed for this implementation branch.
+The library contains the full twenty-case P0.116 parser golden matrix under #[cfg(test)]. The CLI contains protocol-level unit tests for clean EOF, zero-length and consecutive frames, fragmented/interrupted reads, truncated headers/payloads, invalid UTF-8, the 1 MiB input limit, UTF-8 output framing, and exact six-field response ordering. P0.132 added a 128-level parenthesis nesting guard with exact-boundary and deep-input tests, and wired the Rust unit suite into both Windows inventory workflows. Those tests and release builds passed on PR #163: nested regression [52519253302](https://github.com/armanpreet-singh/meowCord/actions/runs/52519253302) and full Dependency License Inventory [52519253201](https://github.com/armanpreet-singh/meowCord/actions/runs/52519253201) both passed on the exact PR head. P0.133 adds pre-allocation validation of the pinned catalogue's fixed row counts; exact-head validation is pending.
 
 ## Build and test status
 
-Not validated. Testing/CI is currently deferred by owner instruction. The PowerShell adapter calls the batch CLI and retains the original parser as a fail-closed six-field parity oracle. Both Windows inventory workflows now include the locked standalone release-build step. The inventory exporter now includes this crate as a third Cargo project alongside the two application PoCs.
+P0.120-P0.132 is implemented and validated on Windows CI. Both inventory workflows run the standalone Rust unit suite and release build before the existing end-to-end adapter, golden and six-field parity checks. The PowerShell adapter still uses the retained parser as a fail-closed parity oracle, and the inventory exporter includes this crate as a third Cargo project alongside the two application PoCs. P0.133 catalogue-count hardening is implemented on a feature branch and awaits exact-head validation.
 
 
 ## P0.121 adapter integration

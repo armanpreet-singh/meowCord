@@ -9,6 +9,8 @@ use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;
 
 const MAX_PARENTHESIS_DEPTH: usize = 128;
+const EXPECTED_LICENSE_COUNT: usize = 740;
+const EXPECTED_EXCEPTION_COUNT: usize = 86;
 
 /// Supported parser outcomes, serialized using the legacy PowerShell labels.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -94,6 +96,17 @@ impl Catalogue {
         let expected_exceptions = header_fields[3]
             .parse::<usize>()
             .map_err(|_| "SPDX catalogue exception count is invalid.".to_string())?;
+
+        // SPDX 3.29.0 is the only supported projection and has fixed
+        // cardinalities. Validate these header values before using them as
+        // allocation capacities.
+        if expected_licenses != EXPECTED_LICENSE_COUNT
+            || expected_exceptions != EXPECTED_EXCEPTION_COUNT
+        {
+            return Err(format!(
+                "Unexpected SPDX catalogue counts for version '{version}': expected {EXPECTED_LICENSE_COUNT} licenses and {EXPECTED_EXCEPTION_COUNT} exceptions, found {expected_licenses} licenses and {expected_exceptions} exceptions."
+            ));
+        }
 
         let mut licenses = HashMap::with_capacity(expected_licenses);
         let mut exceptions = HashMap::with_capacity(expected_exceptions);
@@ -510,7 +523,10 @@ impl<'a> Parser<'a> {
 
 #[cfg(test)]
 mod tests {
-    use super::{pinned_catalogue, validate_expression, ValidationStatus, MAX_PARENTHESIS_DEPTH};
+    use super::{
+        pinned_catalogue, validate_expression, Catalogue, ValidationStatus,
+        EXPECTED_EXCEPTION_COUNT, EXPECTED_LICENSE_COUNT, MAX_PARENTHESIS_DEPTH,
+    };
 
     struct Golden<'a> {
         id: &'a str,
@@ -595,5 +611,38 @@ mod tests {
         assert!(actual.used_exception_ids.is_empty());
         assert!(actual.custom_license_refs.is_empty());
         assert!(actual.custom_exception_refs.is_empty());
+    }
+
+    #[test]
+    fn pinned_catalogue_cardinality_matches_the_supported_spdx_329_projection() {
+        let catalogue = pinned_catalogue().expect("pinned SPDX catalogue must load");
+
+        assert_eq!(catalogue.licenses.len(), EXPECTED_LICENSE_COUNT);
+        assert_eq!(catalogue.exceptions.len(), EXPECTED_EXCEPTION_COUNT);
+    }
+
+    #[test]
+    fn rejects_unsupported_catalogue_counts_before_reserving_capacity() {
+        let cases = [
+            (usize::MAX, EXPECTED_EXCEPTION_COUNT),
+            (EXPECTED_LICENSE_COUNT, usize::MAX),
+            (EXPECTED_LICENSE_COUNT - 1, EXPECTED_EXCEPTION_COUNT),
+            (EXPECTED_LICENSE_COUNT, EXPECTED_EXCEPTION_COUNT + 1),
+        ];
+
+        for (licenses, exceptions) in cases {
+            let header = format!(
+                "SPDX-LICENSE-LIST\t3.29.0\t{licenses}\t{exceptions}\n"
+            );
+            let error = Catalogue::from_tsv(&header)
+                .expect_err("unsupported catalogue counts must fail before allocation");
+
+            assert_eq!(
+                error,
+                format!(
+                    "Unexpected SPDX catalogue counts for version '3.29.0': expected {EXPECTED_LICENSE_COUNT} licenses and {EXPECTED_EXCEPTION_COUNT} exceptions, found {licenses} licenses and {exceptions} exceptions."
+                )
+            );
+        }
     }
 }
