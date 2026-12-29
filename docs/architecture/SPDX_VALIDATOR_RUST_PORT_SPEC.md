@@ -94,7 +94,7 @@ The parser result must expose these ordered fields, matching the PowerShell obje
 |---|---|
 | `ValidationStatus` | One of the seven exact status strings above. |
 | `UsedLicenseIds` | Unique recognized standard license IDs, in first-seen order, joined with literal ` AND/OR `. This field does not retain actual operators or grouping. |
-| `UsedExceptionIds` | Unique recognized standard exception IDs, in first-seen order, joined with `; ` (semicolon only, with no spaces). |
+| `UsedExceptionIds` | Unique recognized standard exception IDs, in first-seen order, joined with `;` (semicolon, with no surrounding spaces). |
 | `CustomLicenseRefs` | Unique custom license references, first-seen order, joined with `; `. |
 | `CustomExceptionRefs` | Unique custom exception references, first-seen order, joined with `; `. |
 | `Diagnostics` | Exact user-facing diagnostic text and ordering described below. |
