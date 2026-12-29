@@ -97,7 +97,7 @@ function Invoke-SpdxDependencyLicenseValidation {
     }
     for ($columnIndex = 0; $columnIndex -lt $expectedCsvColumns.Count; $columnIndex++) {
         if ($actualCsvColumns[$columnIndex] -cne $expectedCsvColumns[$columnIndex]) {
-            throw "SPDX validation CSV column contract mismatch at index $columnIndex: expected '$($expectedCsvColumns[$columnIndex])', found '$($actualCsvColumns[$columnIndex])'."
+            throw "SPDX validation CSV column contract mismatch at index ${columnIndex}: expected '$($expectedCsvColumns[$columnIndex])', found '$($actualCsvColumns[$columnIndex])'."
         }
     }
     
