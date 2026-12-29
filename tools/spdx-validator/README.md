@@ -104,3 +104,8 @@ The existing Windows inventory orchestration now lives in `scripts/windows/SpdxV
 ## P0.131 empty expression batch compatibility
 
 The Windows batch adapter explicitly allows an empty string element in its ordered expression array. This preserves G01, whose empty input represents missing Cargo license metadata, and allows the established zero-length UTF-8 frame to reach the Rust parser. A preflight regression checks PowerShell parameter binding without starting the validator process.
+
+
+## P0.129-P0.131 exact-head validation
+
+On PR #161 source head `faddbd9fa788ca972e48342ad4b7e83df0d3c450`, both Windows inventory workflows passed the orchestration/component preflight suite, standalone SPDX Rust release build, all 20 PowerShell goldens, all 20 Rust goldens and six-field parity across all 840 package rows. The empty G01 expression is accepted by the PowerShell batch adapter and transmitted through the existing zero-length frame. Both full inventory and nested regression workflows completed successfully. The separate LiveKit Windows workflow also completed its format/check/test/smoke/Clippy/release-link and WebRTC provenance steps successfully.

@@ -262,3 +262,10 @@ The helper preserves each existing mismatch diagnostic, including the golden ID/
 ## P0.131 zero-length input expression binding
 
 The frozen G01 case uses an empty SPDX expression to represent missing Cargo license metadata. The PowerShell adapter must preserve that empty string as one batch element rather than dropping or rejecting it. `Invoke-SpdxRustValidationBatch` now marks its `[string[]]$Expressions` parameter with both `AllowEmptyCollection` and `AllowEmptyString`. The existing protocol writer encodes an empty expression as a valid four-byte zero-length frame; the Rust parser returns the existing `NO_LICENSE_DECLARATION` six-field result. The adapter preflight regression verifies that an array containing an empty string passes parameter binding and reaches executable-path validation without launching the child process. Runtime parity remains gated on the exact-head Windows regression.
+
+
+## P0.129-P0.131 exact-head validation result
+
+On draft PR #161 source head `faddbd9fa788ca972e48342ad4b7e83df0d3c450`, the Windows inventory regression and full inventory completed the Rust SPDX adapter path. All twenty PowerShell reference goldens and all twenty Rust goldens matched their six-field expected records; the Rust parser matched the retained PowerShell reference for all 840 inventory rows. The zero-length G01 expression survived PowerShell parameter binding and the Rust batch protocol. The standalone Rust release build and orchestration/component preflights passed. Inventory projection, CSV schema, Markdown report, native-signal policy and package-review queue all passed. The full inventory exported 840 package rows.
+
+The Windows workflow syntax/actionlint job also passed. The LiveKit Windows workflow passed format, check, tests, environment smoke, Clippy, release link, linker-map capture, DLL imports, WebRTC member hashes, Ninja mapping, source/object/include captures and both evidence uploads. The PR remains draft; MergeGuard succeeded without merging it. No legal compatibility conclusion is inferred from parser success.
