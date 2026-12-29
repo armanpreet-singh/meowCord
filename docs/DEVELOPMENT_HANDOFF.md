@@ -4,12 +4,12 @@
 **Repository:** https://github.com/armanpreet-singh/meowCord
 **Default branch:** `main`
 **Latest verified main tip:** `09c76eaf8b4098061b300c4374d57971251d7c71` (PR #163 P0.132 merge commit, 2026-12-29 12:37:18 UTC).
-**Latest relevant mainline merge:** PR [#162](https://github.com/armanpreet-singh/meowCord/pull/162), documentation-only reconciliation of P0.120-P0.131, merged by `FunctionFox-star` as `781b7f7b28610fe0a9ea3c1a99ae2696b03a81a1`.
+**Latest relevant mainline merge:** PR [#163](https://github.com/armanpreet-singh/meowCord/pull/163), merged as `09c76eaf8b4098061b300c4374d57971251d7c71`.
 **Current phase:** Phase 0, Windows technical validation, dependency provenance, and merge-governance hardening.
-**Current implementation branch:** `feat/p0-132-spdx-parser-depth-guard`, based on main commit `781b7f7b28610fe0a9ea3c1a99ae2696b03a81a1`.
-**Current implementation branch:** `feat/p0-133-spdx-catalogue-count-guard`, based on main commit `09c76eaf8b4098061b300c4374d57971251d7c71`. P0.120-P0.132 is merged.
-**Current project checkpoint:** PR #161 integrated the Rust SPDX validator and modularized the PowerShell adapter. The final PR head was `31f000fcc0e7f5cad666042e725d175794b33c28`; merge commit is `47f5890cf2ebd840f2780a5988a687e72340b7be`.
-**Current status:** PR #163 merged P0.132 after exact-head regression, full Dependency License Inventory, workflow YAML/actionlint, automated LiveKit Windows and MergeGuard checks passed. Both inventory workflows executed `cargo test --locked` and the release build, then passed the parser goldens and 840-row parity. P0.133 adds validation of the pinned SPDX 3.29.0 catalogue's fixed row counts before allocation; exact-head validation is pending. P0.3 physical two-client voice acceptance, P0.4 combined acceptance, third-party P1 human license reviews and Slint production attribution remain on hold.
+**Current implementation branch:** `feat/p0-133-spdx-catalogue-count-guard`, based on main commit `09c76eaf8b4098061b300c4374d57971251d7c71`.
+**Last completed implementation slice:** P0.132, bound recursive SPDX parenthesis nesting at 128 and enabled the standalone Rust unit suite in both Windows inventory workflows. P0.120-P0.132 is merged.
+**Current project checkpoint:** PR #163 extended the merged Rust SPDX validator. Both inventory workflows passed Rust unit tests, release build, parser goldens, and six-field parity across all 840 inventory rows; workflow syntax/actionlint, automated LiveKit Windows and MergeGuard also passed.
+**Current status:** P0.133 validates the pinned SPDX 3.29.0 catalogue's fixed 740-license/86-exception header cardinality before map allocation. Exact-head validation is pending. P0.3 physical two-client voice acceptance, P0.4 combined acceptance, third-party P1 human license reviews, and production Slint attribution remain on hold.
 
 ## P0.110 post-PR #159 checkpoint reconciliation (2026-12-28)
 
