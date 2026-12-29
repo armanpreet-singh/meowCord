@@ -132,3 +132,8 @@ The first Rust migration candidate now has a behavior-level compatibility specif
 ## P0.117 standalone tooling crate boundary
 
 The repository-specific implementation boundary is recorded in [`SPDX_TOOLING_CRATE_INTEGRATION.md`](SPDX_TOOLING_CRATE_INTEGRATION.md). When implementation resumes, the parser belongs in a separate `tools/spdx-validator` crate, not in either application PoC. The existing Dependency License Inventory and regression paths must be extended to cover that third Cargo target, or its dependencies will remain outside the repository's established inventory. `serde_json = 1.0.154` is only a candidate direct dependency; its current transitive presence in both PoC lockfiles does not constitute approval. No crate, direct dependency, manifest, lockfile or workflow is added by this decision.
+
+
+## P0.118 testing authorization
+
+The owner lifted the prior blanket testing/CI/PR deferral on 2026-12-29. The authorization and current baseline plan are recorded in [`TESTING_RESUMPTION_CHECKPOINT.md`](../TESTING_RESUMPTION_CHECKPOINT.md). The first resumed slice validates the existing PowerShell SPDX parser against full P0.116 result goldens and the established Windows inventory/regression workflows before any Rust parser implementation. Historical task records describing the then-active deferral remain unchanged.
