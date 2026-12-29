@@ -9,3 +9,7 @@ license = "MIT"
 [lib]
 name = "meowcord_spdx_validator"
 path = "src/lib.rs"
+
+[[bin]]
+name = "spdx-validator"
+path = "src/main.rs"
