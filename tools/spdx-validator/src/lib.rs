@@ -138,20 +138,29 @@ impl Catalogue {
                 }
             };
 
-            let target = match fields[0] {
-                "L" => &mut licenses,
-                "E" => &mut exceptions,
+            let (target, expected_count, row_kind) = match fields[0] {
+                "L" => (&mut licenses, expected_licenses, "license"),
+                "E" => (&mut exceptions, expected_exceptions, "exception"),
                 _ => {
                     return Err(format!(
                         "SPDX catalogue row type at line {line_number} is invalid."
                     ));
                 }
             };
-            if target.insert(identifier.to_string(), deprecated).is_some() {
+
+            // Preserve the specific duplicate diagnostic, then enforce the
+            // already-validated category ceiling before inserting a new key.
+            if target.contains_key(identifier) {
                 return Err(format!(
                     "Duplicate SPDX catalogue identifier '{identifier}' at line {line_number}."
                 ));
             }
+            if target.len() >= expected_count {
+                return Err(format!(
+                    "SPDX catalogue contains more than {expected_count} {row_kind} rows at line {line_number}."
+                ));
+            }
+            target.insert(identifier.to_string(), deprecated);
         }
 
         if licenses.len() != expected_licenses || exceptions.len() != expected_exceptions {
@@ -644,5 +653,68 @@ mod tests {
                 )
             );
         }
+    }
+
+    fn catalogue_tsv_with_row_counts(license_count: usize, exception_count: usize) -> String {
+        let mut contents = format!(
+            "SPDX-LICENSE-LIST\t3.29.0\t{EXPECTED_LICENSE_COUNT}\t{EXPECTED_EXCEPTION_COUNT}\n"
+        );
+        for index in 0..license_count {
+            contents.push_str(&format!("L\tTestLicense{index}\tfalse\n"));
+        }
+        for index in 0..exception_count {
+            contents.push_str(&format!("E\tTestException{index}\tfalse\n"));
+        }
+        contents
+    }
+
+    #[test]
+    fn rejects_excess_license_rows_before_lookup_map_growth() {
+        let contents = catalogue_tsv_with_row_counts(EXPECTED_LICENSE_COUNT + 1, 0);
+        let error = Catalogue::from_tsv(&contents)
+            .expect_err("the first excess license row must be rejected");
+
+        assert_eq!(
+            error,
+            format!(
+                "SPDX catalogue contains more than {EXPECTED_LICENSE_COUNT} license rows at line {}.",
+                EXPECTED_LICENSE_COUNT + 2
+            )
+        );
+    }
+
+    #[test]
+    fn rejects_excess_exception_rows_before_lookup_map_growth() {
+        let contents = catalogue_tsv_with_row_counts(
+            EXPECTED_LICENSE_COUNT,
+            EXPECTED_EXCEPTION_COUNT + 1,
+        );
+        let error = Catalogue::from_tsv(&contents)
+            .expect_err("the first excess exception row must be rejected");
+
+        assert_eq!(
+            error,
+            format!(
+                "SPDX catalogue contains more than {EXPECTED_EXCEPTION_COUNT} exception rows at line {}.",
+                EXPECTED_LICENSE_COUNT + EXPECTED_EXCEPTION_COUNT + 2
+            )
+        );
+    }
+
+    #[test]
+    fn duplicate_identifier_error_precedes_the_row_limit_error() {
+        let mut contents =
+            catalogue_tsv_with_row_counts(EXPECTED_LICENSE_COUNT, EXPECTED_EXCEPTION_COUNT);
+        contents.push_str("L\tTestLicense0\tfalse\n");
+        let error = Catalogue::from_tsv(&contents)
+            .expect_err("duplicate identifiers must keep their specific diagnostic");
+
+        assert_eq!(
+            error,
+            format!(
+                "Duplicate SPDX catalogue identifier 'TestLicense0' at line {}.",
+                EXPECTED_LICENSE_COUNT + EXPECTED_EXCEPTION_COUNT + 2
+            )
+        );
     }
 }
