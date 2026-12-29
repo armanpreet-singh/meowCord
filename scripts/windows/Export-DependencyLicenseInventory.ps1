@@ -25,6 +25,11 @@ $targets = @(
         Name = "livekit-windows"
         Manifest = "poc/livekit-windows/Cargo.toml"
         Package = "meowcord-livekit-windows-poc"
+    },
+    [pscustomobject]@{
+        Name = "spdx-validator"
+        Manifest = "tools/spdx-validator/Cargo.toml"
+        Package = "meowcord-spdx-validator"
     }
 )
 
