@@ -9,7 +9,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
-Import-Module (Join-Path $PSScriptRoot "SpdxValidatorProtocol.psm1") -Force
+Import-Module (Join-Path $PSScriptRoot "SpdxRustBatchAdapter.psm1") -Force
 Import-Module (Join-Path $PSScriptRoot "SpdxInventoryMapping.psm1") -Force
 Import-Module (Join-Path $PSScriptRoot "SpdxValidationReport.psm1") -Force
 Import-Module (Join-Path $PSScriptRoot "SpdxPowerShellReferenceParser.psm1") -Force
@@ -36,97 +36,6 @@ if (-not (Test-Path -LiteralPath $DataPath -PathType Leaf)) {
 
 $spdxData = Get-Content -LiteralPath $DataPath -Raw | ConvertFrom-Json
 Initialize-SpdxPowerShellReferenceParser -SpdxData $spdxData
-
-function Invoke-SpdxRustValidationBatch {
-    param(
-        [Parameter(Mandatory = $true)]
-        [AllowEmptyCollection()]
-        [string[]]$Expressions,
-
-        [Parameter(Mandatory = $true)]
-        [string]$ExecutablePath
-    )
-
-    if (-not (Test-Path -LiteralPath $ExecutablePath -PathType Leaf)) {
-        throw "Rust SPDX validator executable not found: $ExecutablePath. Build it with cargo build --release --locked --manifest-path tools/spdx-validator/Cargo.toml."
-    }
-    if (-not [System.BitConverter]::IsLittleEndian) {
-        throw "The SPDX validator framing protocol requires a little-endian host."
-    }
-
-    $utf8 = [System.Text.UTF8Encoding]::new($false, $true)
-    $startInfo = New-Object System.Diagnostics.ProcessStartInfo
-    $startInfo.FileName = $ExecutablePath
-    $startInfo.WorkingDirectory = $RepoRoot
-    $startInfo.UseShellExecute = $false
-    $startInfo.CreateNoWindow = $true
-    $startInfo.RedirectStandardInput = $true
-    $startInfo.RedirectStandardOutput = $true
-    $startInfo.RedirectStandardError = $true
-
-    $process = New-Object System.Diagnostics.Process
-    $process.StartInfo = $startInfo
-    $records = New-Object System.Collections.Generic.List[object]
-
-    try {
-        if (-not $process.Start()) {
-            throw "The Rust SPDX validator process could not be started."
-        }
-
-        $inputStream = $process.StandardInput.BaseStream
-        $outputStream = $process.StandardOutput.BaseStream
-        foreach ($expression in $Expressions) {
-            if ($null -eq $expression) {
-                $expression = ""
-            }
-
-            Write-SpdxRustFrame -Stream $inputStream -Value ([string]$expression) -Encoding $utf8 -MaximumBytes 1048576 -FieldName "input expression"
-            $inputStream.Flush()
-
-            $record = Read-SpdxRustRecord -Stream $outputStream -Encoding $utf8 -MaximumFieldBytes 4194304
-            [void]$records.Add($record)
-        }
-
-        $process.StandardInput.Close()
-        $trailingByte = $outputStream.ReadByte()
-        if ($trailingByte -ne -1) {
-            throw "Rust SPDX validator returned unexpected bytes after the final six-field record."
-        }
-
-        $process.WaitForExit()
-        $standardError = $process.StandardError.ReadToEnd()
-        if ($process.ExitCode -ne 0) {
-            throw "Rust SPDX validator exited with code $($process.ExitCode). $standardError"
-        }
-
-        return $records.ToArray()
-    }
-    catch {
-        $failureMessage = $_.Exception.Message
-        $standardError = ""
-        try {
-            if (-not $process.HasExited) {
-                $process.Kill()
-                $process.WaitForExit()
-            }
-        }
-        catch {
-        }
-        try {
-            $standardError = $process.StandardError.ReadToEnd()
-        }
-        catch {
-        }
-
-        if ([string]::IsNullOrWhiteSpace($standardError)) {
-            throw "Rust SPDX validator failed: $failureMessage"
-        }
-        throw "Rust SPDX validator failed: $failureMessage Stderr: $standardError"
-    }
-    finally {
-        $process.Dispose()
-    }
-}
 
 # Full-result golden tests are derived from docs/architecture/SPDX_VALIDATOR_RUST_PORT_SPEC.md.
 # Keep the frozen golden assertions here so the Rust parser is checked against every result field.
@@ -188,7 +97,7 @@ foreach ($package in $packageRows) {
 }
 
 $rustValidatorPath = Join-Path $RepoRoot "tools\spdx-validator\target\release\spdx-validator.exe"
-$rustResults = @(Invoke-SpdxRustValidationBatch -Expressions $rustExpressions.ToArray() -ExecutablePath $rustValidatorPath)
+$rustResults = @(Invoke-SpdxRustValidationBatch -Expressions $rustExpressions.ToArray() -ExecutablePath $rustValidatorPath -WorkingDirectory $RepoRoot)
 $expectedResultCount = $testCases.Count + $packageRows.Count
 if ($rustResults.Count -ne $expectedResultCount) {
     throw "Rust SPDX validator returned $($rustResults.Count) records; expected $expectedResultCount."
