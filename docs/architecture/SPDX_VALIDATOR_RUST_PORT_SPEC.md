@@ -1,7 +1,7 @@
 # SPDX Validator Rust Port Contract
 
 **Task:** P0.116  
-**Status:** P0.120 Rust parser/CLI implemented; P0.121 PowerShell adapter and Windows build wiring implemented; validation remains deferred  
+**Status:** P0.120 Rust parser/CLI, P0.121 adapter, P0.123 protocol module, P0.124 inventory mapping, and P0.125 report-policy module implemented; validation remains deferred  
 **Baseline:** `docs/p0-115-tooling-callgraph-contract-inventory.md` (architecture inventory) and `scripts/windows/Validate-DependencyLicenseExpressions.ps1`  
 **Catalogue:** `scripts/windows/data/spdx-license-list-3.29.0.json`
 
@@ -222,3 +222,9 @@ A separate scripts/windows/Test-SpdxValidatorProtocol.ps1 uses in-memory streams
 The PowerShell package-row mapping is now implemented in scripts/windows/SpdxInventoryMapping.psm1. The module declares the twelve CSV columns in one ordered list and joins six package identity columns to the six parser result fields without altering values. Missing source fields are rejected. The validator imports the module and verifies the constructed row's property order against the schema before Export-Csv.
 
 The offline test script scripts/windows/Test-SpdxInventoryMapping.ps1 verifies package identity/result field mapping, preservation of empty values, row order, exact twelve-column CSV header, CSV round-trip escaping, and missing-field failures. It does not need the Rust executable. Tests are authored but unexecuted.
+
+## P0.125 PowerShell report-policy extraction
+
+The adapter boundary is now split into small PowerShell modules. `SpdxInventoryMapping.psm1` preserves the twelve-column inventory row projection. `SpdxValidationReport.psm1` preserves the status grouping/order, Markdown report text, strict-failure set (`INVALID_SYNTAX` and `UNKNOWN_IDENTIFIER`), and first-ten example formatting. The validator continues to orchestrate the Rust/PowerShell parity gate, CSV export, report file writing, and the final fail-closed exception.
+
+`Test-SpdxValidationReport.ps1` covers the report lines and strict-failure policy with synthetic data. It is included in both inventory workflows before the Rust build, but has not been executed. The extraction is a responsibility-boundary change only; it does not alter SPDX semantics, CSV/report filenames, status precedence, or licensing review decisions.

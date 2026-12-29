@@ -284,3 +284,9 @@ The protocol module scripts/windows/SpdxValidatorProtocol.psm1 now owns the reus
 ## P0.124 Inventory result mapping boundary
 
 scripts/windows/SpdxInventoryMapping.psm1 now owns the twelve-column validation CSV schema and deterministic construction of each inventory validation row. It accepts the original Cargo row identity and one six-field parser result, emits an ordered object, and rejects missing required properties. Validate-DependencyLicenseExpressions.ps1 calls the mapper after parity comparison and checks the property order before serialization. Test-SpdxInventoryMapping.ps1 verifies that mapping and in-memory CSV round trip independently of Rust; both inventory workflows run this test pre-build. It has not been executed.
+
+## P0.125 SPDX report and policy boundary
+
+The SPDX validation adapter now delegates report projection and strict-failure selection to `scripts/windows/SpdxValidationReport.psm1`. The module owns sorted status groups, the unchanged Markdown report lines, the existing strict-failure set (`INVALID_SYNTAX` and `UNKNOWN_IDENTIFIER`), and the first-ten diagnostic examples. The validator remains responsible for sequencing parity checks, CSV export, Markdown file writing, informational console output, and the final strict-failure exception.
+
+The new `scripts/windows/Test-SpdxValidationReport.ps1` is an offline synthetic-data test and is path-filtered/run by both Windows inventory workflows before the Rust build. Its source has been authored but not executed under the active testing pause. No CSV columns, report wording, parser status behavior, or package dispositions were changed.

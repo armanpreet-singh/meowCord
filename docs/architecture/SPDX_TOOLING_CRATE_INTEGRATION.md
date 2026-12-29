@@ -20,7 +20,7 @@ tools/spdx-validator/
 
 The crate is a developer/CI utility, not a product dependency. Keep it outside both application PoCs and outside their dependency trees. Set `publish = false`. The Rust library owns deterministic catalogue loading, tokenization, parsing, identifier/status evaluation and typed results. A thin CLI provides a batch interface to the existing PowerShell adapter.
 
-The PowerShell adapter continues to own Cargo inventory CSV import, original package identity and row-order preservation, final CSV serialization, Markdown reporting and the strict-failure policy. The tool must process the complete input batch before PowerShell applies the current strict-failure set (`INVALID_SYNTAX` and `UNKNOWN_IDENTIFIER`).
+The PowerShell adapter continues to own Cargo inventory CSV import, original package identity and row-order preservation, final CSV serialization, and report orchestration. The dedicated report-policy module owns Markdown projection and the strict-failure policy. The tool must process the complete input batch before PowerShell applies the current strict-failure set (`INVALID_SYNTAX` and `UNKNOWN_IDENTIFIER`).
 
 This layout avoids coupling the application PoCs to a repository audit utility and gives the validator its own lockfile, package identity, build entrypoint and inventory row.
 
@@ -171,3 +171,9 @@ The offline test script scripts/windows/Test-SpdxValidatorProtocol.ps1 exercises
 P0.124 extracts inventory identity/result mapping into scripts/windows/SpdxInventoryMapping.psm1. The module exposes the ordered twelve-column CSV schema and creates a validation row from the six original Cargo inventory identity fields plus the six parser output fields. The validator uses this mapping after Rust/PowerShell parity and checks the final property sequence before CSV serialization. The original CSV contract and package iteration order are preserved.
 
 scripts/windows/Test-SpdxInventoryMapping.ps1 uses synthetic package/result objects and in-memory CSV conversion to check all twelve column names/order, row ordering, all six parser fields, empty values, quote/comma escaping, and missing source-field rejection. Both Windows workflow path filters include the module/test script and run the test before Cargo build. No execution has been started while the testing pause remains active.
+
+## P0.125 report and strict-failure module
+
+The PowerShell adapter's report responsibility is now isolated in `scripts/windows/SpdxValidationReport.psm1`. It groups status counts in the established sorted order, emits the existing Markdown report wording and lines, selects only `INVALID_SYNTAX` and `UNKNOWN_IDENTIFIER` as strict failures, and formats at most the first ten failure examples. The validator still controls when the report is written and when the established exception is thrown.
+
+The offline `scripts/windows/Test-SpdxValidationReport.ps1` covers exact report projection, group counts/order, strict and non-strict statuses, stable failure order, and the ten-example cap. Both inventory workflows include it before the Rust build. The test has been authored but not executed.

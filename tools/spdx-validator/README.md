@@ -6,7 +6,7 @@ A standalone, unpublished Rust library for deterministic validation of Cargo SPD
 
 The library owns only expression tokenization, parsing, exact-case identifier lookup, de-duplication, status selection, and the six parser result fields. It does not read Cargo metadata/CSV files, write the review queue, infer legal compatibility, resolve custom references to actual license texts, or make a package license decision.
 
-The PowerShell inventory adapter remains authoritative for CSV row identity/order, report generation, and the existing strict-failure set (`INVALID_SYNTAX` and `UNKNOWN_IDENTIFIER`). The CLI is invoked by the PowerShell inventory adapter. The adapter sends the twenty frozen golden expressions and all package expressions in one framed batch, checks every Rust golden against the full six-field contract, and compares every inventory result against the retained PowerShell reference before emitting CSV.
+The PowerShell inventory adapter remains authoritative for CSV row identity/order. `scripts/windows/SpdxValidationReport.psm1` owns deterministic Markdown report projection and the existing strict-failure set (`INVALID_SYNTAX` and `UNKNOWN_IDENTIFIER`), which the adapter calls after parser parity checks. The CLI is invoked by the PowerShell inventory adapter. The adapter sends the twenty frozen golden expressions and all package expressions in one framed batch, checks every Rust golden against the full six-field contract, and compares every inventory result against the retained PowerShell reference before emitting CSV.
 
 ## Pinned data
 
@@ -70,3 +70,9 @@ The byte framing and six-field record decoder used by the process adapter are ex
 The ordered inventory identity/parser-result mapping is extracted into scripts/windows/SpdxInventoryMapping.psm1. Get-SpdxInventoryCsvColumns is the single twelve-column schema source; New-SpdxInventoryValidationRow validates the six package identity columns and six parser result fields and emits an ordered object. Validate-DependencyLicenseExpressions.ps1 uses that mapper and checks the emitted property sequence against the fixed schema before CSV export.
 
 scripts/windows/Test-SpdxInventoryMapping.ps1 tests mapping, empty-field preservation, source row order, the exact CSV header and round-trip escaping, and rejection of missing columns. It uses synthetic PSCustomObjects and ConvertTo-Csv/ConvertFrom-Csv in memory; it does not launch Rust or access Cargo metadata. Both Windows inventory workflows run it before the Rust build. The test has not been run.
+
+## P0.125 report and policy boundary
+
+The report-policy projection is extracted into `scripts/windows/SpdxValidationReport.psm1`. It owns status grouping/order, the unchanged Markdown report lines, strict-failure selection (only `INVALID_SYNTAX` and `UNKNOWN_IDENTIFIER`), and the existing first-ten example formatting. `Validate-DependencyLicenseExpressions.ps1` remains the orchestrator and writes the same CSV and Markdown artifact paths.
+
+`scripts/windows/Test-SpdxValidationReport.ps1` uses synthetic rows and pinned-catalogue-shaped metadata to cover sorted status counts, exact Markdown wording/line order, strict-failure inclusion/exclusion, row-order preservation, the ten-example limit, and missing-property rejection. Both Windows inventory workflows include the offline test before the Rust build. Test source is authored but has not been executed while testing remains paused.
