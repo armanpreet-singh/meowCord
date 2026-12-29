@@ -1,7 +1,7 @@
 # SPDX Validator Rust Port Contract
 
 **Task:** P0.116  
-**Status:** P0.120 Rust parser/CLI, P0.121 adapter, P0.123 protocol module, P0.124 inventory mapping, P0.125 report-policy module, and P0.126 PowerShell reference-parser module implemented; validation remains deferred  
+**Status:** P0.120 Rust parser/CLI, P0.121 adapter, P0.123 protocol module, P0.124 inventory mapping, P0.125 report-policy module, P0.126 PowerShell reference-parser module, and P0.127 Rust batch process-adapter module implemented; validation remains deferred  
 **Baseline:** `docs/p0-115-tooling-callgraph-contract-inventory.md` (architecture inventory) and `scripts/windows/Validate-DependencyLicenseExpressions.ps1`  
 **Catalogue:** `scripts/windows/data/spdx-license-list-3.29.0.json`
 
@@ -234,3 +234,11 @@ The adapter boundary is now split into small PowerShell modules. `SpdxInventoryM
 The behavior-preserving PowerShell parser has moved from the top-level validator script into `scripts/windows/SpdxPowerShellReferenceParser.psm1`. Catalogue initialization is explicit through `Initialize-SpdxPowerShellReferenceParser -SpdxData $spdxData`; per-expression evaluation remains `Invoke-SpdxExpressionValidation`. Parser helper functions and mutable token/result state are private to the module. The adapter still runs the frozen G01-G20 full-result assertions and compares all six fields for each inventory row against this reference before accepting Rust output.
 
 The independent `Test-SpdxPowerShellReferenceParser.ps1` uses the pinned JSON catalogue and covers representative grammar, catalogue, diagnostic and state-reset behavior without requiring a Rust executable. Both Windows inventory workflows include its path filters and invoke it before the Rust build. Test source is authored but unexecuted. No parser grammar, status precedence, diagnostic wording, CSV/report contract, or strict-failure policy was intentionally changed.
+
+## P0.127 Rust process adapter extraction
+
+The process boundary is now isolated in `scripts/windows/SpdxRustBatchAdapter.psm1`. Its exported `Invoke-SpdxRustValidationBatch` takes three explicit inputs: the ordered expression array, Rust executable path, and working directory. `New-SpdxRustProcessStartInfo` centralizes the redirected standard-stream settings. The module imports the existing protocol module and owns process start, framed request/response exchange, trailing-byte rejection, exit-code handling, kill-on-error cleanup, and disposal.
+
+The top-level validator no longer contains the process lifecycle implementation or directly imports the framing module. It calls the adapter module and retains golden assertions, six-field parity comparisons, package-row projection, CSV/report orchestration and strict-failure policy. The 1 MiB request limit, 4 MiB response-field limit and six-field ordering are unchanged.
+
+`Test-SpdxRustBatchAdapter.ps1` checks process-start configuration, argument validation and missing-executable fail-fast behavior without launching any process. Both inventory workflows include it before the Rust build. The source has not been executed; no process-level runtime validation is claimed.

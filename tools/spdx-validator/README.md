@@ -6,7 +6,7 @@ A standalone, unpublished Rust library for deterministic validation of Cargo SPD
 
 The library owns only expression tokenization, parsing, exact-case identifier lookup, de-duplication, status selection, and the six parser result fields. It does not read Cargo metadata/CSV files, write the review queue, infer legal compatibility, resolve custom references to actual license texts, or make a package license decision.
 
-The PowerShell inventory adapter remains authoritative for CSV row identity/order. `scripts/windows/SpdxPowerShellReferenceParser.psm1` encapsulates the retained PowerShell parser and pinned JSON catalogue lookup used as the six-field parity oracle. `scripts/windows/SpdxValidationReport.psm1` owns deterministic Markdown report projection and the existing strict-failure set (`INVALID_SYNTAX` and `UNKNOWN_IDENTIFIER`). The adapter invokes the Rust CLI once per framed batch, checks the twenty frozen goldens, compares every inventory result against the PowerShell reference, and only then emits CSV.
+The PowerShell inventory adapter remains authoritative for CSV row identity/order. `scripts/windows/SpdxPowerShellReferenceParser.psm1` encapsulates the retained PowerShell parser and pinned JSON catalogue lookup used as the six-field parity oracle. `scripts/windows/SpdxValidationReport.psm1` owns deterministic Markdown report projection and the existing strict-failure set (`INVALID_SYNTAX` and `UNKNOWN_IDENTIFIER`). `scripts/windows/SpdxRustBatchAdapter.psm1` owns Rust process startup/shutdown, redirected stream configuration, framed batch exchange and process error handling. The inventory adapter invokes that module once per batch, checks the twenty frozen goldens, compares every inventory result against the PowerShell reference, and only then emits CSV.
 
 ## Pinned data
 
@@ -82,3 +82,9 @@ The report-policy projection is extracted into `scripts/windows/SpdxValidationRe
 The legacy parser is extracted into `scripts/windows/SpdxPowerShellReferenceParser.psm1`. The module initializes its private identifier maps from the pinned JSON catalogue and exports only `Initialize-SpdxPowerShellReferenceParser` and `Invoke-SpdxExpressionValidation`. The validator continues to use it as the retained six-field reference oracle while Rust results are checked.
 
 `scripts/windows/Test-SpdxPowerShellReferenceParser.ps1` loads the same pinned catalogue and checks representative six-field results for standard expressions, exceptions, custom references, deprecated and unknown identifiers, invalid syntax, legacy slash handling, de-duplication, status precedence, and state reset. Both Windows inventory workflows path-filter and invoke this test before the Rust build. It has been authored but not run under the active testing pause.
+
+## P0.127 Rust batch process adapter
+
+The external-process boundary is extracted into `scripts/windows/SpdxRustBatchAdapter.psm1`. It imports `SpdxValidatorProtocol.psm1`, constructs a redirected `ProcessStartInfo`, owns the Rust process lifecycle, sends each expression as a length-prefixed UTF-8 frame, reads six-field result records, rejects trailing output, checks exit status, and disposes the process.
+
+The adapter receives its executable path and working directory explicitly; it does not depend on caller script-scope variables. `Test-SpdxRustBatchAdapter.ps1` checks process-start configuration, required arguments and missing-executable fail-fast behavior without launching a process or a Rust binary. Both Windows inventory workflows path-filter and invoke this offline test before Cargo build. It has been authored but not executed while testing remains paused.

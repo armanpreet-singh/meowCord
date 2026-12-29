@@ -296,3 +296,9 @@ The new `scripts/windows/Test-SpdxValidationReport.ps1` is an offline synthetic-
 The retained PowerShell SPDX parser is extracted from `Validate-DependencyLicenseExpressions.ps1` into `scripts/windows/SpdxPowerShellReferenceParser.psm1`. It owns module-private catalogue maps, tokenization/parser state, recursive-descent grammar helpers, and the full six-field reference result. The validator now imports the module, initializes it with the already-loaded pinned SPDX 3.29.0 JSON, and uses its exported parser function for G01-G20 and per-inventory-row parity checks against Rust.
 
 The new `scripts/windows/Test-SpdxPowerShellReferenceParser.ps1` tests the reference module independently of the Rust executable using the pinned catalogue. Both Windows inventory workflows path-filter and run it before Cargo build. It is authored but not executed under the active pause. No golden contract or package/license disposition changed.
+
+## P0.127 Rust process lifecycle boundary
+
+The process invocation formerly embedded in `Validate-DependencyLicenseExpressions.ps1` now lives in `scripts/windows/SpdxRustBatchAdapter.psm1`. The module imports `SpdxValidatorProtocol.psm1`, takes explicit expression/executable/working-directory arguments, configures redirected standard streams, owns Rust child-process lifecycle and cleanup, and returns the six-field records in batch order. It preserves the existing little-endian requirement, 1 MiB input bound, 4 MiB response field bound, trailing-output check and nonzero-exit failure behavior.
+
+The validator now orchestrates the batch adapter while keeping G01-G20 golden assertions, the retained PowerShell parser parity checks, inventory row mapping, CSV/report generation and strict-failure policy. `Test-SpdxRustBatchAdapter.ps1` checks process configuration and fail-fast preconditions without starting a process. Both Windows workflows path-filter and invoke it before Cargo build; execution remains deferred.
