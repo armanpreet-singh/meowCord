@@ -321,3 +321,25 @@ The approved V1 direction is Windows-first, audio-first group voice for two to f
 The architecture remains a minimal Axum/Tokio coordination and token service with LiveKit SFU media, free-tier-first hosting, no automatic paid upgrades, no paid database/analytics by default, and graceful quota exhaustion. Exact providers, invitation lifecycle, and quota-exhaustion behavior remain open.
 
 See [Product and Distribution Decisions](../PRODUCT_AND_DISTRIBUTION_DECISIONS.md) and [P0.83 License Decision](../P0-83_REPOSITORY_OWNED_POC_LICENSE_DECISION.md). The third-party dependency queue and native/WebRTC notice review remain open; this project decision is not blanket legal clearance.
+
+
+## 13. Rust-first application and tooling language strategy (2026-12-29)
+
+The product remains Rust-first. A repository audit at P0.113 head `aec3bc92c792fef6caa296af0e0efaaa7c0956d7` found 384 PowerShell scripts (383 under `scripts/windows/` and one PoC preflight script), three Rust files (two PoC application entrypoints and one build script), one shared PowerShell module, and 28 workflow YAML files. The PowerShell set contains 167 `Export-*`, 177 `Test-*`, and 36 `Invoke-*` files; 364 filenames contain `Evidence`. This is primarily historical Windows/dependency-provenance infrastructure, not product runtime code.
+
+**Target boundary:** Rust owns the application and reusable, deterministic, cross-platform engineering logic. PowerShell remains for Windows host integration, MSVC/Windows SDK/native checks, interactive physical acceptance, and thin Windows adapters. GitHub Actions remains the orchestration layer. Existing historical evidence scripts are retained for reproducibility and are not bulk-translated or deleted.
+
+The intended consolidation sequence starts with a documented workflow/input/output call-graph inventory, then introduces a Rust verification core behind stable artifact contracts. Existing scripts remain until a replacement produces equivalent outputs and passes exact-head Windows/cross-platform validation. No Rust tooling migration or test was started in this documentation task; validation remains postponed at the owner's request.
+
+See [Rust-First Application and Tooling Language Strategy](TOOLING_LANGUAGE_STRATEGY.md) for repository counts, responsibility boundaries, candidate components, migration stages and acceptance gates.
+
+
+## 14. Tooling call graph and Rust migration candidate (2026-12-29)
+
+P0.115 mapped the existing PowerShell callers and contracts. The repository has 28 workflow YAML files: one central Dependency License Inventory workflow (6,515 lines), one nested-license regression workflow, 22 dedicated P0 package-evidence workflows (P0-88 through P0-109), the LiveKit and Slint/Tokio Windows PoC workflows, workflow syntax validation, and MergeGuard. The central inventory workflow repeats many package-specific evidence steps and also runs the generic inventory, SPDX-validation, review-queue and native-build pipeline.
+
+The main generic artifact chain is `dependency-license-inventory.csv` → `spdx-license-expression-validation.csv` → `package-license-review-queue.csv`, accompanied by package evidence, broad native-build and target-filtered Windows MSVC CSVs. Native PE/DLL inventory and WebRTC linker/build provenance remain Windows-specific. The existing `PinnedGitSourceEvidence.psm1` module is a shared source-evidence boundary already in use.
+
+The first proposed Rust migration is the pure SPDX expression parser in `Validate-DependencyLicenseExpressions.ps1`, not the full inventory workflow. A Rust parser can return typed validation records while PowerShell temporarily retains CSV I/O and workflow orchestration. It must preserve the pinned SPDX 3.29.0 catalogue, precedence, exceptions, custom references, diagnostics and `NON_STANDARD_SEPARATOR` behavior for legacy slash expressions.
+
+See [P0.115 Tooling Call Graph and Contract Inventory](TOOLING_CALLGRAPH_AND_CONTRACT_INVENTORY.md). No source or workflow was changed; testing and migration remain deferred.

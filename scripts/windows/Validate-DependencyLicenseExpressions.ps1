@@ -281,24 +281,51 @@ function Invoke-SpdxExpressionValidation {
     }
 }
 
-# Parser smoke tests cover precedence, grouping, WITH exceptions, custom references,
-# unknown identifiers, malformed expressions and legacy slash-separated values.
+# Full-result golden tests are derived from docs/architecture/SPDX_VALIDATOR_RUST_PORT_SPEC.md.
+# Keep the field assertions here so the Windows inventory/regression workflows validate the
+# PowerShell reference implementation before it is replaced by the Rust parser.
 $testCases = @(
-    [pscustomobject]@{ Expression = "MIT OR Apache-2.0"; Expected = "VALID" },
-    [pscustomobject]@{ Expression = "(MIT OR Apache-2.0) AND Unicode-3.0"; Expected = "VALID" },
-    [pscustomobject]@{ Expression = "Apache-2.0 WITH LLVM-exception"; Expected = "VALID" },
-    [pscustomobject]@{ Expression = "LicenseRef-Slint-Royalty-free-2.0 OR MIT"; Expected = "VALID_WITH_CUSTOM_REFERENCE" },
-    [pscustomobject]@{ Expression = "Apache-2.0 AND"; Expected = "INVALID_SYNTAX" },
-    [pscustomobject]@{ Expression = "Not-A-Real-SPDX-License"; Expected = "UNKNOWN_IDENTIFIER" },
-    [pscustomobject]@{ Expression = "MIT/Apache-2.0"; Expected = "NON_STANDARD_SEPARATOR" }
+    [pscustomobject]@{ Id = "G01"; Expression = ""; ValidationStatus = "NO_LICENSE_DECLARATION"; UsedLicenseIds = ""; UsedExceptionIds = ""; CustomLicenseRefs = ""; CustomExceptionRefs = ""; Diagnostics = "Cargo metadata does not declare a license expression." },
+    [pscustomobject]@{ Id = "G02"; Expression = ("  " + [string][char]9 + " "); ValidationStatus = "NO_LICENSE_DECLARATION"; UsedLicenseIds = ""; UsedExceptionIds = ""; CustomLicenseRefs = ""; CustomExceptionRefs = ""; Diagnostics = "Cargo metadata does not declare a license expression." },
+    [pscustomobject]@{ Id = "G03"; Expression = "MIT OR Apache-2.0"; ValidationStatus = "VALID"; UsedLicenseIds = "MIT AND/OR Apache-2.0"; UsedExceptionIds = ""; CustomLicenseRefs = ""; CustomExceptionRefs = ""; Diagnostics = "SPDX expression syntax and identifiers match the pinned SPDX License List." },
+    [pscustomobject]@{ Id = "G04"; Expression = "(MIT OR Apache-2.0) AND Unicode-3.0"; ValidationStatus = "VALID"; UsedLicenseIds = "MIT AND/OR Apache-2.0 AND/OR Unicode-3.0"; UsedExceptionIds = ""; CustomLicenseRefs = ""; CustomExceptionRefs = ""; Diagnostics = "SPDX expression syntax and identifiers match the pinned SPDX License List." },
+    [pscustomobject]@{ Id = "G05"; Expression = "Apache-2.0 WITH LLVM-exception"; ValidationStatus = "VALID"; UsedLicenseIds = "Apache-2.0"; UsedExceptionIds = "LLVM-exception"; CustomLicenseRefs = ""; CustomExceptionRefs = ""; Diagnostics = "SPDX expression syntax and identifiers match the pinned SPDX License List." },
+    [pscustomobject]@{ Id = "G06"; Expression = "LicenseRef-Slint-Royalty-free-2.0 OR MIT"; ValidationStatus = "VALID_WITH_CUSTOM_REFERENCE"; UsedLicenseIds = "MIT"; UsedExceptionIds = ""; CustomLicenseRefs = "LicenseRef-Slint-Royalty-free-2.0"; CustomExceptionRefs = ""; Diagnostics = "Custom LicenseRef/AdditionRef identifiers are syntactically permitted but must be matched to the package's actual license text." },
+    [pscustomobject]@{ Id = "G07"; Expression = "MIT WITH AdditionRef-third-party"; ValidationStatus = "VALID_WITH_CUSTOM_REFERENCE"; UsedLicenseIds = "MIT"; UsedExceptionIds = ""; CustomLicenseRefs = ""; CustomExceptionRefs = "AdditionRef-third-party"; Diagnostics = "Custom LicenseRef/AdditionRef identifiers are syntactically permitted but must be matched to the package's actual license text." },
+    [pscustomobject]@{ Id = "G08"; Expression = "MIT WITH LicenseRef-exception"; ValidationStatus = "VALID_WITH_CUSTOM_REFERENCE"; UsedLicenseIds = "MIT"; UsedExceptionIds = ""; CustomLicenseRefs = ""; CustomExceptionRefs = "LicenseRef-exception"; Diagnostics = "Custom LicenseRef/AdditionRef identifiers are syntactically permitted but must be matched to the package's actual license text." },
+    [pscustomobject]@{ Id = "G09"; Expression = "AGPL-1.0"; ValidationStatus = "DEPRECATED_IDENTIFIER"; UsedLicenseIds = "AGPL-1.0"; UsedExceptionIds = ""; CustomLicenseRefs = ""; CustomExceptionRefs = ""; Diagnostics = "Deprecated SPDX identifiers: AGPL-1.0." },
+    [pscustomobject]@{ Id = "G10"; Expression = "Apache-2.0 WITH Nokia-Qt-exception-1.1"; ValidationStatus = "DEPRECATED_IDENTIFIER"; UsedLicenseIds = "Apache-2.0"; UsedExceptionIds = "Nokia-Qt-exception-1.1"; CustomLicenseRefs = ""; CustomExceptionRefs = ""; Diagnostics = "Deprecated SPDX identifiers: Nokia-Qt-exception-1.1." },
+    [pscustomobject]@{ Id = "G11"; Expression = "Not-A-Real-SPDX-License"; ValidationStatus = "UNKNOWN_IDENTIFIER"; UsedLicenseIds = ""; UsedExceptionIds = ""; CustomLicenseRefs = ""; CustomExceptionRefs = ""; Diagnostics = "Unknown SPDX identifiers: Not-A-Real-SPDX-License." },
+    [pscustomobject]@{ Id = "G12"; Expression = "mit"; ValidationStatus = "UNKNOWN_IDENTIFIER"; UsedLicenseIds = ""; UsedExceptionIds = ""; CustomLicenseRefs = ""; CustomExceptionRefs = ""; Diagnostics = "Unknown SPDX identifiers: mit." },
+    [pscustomobject]@{ Id = "G13"; Expression = "Apache-2.0 AND"; ValidationStatus = "INVALID_SYNTAX"; UsedLicenseIds = "Apache-2.0"; UsedExceptionIds = ""; CustomLicenseRefs = ""; CustomExceptionRefs = ""; Diagnostics = "Expected a license identifier or opening parenthesis." },
+    [pscustomobject]@{ Id = "G14"; Expression = "(MIT OR Apache-2.0) WITH LLVM-exception"; ValidationStatus = "INVALID_SYNTAX"; UsedLicenseIds = "MIT AND/OR Apache-2.0"; UsedExceptionIds = ""; CustomLicenseRefs = ""; CustomExceptionRefs = ""; Diagnostics = "WITH may only follow a single license identifier, not a parenthesized expression." },
+    [pscustomobject]@{ Id = "G15"; Expression = "MIT/Apache-2.0"; ValidationStatus = "NON_STANDARD_SEPARATOR"; UsedLicenseIds = ""; UsedExceptionIds = ""; CustomLicenseRefs = ""; CustomExceptionRefs = ""; Diagnostics = "The expression contains '/'. Cargo package metadata commonly uses this legacy separator, but it is not SPDX AND/OR syntax and requires source-text review." },
+    [pscustomobject]@{ Id = "G16"; Expression = "MIT OR MIT"; ValidationStatus = "VALID"; UsedLicenseIds = "MIT"; UsedExceptionIds = ""; CustomLicenseRefs = ""; CustomExceptionRefs = ""; Diagnostics = "SPDX expression syntax and identifiers match the pinned SPDX License List." },
+    [pscustomobject]@{ Id = "G17"; Expression = "MIT:Apache-2.0"; ValidationStatus = "INVALID_SYNTAX"; UsedLicenseIds = ""; UsedExceptionIds = ""; CustomLicenseRefs = ""; CustomExceptionRefs = ""; Diagnostics = "Unexpected character sequence ':'." },
+    [pscustomobject]@{ Id = "G18"; Expression = "MIT OR OR Apache-2.0"; ValidationStatus = "INVALID_SYNTAX"; UsedLicenseIds = "MIT"; UsedExceptionIds = ""; CustomLicenseRefs = ""; CustomExceptionRefs = ""; Diagnostics = "Expected a license identifier but found 'OR'." },
+    [pscustomobject]@{ Id = "G19"; Expression = "AdditionRef-third-party"; ValidationStatus = "UNKNOWN_IDENTIFIER"; UsedLicenseIds = ""; UsedExceptionIds = ""; CustomLicenseRefs = ""; CustomExceptionRefs = ""; Diagnostics = "Unknown SPDX identifiers: AdditionRef-third-party." },
+    [pscustomobject]@{ Id = "G20"; Expression = "AGPL-1.0 OR Not-A-Real-SPDX-License"; ValidationStatus = "UNKNOWN_IDENTIFIER"; UsedLicenseIds = "AGPL-1.0"; UsedExceptionIds = ""; CustomLicenseRefs = ""; CustomExceptionRefs = ""; Diagnostics = "Unknown SPDX identifiers: Not-A-Real-SPDX-License. Deprecated SPDX identifiers: AGPL-1.0." }
+)
+
+$expectedFields = @(
+    "ValidationStatus",
+    "UsedLicenseIds",
+    "UsedExceptionIds",
+    "CustomLicenseRefs",
+    "CustomExceptionRefs",
+    "Diagnostics"
 )
 foreach ($testCase in $testCases) {
     $testResult = Invoke-SpdxExpressionValidation -Expression $testCase.Expression
-    if ($testResult.ValidationStatus -ne $testCase.Expected) {
-        throw "SPDX parser smoke test failed for '$($testCase.Expression)': expected '$($testCase.Expected)', got '$($testResult.ValidationStatus)'."
+    foreach ($field in $expectedFields) {
+        $actual = [string]$testResult.$field
+        $expected = [string]$testCase.$field
+        if ($actual -cne $expected) {
+            throw "SPDX parser golden $($testCase.Id) failed for '$($testCase.Expression)' field '$field': expected '$expected', got '$actual'."
+        }
     }
 }
-Write-Host "[PASS] SPDX expression parser smoke tests passed."
+Write-Host "[PASS] SPDX expression parser full-result golden cases passed ($($testCases.Count) cases, $($expectedFields.Count) fields each)."
 
 $packageRows = @(Import-Csv -LiteralPath $InventoryCsvPath)
 if ($packageRows.Count -eq 0) {
