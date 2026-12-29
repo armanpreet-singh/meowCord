@@ -31,6 +31,21 @@ The repository owner requested clearing the testing pause before implementation.
 
 The current PowerShell validator's prior seven status-only smoke checks have been replaced with twenty P0.116 golden cases. Each case asserts all six parser result fields: `ValidationStatus`, `UsedLicenseIds`, `UsedExceptionIds`, `CustomLicenseRefs`, `CustomExceptionRefs`, and `Diagnostics`. Cases include exact diagnostic strings, catalogue-dependent deprecated identifiers, case-sensitive unknown IDs, slash handling, duplicate de-duplication, and partial result fields on syntax errors. The assertions are committed but are not considered passed until the Windows workflows execute them.
 
+## 3.2 Regression result and testing pause reinstated (2026-12-29)
+
+The first resumed regression check completed successfully before the owner reinstated the testing pause:
+
+- [Dependency inventory nested license evidence regression run 52470909772](https://github.com/armanpreet-singh/meowCord/actions/runs/52470909772) passed.
+- Its log confirms all 20 P0.116 golden cases passed with all six parser result fields asserted.
+- The validator exported all 839 package rows: 794 `VALID`, 32 `NON_STANDARD_SEPARATOR`, 13 `VALID_WITH_CUSTOM_REFERENCE`. No `UNKNOWN_IDENTIFIER` or `INVALID_SYNTAX` strict failure was logged.
+- Queue generation/classification passed. All thirteen Slint custom-reference rows remained P1 / CUSTOM_REFERENCE_TEXT_MATCH / OPEN.
+- Regression artifact [18124365248](https://github.com/armanpreet-singh/meowCord/actions/runs/52470909772/artifacts/18124365248): 3,369,716 bytes, SHA-256 `d928d7965b51cfd56f93cf41a3eda6db2c2624a49889aea337eb93855083333f`.
+- [P0.96 Slint source-evidence run 52470909657](https://github.com/armanpreet-singh/meowCord/actions/runs/52470909657) also passed.
+
+After these results, the owner explicitly instructed: "defer the testing for now proceed to next implementation". This reinstates the testing pause for subsequent work. Do not start additional builds, tests, formatting checks, Clippy, CI runs, or PR validation until the owner lifts the pause again.
+
+PR [#160](https://github.com/armanpreet-singh/meowCord/pull/160) remains draft and unmerged. Its remaining Windows inventory and PoC checks had already been triggered by the earlier authorization; they are pre-existing runs, not new validation for P0.120. No P0.120 build or test has been run. No merge is authorized by the prior regression pass.
+
 ## 3. Safety and review boundaries
 
 - Do not convert legacy slash expressions to `OR`.
