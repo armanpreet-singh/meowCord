@@ -102,6 +102,16 @@
 - **Current result:** Assertions are prepared but not yet run. No pass claim is made until the Windows runs complete. The next checkpoint must inspect both workflow results and any generated inventory/queue artifacts.
 - **Scope:** No dependency, Cargo manifest/lockfile, workflow definition, raw package expression, or queue disposition changed. The PR is draft-only for validation; merging remains a separate decision.
 
+## P0.118 regression baseline result (2026-12-29)
+
+- **Regression workflow:** [run 52470909772](https://github.com/armanpreet-singh/meowCord/actions/runs/52470909772) completed successfully on PR #160 head `bb631929a9c701106794c81b03dd29b87220e3fd`.
+- **Golden parser assertions:** Log confirms `SPDX expression parser full-result golden cases passed (20 cases, 6 fields each)`. The step also exported SPDX validation results for all 839 inventory rows: 794 `VALID`, 32 `NON_STANDARD_SEPARATOR`, and 13 `VALID_WITH_CUSTOM_REFERENCE`. No unknown/syntax strict failure was emitted.
+- **Queue/evidence regression:** Package-license queue classification tests passed; all thirteen Slint rows remained P1 / CUSTOM_REFERENCE_TEXT_MATCH / OPEN; nested source-license evidence checks passed.
+- **Artifact:** [meowcord-nested-license-inventory-regression artifact 18124365248](https://github.com/armanpreet-singh/meowCord/actions/runs/52470909772/artifacts/18124365248), 3,369,716 bytes, SHA-256 `d928d7965b51cfd56f93cf41a3eda6db2c2624a49889aea337eb93855083333f`.
+- **Additional workflow:** P0.96 Slint source-evidence run [52470909657](https://github.com/armanpreet-singh/meowCord/actions/runs/52470909657) passed.
+- **Pending:** Full inventory [52470909683](https://github.com/armanpreet-singh/meowCord/actions/runs/52470909683), Slint/Tokio Windows [52470909633](https://github.com/armanpreet-singh/meowCord/actions/runs/52470909633), and LiveKit Windows [52470909988](https://github.com/armanpreet-singh/meowCord/actions/runs/52470909988) remained in progress. P0.118 is not yet complete. PR #160 remains draft and unmerged.
+- **Results record:** `docs/TESTING_RESUMPTION_CHECKPOINT.md`.
+
 ## Verified checkpoint
 ## Mainline dependency-inventory failure resolved
 
