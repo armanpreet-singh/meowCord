@@ -794,7 +794,7 @@ jobs:
           cargo build --release --locked --manifest-path "tools/spdx-validator/Cargo.toml"
           if ($LASTEXITCODE -ne 0) { throw "Standalone SPDX validator release build failed." }
 
-      - name: Validate inventory script syntax
+      - name: Test dependency inventory native-signal policy
         shell: pwsh
         run: ./scripts/windows/Test-DependencyInventoryNativeSignalPolicy.ps1
 
