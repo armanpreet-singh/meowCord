@@ -9,6 +9,12 @@
 - Before distributing a binary, the integrated production client must display the AboutSlint widget in an accessible top-level About screen/dialog, or the public download page must clearly display the Slint attribution badge.
 - The owner-selected framework route and PoC attribution implementation do not close the thirteen Slint package-review rows. Keep all thirteen `P1 / OPEN`; do not alter their raw Cargo expressions or infer package-level legal clearance.
 
+## P0.113 human review worksheet (2026-12-29)
+
+The package-by-package review worksheet is [P0.113: Slint 1.19.1 Human License Review Worksheet](P0-113_SLINT_1_19_1_HUMAN_REVIEW_WORKSHEET.md). It records all thirteen package identities, exact archive hashes, pinned upstream subdirectories, the Windows x64 MSVC normal/build dependency-tree membership, and the separate `custom-build` signals. It also provides one blank reviewer record per package plus a consolidated notice/attribution determination.
+
+The worksheet is a structured review aid only. The thirteen rows remain `P1 / OPEN`; no package-level conclusion, raw Cargo expression, notice disposition, or redistribution approval is inferred. The target-tree and build-script fields are engineering context, not proof of shipped binary contents.
+
 ## Why this task was selected
 
 The post-merge Dependency License Inventory run [51011283664](https://github.com/armanpreet-singh/meowCord/actions/runs/51011283664) on main commit `2e315e49ea767d421470ded8b7fa95edf910a521` produced artifact [17527740945](https://github.com/armanpreet-singh/meowCord/actions/runs/51011283664/artifacts/17527740945), 18,444,596 bytes, GitHub-reported digest:
