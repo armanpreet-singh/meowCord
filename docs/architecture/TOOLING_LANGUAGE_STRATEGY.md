@@ -104,9 +104,13 @@ Testing is currently postponed at the project owner's request. Therefore this do
 
 A green unit test is not sufficient where Windows-native behavior or a physical manual acceptance step is involved.
 
-## 7. Immediate next engineering task
+## 7. P0.115 outcome and next engineering task
 
-P0.115 should be a **tooling call-graph and contract inventory**: classify all existing `Export-*`, `Test-*`, and `Invoke-*` entrypoints by workflow consumers, shared modules, unique inputs, artifact outputs, and overlapping algorithms. Identify the smallest repeatable vertical slice for a Rust implementation. Do not move code until this inventory identifies the authoritative path and golden outputs.
+P0.115 completed the static call-graph and artifact-contract inventory. It maps all 28 workflows, the 22 standalone P0-88 through P0-109 evidence workflows, the central 6,515-line dependency inventory workflow, the generic inventory/SPDX/review-queue pipeline, the native/WebRTC audit path, the shared `PinnedGitSourceEvidence.psm1` module, and the main CSV/artifact contracts. See [Tooling Call Graph and Contract Inventory](TOOLING_CALLGRAPH_AND_CONTRACT_INVENTORY.md).
+
+The smallest first Rust migration candidate is the deterministic SPDX expression parser currently in `Validate-DependencyLicenseExpressions.ps1`. It consumes the pinned SPDX 3.29.0 catalogue, has no Windows API dependency, and emits a stable validation record that can continue to be serialized by the existing PowerShell CSV adapter. Preserve legacy slash handling as `NON_STANDARD_SEPARATOR`; never normalize it to `OR`.
+
+**P0.116, after testing resumes:** implement the parser as a small Rust library/CLI behind the existing PowerShell adapter. Freeze golden results first, compare every output field and ordering, and only then wire the Rust implementation into the regression workflow. No tooling code or dependency is changed in P0.115.
 
 ## 8. Explicit non-goals
 
