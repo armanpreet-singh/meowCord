@@ -504,7 +504,7 @@ scripts/windows/Test-SpdxInventoryMapping.ps1 supplies synthetic package/parser 
 - **Regression coverage:** Added tests proving exactly 128 nested groups remain valid and a much deeper expression fails closed without unbounded recursion. Existing twenty six-field parser goldens remain unchanged.
 - **Workflow integration:** Both `.github/workflows/dependency-license-inventory.yml` and `.github/workflows/dependency-inventory-license-regression.yml` run `cargo test --locked --manifest-path tools/spdx-validator/Cargo.toml` before the release build. This exercises library parser tests and binary framing tests on the Windows runner.
 - **Compatibility boundary:** No dependency, SPDX catalogue, operator precedence, PowerShell reference parser, parser output field, CSV schema, raw package expression, review disposition or legal conclusion changes.
-- **Validation:** Pending exact-head Windows workflow results on `feat/p0-132-spdx-parser-depth-guard`. No validation result is claimed until those jobs finish.
+- **Validation at this initial checkpoint:** Pending when this section was first written; final exact-head validation and merge outcome are recorded in the P0.132 merged implementation and validation section below.
 - **Held work:** P0.3 physical voice acceptance and P0.4 remain postponed/blocked; P1 human license reviews and production Slint attribution remain unchanged and untouched.
 
 
