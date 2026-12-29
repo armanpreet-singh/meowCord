@@ -3,13 +3,13 @@
 **Last reviewed:** 2026-12-29
 **Repository:** https://github.com/armanpreet-singh/meowCord
 **Default branch:** `main`
-**Latest verified main tip:** `302219477ff17f446fd85074cee67b0284089955` (PR #164 P0.133 merge commit, 2026-12-29 13:18:44 UTC).
+**Latest verified main tip:** `09c76eaf8b4098061b300c4374d57971251d7c71` (PR #163 P0.132 merge commit, 2026-12-29 12:37:18 UTC).
 **Latest relevant mainline merge:** PR [#163](https://github.com/armanpreet-singh/meowCord/pull/163), merged as `09c76eaf8b4098061b300c4374d57971251d7c71`.
 **Current phase:** Phase 0, Windows technical validation, dependency provenance, and merge-governance hardening.
-**Current implementation branch:** `feat/p0-134-spdx-catalogue-row-limit`, based on main commit `302219477ff17f446fd85074cee67b0284089955`.
+**Current implementation branch:** `feat/p0-133-spdx-catalogue-count-guard`, based on main commit `09c76eaf8b4098061b300c4374d57971251d7c71`.
 **Last completed implementation slice:** P0.132, bound recursive SPDX parenthesis nesting at 128 and enabled the standalone Rust unit suite in both Windows inventory workflows. P0.120-P0.132 is merged.
 **Current project checkpoint:** PR #163 extended the merged Rust SPDX validator. Both inventory workflows passed Rust unit tests, release build, parser goldens, and six-field parity across all 840 inventory rows; workflow syntax/actionlint, automated LiveKit Windows and MergeGuard also passed.
-**Current status:** PR #164 merged P0.133; both post-merge Windows inventory workflows passed. P0.134 rejects excess unique catalogue rows before lookup-map growth; exact-head validation is pending. P0.3 physical two-client voice acceptance, P0.4 combined acceptance, third-party P1 human license reviews, and production Slint attribution remain on hold.
+**Current status:** P0.133 validates the pinned SPDX 3.29.0 catalogue's fixed 740-license/86-exception header cardinality before map allocation. Exact-head validation is pending. P0.3 physical two-client voice acceptance, P0.4 combined acceptance, third-party P1 human license reviews, and production Slint attribution remain on hold.
 
 ## P0.110 post-PR #159 checkpoint reconciliation (2026-12-28)
 
@@ -523,13 +523,3 @@ scripts/windows/Test-SpdxInventoryMapping.ps1 supplies synthetic package/parser 
 - **Compatibility:** No data rows, parser grammar, identifier status, diagnostics for package expressions, six-field record, process framing, dependency, CSV/report, or licensing interpretation changes.
 - **Validation:** Pending exact-head Windows CI on `feat/p0-133-spdx-catalogue-count-guard`.
 - **Held work:** P0.3, P0.4, third-party P1 legal review, and production Slint attribution remain untouched.
-
-
-## P0.134 early catalogue row ceiling
-
-- **Finding:** P0.133 validates the SPDX 3.29.0 header counts before reserving map capacity, but an input with a correct 740/86 header and excess unique rows could still grow a map beyond that validated reservation before the final count comparison.
-- **Implementation:** The loader selects the relevant per-category maximum from the validated header, checks for duplicates first, and rejects the first new row when the corresponding map is already at capacity.
-- **Tests:** Added deterministic regressions for 741 unique license rows, 87 unique exception rows, and duplicate-identifier diagnostic precedence at the boundary.
-- **Compatibility:** No pinned catalogue data, identifiers, deprecation flags, parser grammar, expression results, six-field output, process protocol, dependency, CSV or report schema changes.
-- **Validation:** Pending exact-head Windows inventory regression and full inventory workflows on `feat/p0-134-spdx-catalogue-row-limit`.
-- **Held work:** P0.3/P0.4 physical acceptance, third-party P1 human license reviews, and production Slint attribution remain untouched.

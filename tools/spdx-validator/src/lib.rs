@@ -657,13 +657,13 @@ mod tests {
 
     fn catalogue_tsv_with_row_counts(license_count: usize, exception_count: usize) -> String {
         let mut contents = format!(
-            "SPDX-LICENSE-LIST\\t3.29.0\\t{EXPECTED_LICENSE_COUNT}\\t{EXPECTED_EXCEPTION_COUNT}\\n"
+            "SPDX-LICENSE-LIST\t3.29.0\t{EXPECTED_LICENSE_COUNT}\t{EXPECTED_EXCEPTION_COUNT}\n"
         );
         for index in 0..license_count {
-            contents.push_str(&format!("L\\tTestLicense{index}\\tfalse\\n"));
+            contents.push_str(&format!("L\tTestLicense{index}\tfalse\n"));
         }
         for index in 0..exception_count {
-            contents.push_str(&format!("E\\tTestException{index}\\tfalse\\n"));
+            contents.push_str(&format!("E\tTestException{index}\tfalse\n"));
         }
         contents
     }
@@ -705,7 +705,7 @@ mod tests {
     fn duplicate_identifier_error_precedes_the_row_limit_error() {
         let mut contents =
             catalogue_tsv_with_row_counts(EXPECTED_LICENSE_COUNT, EXPECTED_EXCEPTION_COUNT);
-        contents.push_str("L\\tTestLicense0\\tfalse\\n");
+        contents.push_str("L\tTestLicense0\tfalse\n");
         let error = Catalogue::from_tsv(&contents)
             .expect_err("duplicate identifiers must keep their specific diagnostic");
 
