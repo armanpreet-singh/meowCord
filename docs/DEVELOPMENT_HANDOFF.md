@@ -6,9 +6,9 @@
 **Latest verified main tip before this implementation branch:** `1fdaa3ffdd53ca3666bb4a352799785f59253ad5` (PR #160 merge commit, 2026-12-29 09:47:03 UTC).
 **Latest relevant merge:** PR [#160](https://github.com/armanpreet-singh/meowCord/pull/160), merged 2026-12-29 09:47:03 UTC as `1fdaa3ffdd53ca3666bb4a352799785f59253ad5`.
 **Current phase:** Phase 0, Windows technical validation, dependency provenance, and merge-governance hardening.
-**Active implementation branch:** `feat/p0-127-spdx-rust-batch-adapter-module`, based on P0.126 head `eac848449f2c42b3dd8f6365f092ebe34d4be96a` and ultimately stacked on the PR #160 merge `1fdaa3ffdd53ca3666bb4a352799785f59253ad5`. No P0.127 PR is open.
-**Last completed implementation slice:** P0.126, extract the retained PowerShell reference parser into an isolated module. **Current implementation task:** P0.127, isolate Rust process lifecycle and framed batch invocation. P0.127 offline preflight test source is authored but not executed.
-**Current status:** PR #160 is merged at `1fdaa3ffdd53ca3666bb4a352799785f59253ad5`. The testing pause remains active. P0.121-P0.127 implementation source has not been built, tested, formatted, linted, or run in Actions; no P0.127 PR has been opened. All P1 human license reviews remain OPEN, and P0.3 physical two-client voice acceptance remains postponed.
+**Active implementation branch:** `feat/p0-128-spdx-golden-compatibility-module`, based on P0.127 head `c3b1ba1ad6f31001ab56534b0e288dc1a87a087f` and ultimately stacked on the PR #160 merge `1fdaa3ffdd53ca3666bb4a352799785f59253ad5`. No P0.128 PR is open.
+**Last completed implementation slice:** P0.127, isolate Rust process lifecycle and framed batch invocation. **Current implementation task:** P0.128, extract frozen SPDX golden fixtures and six-field compatibility assertions. P0.128 offline test source is authored but not executed.
+**Current status:** PR #160 is merged at `1fdaa3ffdd53ca3666bb4a352799785f59253ad5`. The testing pause remains active. P0.121-P0.128 implementation source has not been built, tested, formatted, linted, or run in Actions; no P0.128 PR has been opened. All P1 human license reviews remain OPEN, and P0.3 physical two-client voice acceptance remains postponed.
 
 ## P0.110 post-PR #159 checkpoint reconciliation (2026-12-28)
 
@@ -445,3 +445,11 @@ scripts/windows/Test-SpdxInventoryMapping.ps1 supplies synthetic package/parser 
 - **Offline test source:** Added `scripts/windows/Test-SpdxRustBatchAdapter.ps1` to check redirected process configuration, required paths and missing-executable fail-fast behavior without launching a process. Both inventory workflows path-filter and invoke it before Rust build.
 - **Validation:** Test source is authored but not executed. No PowerShell tests, Cargo commands, formatting, Clippy, Actions/CI or PR validation were started. The testing pause remains active.
 - **Branch:** `feat/p0-127-spdx-rust-batch-adapter-module`, based on P0.126 head `eac848449f2c42b3dd8f6365f092ebe34d4be96a`. No PR was opened.
+
+## P0.128 SPDX golden compatibility contract extraction (2026-12-29)
+
+- **Implementation:** Added `scripts/windows/SpdxParserCompatibility.psm1` to own the frozen twenty G01-G20 parser inputs/expected six-field results, the ordered six-field contract, and shared result comparison logic. `Validate-DependencyLicenseExpressions.ps1` now imports the module and obtains all golden cases and result-field names from it.
+- **Comparison contexts:** The shared assertion helper is used for the retained PowerShell golden checks, Rust golden checks, and per-package Rust-versus-PowerShell parity checks. It retains the previous context-specific error text, including golden ID/expression or package ID, field name, expected value and actual value.
+- **Offline test source:** Added `scripts/windows/Test-SpdxParserCompatibility.ps1` for G01-G20 identity/order, six-field schema, case completeness, and exact mismatch diagnostics for all three comparison contexts. Both Windows inventory workflows path-filter and invoke it before Cargo build.
+- **Validation:** Test source is authored but not executed. No PowerShell tests, Cargo commands, formatting, Clippy, Actions/CI, or PR validation were started. The testing pause remains active.
+- **Branch:** `feat/p0-128-spdx-golden-compatibility-module`, based on P0.127 head `c3b1ba1ad6f31001ab56534b0e288dc1a87a087f`. No PR was opened.

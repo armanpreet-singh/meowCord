@@ -174,3 +174,7 @@ The Rust parser remains the intended deterministic language core. The legacy Pow
 ## P0.127 Rust batch process adapter isolation
 
 The validator's external Rust process boundary is now isolated in `SpdxRustBatchAdapter.psm1`. PowerShell remains the Windows process adapter: the module configures redirected streams, performs framed batch I/O, owns child-process cleanup and returns parser records. The top-level validator now focuses on golden/parity gates and inventory artifacts. The offline adapter test covers process-start configuration and preflight failures without launching a child process; it remains unexecuted under the active testing pause.
+
+## P0.128 parser compatibility contract isolation
+
+The Rust parser integration's frozen reference contract is now isolated in `SpdxParserCompatibility.psm1`: the G01-G20 fixtures, six-field output order, and reusable context-aware result comparison. The validator becomes orchestration over the compatibility module, Rust batch adapter, retained PowerShell parser, inventory mapper, and report-policy module. This keeps compatibility expectations in one reviewable place while preserving the existing fail-closed checks. The no-Rust-executable compatibility test is authored and wired to both Windows workflows but remains unexecuted under the testing pause.

@@ -189,3 +189,9 @@ The offline `scripts/windows/Test-SpdxPowerShellReferenceParser.ps1` loads the c
 `scripts/windows/SpdxRustBatchAdapter.psm1` now owns the external Rust process boundary. It imports the shared protocol module, creates the redirected stdin/stdout/stderr process configuration, streams the ordered expressions and six-field results, rejects unexpected trailing bytes, checks process exit status, kills the child on adapter errors, and disposes process resources.
 
 The PowerShell inventory validator passes the executable path and repository working directory explicitly. It retains the batch golden checks, Rust/PowerShell row parity, row mapping, CSV/report writing and strict-failure handling. `Test-SpdxRustBatchAdapter.ps1` checks process configuration and fail-fast preconditions without launching a child process. Both Windows workflows run this authored-but-unexecuted test before Cargo build.
+
+## P0.128 parser golden and result compatibility module
+
+The frozen twenty-case parser matrix and six-field comparison contract now live in `scripts/windows/SpdxParserCompatibility.psm1`. The module exports the canonical golden cases, result-field order, and a field comparator that retains distinct diagnostics for the PowerShell reference goldens, Rust goldens, and package-level Rust/PowerShell parity checks.
+
+The top-level validator retains control over assertion sequencing and fail-closed inventory flow. `Test-SpdxParserCompatibility.ps1` checks fixture identity/order, six-field completeness, and mismatch diagnostics using synthetic objects; it needs neither the Rust executable nor Cargo. Both inventory workflows path-filter and invoke it before the release build. It has not been run.

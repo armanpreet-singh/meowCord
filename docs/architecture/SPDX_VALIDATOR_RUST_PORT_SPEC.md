@@ -1,7 +1,7 @@
 # SPDX Validator Rust Port Contract
 
 **Task:** P0.116  
-**Status:** P0.120 Rust parser/CLI, P0.121 adapter, P0.123 protocol module, P0.124 inventory mapping, P0.125 report-policy module, P0.126 PowerShell reference-parser module, and P0.127 Rust batch process-adapter module implemented; validation remains deferred  
+**Status:** P0.120 Rust parser/CLI, P0.121 adapter, P0.123 protocol module, P0.124 inventory mapping, P0.125 report-policy module, P0.126 PowerShell reference-parser module, P0.127 Rust batch process-adapter module, and P0.128 golden compatibility module implemented; validation remains deferred  
 **Baseline:** `docs/p0-115-tooling-callgraph-contract-inventory.md` (architecture inventory) and `scripts/windows/Validate-DependencyLicenseExpressions.ps1`  
 **Catalogue:** `scripts/windows/data/spdx-license-list-3.29.0.json`
 
@@ -242,3 +242,11 @@ The process boundary is now isolated in `scripts/windows/SpdxRustBatchAdapter.ps
 The top-level validator no longer contains the process lifecycle implementation or directly imports the framing module. It calls the adapter module and retains golden assertions, six-field parity comparisons, package-row projection, CSV/report orchestration and strict-failure policy. The 1 MiB request limit, 4 MiB response-field limit and six-field ordering are unchanged.
 
 `Test-SpdxRustBatchAdapter.ps1` checks process-start configuration, argument validation and missing-executable fail-fast behavior without launching any process. Both inventory workflows include it before the Rust build. The source has not been executed; no process-level runtime validation is claimed.
+
+## P0.128 golden compatibility boundary
+
+The parser compatibility contract is now centralized in `scripts/windows/SpdxParserCompatibility.psm1`. It returns the canonical G01-G20 input/expected-result objects, exposes the ordered six-field result schema, and performs the field-by-field comparison used for the retained PowerShell golden assertions, Rust golden assertions, and per-inventory Rust/PowerShell parity gate.
+
+The helper preserves each existing mismatch diagnostic, including the golden ID/expression, exact field, and package ID where applicable. The validator remains responsible for running comparisons in the established order and stopping before inventory CSV/report output when a mismatch occurs.
+
+`Test-SpdxParserCompatibility.ps1` checks the frozen fixture count/order, the six-field contract, case completeness, and exact mismatch messages for all three contexts. Both Windows workflows include it before Cargo build. Test source is authored but not executed; no Rust parser behavior or SPDX golden expectation was changed.
