@@ -6,6 +6,8 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
+Import-Module (Join-Path $PSScriptRoot "DependencyInventoryNativeSignalPolicy.psm1") -Force
+
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 
 if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {
@@ -18,13 +20,21 @@ New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
 $targets = @(
     [pscustomobject]@{
         Name = "slint-tokio"
+        NativeSignalRequirement = "Required"
         Manifest = "poc/slint-tokio-windows/Cargo.toml"
         Package = "meowcord-slint-tokio-poc"
     },
     [pscustomobject]@{
         Name = "livekit-windows"
+        NativeSignalRequirement = "Required"
         Manifest = "poc/livekit-windows/Cargo.toml"
         Package = "meowcord-livekit-windows-poc"
+    },
+    [pscustomobject]@{
+        Name = "spdx-validator"
+        NativeSignalRequirement = "NotRequired"
+        Manifest = "tools/spdx-validator/Cargo.toml"
+        Package = "meowcord-spdx-validator"
     }
 )
 
@@ -494,10 +504,7 @@ function Get-WindowsTargetNativeInventory {
     }
 
     $projectNativeRecords = @($windowsNativeBuildRecords | Where-Object { $_.Project -eq $Target.Name })
-    if ($projectNativeRecords.Count -eq 0) {
-        throw "No native build/link metadata signals were found in the Windows target-filtered graph for '$($Target.Name)'."
-    }
-    Write-Host "[PASS] Target-filtered native inventory for $($Target.Name): $($packages.Count) resolved packages; $($projectNativeRecords.Count) native build/link signal rows."
+    Assert-DependencyInventoryNativeSignalPolicy -ProjectName $Target.Name -Requirement $Target.NativeSignalRequirement -ResolvedPackageCount $packages.Count -NativeRecordCount $projectNativeRecords.Count
 }
 
 Get-Command "cargo" -ErrorAction Stop | Out-Null
@@ -564,7 +571,7 @@ if ($LASTEXITCODE -ne 0) {
 }
 $report.Add("- Generated: $generatedAt")
 $report.Add("- Cargo: $cargoVersion")
-$report.Add('- Resolution: `cargo metadata --all-features --locked` for each isolated PoC')
+$report.Add('- Resolution: `cargo metadata --all-features --locked` for each isolated Cargo project (the two application PoCs and the standalone SPDX validator tool)')
 $report.Add('- Additional Windows graph: `cargo metadata --all-features --filter-platform x86_64-pc-windows-msvc --format-version 1 --locked`')
 $report.Add('- Output directory: ' + $OutputDirectory)
 $report.Add("")
@@ -637,7 +644,7 @@ $report.Add("")
 
 $report.Add("## Target-filtered Windows x64 MSVC native build/link footprint")
 $report.Add("")
-$report.Add("`windows-x64-msvc-native-build-footprint.csv` contains native build/link signal rows from an additional `cargo metadata --all-features --filter-platform x86_64-pc-windows-msvc --format-version 1 --locked` resolution for each PoC.")
+$report.Add("`windows-x64-msvc-native-build-footprint.csv` contains native build/link signal rows from an additional `cargo metadata --all-features --filter-platform x86_64-pc-windows-msvc --format-version 1 --locked` resolution for each isolated Cargo project, including the standalone SPDX validator tool.")
 $report.Add("")
 $report.Add("> Cargo filters the resolved dependency graph for the requested target triple. The metadata packages array still describes package manifests, and package target summaries can contain non-Windows targets. This CSV is a target-filtered dependency-graph signal inventory, not a record of libraries actually linked into the executable or an SBOM of shipped payloads.")
 $report.Add("")

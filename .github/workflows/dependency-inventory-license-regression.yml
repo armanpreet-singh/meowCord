@@ -8,7 +8,23 @@ on:
     paths:
       - ".github/workflows/dependency-inventory-license-regression.yml"
       - "scripts/windows/Export-DependencyLicenseInventory.ps1"
+      - "scripts/windows/DependencyInventoryNativeSignalPolicy.psm1"
+      - "scripts/windows/Test-DependencyInventoryNativeSignalPolicy.ps1"
       - "scripts/windows/Validate-DependencyLicenseExpressions.ps1"
+      - "scripts/windows/SpdxValidatorProtocol.psm1"
+      - "scripts/windows/Test-SpdxValidatorProtocol.ps1"
+      - "scripts/windows/SpdxInventoryMapping.psm1"
+      - "scripts/windows/Test-SpdxInventoryMapping.ps1"
+      - "scripts/windows/SpdxValidationReport.psm1"
+      - "scripts/windows/Test-SpdxValidationReport.ps1"
+      - "scripts/windows/SpdxPowerShellReferenceParser.psm1"
+      - "scripts/windows/Test-SpdxPowerShellReferenceParser.ps1"
+      - "scripts/windows/SpdxRustBatchAdapter.psm1"
+      - "scripts/windows/Test-SpdxRustBatchAdapter.ps1"
+      - "scripts/windows/SpdxParserCompatibility.psm1"
+      - "scripts/windows/Test-SpdxParserCompatibility.ps1"
+      - "scripts/windows/SpdxValidatorOrchestration.psm1"
+      - "scripts/windows/Test-SpdxValidatorOrchestration.ps1"
       - "scripts/windows/New-PackageLicenseReviewQueue.ps1"
       - "scripts/windows/Test-PackageLicenseReviewQueue.ps1"
       - "poc/slint-tokio-windows/Cargo.lock"
@@ -17,13 +33,28 @@ on:
       - "poc/livekit-windows/Cargo.toml"
       - "poc/slint-tokio-windows/LICENSE"
       - "poc/livekit-windows/LICENSE"
+      - "tools/spdx-validator/**"
   pull_request:
     branches:
       - main
     paths:
       - ".github/workflows/dependency-inventory-license-regression.yml"
       - "scripts/windows/Export-DependencyLicenseInventory.ps1"
+      - "scripts/windows/DependencyInventoryNativeSignalPolicy.psm1"
+      - "scripts/windows/Test-DependencyInventoryNativeSignalPolicy.ps1"
       - "scripts/windows/Validate-DependencyLicenseExpressions.ps1"
+      - "scripts/windows/SpdxValidatorProtocol.psm1"
+      - "scripts/windows/Test-SpdxValidatorProtocol.ps1"
+      - "scripts/windows/SpdxInventoryMapping.psm1"
+      - "scripts/windows/Test-SpdxInventoryMapping.ps1"
+      - "scripts/windows/SpdxValidationReport.psm1"
+      - "scripts/windows/Test-SpdxValidationReport.ps1"
+      - "scripts/windows/SpdxPowerShellReferenceParser.psm1"
+      - "scripts/windows/Test-SpdxPowerShellReferenceParser.ps1"
+      - "scripts/windows/SpdxRustBatchAdapter.psm1"
+      - "scripts/windows/Test-SpdxRustBatchAdapter.ps1"
+      - "scripts/windows/SpdxParserCompatibility.psm1"
+      - "scripts/windows/Test-SpdxParserCompatibility.ps1"
       - "scripts/windows/New-PackageLicenseReviewQueue.ps1"
       - "scripts/windows/Test-PackageLicenseReviewQueue.ps1"
       - "poc/slint-tokio-windows/Cargo.lock"
@@ -32,6 +63,7 @@ on:
       - "poc/livekit-windows/Cargo.toml"
       - "poc/slint-tokio-windows/LICENSE"
       - "poc/livekit-windows/LICENSE"
+      - "tools/spdx-validator/**"
 
 permissions:
   contents: read
@@ -45,8 +77,42 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Test standalone SPDX validator protocol adapter
+        shell: pwsh
+        run: ./scripts/windows/Test-SpdxValidatorProtocol.ps1
+
+      - name: Test SPDX inventory row mapping and CSV contract
+        shell: pwsh
+        run: ./scripts/windows/Test-SpdxInventoryMapping.ps1
+
+      - name: Test SPDX validation report and strict-failure policy
+        shell: pwsh
+        run: ./scripts/windows/Test-SpdxValidationReport.ps1
+
+      - name: Test SPDX PowerShell reference parser
+        shell: pwsh
+        run: ./scripts/windows/Test-SpdxPowerShellReferenceParser.ps1
+
+      - name: Test SPDX Rust batch adapter preflight
+        shell: pwsh
+        run: ./scripts/windows/Test-SpdxRustBatchAdapter.ps1
+
+      - name: Test SPDX parser golden compatibility contract
+        shell: pwsh
+        run: ./scripts/windows/Test-SpdxParserCompatibility.ps1
+
+      - name: Test SPDX validator orchestration
+        shell: pwsh
+        run: ./scripts/windows/Test-SpdxValidatorOrchestration.ps1
+
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@1.95.0
+
+      - name: Build standalone SPDX validator
+        shell: pwsh
+        run: |
+          cargo build --release --locked --manifest-path "tools/spdx-validator/Cargo.toml"
+          if ($LASTEXITCODE -ne 0) { throw "Standalone SPDX validator release build failed." }
 
       - name: Fetch exact locked registry archives
         shell: pwsh
@@ -59,6 +125,10 @@ jobs:
       - name: Test package license review queue classification
         shell: pwsh
         run: ./scripts/windows/Test-PackageLicenseReviewQueue.ps1
+
+      - name: Test dependency inventory native-signal policy
+        shell: pwsh
+        run: ./scripts/windows/Test-DependencyInventoryNativeSignalPolicy.ps1
 
       - name: Export dependency license inventory
         shell: pwsh

@@ -137,3 +137,49 @@ The repository-specific implementation boundary is recorded in [`SPDX_TOOLING_CR
 ## P0.118 testing authorization
 
 The owner lifted the prior blanket testing/CI/PR deferral on 2026-12-29. The authorization and current baseline plan are recorded in [`TESTING_RESUMPTION_CHECKPOINT.md`](../TESTING_RESUMPTION_CHECKPOINT.md). The first resumed slice validates the existing PowerShell SPDX parser against full P0.116 result goldens and the established Windows inventory/regression workflows before any Rust parser implementation. Historical task records describing the then-active deferral remain unchanged.
+
+
+## P0.120 Rust parser core
+
+Implemented the first standalone tooling component in `tools/spdx-validator`. It contains the pure SPDX expression parser, a six-field typed result, a batch binary with length-prefixed UTF-8 framing, and the P0.116 G01–G20 golden test source. It has zero third-party dependencies. The pinned SPDX 3.29.0 JSON catalogue is projected to a checked-in TSV file by `tools/spdx-validator/scripts/Export-SpdxCatalogue.ps1`.
+
+The dependency inventory exporter now includes the tool as a third project target, and both inventory/regression workflow path filters cover `tools/spdx-validator/**`. The current PowerShell validator still uses its original parser; switching it to the Rust binary is the next implementation slice. The owner reinstated the testing pause during this work, so P0.120 has not been built or tested.
+
+
+The owner reinstated the testing pause while P0.120 implementation proceeds. Do not build, format, test, run Clippy, start CI, or open another validation PR until explicitly authorized again. The P0.118 PowerShell regression result predates this pause and applies only to its tested PR head.
+
+
+## P0.121 Rust parser integration
+
+The SPDX parser's deterministic language core remains Rust, with the Windows PowerShell layer retaining inventory orchestration, CSV/report output, and policy. The adapter uses a bounded length-prefixed UTF-8 batch protocol, preserves package row order, and compares all six result fields to both the frozen Rust goldens and the retained PowerShell reference before accepting Rust results. The binary flushes each record to allow streaming without waiting for EOF. The two Windows workflows include a locked release build of the standalone crate. This implementation is not yet validated: the owner-requested testing pause remains active.
+
+
+## P0.123 Extracted PowerShell protocol adapter
+
+The remaining Windows-specific process and inventory orchestration stays in PowerShell, while its reusable framed protocol functions move into scripts/windows/SpdxValidatorProtocol.psm1. A no-Rust-executable test script validates framing/record mapping through in-memory streams and is invoked by both inventory workflows before the Rust build. This narrows the adapter boundary without attempting a wholesale PowerShell rewrite. No validation was run because the testing pause remains active.
+
+
+## P0.124 PowerShell inventory result projection
+
+The repository-specific twelve-column CSV projection is extracted into a small PowerShell module because it is coupled to the Windows inventory and report adapter, not the cross-platform expression parser. A no-Rust-executable in-memory test covers ordered schema, package/result mapping, row order, empty fields, CSV escaping, and missing properties. The same test is included in both Windows inventory workflows before Rust build. No test was run under the active pause.
+
+## P0.125 SPDX adapter responsibility split
+
+The Rust crate continues to own SPDX expression parsing. PowerShell remains the Windows inventory adapter, but its stable result mapping and report/policy projection are isolated in `SpdxInventoryMapping.psm1` and `SpdxValidationReport.psm1`. This keeps generic parser logic in Rust while preserving Windows workflow orchestration and the existing CSV/Markdown contracts. The P0.125 report-policy test is authored and wired into both inventory workflows; it has not been executed because testing remains paused.
+
+## P0.126 PowerShell reference parser isolation
+
+The Rust parser remains the intended deterministic language core. The legacy PowerShell implementation is retained only as a migration parity oracle and now lives in `SpdxPowerShellReferenceParser.psm1`, separate from process/inventory orchestration. This preserves a clear transition boundary: Rust parses, the PowerShell reference confirms six-field parity, and the adapter owns inventory and artifact orchestration. A standalone offline test for the reference module is authored and wired into both Windows inventory workflows; it has not been executed because testing remains paused.
+
+## P0.127 Rust batch process adapter isolation
+
+The validator's external Rust process boundary is now isolated in `SpdxRustBatchAdapter.psm1`. PowerShell remains the Windows process adapter: the module configures redirected streams, performs framed batch I/O, owns child-process cleanup and returns parser records. The top-level validator now focuses on golden/parity gates and inventory artifacts. The offline adapter test covers process-start configuration and preflight failures without launching a child process; it remains unexecuted under the active testing pause.
+
+## P0.128 parser compatibility contract isolation
+
+The Rust parser integration's frozen reference contract is now isolated in `SpdxParserCompatibility.psm1`: the G01-G20 fixtures, six-field output order, and reusable context-aware result comparison. The validator becomes orchestration over the compatibility module, Rust batch adapter, retained PowerShell parser, inventory mapper, and report-policy module. This keeps compatibility expectations in one reviewable place while preserving the existing fail-closed checks. The no-Rust-executable compatibility test is authored and wired to both Windows workflows but remains unexecuted under the testing pause.
+
+
+## P0.129 SPDX validator orchestration boundary
+
+The remaining Windows-side SPDX validation pipeline is now grouped in `scripts/windows/SpdxValidatorOrchestration.psm1`. It composes the existing reference parser, compatibility contract, Rust process adapter, inventory mapper and report-policy module, exporting only `Invoke-SpdxDependencyLicenseValidation`. The stable `Validate-DependencyLicenseExpressions.ps1` workflow entrypoint now owns only its existing parameters, strict error handling, orchestration-module import and delegation. This keeps the workflow boundary Windows-specific and does not move CSV/report orchestration into the Rust parser. Its offline test is wired into both inventory workflows, but remains unexecuted during the owner-requested testing pause.

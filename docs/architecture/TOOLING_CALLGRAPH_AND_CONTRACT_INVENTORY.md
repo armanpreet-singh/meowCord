@@ -260,3 +260,56 @@ The candidate deserialization dependency is `serde_json = 1.0.154`, using `serde
 ## P0.118 testing resumption
 
 The owner lifted the prior testing/CI/PR deferral on 2026-12-29. See [`TESTING_RESUMPTION_CHECKPOINT.md`](../TESTING_RESUMPTION_CHECKPOINT.md) for the authorization and validation sequence. The parser's current PowerShell implementation is the reference baseline: first execute full six-field G01–G20 assertions, then run the existing Windows regression and inventory workflows before beginning Rust work.
+
+
+## P0.120 Rust parser core implementation
+
+The first Rust slice now exists at `tools/spdx-validator` as a dependency-free library and batch binary. Its parser implements the P0.116 contract and contains the twenty golden assertions as test source, but they have not been executed for this crate. The pinned JSON catalogue is projected to a compact TSV checked into the crate; a PowerShell generator makes the projection reproducible without adding `serde_json`.
+
+`Export-DependencyLicenseInventory.ps1` now enumerates `tools/spdx-validator/Cargo.toml` as a third project target. The full inventory and nested-license regression workflows include `tools/spdx-validator/**` in their path filters. The existing PowerShell validator has not yet been switched to the Rust batch binary; the framed-stream adapter and build invocation remain the next implementation task. No P0.120 build/test/CI/PR validation was run after the owner reinstated the testing pause.
+
+
+## P0.121 SPDX validator adapter boundary
+
+Validate-DependencyLicenseExpressions.ps1 remains the orchestration boundary while calling tools/spdx-validator/target/release/spdx-validator.exe once per batch. Input records are inventory-order expressions preceded by the twenty frozen golden cases. The binary boundary is length-prefixed UTF-8 over stdin/stdout and returns exactly six parser fields per input record, flushing each record for streaming.
+
+The adapter owns frame validation, process lifecycle, mapping parser results to the existing package rows, six-field golden assertions, six-field Rust-vs-PowerShell row parity, and fail-closed behavior. CSV/report generation and strict-failure policy remain in PowerShell. The two inventory workflows build the standalone crate with --release --locked before invoking the adapter. This integration has not been executed because testing remains paused.
+
+
+## P0.123 PowerShell adapter module boundary
+
+The protocol module scripts/windows/SpdxValidatorProtocol.psm1 now owns the reusable frame reader/writer and six-field record decoder. Validate-DependencyLicenseExpressions.ps1 imports it and retains process startup/shutdown, framed batch orchestration, parser parity checks, inventory mapping, CSV/report generation, and strict-failure policy. scripts/windows/Test-SpdxValidatorProtocol.ps1 validates the protocol module through in-memory streams without a Rust binary; both inventory workflows run it as an offline pre-build step. The tests are committed source only and have not run.
+
+
+## P0.124 Inventory result mapping boundary
+
+scripts/windows/SpdxInventoryMapping.psm1 now owns the twelve-column validation CSV schema and deterministic construction of each inventory validation row. It accepts the original Cargo row identity and one six-field parser result, emits an ordered object, and rejects missing required properties. Validate-DependencyLicenseExpressions.ps1 calls the mapper after parity comparison and checks the property order before serialization. Test-SpdxInventoryMapping.ps1 verifies that mapping and in-memory CSV round trip independently of Rust; both inventory workflows run this test pre-build. It has not been executed.
+
+## P0.125 SPDX report and policy boundary
+
+The SPDX validation adapter now delegates report projection and strict-failure selection to `scripts/windows/SpdxValidationReport.psm1`. The module owns sorted status groups, the unchanged Markdown report lines, the existing strict-failure set (`INVALID_SYNTAX` and `UNKNOWN_IDENTIFIER`), and the first-ten diagnostic examples. The validator remains responsible for sequencing parity checks, CSV export, Markdown file writing, informational console output, and the final strict-failure exception.
+
+The new `scripts/windows/Test-SpdxValidationReport.ps1` is an offline synthetic-data test and is path-filtered/run by both Windows inventory workflows before the Rust build. Its source has been authored but not executed under the active testing pause. No CSV columns, report wording, parser status behavior, or package dispositions were changed.
+
+## P0.126 retained PowerShell parser boundary
+
+The retained PowerShell SPDX parser is extracted from `Validate-DependencyLicenseExpressions.ps1` into `scripts/windows/SpdxPowerShellReferenceParser.psm1`. It owns module-private catalogue maps, tokenization/parser state, recursive-descent grammar helpers, and the full six-field reference result. The validator now imports the module, initializes it with the already-loaded pinned SPDX 3.29.0 JSON, and uses its exported parser function for G01-G20 and per-inventory-row parity checks against Rust.
+
+The new `scripts/windows/Test-SpdxPowerShellReferenceParser.ps1` tests the reference module independently of the Rust executable using the pinned catalogue. Both Windows inventory workflows path-filter and run it before Cargo build. It is authored but not executed under the active pause. No golden contract or package/license disposition changed.
+
+## P0.127 Rust process lifecycle boundary
+
+The process invocation formerly embedded in `Validate-DependencyLicenseExpressions.ps1` now lives in `scripts/windows/SpdxRustBatchAdapter.psm1`. The module imports `SpdxValidatorProtocol.psm1`, takes explicit expression/executable/working-directory arguments, configures redirected standard streams, owns Rust child-process lifecycle and cleanup, and returns the six-field records in batch order. It preserves the existing little-endian requirement, 1 MiB input bound, 4 MiB response field bound, trailing-output check and nonzero-exit failure behavior.
+
+The validator now orchestrates the batch adapter while keeping G01-G20 golden assertions, the retained PowerShell parser parity checks, inventory row mapping, CSV/report generation and strict-failure policy. `Test-SpdxRustBatchAdapter.ps1` checks process configuration and fail-fast preconditions without starting a process. Both Windows workflows path-filter and invoke it before Cargo build; execution remains deferred.
+
+## P0.128 SPDX parser compatibility boundary
+
+`scripts/windows/SpdxParserCompatibility.psm1` now owns the frozen G01-G20 parser fixtures, the ordered six-field result contract, and a shared field-by-field assertion helper. `Validate-DependencyLicenseExpressions.ps1` obtains its cases/schema from the module and delegates the three comparison sites to it: the retained PowerShell golden checks, the Rust golden checks, and the per-package Rust-versus-PowerShell parity gate.
+
+Context-specific mismatch messages remain unchanged, including golden ID/expression and package identity. The validator still controls assertion order and fail-closed behavior before inventory-row mapping or artifact output. `Test-SpdxParserCompatibility.ps1` adds offline source coverage for fixture count/order, required fields, and exact mismatch diagnostics. Both Windows workflows invoke it before Cargo build; it has not been executed.
+
+
+## P0.129 SPDX validation orchestration boundary
+
+`Validate-DependencyLicenseExpressions.ps1` is now a thin workflow entrypoint. The Windows validation sequence is contained in `scripts/windows/SpdxValidatorOrchestration.psm1`, which imports the existing component modules once and exports only `Invoke-SpdxDependencyLicenseValidation`. It composes the parser/reference, batch-process, golden-compatibility, inventory-mapping and report-policy boundaries in the original order. The new offline test verifies the public function boundary and early invalid-input handling; both inventory workflows path-filter and invoke it before Rust release build. No validation is claimed while the owner-requested testing pause remains active.
