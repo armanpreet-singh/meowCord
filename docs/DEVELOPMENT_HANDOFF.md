@@ -3,13 +3,13 @@
 **Last reviewed:** 2026-12-29
 **Repository:** https://github.com/armanpreet-singh/meowCord
 **Default branch:** `main`
-**Latest verified main tip:** `47f5890cf2ebd840f2780a5988a687e72340b7be` (PR #161 merge commit, 2026-12-29 11:55:14 UTC).
-**Latest relevant mainline merge:** PR [#161](https://github.com/armanpreet-singh/meowCord/pull/161), merged by `FunctionFox-star` as `47f5890cf2ebd840f2780a5988a687e72340b7be`.
+**Latest verified main tip:** `781b7f7b28610fe0a9ea3c1a99ae2696b03a81a1` (PR #162 documentation merge commit, 2026-12-29 12:16:11 UTC).
+**Latest relevant mainline merge:** PR [#162](https://github.com/armanpreet-singh/meowCord/pull/162), documentation-only reconciliation of P0.120-P0.131, merged by `FunctionFox-star` as `781b7f7b28610fe0a9ea3c1a99ae2696b03a81a1`.
 **Current phase:** Phase 0, Windows technical validation, dependency provenance, and merge-governance hardening.
-**Current documentation branch:** `docs/p0-131-post-merge-validation-checkpoint`; draft documentation PR #162 records the final merge state and post-merge checks.
+**Current implementation branch:** `feat/p0-132-spdx-parser-depth-guard`, based on main commit `781b7f7b28610fe0a9ea3c1a99ae2696b03a81a1`.
 **Last completed implementation slice:** P0.131, preserve zero-length SPDX expressions through PowerShell batch parameter binding. P0.120-P0.131 is merged.
 **Current project checkpoint:** PR #161 integrated the Rust SPDX validator and modularized the PowerShell adapter. The final PR head was `31f000fcc0e7f5cad666042e725d175794b33c28`; merge commit is `47f5890cf2ebd840f2780a5988a687e72340b7be`.
-**Current status:** Regression, full Dependency License Inventory, workflow YAML/actionlint, LiveKit Windows and MergeGuard all passed on the final PR head. Both inventory workflows passed 20 PowerShell goldens, 20 Rust goldens and six-field Rust/PowerShell parity for all 840 inventory rows. LiveKit format, check, tests, environment smoke, Clippy, release link, linker-map/DLL checks and WebRTC provenance/artifact uploads passed. PR #161 was marked ready for review by the MergeGuard bot and merged automatically after exact-head checks. P0.3 physical two-client voice acceptance remains postponed; P0.4 remains blocked. Third-party P1 human license reviews remain OPEN.
+**Current status:** PR #161's exact-head regression, full Dependency License Inventory, workflow YAML/actionlint, LiveKit Windows and MergeGuard checks passed. PR #162 then merged documentation-only reconciliation. P0.132 adds a 128-level parser nesting guard and makes both Windows inventory workflows execute the standalone Rust unit tests; exact-head validation is pending. P0.3 physical two-client voice acceptance, P0.4 combined acceptance, third-party P1 human license reviews and Slint production attribution remain on hold.
 
 ## P0.110 post-PR #159 checkpoint reconciliation (2026-12-28)
 
@@ -495,3 +495,14 @@ scripts/windows/Test-SpdxInventoryMapping.ps1 supplies synthetic package/parser 
 - **P0.129-P0.131 functional outcome:** The orchestration module test and all SPDX component tests passed in both inventory workflows. The P0.130 native-signal test passed with application fail-closed requirements preserved. The P0.131 adapter preflight accepted an empty G01 expression as a valid array element, and the real batch completed 20/20 Rust goldens plus all 840 row parity comparisons.
 - **Remaining project gates:** P0.3 physical two-client voice acceptance remains postponed; P0.4 remains blocked. Third-party P1 human license reviews remain OPEN. SPDX parsing validates syntax and identifiers only; it does not establish license compatibility or legal approval.
 
+
+
+## P0.132 recursive SPDX parser depth guard and Rust test execution
+
+- **Finding:** The SPDX parser uses recursive descent for parenthesized groups with no maximum nesting depth. The standalone crate contains unit tests for both the parser and CLI framing, but the two Windows inventory workflows only ran a release build, so those Rust unit tests were not executed by CI.
+- **Implementation:** `tools/spdx-validator/src/lib.rs` now rejects parenthesis nesting beyond 128 levels with a deterministic `INVALID_SYNTAX` diagnostic. The limit is checked before descending further, and depth accounting is restored when nested parsing returns an error.
+- **Regression coverage:** Added tests proving exactly 128 nested groups remain valid and a much deeper expression fails closed without unbounded recursion. Existing twenty six-field parser goldens remain unchanged.
+- **Workflow integration:** Both `.github/workflows/dependency-license-inventory.yml` and `.github/workflows/dependency-inventory-license-regression.yml` run `cargo test --locked --manifest-path tools/spdx-validator/Cargo.toml` before the release build. This exercises library parser tests and binary framing tests on the Windows runner.
+- **Compatibility boundary:** No dependency, SPDX catalogue, operator precedence, PowerShell reference parser, parser output field, CSV schema, raw package expression, review disposition or legal conclusion changes.
+- **Validation:** Pending exact-head Windows workflow results on `feat/p0-132-spdx-parser-depth-guard`. No validation result is claimed until those jobs finish.
+- **Held work:** P0.3 physical voice acceptance and P0.4 remain postponed/blocked; P1 human license reviews and production Slint attribution remain unchanged and untouched.
