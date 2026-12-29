@@ -187,7 +187,7 @@ The LiveKit path additionally emits a `native-webrtc-archive-members.csv` manife
 
 ### Why this component
 
-`Validate-DependencyLicenseExpressions.ps1` contains approximately 377 lines. Its core is a deterministic expression parser and catalogue validator, not a Windows API integration. It reads the pinned `scripts/windows/data/spdx-license-list-3.29.0.json` (55,? bytes at the audited tree; Git blob SHA-1 `6cd3d6ebf9167a45f07ba36237e0c9b620801744`) and parses each raw Cargo `LicenseExpression`.
+`Validate-DependencyLicenseExpressions.ps1` contains approximately 377 lines. Its core is a deterministic expression parser and catalogue validator, not a Windows API integration. It reads the pinned `scripts/windows/data/spdx-license-list-3.29.0.json` (56,055 bytes at the audited tree; Git blob SHA-1 `6cd3d6ebf9167a45f07ba36237e0c9b620801744`) and parses each raw Cargo `LicenseExpression`.
 
 The grammar supports:
 - Parentheses.
