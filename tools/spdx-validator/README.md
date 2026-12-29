@@ -41,4 +41,4 @@ The crate contains the full twenty-case P0.116 golden matrix under `#[cfg(test)]
 
 ## Build and test status
 
-Not validated. Testing/CI is currently deferred by owner instruction. The parser library and batch CLI are not yet called by `Validate-DependencyLicenseExpressions.ps1`; that integration is the next implementation slice.
+Not validated. Testing/CI is currently deferred by owner instruction. The parser library and batch CLI are not yet called by `Validate-DependencyLicenseExpressions.ps1`; that integration is the next implementation slice. The inventory exporter now includes this crate as a third Cargo project alongside the two application PoCs.
