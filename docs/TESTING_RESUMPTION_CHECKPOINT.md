@@ -29,6 +29,8 @@ P0.118 resumes with the current PowerShell validator, before Rust implementation
 
 The repository owner requested clearing the testing pause before implementation. Therefore, P0.118 is a validation-baseline task, not the Rust port itself.
 
+The current PowerShell validator's prior seven status-only smoke checks have been replaced with twenty P0.116 golden cases. Each case asserts all six parser result fields: `ValidationStatus`, `UsedLicenseIds`, `UsedExceptionIds`, `CustomLicenseRefs`, `CustomExceptionRefs`, and `Diagnostics`. Cases include exact diagnostic strings, catalogue-dependent deprecated identifiers, case-sensitive unknown IDs, slash handling, duplicate de-duplication, and partial result fields on syntax errors. The assertions are committed but are not considered passed until the Windows workflows execute them.
+
 ## 3. Safety and review boundaries
 
 - Do not convert legacy slash expressions to `OR`.
