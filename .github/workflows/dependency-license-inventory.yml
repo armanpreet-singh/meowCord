@@ -155,6 +155,8 @@ on:
       - "docs/P0-100_CEXPR_0_6_0_LICENSE_SOURCE_EVIDENCE.md"
       - "docs/P0-101_CGL_0_3_2_LICENSE_SOURCE_EVIDENCE.md"
       - "scripts/windows/Export-DependencyLicenseInventory.ps1"
+      - "scripts/windows/DependencyInventoryNativeSignalPolicy.psm1"
+      - "scripts/windows/Test-DependencyInventoryNativeSignalPolicy.ps1"
       - "scripts/windows/Validate-DependencyLicenseExpressions.ps1"
       - "scripts/windows/SpdxValidatorProtocol.psm1"
       - "scripts/windows/Test-SpdxValidatorProtocol.ps1"
@@ -568,6 +570,8 @@ on:
       - "docs/P0-101_CGL_0_3_2_LICENSE_SOURCE_EVIDENCE.md"
       - ".github/workflows/workflow-yaml-syntax-check.yml"
       - "scripts/windows/Export-DependencyLicenseInventory.ps1"
+      - "scripts/windows/DependencyInventoryNativeSignalPolicy.psm1"
+      - "scripts/windows/Test-DependencyInventoryNativeSignalPolicy.ps1"
       - "scripts/windows/Export-Objc2FrameworkCrateArchiveEvidence.ps1"
       - "scripts/windows/Test-Objc2FrameworkCrateArchiveEvidence.ps1"
       - "scripts/windows/Export-Objc2FrameworkUpstreamSourceEvidence.ps1"
@@ -602,6 +606,8 @@ on:
       - ".cargo/config.toml"
       - ".github/workflows/dependency-license-inventory.yml"
       - "scripts/windows/Export-DependencyLicenseInventory.ps1"
+      - "scripts/windows/DependencyInventoryNativeSignalPolicy.psm1"
+      - "scripts/windows/Test-DependencyInventoryNativeSignalPolicy.ps1"
       - "scripts/windows/Export-JniCrateArchiveEvidence.ps1"
       - "scripts/windows/Test-JniCrateArchiveEvidence.ps1"
       - "scripts/windows/Export-JniWorkspaceSourceEvidence.ps1"
@@ -789,6 +795,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Standalone SPDX validator release build failed." }
 
       - name: Validate inventory script syntax
+        shell: pwsh
+        run: ./scripts/windows/Test-DependencyInventoryNativeSignalPolicy.ps1
+
+      - name: Test dependency inventory script syntax
         shell: pwsh
         run: ./scripts/windows/Test-DependencyInventoryScriptSyntax.ps1
       - name: Test pinned Git source evidence transport helpers

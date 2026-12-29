@@ -116,3 +116,10 @@ The owner-requested testing pause remains active. This source change does not au
 ### P0.129 workflow correction record (2026-12-29)
 
 The initial P0.129 implementation push triggered Dependency Inventory Regression run [52507755725](https://github.com/armanpreet-singh/meowCord/actions/runs/52507755725). GitHub marked it failed before scheduling jobs; source review identified the cause as a duplicate `run:` key where the orchestration test command had been placed under the existing compatibility-test step. No test or build step executed. Commit `945a8eb6a60aa18156435c6e7d57641b5ed59b0b` moves the orchestration test into a separate named workflow step in both inventory workflows. Its commit message includes `[skip ci]`; no Actions run exists for that correction SHA. This repair does not lift the testing pause and is not a runtime validation result.
+
+
+## P0.130 inventory integration correction
+
+On PR #161 head `c35188b64bd40e1cae935b38220a351feead1d99`, the P0.129 orchestration test, all six earlier SPDX component tests, standalone Rust validator release build and workflow YAML/actionlint succeeded. Dependency Inventory run [52509052896](https://github.com/armanpreet-singh/meowCord/actions/runs/52509052896) and nested inventory regression run [52509052888](https://github.com/armanpreet-singh/meowCord/actions/runs/52509052888) then failed in inventory generation/export. The new third Cargo target, `spdx-validator`, resolved one package but had zero native build/link metadata signals. This is expected for the pure Rust CLI; the old exporter incorrectly required every target to have at least one native signal.
+
+P0.130 introduces explicit per-target policy: Slint/Tokio and LiveKit remain `Required`; the standalone SPDX CLI is `NotRequired`. A new offline test checks fail-closed behavior for required targets and the single tooling exception. Both inventory workflows include the policy module/test in path filters and run it before inventory export. The correction is committed source only until exact-head Actions validation passes.

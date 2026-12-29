@@ -195,3 +195,10 @@ The PowerShell inventory validator passes the executable path and repository wor
 The frozen twenty-case parser matrix and six-field comparison contract now live in `scripts/windows/SpdxParserCompatibility.psm1`. The module exports the canonical golden cases, result-field order, and a field comparator that retains distinct diagnostics for the PowerShell reference goldens, Rust goldens, and package-level Rust/PowerShell parity checks.
 
 The top-level validator retains control over assertion sequencing and fail-closed inventory flow. `Test-SpdxParserCompatibility.ps1` checks fixture identity/order, six-field completeness, and mismatch diagnostics using synthetic objects; it needs neither the Rust executable nor Cargo. Both inventory workflows path-filter and invoke it before the release build. It has not been run.
+
+
+## P0.130 native-signal policy for the tooling crate
+
+The dependency inventory pipeline includes the standalone SPDX validator as a third Cargo target. Unlike the two Windows application PoCs, this pure Rust CLI is not expected to emit native build/link metadata signals on the Windows target-filtered graph. The inventory exporter now expresses the requirement explicitly per target: Slint/Tokio and LiveKit remain `Required`; the SPDX tooling project is `NotRequired`. Signal records are still collected and preserved where they exist. The existing fail-closed native-signal contract for both app PoCs is unchanged.
+
+`DependencyInventoryNativeSignalPolicy.psm1` owns the small policy decision, and `Test-DependencyInventoryNativeSignalPolicy.ps1` verifies zero-signal rejection for a Required target and the explicit tooling exception. Both inventory workflows include the module/test in their path filters and run the test before inventory export.

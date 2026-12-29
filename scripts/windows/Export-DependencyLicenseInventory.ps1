@@ -6,6 +6,8 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
+Import-Module (Join-Path $PSScriptRoot "DependencyInventoryNativeSignalPolicy.psm1") -Force
+
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 
 if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {
@@ -18,16 +20,19 @@ New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
 $targets = @(
     [pscustomobject]@{
         Name = "slint-tokio"
+        NativeSignalRequirement = "Required"
         Manifest = "poc/slint-tokio-windows/Cargo.toml"
         Package = "meowcord-slint-tokio-poc"
     },
     [pscustomobject]@{
         Name = "livekit-windows"
+        NativeSignalRequirement = "Required"
         Manifest = "poc/livekit-windows/Cargo.toml"
         Package = "meowcord-livekit-windows-poc"
     },
     [pscustomobject]@{
         Name = "spdx-validator"
+        NativeSignalRequirement = "NotRequired"
         Manifest = "tools/spdx-validator/Cargo.toml"
         Package = "meowcord-spdx-validator"
     }
@@ -499,10 +504,7 @@ function Get-WindowsTargetNativeInventory {
     }
 
     $projectNativeRecords = @($windowsNativeBuildRecords | Where-Object { $_.Project -eq $Target.Name })
-    if ($projectNativeRecords.Count -eq 0) {
-        throw "No native build/link metadata signals were found in the Windows target-filtered graph for '$($Target.Name)'."
-    }
-    Write-Host "[PASS] Target-filtered native inventory for $($Target.Name): $($packages.Count) resolved packages; $($projectNativeRecords.Count) native build/link signal rows."
+    Assert-DependencyInventoryNativeSignalPolicy -ProjectName $Target.Name -Requirement $Target.NativeSignalRequirement -ResolvedPackageCount $packages.Count -NativeRecordCount $projectNativeRecords.Count
 }
 
 Get-Command "cargo" -ErrorAction Stop | Out-Null
