@@ -158,6 +158,8 @@ on:
       - "scripts/windows/Validate-DependencyLicenseExpressions.ps1"
       - "scripts/windows/SpdxValidatorProtocol.psm1"
       - "scripts/windows/Test-SpdxValidatorProtocol.ps1"
+      - "scripts/windows/SpdxInventoryMapping.psm1"
+      - "scripts/windows/Test-SpdxInventoryMapping.ps1"
       - "scripts/windows/New-PackageLicenseReviewQueue.ps1"
       - "scripts/windows/Test-PackageLicenseReviewQueue.ps1"
       - "scripts/windows/Export-LiveKitCrateArchiveEvidence.ps1"
@@ -563,6 +565,8 @@ on:
       - "scripts/windows/Validate-DependencyLicenseExpressions.ps1"
       - "scripts/windows/SpdxValidatorProtocol.psm1"
       - "scripts/windows/Test-SpdxValidatorProtocol.ps1"
+      - "scripts/windows/SpdxInventoryMapping.psm1"
+      - "scripts/windows/Test-SpdxInventoryMapping.ps1"
       - "scripts/windows/New-PackageLicenseReviewQueue.ps1"
       - "scripts/windows/Test-PackageLicenseReviewQueue.ps1"
       - "scripts/windows/Export-LiveKitCrateArchiveEvidence.ps1"
@@ -732,6 +736,10 @@ jobs:
       - name: Test standalone SPDX validator protocol adapter
         shell: pwsh
         run: ./scripts/windows/Test-SpdxValidatorProtocol.ps1
+
+      - name: Test SPDX inventory row mapping and CSV contract
+        shell: pwsh
+        run: ./scripts/windows/Test-SpdxInventoryMapping.ps1
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@1.95.0

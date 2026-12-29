@@ -215,3 +215,10 @@ These tests exercise the transport/serialization layer separately from the P0.11
 The PowerShell byte-framing boundary is now implemented in scripts/windows/SpdxValidatorProtocol.psm1 and imported by Validate-DependencyLicenseExpressions.ps1. The module exposes frame read/write and six-field record-read functions; process creation, inventory row mapping, and exit-code handling remain in the validator script.
 
 A separate scripts/windows/Test-SpdxValidatorProtocol.ps1 uses in-memory streams to cover zero-length and UTF-8 frames, sequential frame order, six-field record mapping, truncated headers/payloads, invalid UTF-8, input/output size limits, and unsupported status rejection. It does not require a compiled Rust executable. Both Windows inventory workflows include this offline PowerShell test before the Rust build. The test has been authored, not executed.
+
+
+## P0.124 Inventory mapping and CSV schema boundary
+
+The PowerShell package-row mapping is now implemented in scripts/windows/SpdxInventoryMapping.psm1. The module declares the twelve CSV columns in one ordered list and joins six package identity columns to the six parser result fields without altering values. Missing source fields are rejected. The validator imports the module and verifies the constructed row's property order against the schema before Export-Csv.
+
+The offline test script scripts/windows/Test-SpdxInventoryMapping.ps1 verifies package identity/result field mapping, preservation of empty values, row order, exact twelve-column CSV header, CSV round-trip escaping, and missing-field failures. It does not need the Rust executable. Tests are authored but unexecuted.

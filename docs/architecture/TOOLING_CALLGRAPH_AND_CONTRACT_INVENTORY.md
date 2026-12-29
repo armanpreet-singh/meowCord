@@ -279,3 +279,8 @@ The adapter owns frame validation, process lifecycle, mapping parser results to 
 ## P0.123 PowerShell adapter module boundary
 
 The protocol module scripts/windows/SpdxValidatorProtocol.psm1 now owns the reusable frame reader/writer and six-field record decoder. Validate-DependencyLicenseExpressions.ps1 imports it and retains process startup/shutdown, framed batch orchestration, parser parity checks, inventory mapping, CSV/report generation, and strict-failure policy. scripts/windows/Test-SpdxValidatorProtocol.ps1 validates the protocol module through in-memory streams without a Rust binary; both inventory workflows run it as an offline pre-build step. The tests are committed source only and have not run.
+
+
+## P0.124 Inventory result mapping boundary
+
+scripts/windows/SpdxInventoryMapping.psm1 now owns the twelve-column validation CSV schema and deterministic construction of each inventory validation row. It accepts the original Cargo row identity and one six-field parser result, emits an ordered object, and rejects missing required properties. Validate-DependencyLicenseExpressions.ps1 calls the mapper after parity comparison and checks the property order before serialization. Test-SpdxInventoryMapping.ps1 verifies that mapping and in-memory CSV round trip independently of Rust; both inventory workflows run this test pre-build. It has not been executed.

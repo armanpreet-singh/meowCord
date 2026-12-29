@@ -75,3 +75,8 @@ CLI protocol unit-test source has been added for clean EOF, zero-length and cons
 ## P0.123 implementation status
 
 The PowerShell frame reader/writer and six-field record decoder have been extracted into scripts/windows/SpdxValidatorProtocol.psm1. scripts/windows/Test-SpdxValidatorProtocol.ps1 uses in-memory streams and does not require a built Rust executable. It covers empty and UTF-8 frames, sequential data, six-field mapping, truncated header/payload, invalid UTF-8, byte limits, and unsupported statuses. Both inventory workflows run this test before Cargo build. It has not been executed. The pause continues to prohibit PowerShell validation, Cargo commands, Actions, CI, and PR validation.
+
+
+## P0.124 implementation status
+
+The six package identity fields and six parser result fields are now projected by scripts/windows/SpdxInventoryMapping.psm1 into an explicitly ordered twelve-column result row. The production validator uses this mapper and verifies its property order before CSV export. scripts/windows/Test-SpdxInventoryMapping.ps1 adds in-memory tests for mapping, empty values, row order, CSV header/round-trip escaping, and missing-property rejection. Both inventory workflows invoke it before the Rust build. It has not been executed; the testing pause remains active.

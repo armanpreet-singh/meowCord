@@ -157,3 +157,8 @@ The SPDX parser's deterministic language core remains Rust, with the Windows Pow
 ## P0.123 Extracted PowerShell protocol adapter
 
 The remaining Windows-specific process and inventory orchestration stays in PowerShell, while its reusable framed protocol functions move into scripts/windows/SpdxValidatorProtocol.psm1. A no-Rust-executable test script validates framing/record mapping through in-memory streams and is invoked by both inventory workflows before the Rust build. This narrows the adapter boundary without attempting a wholesale PowerShell rewrite. No validation was run because the testing pause remains active.
+
+
+## P0.124 PowerShell inventory result projection
+
+The repository-specific twelve-column CSV projection is extracted into a small PowerShell module because it is coupled to the Windows inventory and report adapter, not the cross-platform expression parser. A no-Rust-executable in-memory test covers ordered schema, package/result mapping, row order, empty fields, CSV escaping, and missing properties. The same test is included in both Windows inventory workflows before Rust build. No test was run under the active pause.

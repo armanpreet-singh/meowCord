@@ -10,6 +10,7 @@ $ErrorActionPreference = "Stop"
 
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 Import-Module (Join-Path $PSScriptRoot "SpdxValidatorProtocol.psm1") -Force
+Import-Module (Join-Path $PSScriptRoot "SpdxInventoryMapping.psm1") -Force
 $DataPath = Join-Path $PSScriptRoot "data\spdx-license-list-3.29.0.json"
 
 if ([string]::IsNullOrWhiteSpace($InventoryCsvPath)) {
@@ -467,22 +468,20 @@ for ($packageIndex = 0; $packageIndex -lt $packageRows.Count; $packageIndex++) {
         }
     }
 
-    [void]$validationRows.Add([pscustomobject]@{
-        Project = $package.Project
-        Kind = $package.Kind
-        Name = $package.Name
-        Version = $package.Version
-        PackageId = $package.PackageId
-        LicenseExpression = $package.LicenseExpression
-        ValidationStatus = $result.ValidationStatus
-        UsedLicenseIds = $result.UsedLicenseIds
-        UsedExceptionIds = $result.UsedExceptionIds
-        CustomLicenseRefs = $result.CustomLicenseRefs
-        CustomExceptionRefs = $result.CustomExceptionRefs
-        Diagnostics = $result.Diagnostics
-    })
+    [void]$validationRows.Add((New-SpdxInventoryValidationRow -PackageRow $package -ParserResult $result))
 }
 Write-Host "[PASS] Rust SPDX parser matched the retained PowerShell reference for all $($packageRows.Count) inventory rows (six fields each)."
+
+$expectedCsvColumns = @(Get-SpdxInventoryCsvColumns)
+$actualCsvColumns = @($validationRows[0].PSObject.Properties.Name)
+if ($actualCsvColumns.Count -ne $expectedCsvColumns.Count) {
+    throw "SPDX validation row contains $($actualCsvColumns.Count) columns; expected exactly $($expectedCsvColumns.Count)."
+}
+for ($columnIndex = 0; $columnIndex -lt $expectedCsvColumns.Count; $columnIndex++) {
+    if ($actualCsvColumns[$columnIndex] -cne $expectedCsvColumns[$columnIndex]) {
+        throw "SPDX validation CSV column contract mismatch at index $columnIndex: expected '$($expectedCsvColumns[$columnIndex])', found '$($actualCsvColumns[$columnIndex])'."
+    }
+}
 
 $csvPath = Join-Path $OutputDirectory "spdx-license-expression-validation.csv"
 $validationRows.ToArray() | Export-Csv -LiteralPath $csvPath -NoTypeInformation -Encoding UTF8

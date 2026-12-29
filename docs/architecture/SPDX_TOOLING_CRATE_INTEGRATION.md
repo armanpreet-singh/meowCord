@@ -164,3 +164,10 @@ P0.122 factors the six-field response writer into a single write_record function
 P0.123 extracts framed byte I/O and six-field output-record decoding into scripts/windows/SpdxValidatorProtocol.psm1. Validate-DependencyLicenseExpressions.ps1 imports the module and retains process lifecycle, Cargo inventory/package mapping, the PowerShell reference parser, CSV/report output, and strict-failure policy.
 
 The offline test script scripts/windows/Test-SpdxValidatorProtocol.ps1 exercises the module with in-memory streams, including empty/UTF-8 frames, sequential values, six-field order, malformed/truncated frames, invalid UTF-8, bounds, and invalid statuses. It does not launch the Rust executable. Both inventory workflow path filters cover the module/test script, and both workflows run the offline test before the Rust build. No test or workflow has been executed for P0.123.
+
+
+## P0.124 Inventory mapping boundary
+
+P0.124 extracts inventory identity/result mapping into scripts/windows/SpdxInventoryMapping.psm1. The module exposes the ordered twelve-column CSV schema and creates a validation row from the six original Cargo inventory identity fields plus the six parser output fields. The validator uses this mapping after Rust/PowerShell parity and checks the final property sequence before CSV serialization. The original CSV contract and package iteration order are preserved.
+
+scripts/windows/Test-SpdxInventoryMapping.ps1 uses synthetic package/result objects and in-memory CSV conversion to check all twelve column names/order, row ordering, all six parser fields, empty values, quote/comma escaping, and missing source-field rejection. Both Windows workflow path filters include the module/test script and run the test before Cargo build. No execution has been started while the testing pause remains active.

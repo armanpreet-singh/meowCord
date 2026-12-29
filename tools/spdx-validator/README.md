@@ -63,3 +63,10 @@ The binary's frame reader/writer and six-field record serializer now have source
 ## P0.123 PowerShell protocol module
 
 The byte framing and six-field record decoder used by the process adapter are extracted into scripts/windows/SpdxValidatorProtocol.psm1. The validator imports that module rather than carrying a second embedded implementation. Run scripts/windows/Test-SpdxValidatorProtocol.ps1 to exercise zero-length and UTF-8 frames, sequential records, all six output fields, truncated headers/payloads, invalid UTF-8, size limits, and unsupported statuses using in-memory streams. The test does not require or launch spdx-validator.exe. The offline PowerShell test is wired into both dependency inventory workflows. It has not been run while testing remains paused.
+
+
+## P0.124 inventory result mapping
+
+The ordered inventory identity/parser-result mapping is extracted into scripts/windows/SpdxInventoryMapping.psm1. Get-SpdxInventoryCsvColumns is the single twelve-column schema source; New-SpdxInventoryValidationRow validates the six package identity columns and six parser result fields and emits an ordered object. Validate-DependencyLicenseExpressions.ps1 uses that mapper and checks the emitted property sequence against the fixed schema before CSV export.
+
+scripts/windows/Test-SpdxInventoryMapping.ps1 tests mapping, empty-field preservation, source row order, the exact CSV header and round-trip escaping, and rejection of missing columns. It uses synthetic PSCustomObjects and ConvertTo-Csv/ConvertFrom-Csv in memory; it does not launch Rust or access Cargo metadata. Both Windows inventory workflows run it before the Rust build. The test has not been run.
