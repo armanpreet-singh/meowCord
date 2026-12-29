@@ -3,12 +3,12 @@
 **Last reviewed:** 2026-12-29
 **Repository:** https://github.com/armanpreet-singh/meowCord
 **Default branch:** `main`
-**Latest verified main tip before this implementation branch:** `1fdaa3ffdd53ca3666bb4a352799785f59253ad5` (PR #160 merge commit, 2026-12-29 09:47:03 UTC).
-**Latest relevant merge:** PR [#160](https://github.com/armanpreet-singh/meowCord/pull/160), merged 2026-12-29 09:47:03 UTC as `1fdaa3ffdd53ca3666bb4a352799785f59253ad5`.
+**Latest verified main tip:** `1fdaa3ffdd53ca3666bb4a352799785f59253ad5` (PR #160 merge commit, 2026-12-29 09:47:03 UTC).
+**Latest relevant mainline merge:** PR [#160](https://github.com/armanpreet-singh/meowCord/pull/160), merged as `1fdaa3ffdd53ca3666bb4a352799785f59253ad5`.
 **Current phase:** Phase 0, Windows technical validation, dependency provenance, and merge-governance hardening.
-**Active implementation branch:** `feat/p0-128-spdx-golden-compatibility-module`, based on P0.127 head `c3b1ba1ad6f31001ab56534b0e288dc1a87a087f` and ultimately stacked on the PR #160 merge `1fdaa3ffdd53ca3666bb4a352799785f59253ad5`. No P0.128 PR is open.
-**Last completed implementation slice:** P0.127, isolate Rust process lifecycle and framed batch invocation. **Current implementation task:** P0.128, extract frozen SPDX golden fixtures and six-field compatibility assertions. P0.128 offline test source is authored but not executed.
-**Current status:** PR #160 is merged at `1fdaa3ffdd53ca3666bb4a352799785f59253ad5`. The testing pause remains active. P0.121-P0.128 implementation source has not been built, tested, formatted, linted, or run in Actions; no P0.128 PR has been opened. All P1 human license reviews remain OPEN, and P0.3 physical two-client voice acceptance remains postponed.
+**Active implementation branch:** `feat/p0-129-spdx-validator-orchestration-module`, based on P0.128 head `8e42f4c41a0247bcade1050f5e089fd4de2d1b6d`. No P0.129 PR has been opened.
+**Last completed implementation slice:** P0.128, extraction of canonical SPDX G01-G20 fixtures and the six-field compatibility contract. **Current implementation task:** P0.129, extraction of top-level validator orchestration into a focused module with a thin entrypoint.
+**Current status:** P0.120-P0.129 SPDX tooling source is implemented across the Rust parser, PowerShell protocol/process adapter, retained PowerShell reference parser, inventory mapping, report policy, golden compatibility and orchestration modules. P0.129 test source is authored and wired into both Windows inventory workflows. The owner reinstated the testing pause after the initial P0.118 regression; no P0.129 PowerShell execution, Cargo command, formatting, Clippy, Actions/CI or PR validation is authorized or claimed. P0.3 physical two-client voice acceptance remains postponed; P0.4 remains blocked. All P1 human license reviews remain OPEN.
 
 ## P0.110 post-PR #159 checkpoint reconciliation (2026-12-28)
 
@@ -453,3 +453,13 @@ scripts/windows/Test-SpdxInventoryMapping.ps1 supplies synthetic package/parser 
 - **Offline test source:** Added `scripts/windows/Test-SpdxParserCompatibility.ps1` for G01-G20 identity/order, six-field schema, case completeness, and exact mismatch diagnostics for all three comparison contexts. Both Windows inventory workflows path-filter and invoke it before Cargo build.
 - **Validation:** Test source is authored but not executed. No PowerShell tests, Cargo commands, formatting, Clippy, Actions/CI, or PR validation were started. The testing pause remains active.
 - **Branch:** `feat/p0-128-spdx-golden-compatibility-module`, based on P0.127 head `c3b1ba1ad6f31001ab56534b0e288dc1a87a087f`. No PR was opened.
+
+
+## P0.129 thin SPDX validator orchestration boundary (2026-12-29)
+
+- **Implementation:** Added `scripts/windows/SpdxValidatorOrchestration.psm1`, composing the existing Rust batch adapter, inventory mapper, report-policy module, PowerShell reference parser and golden compatibility module at module import time. It exports one public function, `Invoke-SpdxDependencyLicenseValidation`.
+- **Entrypoint:** Reduced `Validate-DependencyLicenseExpressions.ps1` to its existing parameters, strict error handling, orchestration-module import and a single function invocation. Pipeline order is preserved: resolve paths; load and initialize pinned SPDX 3.29.0 catalogue; assert PowerShell G01-G20 results; import package rows; invoke Rust batch; assert Rust goldens and per-package six-field parity; map and verify twelve-column schema; export CSV and Markdown; summarize statuses; fail closed for the existing strict-failure set.
+- **Source defect corrected:** The first golden-success `Write-Host` string lacked its closing quote. The extracted source closes it. This was found by source inspection; no parser/runtime check was run.
+- **Offline test source:** Added `scripts/windows/Test-SpdxValidatorOrchestration.ps1` for the single exported command, missing inventory argument, missing CSV, empty-inventory rejection before Rust execution, output-directory initialization and thin-entrypoint boundary. Both Windows inventory workflows path-filter and invoke this test before Cargo build.
+- **Validation:** Authored but not executed. The testing pause remains active. No PowerShell execution, Cargo build/check/test/fmt, Clippy, Actions/CI or PR validation was started.
+- **Branch:** `feat/p0-129-spdx-validator-orchestration-module`, based on P0.128 head `8e42f4c41a0247bcade1050f5e089fd4de2d1b6d`. No PR was opened.

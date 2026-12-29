@@ -94,3 +94,8 @@ The adapter receives its executable path and working directory explicitly; it do
 The frozen G01-G20 case definitions, six-field result order, and field-by-field assertion logic are extracted into `scripts/windows/SpdxParserCompatibility.psm1`. It exports `Get-SpdxParserGoldenCases`, `Get-SpdxParserResultFields`, and `Assert-SpdxParserResult`. The assertion helper preserves the existing diagnostic formats for PowerShell golden mismatches, Rust golden mismatches, and Rust-versus-PowerShell inventory parity failures.
 
 `scripts/windows/Test-SpdxParserCompatibility.ps1` checks the case count and G01-G20 order, six-field schema, self-consistency of each frozen case, and the exact context-specific mismatch diagnostics. Both Windows inventory workflows watch and invoke this offline test before Cargo build. It has been authored but not executed under the active testing pause.
+
+
+## P0.129 PowerShell orchestration boundary
+
+The existing Windows inventory orchestration now lives in `scripts/windows/SpdxValidatorOrchestration.psm1`. The stable `Validate-DependencyLicenseExpressions.ps1` workflow entrypoint delegates to this module. It composes the Rust batch adapter, retained PowerShell reference parser, compatibility fixtures, inventory mapping and report-policy modules without changing the Rust parser's six-field contract or existing CSV/report formats. The offline orchestration test is wired into both Windows inventory workflows but remains unexecuted during the testing pause.

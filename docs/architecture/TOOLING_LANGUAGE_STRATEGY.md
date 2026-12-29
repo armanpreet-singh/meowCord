@@ -178,3 +178,8 @@ The validator's external Rust process boundary is now isolated in `SpdxRustBatch
 ## P0.128 parser compatibility contract isolation
 
 The Rust parser integration's frozen reference contract is now isolated in `SpdxParserCompatibility.psm1`: the G01-G20 fixtures, six-field output order, and reusable context-aware result comparison. The validator becomes orchestration over the compatibility module, Rust batch adapter, retained PowerShell parser, inventory mapper, and report-policy module. This keeps compatibility expectations in one reviewable place while preserving the existing fail-closed checks. The no-Rust-executable compatibility test is authored and wired to both Windows workflows but remains unexecuted under the testing pause.
+
+
+## P0.129 SPDX validator orchestration boundary
+
+The remaining Windows-side SPDX validation pipeline is now grouped in `scripts/windows/SpdxValidatorOrchestration.psm1`. It composes the existing reference parser, compatibility contract, Rust process adapter, inventory mapper and report-policy module, exporting only `Invoke-SpdxDependencyLicenseValidation`. The stable `Validate-DependencyLicenseExpressions.ps1` workflow entrypoint now owns only its existing parameters, strict error handling, orchestration-module import and delegation. This keeps the workflow boundary Windows-specific and does not move CSV/report orchestration into the Rust parser. Its offline test is wired into both inventory workflows, but remains unexecuted during the owner-requested testing pause.

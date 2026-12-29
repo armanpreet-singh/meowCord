@@ -104,3 +104,10 @@ The Rust subprocess adapter has been extracted into `scripts/windows/SpdxRustBat
 The frozen G01-G20 expected parser results, ordered six-field schema, and reusable result comparison helper are now in `scripts/windows/SpdxParserCompatibility.psm1`. The validator imports the module and uses it for the retained PowerShell golden assertions, Rust golden assertions, and per-inventory-row Rust/PowerShell parity comparisons. The comparator retains the three original context-specific mismatch diagnostics and the validator still stops before inventory projection/export on any mismatch.
 
 `scripts/windows/Test-SpdxParserCompatibility.ps1` checks all twenty case IDs/order, six-field completeness, result-field order, successful self-comparison, and exact mismatch messages for PowerShell golden, Rust golden, and inventory parity contexts. Both Windows workflows path-filter and invoke the offline test before Cargo build. It has not been executed. The testing pause remains active: do not run PowerShell validation, Cargo commands, formatting, Clippy, Actions, CI or PR validation until explicitly authorized.
+
+
+## P0.129 implementation status
+
+`scripts/windows/SpdxValidatorOrchestration.psm1` now owns the SPDX validation sequence and composes the specialist modules. `Validate-DependencyLicenseExpressions.ps1` is reduced to its existing parameters, strict error handling and delegation. `Test-SpdxValidatorOrchestration.ps1` covers the exported surface and early input failures without building or launching Rust. Both Windows inventory workflows include the new module/test in their path filters and invoke the test before Cargo build.
+
+The owner-requested testing pause remains active. This source change does not authorize running the new test, existing PowerShell tests, Cargo commands, formatting, Clippy, Actions, CI or PR validation. The missing closing quote in the old first golden-success output statement was corrected in the extracted module based on source inspection only; no runtime verification is claimed.

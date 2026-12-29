@@ -308,3 +308,8 @@ The validator now orchestrates the batch adapter while keeping G01-G20 golden as
 `scripts/windows/SpdxParserCompatibility.psm1` now owns the frozen G01-G20 parser fixtures, the ordered six-field result contract, and a shared field-by-field assertion helper. `Validate-DependencyLicenseExpressions.ps1` obtains its cases/schema from the module and delegates the three comparison sites to it: the retained PowerShell golden checks, the Rust golden checks, and the per-package Rust-versus-PowerShell parity gate.
 
 Context-specific mismatch messages remain unchanged, including golden ID/expression and package identity. The validator still controls assertion order and fail-closed behavior before inventory-row mapping or artifact output. `Test-SpdxParserCompatibility.ps1` adds offline source coverage for fixture count/order, required fields, and exact mismatch diagnostics. Both Windows workflows invoke it before Cargo build; it has not been executed.
+
+
+## P0.129 SPDX validation orchestration boundary
+
+`Validate-DependencyLicenseExpressions.ps1` is now a thin workflow entrypoint. The Windows validation sequence is contained in `scripts/windows/SpdxValidatorOrchestration.psm1`, which imports the existing component modules once and exports only `Invoke-SpdxDependencyLicenseValidation`. It composes the parser/reference, batch-process, golden-compatibility, inventory-mapping and report-policy boundaries in the original order. The new offline test verifies the public function boundary and early invalid-input handling; both inventory workflows path-filter and invoke it before Rust release build. No validation is claimed while the owner-requested testing pause remains active.

@@ -1,7 +1,7 @@
 # SPDX Validator Rust Port Contract
 
 **Task:** P0.116  
-**Status:** P0.120 Rust parser/CLI, P0.121 adapter, P0.123 protocol module, P0.124 inventory mapping, P0.125 report-policy module, P0.126 PowerShell reference-parser module, P0.127 Rust batch process-adapter module, and P0.128 golden compatibility module implemented; validation remains deferred  
+**Status:** P0.120 Rust parser/CLI, P0.121 adapter, P0.123 protocol module, P0.124 inventory mapping, P0.125 report-policy module, P0.126 PowerShell reference-parser module, P0.127 Rust batch process-adapter module, and P0.128 golden compatibility module and P0.129 PowerShell orchestration module implemented; validation remains deferred  
 **Baseline:** `docs/p0-115-tooling-callgraph-contract-inventory.md` (architecture inventory) and `scripts/windows/Validate-DependencyLicenseExpressions.ps1`  
 **Catalogue:** `scripts/windows/data/spdx-license-list-3.29.0.json`
 
@@ -250,3 +250,10 @@ The parser compatibility contract is now centralized in `scripts/windows/SpdxPar
 The helper preserves each existing mismatch diagnostic, including the golden ID/expression, exact field, and package ID where applicable. The validator remains responsible for running comparisons in the established order and stopping before inventory CSV/report output when a mismatch occurs.
 
 `Test-SpdxParserCompatibility.ps1` checks the frozen fixture count/order, the six-field contract, case completeness, and exact mismatch messages for all three contexts. Both Windows workflows include it before Cargo build. Test source is authored but not executed; no Rust parser behavior or SPDX golden expectation was changed.
+
+
+## P0.129 PowerShell orchestration boundary
+
+`scripts/windows/SpdxValidatorOrchestration.psm1` now owns the existing Windows-side validation sequence and composes the specialized modules. It preserves the established order of pinned-catalogue initialization, PowerShell full-result goldens, Rust batch execution, Rust full-result goldens, per-package six-field parity, inventory projection, twelve-column schema assertion, CSV/Markdown output and strict-failure reporting. The production entrypoint retains its two parameters and delegates to the module.
+
+`Test-SpdxValidatorOrchestration.ps1` covers the exported surface and early input failures without building or launching the Rust validator. Both established Windows inventory workflows invoke it before release build. The test is authored but unexecuted. No parser grammar, result fields, CSV/report contracts, SPDX package disposition or direct dependency changed.

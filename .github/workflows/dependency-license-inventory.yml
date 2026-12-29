@@ -168,6 +168,8 @@ on:
       - "scripts/windows/Test-SpdxRustBatchAdapter.ps1"
       - "scripts/windows/SpdxParserCompatibility.psm1"
       - "scripts/windows/Test-SpdxParserCompatibility.ps1"
+      - "scripts/windows/SpdxValidatorOrchestration.psm1"
+      - "scripts/windows/Test-SpdxValidatorOrchestration.ps1"
       - "scripts/windows/New-PackageLicenseReviewQueue.ps1"
       - "scripts/windows/Test-PackageLicenseReviewQueue.ps1"
       - "scripts/windows/Export-LiveKitCrateArchiveEvidence.ps1"
@@ -772,6 +774,7 @@ jobs:
       - name: Test SPDX parser golden compatibility contract
         shell: pwsh
         run: ./scripts/windows/Test-SpdxParserCompatibility.ps1
+        run: ./scripts/windows/Test-SpdxValidatorOrchestration.ps1
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@1.95.0
