@@ -290,3 +290,9 @@ scripts/windows/SpdxInventoryMapping.psm1 now owns the twelve-column validation 
 The SPDX validation adapter now delegates report projection and strict-failure selection to `scripts/windows/SpdxValidationReport.psm1`. The module owns sorted status groups, the unchanged Markdown report lines, the existing strict-failure set (`INVALID_SYNTAX` and `UNKNOWN_IDENTIFIER`), and the first-ten diagnostic examples. The validator remains responsible for sequencing parity checks, CSV export, Markdown file writing, informational console output, and the final strict-failure exception.
 
 The new `scripts/windows/Test-SpdxValidationReport.ps1` is an offline synthetic-data test and is path-filtered/run by both Windows inventory workflows before the Rust build. Its source has been authored but not executed under the active testing pause. No CSV columns, report wording, parser status behavior, or package dispositions were changed.
+
+## P0.126 retained PowerShell parser boundary
+
+The retained PowerShell SPDX parser is extracted from `Validate-DependencyLicenseExpressions.ps1` into `scripts/windows/SpdxPowerShellReferenceParser.psm1`. It owns module-private catalogue maps, tokenization/parser state, recursive-descent grammar helpers, and the full six-field reference result. The validator now imports the module, initializes it with the already-loaded pinned SPDX 3.29.0 JSON, and uses its exported parser function for G01-G20 and per-inventory-row parity checks against Rust.
+
+The new `scripts/windows/Test-SpdxPowerShellReferenceParser.ps1` tests the reference module independently of the Rust executable using the pinned catalogue. Both Windows inventory workflows path-filter and run it before Cargo build. It is authored but not executed under the active pause. No golden contract or package/license disposition changed.

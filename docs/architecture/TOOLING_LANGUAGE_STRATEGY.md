@@ -166,3 +166,7 @@ The repository-specific twelve-column CSV projection is extracted into a small P
 ## P0.125 SPDX adapter responsibility split
 
 The Rust crate continues to own SPDX expression parsing. PowerShell remains the Windows inventory adapter, but its stable result mapping and report/policy projection are isolated in `SpdxInventoryMapping.psm1` and `SpdxValidationReport.psm1`. This keeps generic parser logic in Rust while preserving Windows workflow orchestration and the existing CSV/Markdown contracts. The P0.125 report-policy test is authored and wired into both inventory workflows; it has not been executed because testing remains paused.
+
+## P0.126 PowerShell reference parser isolation
+
+The Rust parser remains the intended deterministic language core. The legacy PowerShell implementation is retained only as a migration parity oracle and now lives in `SpdxPowerShellReferenceParser.psm1`, separate from process/inventory orchestration. This preserves a clear transition boundary: Rust parses, the PowerShell reference confirms six-field parity, and the adapter owns inventory and artifact orchestration. A standalone offline test for the reference module is authored and wired into both Windows inventory workflows; it has not been executed because testing remains paused.

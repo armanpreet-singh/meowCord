@@ -6,7 +6,7 @@ A standalone, unpublished Rust library for deterministic validation of Cargo SPD
 
 The library owns only expression tokenization, parsing, exact-case identifier lookup, de-duplication, status selection, and the six parser result fields. It does not read Cargo metadata/CSV files, write the review queue, infer legal compatibility, resolve custom references to actual license texts, or make a package license decision.
 
-The PowerShell inventory adapter remains authoritative for CSV row identity/order. `scripts/windows/SpdxValidationReport.psm1` owns deterministic Markdown report projection and the existing strict-failure set (`INVALID_SYNTAX` and `UNKNOWN_IDENTIFIER`), which the adapter calls after parser parity checks. The CLI is invoked by the PowerShell inventory adapter. The adapter sends the twenty frozen golden expressions and all package expressions in one framed batch, checks every Rust golden against the full six-field contract, and compares every inventory result against the retained PowerShell reference before emitting CSV.
+The PowerShell inventory adapter remains authoritative for CSV row identity/order. `scripts/windows/SpdxPowerShellReferenceParser.psm1` encapsulates the retained PowerShell parser and pinned JSON catalogue lookup used as the six-field parity oracle. `scripts/windows/SpdxValidationReport.psm1` owns deterministic Markdown report projection and the existing strict-failure set (`INVALID_SYNTAX` and `UNKNOWN_IDENTIFIER`). The adapter invokes the Rust CLI once per framed batch, checks the twenty frozen goldens, compares every inventory result against the PowerShell reference, and only then emits CSV.
 
 ## Pinned data
 
@@ -76,3 +76,9 @@ scripts/windows/Test-SpdxInventoryMapping.ps1 tests mapping, empty-field preserv
 The report-policy projection is extracted into `scripts/windows/SpdxValidationReport.psm1`. It owns status grouping/order, the unchanged Markdown report lines, strict-failure selection (only `INVALID_SYNTAX` and `UNKNOWN_IDENTIFIER`), and the existing first-ten example formatting. `Validate-DependencyLicenseExpressions.ps1` remains the orchestrator and writes the same CSV and Markdown artifact paths.
 
 `scripts/windows/Test-SpdxValidationReport.ps1` uses synthetic rows and pinned-catalogue-shaped metadata to cover sorted status counts, exact Markdown wording/line order, strict-failure inclusion/exclusion, row-order preservation, the ten-example limit, and missing-property rejection. Both Windows inventory workflows include the offline test before the Rust build. Test source is authored but has not been executed while testing remains paused.
+
+## P0.126 PowerShell reference parser module
+
+The legacy parser is extracted into `scripts/windows/SpdxPowerShellReferenceParser.psm1`. The module initializes its private identifier maps from the pinned JSON catalogue and exports only `Initialize-SpdxPowerShellReferenceParser` and `Invoke-SpdxExpressionValidation`. The validator continues to use it as the retained six-field reference oracle while Rust results are checked.
+
+`scripts/windows/Test-SpdxPowerShellReferenceParser.ps1` loads the same pinned catalogue and checks representative six-field results for standard expressions, exceptions, custom references, deprecated and unknown identifiers, invalid syntax, legacy slash handling, de-duplication, status precedence, and state reset. Both Windows inventory workflows path-filter and invoke this test before the Rust build. It has been authored but not run under the active testing pause.

@@ -177,3 +177,9 @@ scripts/windows/Test-SpdxInventoryMapping.ps1 uses synthetic package/result obje
 The PowerShell adapter's report responsibility is now isolated in `scripts/windows/SpdxValidationReport.psm1`. It groups status counts in the established sorted order, emits the existing Markdown report wording and lines, selects only `INVALID_SYNTAX` and `UNKNOWN_IDENTIFIER` as strict failures, and formats at most the first ten failure examples. The validator still controls when the report is written and when the established exception is thrown.
 
 The offline `scripts/windows/Test-SpdxValidationReport.ps1` covers exact report projection, group counts/order, strict and non-strict statuses, stable failure order, and the ten-example cap. Both inventory workflows include it before the Rust build. The test has been authored but not executed.
+
+## P0.126 retained PowerShell parser module
+
+The reference implementation is now isolated in `scripts/windows/SpdxPowerShellReferenceParser.psm1`. Its exported initialization function validates the pinned 3.29.0 catalogue version and builds module-private license/exception maps; `Invoke-SpdxExpressionValidation` remains the six-field reference-parser entrypoint. The inventory adapter imports and initializes this module before executing its golden/parity checks.
+
+The offline `scripts/windows/Test-SpdxPowerShellReferenceParser.ps1` loads the checked-in JSON catalogue and exercises representative six-field behavior, including exact-case lookup, custom references, deprecated/unknown precedence, slash handling, malformed expressions and per-call state reset. Both Windows workflows path-filter and invoke the test before building Rust. It has not been executed while testing remains paused.

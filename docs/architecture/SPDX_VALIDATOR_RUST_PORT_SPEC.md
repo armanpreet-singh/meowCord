@@ -1,7 +1,7 @@
 # SPDX Validator Rust Port Contract
 
 **Task:** P0.116  
-**Status:** P0.120 Rust parser/CLI, P0.121 adapter, P0.123 protocol module, P0.124 inventory mapping, and P0.125 report-policy module implemented; validation remains deferred  
+**Status:** P0.120 Rust parser/CLI, P0.121 adapter, P0.123 protocol module, P0.124 inventory mapping, P0.125 report-policy module, and P0.126 PowerShell reference-parser module implemented; validation remains deferred  
 **Baseline:** `docs/p0-115-tooling-callgraph-contract-inventory.md` (architecture inventory) and `scripts/windows/Validate-DependencyLicenseExpressions.ps1`  
 **Catalogue:** `scripts/windows/data/spdx-license-list-3.29.0.json`
 
@@ -228,3 +228,9 @@ The offline test script scripts/windows/Test-SpdxInventoryMapping.ps1 verifies p
 The adapter boundary is now split into small PowerShell modules. `SpdxInventoryMapping.psm1` preserves the twelve-column inventory row projection. `SpdxValidationReport.psm1` preserves the status grouping/order, Markdown report text, strict-failure set (`INVALID_SYNTAX` and `UNKNOWN_IDENTIFIER`), and first-ten example formatting. The validator continues to orchestrate the Rust/PowerShell parity gate, CSV export, report file writing, and the final fail-closed exception.
 
 `Test-SpdxValidationReport.ps1` covers the report lines and strict-failure policy with synthetic data. It is included in both inventory workflows before the Rust build, but has not been executed. The extraction is a responsibility-boundary change only; it does not alter SPDX semantics, CSV/report filenames, status precedence, or licensing review decisions.
+
+## P0.126 retained PowerShell reference parser extraction
+
+The behavior-preserving PowerShell parser has moved from the top-level validator script into `scripts/windows/SpdxPowerShellReferenceParser.psm1`. Catalogue initialization is explicit through `Initialize-SpdxPowerShellReferenceParser -SpdxData $spdxData`; per-expression evaluation remains `Invoke-SpdxExpressionValidation`. Parser helper functions and mutable token/result state are private to the module. The adapter still runs the frozen G01-G20 full-result assertions and compares all six fields for each inventory row against this reference before accepting Rust output.
+
+The independent `Test-SpdxPowerShellReferenceParser.ps1` uses the pinned JSON catalogue and covers representative grammar, catalogue, diagnostic and state-reset behavior without requiring a Rust executable. Both Windows inventory workflows include its path filters and invoke it before the Rust build. Test source is authored but unexecuted. No parser grammar, status precedence, diagnostic wording, CSV/report contract, or strict-failure policy was intentionally changed.
