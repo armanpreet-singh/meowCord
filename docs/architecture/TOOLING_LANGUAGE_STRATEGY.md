@@ -1,0 +1,120 @@
+# Rust-First Application and Tooling Language Strategy
+
+**Decision recorded:** 2026-12-29  
+**Status:** Target architecture agreed; migration not started  
+**Scope:** Product code, reusable engineering tools, Windows-specific automation, and CI orchestration
+
+## 1. Executive decision
+
+meowCord remains a **Rust application**. Rust owns the product runtime, reusable application logic, and the future cross-platform core of developer tooling. PowerShell remains supported for tasks that genuinely depend on Windows host behavior, including MSVC/Windows SDK orchestration, interactive physical acceptance, and thin Windows adapters around shared tooling. GitHub Actions YAML remains the CI orchestration layer.
+
+The current PowerShell-heavy file count is not the target architecture. It reflects a large historical dependency-provenance and Windows-validation effort accumulated while the actual product remains two small Rust proof-of-concepts. We will consolidate repeated logic gradually; we will **not** mechanically translate or delete hundreds of evidence scripts.
+
+## 2. Repository snapshot
+
+The inventory below was counted from the complete, non-truncated Git tree at P0.113 head `aec3bc92c792fef6caa296af0e0efaaa7c0956d7`. Counts are tracked-file counts, not lines of code or runtime-language percentages.
+
+| Measure | Count | Interpretation |
+|---|---:|---|
+| Tracked files | 535 | Snapshot includes the stacked, unmerged documentation work through P0.113 |
+| PowerShell `.ps1` files | 384 | 383 under `scripts/windows/`; one LiveKit PoC preflight script |
+| Rust `.rs` files | 3 | LiveKit PoC main, Slint/Tokio PoC main, and Slint build script |
+| PowerShell `.psm1` modules | 1 | Shared pinned Git source evidence module |
+| GitHub workflow `.yml` files | 28 | CI and evidence workflows |
+| Markdown files | 105 | Project, architecture, handoff, and evidence documentation |
+
+PowerShell file roles by filename convention:
+
+| Script role | Files |
+|---|---:|
+| `Export-*` | 167 |
+| `Test-*` | 177 |
+| `Invoke-*` | 36 |
+| Other named entrypoints (`Initialize-*`, `New-*`, `Validate-*`, and lowercase PoC `test-*`) | 4 |
+| **Total** | **384** |
+
+A further 364 of the 384 PowerShell filenames contain `Evidence`. These are primarily audit/provenance collectors and validators, not 384 application features. The counts alone do not establish duplicated code; a full call-graph and behavior inventory is required before choosing what to merge.
+
+Representative examples inspected:
+- `Export-DependencyLicenseInventory.ps1`: approximately 690 lines; produces dependency/license inventory and Windows target-native metadata.
+- `Invoke-Slint1191LicenseEvidence.ps1`: approximately 504 lines; performs package-specific P0.96 provenance capture.
+- `Invoke-Phase0Acceptance.ps1`: approximately 338 lines; coordinates Windows builds, logs, interactive GUI checks, and physical voice acceptance.
+- `PinnedGitSourceEvidence.psm1`: approximately 335 lines; already centralizes pinned Git identity, tree/blob reads, Git blob hashes, and symlink resolution.
+- Per-package `Export-*`, `Test-*`, and `Invoke-*` scripts commonly preserve exact historical evidence inputs and assertions.
+
+## 3. Target responsibility boundaries
+
+### Rust: product and reusable core
+
+Rust should own:
+- The integrated desktop client, async runtime, media/session state, and security-sensitive application behavior.
+- Backend services and protocol/domain logic.
+- Reusable, deterministic tooling that parses Cargo lockfiles, verifies archive digests and archive contents, crosswalks source files to pinned Git objects, normalizes evidence, and generates inventory/review-queue data.
+- Structured output contracts (JSON as the canonical machine format; CSV as a stable report/export format where current consumers require it).
+
+A future CLI may use subcommands such as `inventory`, `crate-archive`, `upstream-source`, `native-inventory`, `review-queue`, and `verify`. These names are a proposed interface, not an implemented command contract.
+
+### PowerShell: Windows adapter and operator experience
+
+Keep PowerShell where Windows host integration is the actual job:
+- Locate or validate Visual Studio Build Tools, Windows SDK, MSVC target and Windows-specific environment.
+- Orchestrate Windows-only native build/link/import checks and tools whose authoritative output comes from the Windows host.
+- Run interactive manual acceptance procedures, prompts and process lifecycle checks on a physical Windows machine.
+- Provide thin compatibility wrappers for established workflow entrypoints while Rust implementations are introduced.
+
+PowerShell should not become the home of new cross-platform business rules, archive/hash algorithms, Cargo parsing, or generic CSV transformation once a proven reusable Rust implementation exists.
+
+### GitHub Actions: orchestration only
+
+Workflows should select the platform/runner, install the supported toolchain, call a stable command or thin adapter, upload artifacts, and enforce required checks. Workflow YAML should not duplicate package parsing, hash verification, license classification, or other business logic.
+
+## 4. What will not be rewritten
+
+1. **Historical evidence generators remain available.** Existing P0 evidence scripts are part of the reproducibility trail for published artifacts and past decisions. Do not delete, rename, or rewrite them merely to improve language statistics.
+2. **Package-specific fixtures stay explicit.** Exact package versions, checksums, upstream commits and evidence paths must remain reviewable. Consolidation must not hide them in opaque generated state.
+3. **Existing artifact contracts stay stable during migration.** Preserve CSV column names, row identity, path conventions, hashes, output files, exit codes, and workflow artifact contents unless a separately reviewed schema migration is approved.
+4. **No forced Rust replacement for Windows-only UI.** Physical acceptance must continue to run on Windows and retain clear manual prompts and credential-safety rules.
+
+## 5. Recommended consolidation order
+
+The migration is staged and gated. The first implementation target is the shared core that offers the most reuse, not an indiscriminate rewrite of all 384 files.
+
+| Stage | Scope | Target |
+|---|---|---|
+| A. Baseline and contract inventory | Map scripts to workflows, artifacts, inputs, outputs and shared helpers | Documentation; no code changes |
+| B. Shared verification core | Lockfile identity, SHA-256, safe archive enumeration, normalized file manifests and pinned Git tree/blob crosswalk | Rust library/CLI, subject to dependency review |
+| C. Inventory and queue engine | Consolidate the generic inventory exporter and review-queue generation behind stable data contracts | Rust CLI; retain PowerShell wrapper initially |
+| D. Package-specific historical runners | Keep completed P0 package runners as historical reproducers; use data-driven inputs for any new evidence task | No new one-off scripts by default |
+| E. Windows-specific checks | MSVC discovery, PE/DLL/native link checks and physical acceptance | Thin PowerShell adapters calling common tooling where appropriate |
+| F. Retirement | Remove only proven-redundant wrappers after all workflows and maintainers have migrated | Separate reviewed cleanup |
+
+Do not start stage B/C by adding a large dependency stack. First inspect existing locked crates and available standard-library facilities. If new third-party crates are required, record the reason, package/license evidence, and human-review impact before adoption. Do not implement cryptographic primitives from scratch to avoid a dependency.
+
+## 6. Migration acceptance gates
+
+Testing is currently postponed at the project owner's request. Therefore this document is a design decision only; it authorizes no unvalidated replacement. When testing resumes, each migration must meet all of these gates:
+
+1. Freeze representative golden inputs and outputs from the existing scripts, including normal, empty, malformed, failure, and Windows-target-specific cases.
+2. Define and version the Rust tool's input/output schema, deterministic ordering, error model, exit codes, and artifact file names.
+3. Unit-test parsing, archive path safety, digest verification, Git blob hashing, symlink handling, and CSV/JSON generation.
+4. Run old and new implementations against the same fixtures and compare outputs exactly where byte stability is required, otherwise compare a documented semantic projection.
+5. Run the Windows MSVC workflow and relevant cross-platform checks; verify the uploaded artifact digest and ZIP integrity where applicable.
+6. Keep the PowerShell wrapper available until all workflow references and documented operator procedures have moved and the replacement has passed exact-head validation.
+7. Only then deprecate or delete a wrapper in a separate change with a complete reference search and migration note.
+
+A green unit test is not sufficient where Windows-native behavior or a physical manual acceptance step is involved.
+
+## 7. Immediate next engineering task
+
+P0.115 should be a **tooling call-graph and contract inventory**: classify all existing `Export-*`, `Test-*`, and `Invoke-*` entrypoints by workflow consumers, shared modules, unique inputs, artifact outputs, and overlapping algorithms. Identify the smallest repeatable vertical slice for a Rust implementation. Do not move code until this inventory identifies the authoritative path and golden outputs.
+
+## 8. Explicit non-goals
+
+- Rewriting all 384 PowerShell files.
+- Removing PowerShell from a Windows-first project.
+- Treating script counts as proof that the application itself is written in PowerShell.
+- Changing product architecture, dependency versions, license expressions, or P1 queue dispositions.
+- Changing current GitHub Actions behavior during the test deferral.
+- Beginning production Phase 1 before Phase 0 acceptance gates are satisfied.
+
+**Decision summary:** Rust owns meowCord and reusable cross-platform engineering logic. PowerShell is retained as a thin Windows-specific adapter and as a historical evidence-reproduction layer. Consolidation is incremental, contract-preserving, dependency-conscious, and test-gated.
