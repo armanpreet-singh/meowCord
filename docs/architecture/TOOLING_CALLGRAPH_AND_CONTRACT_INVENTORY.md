@@ -248,3 +248,10 @@ This P0.115 change is documentation-only. No PowerShell/Rust source, Cargo manif
 The recommended first Rust slice is specified in [`SPDX_VALIDATOR_RUST_PORT_SPEC.md`](SPDX_VALIDATOR_RUST_PORT_SPEC.md). The specification makes the existing PowerShell parser's grammar, pinned catalogue, result fields, diagnostic behavior, status precedence, strict-failure policy, and PowerShell adapter boundary explicit. Its G01–G20 matrix is behavior-derived from the current implementation and catalogue; it is not represented as executed test evidence. The first migration must preserve the current CSV contract and treat slash expressions as `NON_STANDARD_SEPARATOR`, never as `OR`.
 
 No Rust code, PowerShell code, Cargo manifest/lockfile, dependency, workflow, or artifact schema changed in P0.116. The implementation and golden execution remain deferred until testing resumes.
+
+
+## P0.117 standalone crate and inventory integration
+
+The P0.116 parser contract is followed by the repository-specific packaging/inventory decision in [`SPDX_TOOLING_CRATE_INTEGRATION.md`](SPDX_TOOLING_CRATE_INTEGRATION.md). The proposed location is a separate, non-published `tools/spdx-validator` Cargo package. The two current app PoC manifests do not declare `serde_json`; both lockfiles resolve `serde_json 1.0.154` transitively with the same checksum. The inventory exporter and its two workflows currently enumerate only the Slint/Tokio and LiveKit PoC manifests, so a standalone parser crate requires an explicit third project target, lockfile/fetch and path-filter coverage, regression coverage, and dependency evidence capture.
+
+The candidate deserialization dependency is `serde_json = 1.0.154`, using `serde_json::Value` to avoid an unnecessary direct `serde` dependency. This is not dependency approval. A P1 index search found no dedicated `serde_json` entry; that absence is not a license finding. No code, manifest, lockfile, workflow, dependency or artifact schema changed in P0.117.
