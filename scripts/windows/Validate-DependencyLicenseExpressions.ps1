@@ -326,11 +326,6 @@ function Invoke-SpdxRustValidationBatch {
                 $expression = ""
             }
 
-            $payload = $utf8.GetBytes([string]$expression)
-            if ($payload.Length -gt 1048576) {
-                throw "An SPDX expression exceeds the Rust validator's 1 MiB input limit."
-            }
-
             Write-SpdxRustFrame -Stream $inputStream -Value ([string]$expression) -Encoding $utf8 -MaximumBytes 1048576 -FieldName "input expression"
             $inputStream.Flush()
 
@@ -380,8 +375,8 @@ function Invoke-SpdxRustValidationBatch {
 }
 
 # Full-result golden tests are derived from docs/architecture/SPDX_VALIDATOR_RUST_PORT_SPEC.md.
-# Keep the field assertions here so the Windows inventory/regression workflows validate the
-# PowerShell reference implementation before it is replaced by the Rust parser.
+# Keep the frozen golden assertions here so the Rust parser is checked against every result field.
+# The legacy PowerShell parser remains the per-inventory-row parity oracle.
 $testCases = @(
     [pscustomobject]@{ Id = "G01"; Expression = ""; ValidationStatus = "NO_LICENSE_DECLARATION"; UsedLicenseIds = ""; UsedExceptionIds = ""; CustomLicenseRefs = ""; CustomExceptionRefs = ""; Diagnostics = "Cargo metadata does not declare a license expression." },
     [pscustomobject]@{ Id = "G02"; Expression = ("  " + [string][char]9 + " "); ValidationStatus = "NO_LICENSE_DECLARATION"; UsedLicenseIds = ""; UsedExceptionIds = ""; CustomLicenseRefs = ""; CustomExceptionRefs = ""; Diagnostics = "Cargo metadata does not declare a license expression." },

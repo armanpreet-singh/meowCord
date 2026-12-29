@@ -90,7 +90,7 @@ function New-RecordFrames {
 
 # Empty and ordinary UTF-8 expression frames round-trip without a delimiter.
 $emptyFrame = New-FrameBytes -Value ""
-$emptyStream = New-Object System.IO.MemoryStream(,$emptyFrame)
+$emptyStream = [System.IO.MemoryStream]::new($emptyFrame)
 try {
     $emptyValue = Read-SpdxRustFrame -Stream $emptyStream -Encoding $script:Utf8 -FieldName "test expression" -MaximumBytes 1048576
     Assert-Equal -Name "zero-length input frame" -Expected "" -Actual $emptyValue
@@ -102,7 +102,7 @@ finally {
 
 $utf8Value = "MIT OR Apache-2.0; 许可证 🔒"
 $utf8Frame = New-FrameBytes -Value $utf8Value
-$utf8Stream = New-Object System.IO.MemoryStream(,$utf8Frame)
+$utf8Stream = [System.IO.MemoryStream]::new($utf8Frame)
 try {
     $actual = Read-SpdxRustFrame -Stream $utf8Stream -Encoding $script:Utf8 -FieldName "UTF-8 expression" -MaximumBytes 1048576
     Assert-Equal -Name "UTF-8 expression round-trip" -Expected $utf8Value -Actual $actual
@@ -137,7 +137,7 @@ $expectedRecord = [pscustomobject]@{
     Diagnostics = "Custom reference requires source-text review."
 }
 $recordBytes = New-RecordFrames -Record $expectedRecord
-$recordStream = New-Object System.IO.MemoryStream(,$recordBytes)
+$recordStream = [System.IO.MemoryStream]::new($recordBytes)
 try {
     $actualRecord = Read-SpdxRustRecord -Stream $recordStream -Encoding $script:Utf8
     foreach ($field in @(
@@ -158,7 +158,7 @@ finally {
 
 # The frame reader fails closed on incomplete, invalid, or oversized values.
 $truncatedHeader = [byte[]]@(0x03, 0x00)
-$headerStream = New-Object System.IO.MemoryStream(,$truncatedHeader)
+$headerStream = [System.IO.MemoryStream]::new($truncatedHeader)
 try {
     Assert-Throws -Name "truncated header" -ExpectedMessage "truncated output field length prefix" -Action {
         Read-SpdxRustFrame -Stream $headerStream -Encoding $script:Utf8 -FieldName "output field"
@@ -169,7 +169,7 @@ finally {
 }
 
 $truncatedPayload = [byte[]]@(0x05, 0x00, 0x00, 0x00, 0x4D, 0x49)
-$payloadStream = New-Object System.IO.MemoryStream(,$truncatedPayload)
+$payloadStream = [System.IO.MemoryStream]::new($truncatedPayload)
 try {
     Assert-Throws -Name "truncated payload" -ExpectedMessage "truncated output field payload" -Action {
         Read-SpdxRustFrame -Stream $payloadStream -Encoding $script:Utf8 -FieldName "output field"
@@ -180,7 +180,7 @@ finally {
 }
 
 $invalidUtf8 = [byte[]]@(0x01, 0x00, 0x00, 0x00, 0xFF)
-$invalidStream = New-Object System.IO.MemoryStream(,$invalidUtf8)
+$invalidStream = [System.IO.MemoryStream]::new($invalidUtf8)
 try {
     Assert-Throws -Name "invalid UTF-8" -ExpectedMessage "not valid UTF-8" -Action {
         Read-SpdxRustFrame -Stream $invalidStream -Encoding $script:Utf8 -FieldName "output field"
@@ -191,7 +191,7 @@ finally {
 }
 
 $oversizedHeader = [System.BitConverter]::GetBytes([uint32]11)
-$oversizedStream = New-Object System.IO.MemoryStream(,$oversizedHeader)
+$oversizedStream = [System.IO.MemoryStream]::new($oversizedHeader)
 try {
     Assert-Throws -Name "oversized output field" -ExpectedMessage "exceeds the 10-byte safety limit" -Action {
         Read-SpdxRustFrame -Stream $oversizedStream -Encoding $script:Utf8 -FieldName "output field" -MaximumBytes 10
@@ -223,7 +223,7 @@ $invalidStatusRecord = [pscustomobject]@{
     Diagnostics = "test"
 }
 $invalidStatusBytes = New-RecordFrames -Record $invalidStatusRecord
-$invalidStatusStream = New-Object System.IO.MemoryStream(,$invalidStatusBytes)
+$invalidStatusStream = [System.IO.MemoryStream]::new($invalidStatusBytes)
 try {
     Assert-Throws -Name "unsupported status" -ExpectedMessage "unsupported status 'NOT_A_STATUS'" -Action {
         Read-SpdxRustRecord -Stream $invalidStatusStream -Encoding $script:Utf8
