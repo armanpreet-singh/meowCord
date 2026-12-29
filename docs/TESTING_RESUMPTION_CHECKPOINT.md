@@ -111,3 +111,8 @@ The frozen G01-G20 expected parser results, ordered six-field schema, and reusab
 `scripts/windows/SpdxValidatorOrchestration.psm1` now owns the SPDX validation sequence and composes the specialist modules. `Validate-DependencyLicenseExpressions.ps1` is reduced to its existing parameters, strict error handling and delegation. `Test-SpdxValidatorOrchestration.ps1` covers the exported surface and early input failures without building or launching Rust. Both Windows inventory workflows include the new module/test in their path filters and invoke the test before Cargo build.
 
 The owner-requested testing pause remains active. This source change does not authorize running the new test, existing PowerShell tests, Cargo commands, formatting, Clippy, Actions, CI or PR validation. The missing closing quote in the old first golden-success output statement was corrected in the extracted module based on source inspection only; no runtime verification is claimed.
+
+
+### P0.129 workflow correction record (2026-12-29)
+
+The initial P0.129 implementation push triggered Dependency Inventory Regression run [52507755725](https://github.com/armanpreet-singh/meowCord/actions/runs/52507755725). GitHub marked it failed before scheduling jobs; source review identified the cause as a duplicate `run:` key where the orchestration test command had been placed under the existing compatibility-test step. No test or build step executed. Commit `945a8eb6a60aa18156435c6e7d57641b5ed59b0b` moves the orchestration test into a separate named workflow step in both inventory workflows. Its commit message includes `[skip ci]`; no Actions run exists for that correction SHA. This repair does not lift the testing pause and is not a runtime validation result.
