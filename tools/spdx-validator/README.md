@@ -114,3 +114,8 @@ On PR #161 source head `faddbd9fa788ca972e48342ad4b7e83df0d3c450`, both Windows 
 ## P0.129-P0.131 exact-head validation
 
 On PR #161 head `31f000fcc0e7f5cad666042e725d175794b33c28`, both Windows inventory workflows passed the orchestration/component preflight suite, standalone SPDX Rust release build, all 20 PowerShell goldens, all 20 Rust goldens and six-field parity across all 840 package rows. The empty G01 expression is accepted by the PowerShell batch adapter and transmitted through the existing zero-length frame. Both full inventory and nested regression workflows completed successfully. The separate LiveKit Windows workflow completed its format/check/test/smoke/Clippy/release-link and WebRTC provenance steps, including both evidence uploads.
+
+
+## P0.129-P0.131 merged validation
+
+PR #161 merged to `main` at `47f5890cf2ebd840f2780a5988a687e72340b7be`. PR-head and post-merge Windows Dependency License Inventory and nested regression workflows passed. All 20 PowerShell goldens, all 20 Rust goldens and six-field parity for all 840 packages passed. The empty G01 expression was accepted by the PowerShell batch adapter and transmitted through the existing zero-length frame. The native-signal policy preserves required signals for both application PoCs and explicitly exempts only the pure Rust CLI.

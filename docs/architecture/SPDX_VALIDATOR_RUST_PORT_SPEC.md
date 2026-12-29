@@ -1,7 +1,7 @@
 # SPDX Validator Rust Port Contract
 
 **Task:** P0.116  
-**Status:** P0.120 Rust parser/CLI, P0.121 adapter, P0.123 protocol module, P0.124 inventory mapping, P0.125 report-policy module, P0.126 PowerShell reference-parser module, P0.127 Rust batch process-adapter module, and P0.128 golden compatibility module and P0.129 PowerShell orchestration module implemented; validation remains deferred  
+**Status:** P0.120 Rust parser/CLI, P0.121 adapter, P0.123 protocol module, P0.124 inventory mapping, P0.125 report-policy module, P0.126 PowerShell reference-parser module, P0.127 Rust batch process-adapter module, and P0.120-P0.131 Rust SPDX parser, PowerShell protocol/process adapter, inventory/report/reference/compatibility/orchestration modules, native-signal policy and empty-expression correction implemented; PR #161 merged and PR-head/post-merge Windows validation passed  
 **Baseline:** `docs/p0-115-tooling-callgraph-contract-inventory.md` (architecture inventory) and `scripts/windows/Validate-DependencyLicenseExpressions.ps1`  
 **Catalogue:** `scripts/windows/data/spdx-license-list-3.29.0.json`
 
@@ -276,3 +276,8 @@ The Windows workflow syntax/actionlint job also passed. The LiveKit Windows work
 On draft PR #161 head `31f000fcc0e7f5cad666042e725d175794b33c28`, the Windows inventory regression and full inventory completed the Rust SPDX adapter path. All twenty PowerShell reference goldens and all twenty Rust goldens matched their six-field expected records; the Rust parser matched the retained PowerShell reference for all 840 inventory rows. The zero-length G01 expression survived PowerShell parameter binding and the Rust batch protocol. The standalone Rust release build and orchestration/component preflights passed. Inventory projection, CSV schema, Markdown report, native-signal policy and package-review queue all passed. The full inventory exported 840 package rows.
 
 The Windows workflow syntax/actionlint job and LiveKit Windows workflow also passed. LiveKit completed format, check, tests, environment smoke, Clippy, release link, linker-map capture, DLL imports, WebRTC member hashes, Ninja mapping, source/object/include captures and both evidence uploads. MergeGuard succeeded without merging the draft PR. No legal compatibility conclusion is inferred from parser success.
+
+
+## P0.129-P0.131 merged validation result
+
+PR #161 merged as `47f5890cf2ebd840f2780a5988a687e72340b7be`. PR-head Regression, full Inventory, workflow YAML/actionlint and LiveKit Windows passed. Post-merge Regression [52515185564](https://github.com/armanpreet-singh/meowCord/actions/runs/52515185564), full Inventory [52515185246](https://github.com/armanpreet-singh/meowCord/actions/runs/52515185246), workflow syntax [52515185203](https://github.com/armanpreet-singh/meowCord/actions/runs/52515185203) and MergeGuard [52515438794](https://github.com/armanpreet-singh/meowCord/actions/runs/52515438794) also passed. All 20 PowerShell reference goldens, all 20 Rust goldens and all 840 inventory rows matched across six fields. The zero-length G01 case reached the Rust batch protocol. Parser validation is syntactic and does not establish legal license compatibility.
