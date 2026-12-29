@@ -10,14 +10,14 @@ const MAX_EXPRESSION_BYTES: u32 = 1024 * 1024;
 /// prefixes and truncated payloads are protocol errors.
 fn read_frame<R: Read>(reader: &mut R) -> Result<Option<String>, String> {
     let mut length_bytes = [0_u8; 4];
-    match reader.read(&mut length_bytes[..1]) {
-        Ok(0) => return Ok(None),
-        Ok(1) => {}
-        Ok(_) => unreachable!("a one-byte read cannot return more than one byte"),
-        Err(error) if error.kind() == io::ErrorKind::Interrupted => {
-            return read_frame(reader);
+    loop {
+        match reader.read(&mut length_bytes[..1]) {
+            Ok(0) => return Ok(None),
+            Ok(1) => break,
+            Ok(_) => unreachable!("a one-byte read cannot return more than one byte"),
+            Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
+            Err(error) => return Err(format!("Failed to read input frame: {error}")),
         }
-        Err(error) => return Err(format!("Failed to read input frame: {error}")),
     }
     reader
         .read_exact(&mut length_bytes[1..])
@@ -38,7 +38,6 @@ fn read_frame<R: Read>(reader: &mut R) -> Result<Option<String>, String> {
         .map(Some)
         .map_err(|error| format!("Input expression is not valid UTF-8: {error}"))
 }
-
 /// Write a single length-prefixed UTF-8 field.
 fn write_frame<W: Write>(writer: &mut W, value: &str) -> Result<(), String> {
     let bytes = value.as_bytes();
