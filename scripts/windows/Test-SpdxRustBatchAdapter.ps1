@@ -52,4 +52,10 @@ Assert-Throws -Name "missing Rust executable fails before process start" -Expect
     Invoke-SpdxRustValidationBatch -Expressions @("MIT") -ExecutablePath $missingExecutable -WorkingDirectory $workingDirectory
 }
 
+# Empty license expressions are valid golden inputs and must survive PowerShell
+# parameter binding so the protocol can send a zero-length UTF-8 frame.
+Assert-Throws -Name "empty expression reaches executable preflight" -ExpectedMessage "Rust SPDX validator executable not found" -Action {
+    Invoke-SpdxRustValidationBatch -Expressions @("") -ExecutablePath $missingExecutable -WorkingDirectory $workingDirectory
+}
+
 Write-Host "[PASS] SPDX Rust batch adapter preflight tests passed ($script:Assertions assertions; no process or Rust executable launched)."

@@ -38,6 +38,7 @@ function Invoke-SpdxRustValidationBatch {
     param(
         [Parameter(Mandatory = $true)]
         [AllowEmptyCollection()]
+        [AllowEmptyString()]
         [string[]]$Expressions,
 
         [Parameter(Mandatory = $true)]

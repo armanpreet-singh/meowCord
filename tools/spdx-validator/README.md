@@ -99,3 +99,8 @@ The frozen G01-G20 case definitions, six-field result order, and field-by-field 
 ## P0.129 PowerShell orchestration boundary
 
 The existing Windows inventory orchestration now lives in `scripts/windows/SpdxValidatorOrchestration.psm1`. The stable `Validate-DependencyLicenseExpressions.ps1` workflow entrypoint delegates to this module. It composes the Rust batch adapter, retained PowerShell reference parser, compatibility fixtures, inventory mapping and report-policy modules without changing the Rust parser's six-field contract or existing CSV/report formats. The offline orchestration test is wired into both Windows inventory workflows but remains unexecuted during the testing pause.
+
+
+## P0.131 empty expression batch compatibility
+
+The Windows batch adapter explicitly allows an empty string element in its ordered expression array. This preserves G01, whose empty input represents missing Cargo license metadata, and allows the established zero-length UTF-8 frame to reach the Rust parser. A preflight regression checks PowerShell parameter binding without starting the validator process.
