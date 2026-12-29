@@ -37,7 +37,7 @@ The `spdx-validator` binary reads a stream of expressions framed as a 4-byte lit
 
 ## Golden coverage
 
-The crate contains the full twenty-case P0.116 golden matrix under `#[cfg(test)]`. These tests have been authored but have **not** been run, in accordance with the current testing pause. No build, format, test, Clippy, CI, or PR validation has been performed for this implementation branch.
+The library contains the full twenty-case P0.116 parser golden matrix under #[cfg(test)]. The CLI contains protocol-level unit tests for clean EOF, zero-length and consecutive frames, fragmented/interrupted reads, truncated headers/payloads, invalid UTF-8, the 1 MiB input limit, UTF-8 output framing, and exact six-field response ordering. All test source is authored but has **not** been run, in accordance with the current testing pause. No build, format, test, Clippy, CI, or PR validation has been performed for this implementation branch.
 
 ## Build and test status
 
@@ -53,3 +53,8 @@ The Rust result for each golden is checked against all six frozen expected field
 The CLI flushes each six-field response record before reading the next expression, preventing the streaming PowerShell adapter and Rust process from waiting on each other's buffers.
 
 No build, test, formatting, Clippy, Actions run, or PR validation has been performed for P0.121. The adapter is implemented but unvalidated under the current owner-requested testing pause.
+
+
+## P0.122 CLI protocol coverage
+
+The binary's frame reader/writer and six-field record serializer now have source-level unit coverage in src/main.rs. The cases cover stream fragmentation and interruption handling as well as malformed input boundaries and output field order. These tests complement, rather than replace, the P0.116 expression-parser goldens. None have been executed.

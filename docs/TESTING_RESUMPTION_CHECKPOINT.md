@@ -65,3 +65,8 @@ The owner lifted the testing deferral for the initial P0.118 validation attempt,
 The Rust CLI is now wired into scripts/windows/Validate-DependencyLicenseExpressions.ps1. The adapter batches all twenty golden expressions and the full package inventory, validates each six-field record, and compares every package result to the retained PowerShell parser before CSV/report output. Both inventory workflows contain a locked release-build step for the standalone validator. The CLI flushes each output record so the PowerShell adapter can stream safely.
 
 These are implementation changes only. Do not run cargo build, cargo fmt, cargo check, cargo test, Clippy, PowerShell validation, GitHub Actions, CI, or PR validation until the owner explicitly lifts the pause. No P0.121 validation was started, and no P0.121 PR has been opened.
+
+
+## P0.122 implementation status
+
+CLI protocol unit-test source has been added for clean EOF, zero-length and consecutive frames, fragmented/interrupted reads, truncated header/payload, invalid UTF-8, oversized expression lengths, UTF-8 output frames, and six-field serialization order. These tests have not been run. The owner-requested pause continues to prohibit cargo build/check/test/fmt/Clippy, PowerShell validation, Actions, CI, or PR validation.

@@ -152,3 +152,8 @@ No build, format, test, Clippy, Actions run, or PR has been started for P0.120. 
 P0.121 implements the CLI boundary described above in scripts/windows/Validate-DependencyLicenseExpressions.ps1. It launches the release executable once, streams framed UTF-8 inputs and six framed outputs per expression, enforces the input/output bounds, validates status values, rejects trailing bytes, and surfaces stderr/non-zero exit failures. It checks Rust output against all twenty six-field goldens and then compares every inventory result against the retained PowerShell parser. CSV schema and report ownership remain unchanged; Rust output is used only after parity succeeds.
 
 Both Windows workflows now build the standalone crate using cargo build --release --locked --manifest-path tools/spdx-validator/Cargo.toml before the adapter runs. The CLI flushes each record to support the streaming adapter. P0.121 has not been built, formatted, tested, or executed in CI because the owner-requested testing pause remains active. No PR has been opened for this slice.
+
+
+## P0.122 CLI protocol hardening
+
+P0.122 factors the six-field response writer into a single write_record function and adds unit-test source for the batch framing boundary. Coverage includes empty and consecutive input frames, partial/interrupted reads, truncated headers and payloads, invalid UTF-8, oversized input length, UTF-8 output encoding, and exact order of all six returned fields. These are authored tests only; no Rust commands or CI have been run.

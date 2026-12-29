@@ -201,3 +201,10 @@ The PowerShell adapter now calls the standalone batch executable using the frami
 The adapter checks the Rust implementation against all six frozen fields for every golden. It also compares all six fields for every package row against the retained PowerShell implementation before allowing Rust results to populate the unchanged CSV schema. This is a runtime parity gate, not evidence that parity has passed: the adapter and Rust crate have not been built or executed under the active testing pause.
 
 The two established Windows inventory workflows now include a cargo build --release --locked step for tools/spdx-validator/Cargo.toml. The CLI flushes after each record so the adapter can stream safely. No workflow was started for P0.121, no PR was created, and no build/test/format/Clippy result is claimed.
+
+
+## P0.122 CLI protocol coverage
+
+The batch CLI now contains unit-test source for the framing contract: clean EOF between records, zero-length frames, multiple frames in order, one-byte fragmented reads, retry after an interrupted first read, truncated length/payload rejection, invalid UTF-8 rejection, the 1 MiB input limit, UTF-8 output framing, and exact six-field output ordering including standard and custom identifier fields.
+
+These tests exercise the transport/serialization layer separately from the P0.116 expression parser goldens. They have been authored but not executed. Testing remains deferred; no validation result is implied.
