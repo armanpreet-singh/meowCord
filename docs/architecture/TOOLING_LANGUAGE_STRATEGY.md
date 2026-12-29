@@ -162,3 +162,7 @@ The remaining Windows-specific process and inventory orchestration stays in Powe
 ## P0.124 PowerShell inventory result projection
 
 The repository-specific twelve-column CSV projection is extracted into a small PowerShell module because it is coupled to the Windows inventory and report adapter, not the cross-platform expression parser. A no-Rust-executable in-memory test covers ordered schema, package/result mapping, row order, empty fields, CSV escaping, and missing properties. The same test is included in both Windows inventory workflows before Rust build. No test was run under the active pause.
+
+## P0.125 SPDX adapter responsibility split
+
+The Rust crate continues to own SPDX expression parsing. PowerShell remains the Windows inventory adapter, but its stable result mapping and report/policy projection are isolated in `SpdxInventoryMapping.psm1` and `SpdxValidationReport.psm1`. This keeps generic parser logic in Rust while preserving Windows workflow orchestration and the existing CSV/Markdown contracts. The P0.125 report-policy test is authored and wired into both inventory workflows; it has not been executed because testing remains paused.

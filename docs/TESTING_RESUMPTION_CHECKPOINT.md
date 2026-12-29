@@ -80,3 +80,9 @@ The PowerShell frame reader/writer and six-field record decoder have been extrac
 ## P0.124 implementation status
 
 The six package identity fields and six parser result fields are now projected by scripts/windows/SpdxInventoryMapping.psm1 into an explicitly ordered twelve-column result row. The production validator uses this mapper and verifies its property order before CSV export. scripts/windows/Test-SpdxInventoryMapping.ps1 adds in-memory tests for mapping, empty values, row order, CSV header/round-trip escaping, and missing-property rejection. Both inventory workflows invoke it before the Rust build. It has not been executed; the testing pause remains active.
+
+## P0.125 implementation status
+
+`scripts/windows/SpdxValidationReport.psm1` now owns deterministic status grouping/order, the existing Markdown report text, strict-failure selection, and first-ten failure-example formatting. The production validator delegates to these helpers while preserving the two-status strict-failure set (`INVALID_SYNTAX` and `UNKNOWN_IDENTIFIER`), CSV/report filenames, report wording, row order, and thrown failure message.
+
+`scripts/windows/Test-SpdxValidationReport.ps1` provides source-level offline coverage for sorted status counts, exact report lines, strict/non-strict status handling, failure row ordering, the ten-example limit, and required-property rejection. Both inventory workflows path-filter and invoke it before the Rust build. It has not been executed. The testing pause remains active: do not run PowerShell validation, Cargo commands, formatting, Clippy, Actions, CI, or PR validation until explicitly authorized.
