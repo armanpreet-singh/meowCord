@@ -6,9 +6,9 @@
 **Latest verified main tip before this implementation branch:** `1fdaa3ffdd53ca3666bb4a352799785f59253ad5` (PR #160 merge commit, 2026-12-29 09:47:03 UTC).
 **Latest relevant merge:** PR [#160](https://github.com/armanpreet-singh/meowCord/pull/160), merged 2026-12-29 09:47:03 UTC as `1fdaa3ffdd53ca3666bb4a352799785f59253ad5`.
 **Current phase:** Phase 0, Windows technical validation, dependency provenance, and merge-governance hardening.
-**Active implementation branch:** `feat/p0-126-spdx-powershell-reference-parser`, based on P0.125 head `83eb9adf7e981a05afc457bae15c1d2b2043f744` and ultimately stacked on P0.124 head `19361b6e994bd4563090283e953f6a097bb104cb`; both descend from the PR #160 merge `1fdaa3ffdd53ca3666bb4a352799785f59253ad5`. No P0.126 PR is open.
-**Last completed implementation slice:** P0.125, extract the SPDX Markdown report projection and strict-failure selection. **Current implementation task:** P0.126, move the retained PowerShell reference parser into an isolated module. P0.126 test source is authored but not executed.
-**Current status:** PR #160 is merged at `1fdaa3ffdd53ca3666bb4a352799785f59253ad5`. The testing pause remains active. P0.121-P0.126 implementation source has not been built, tested, formatted, linted, or run in Actions; no P0.126 PR has been opened. All P1 human license reviews remain OPEN, and P0.3 physical two-client voice acceptance remains postponed.
+**Active implementation branch:** `feat/p0-127-spdx-rust-batch-adapter-module`, based on P0.126 head `eac848449f2c42b3dd8f6365f092ebe34d4be96a` and ultimately stacked on the PR #160 merge `1fdaa3ffdd53ca3666bb4a352799785f59253ad5`. No P0.127 PR is open.
+**Last completed implementation slice:** P0.126, extract the retained PowerShell reference parser into an isolated module. **Current implementation task:** P0.127, isolate Rust process lifecycle and framed batch invocation. P0.127 offline preflight test source is authored but not executed.
+**Current status:** PR #160 is merged at `1fdaa3ffdd53ca3666bb4a352799785f59253ad5`. The testing pause remains active. P0.121-P0.127 implementation source has not been built, tested, formatted, linted, or run in Actions; no P0.127 PR has been opened. All P1 human license reviews remain OPEN, and P0.3 physical two-client voice acceptance remains postponed.
 
 ## P0.110 post-PR #159 checkpoint reconciliation (2026-12-28)
 
@@ -436,3 +436,12 @@ scripts/windows/Test-SpdxInventoryMapping.ps1 supplies synthetic package/parser 
 - **Offline test source:** Added `scripts/windows/Test-SpdxPowerShellReferenceParser.ps1`, which uses the pinned catalogue to cover representative standard/custom/deprecated/unknown/invalid/slash cases, diagnostic text, identifier de-duplication, status precedence, catalogue-version rejection, and state reset. Both inventory workflows include the module/test in path filters and invoke the test before Rust build.
 - **Validation:** Test source is authored but has not been executed. No PowerShell tests, Cargo commands, formatting, Clippy, Actions/CI, or PR validation were started. The testing pause remains active.
 - **Branch:** `feat/p0-126-spdx-powershell-reference-parser`, based on P0.125 head `83eb9adf7e981a05afc457bae15c1d2b2043f744`. No PR was opened.
+
+## P0.127 Rust process lifecycle and batch adapter extraction (2026-12-29)
+
+- **Implementation:** Added `scripts/windows/SpdxRustBatchAdapter.psm1`. It imports the shared framed protocol module, builds a redirected `ProcessStartInfo`, and owns process startup, ordered expression-frame writes, six-field result reads, trailing-output rejection, exit-code handling, kill-on-error cleanup and disposal.
+- **Adapter boundary:** The function takes the ordered expression array, executable path and working directory explicitly. `Validate-DependencyLicenseExpressions.ps1` no longer contains process lifecycle code or imports the low-level protocol module directly. It retains G01-G20 goldens, six-field Rust/PowerShell parity checks, inventory mapping, CSV/report output and strict-failure policy.
+- **Protocol contract:** Preserves the little-endian host requirement, 1 MiB expression input bound, 4 MiB response field bound, UTF-8 framing, six-field ordering, flush-per-record behavior and trailing-byte rejection.
+- **Offline test source:** Added `scripts/windows/Test-SpdxRustBatchAdapter.ps1` to check redirected process configuration, required paths and missing-executable fail-fast behavior without launching a process. Both inventory workflows path-filter and invoke it before Rust build.
+- **Validation:** Test source is authored but not executed. No PowerShell tests, Cargo commands, formatting, Clippy, Actions/CI or PR validation were started. The testing pause remains active.
+- **Branch:** `feat/p0-127-spdx-rust-batch-adapter-module`, based on P0.126 head `eac848449f2c42b3dd8f6365f092ebe34d4be96a`. No PR was opened.

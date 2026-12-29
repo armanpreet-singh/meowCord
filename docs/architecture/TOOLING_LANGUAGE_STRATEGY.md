@@ -170,3 +170,7 @@ The Rust crate continues to own SPDX expression parsing. PowerShell remains the 
 ## P0.126 PowerShell reference parser isolation
 
 The Rust parser remains the intended deterministic language core. The legacy PowerShell implementation is retained only as a migration parity oracle and now lives in `SpdxPowerShellReferenceParser.psm1`, separate from process/inventory orchestration. This preserves a clear transition boundary: Rust parses, the PowerShell reference confirms six-field parity, and the adapter owns inventory and artifact orchestration. A standalone offline test for the reference module is authored and wired into both Windows inventory workflows; it has not been executed because testing remains paused.
+
+## P0.127 Rust batch process adapter isolation
+
+The validator's external Rust process boundary is now isolated in `SpdxRustBatchAdapter.psm1`. PowerShell remains the Windows process adapter: the module configures redirected streams, performs framed batch I/O, owns child-process cleanup and returns parser records. The top-level validator now focuses on golden/parity gates and inventory artifacts. The offline adapter test covers process-start configuration and preflight failures without launching a child process; it remains unexecuted under the active testing pause.
