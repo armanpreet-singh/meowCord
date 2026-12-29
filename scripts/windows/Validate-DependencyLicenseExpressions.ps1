@@ -9,6 +9,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
+Import-Module (Join-Path $PSScriptRoot "SpdxValidatorProtocol.psm1") -Force
 $DataPath = Join-Path $PSScriptRoot "data\spdx-license-list-3.29.0.json"
 
 if ([string]::IsNullOrWhiteSpace($InventoryCsvPath)) {
@@ -282,55 +283,6 @@ function Invoke-SpdxExpressionValidation {
 }
 
 
-function Read-SpdxRustFrame {
-    param(
-        [Parameter(Mandatory = $true)]
-        [System.IO.Stream]$Stream,
-
-        [Parameter(Mandatory = $true)]
-        [System.Text.Encoding]$Encoding,
-
-        [Parameter(Mandatory = $true)]
-        [string]$FieldName
-    )
-
-    $lengthBytes = New-Object byte[] 4
-    $offset = 0
-    while ($offset -lt 4) {
-        $read = $Stream.Read($lengthBytes, $offset, 4 - $offset)
-        if ($read -le 0) {
-            throw "Rust SPDX validator ended before output field '$FieldName'."
-        }
-        $offset += $read
-    }
-
-    $length = [System.BitConverter]::ToUInt32($lengthBytes, 0)
-    if ($length -gt 4194304) {
-        throw "Rust SPDX validator output field '$FieldName' exceeds the 4 MiB safety limit."
-    }
-
-    if ($length -eq 0) {
-        return ""
-    }
-
-    $payload = New-Object byte[] ([int]$length)
-    $offset = 0
-    while ($offset -lt $payload.Length) {
-        $read = $Stream.Read($payload, $offset, $payload.Length - $offset)
-        if ($read -le 0) {
-            throw "Rust SPDX validator returned a truncated output field '$FieldName'."
-        }
-        $offset += $read
-    }
-
-    try {
-        return $Encoding.GetString($payload)
-    }
-    catch {
-        throw "Rust SPDX validator output field '$FieldName' is not valid UTF-8."
-    }
-}
-
 function Invoke-SpdxRustValidationBatch {
     param(
         [Parameter(Mandatory = $true)]
@@ -369,24 +321,6 @@ function Invoke-SpdxRustValidationBatch {
 
         $inputStream = $process.StandardInput.BaseStream
         $outputStream = $process.StandardOutput.BaseStream
-        $fieldNames = @(
-            "ValidationStatus",
-            "UsedLicenseIds",
-            "UsedExceptionIds",
-            "CustomLicenseRefs",
-            "CustomExceptionRefs",
-            "Diagnostics"
-        )
-        $allowedStatuses = @(
-            "VALID",
-            "VALID_WITH_CUSTOM_REFERENCE",
-            "DEPRECATED_IDENTIFIER",
-            "UNKNOWN_IDENTIFIER",
-            "INVALID_SYNTAX",
-            "NON_STANDARD_SEPARATOR",
-            "NO_LICENSE_DECLARATION"
-        )
-
         foreach ($expression in $Expressions) {
             if ($null -eq $expression) {
                 $expression = ""
@@ -397,30 +331,11 @@ function Invoke-SpdxRustValidationBatch {
                 throw "An SPDX expression exceeds the Rust validator's 1 MiB input limit."
             }
 
-            $lengthBytes = [System.BitConverter]::GetBytes([uint32]$payload.Length)
-            $inputStream.Write($lengthBytes, 0, $lengthBytes.Length)
-            if ($payload.Length -gt 0) {
-                $inputStream.Write($payload, 0, $payload.Length)
-            }
+            Write-SpdxRustFrame -Stream $inputStream -Value ([string]$expression) -Encoding $utf8 -MaximumBytes 1048576 -FieldName "input expression"
             $inputStream.Flush()
 
-            [string[]]$fields = New-Object string[] 6
-            for ($fieldIndex = 0; $fieldIndex -lt 6; $fieldIndex++) {
-                $fields[$fieldIndex] = Read-SpdxRustFrame -Stream $outputStream -Encoding $utf8 -FieldName $fieldNames[$fieldIndex]
-            }
-
-            if ($allowedStatuses -notcontains $fields[0]) {
-                throw "Rust SPDX validator returned an unsupported status '$($fields[0])'."
-            }
-
-            [void]$records.Add([pscustomobject]@{
-                ValidationStatus = $fields[0]
-                UsedLicenseIds = $fields[1]
-                UsedExceptionIds = $fields[2]
-                CustomLicenseRefs = $fields[3]
-                CustomExceptionRefs = $fields[4]
-                Diagnostics = $fields[5]
-            })
+            $record = Read-SpdxRustRecord -Stream $outputStream -Encoding $utf8 -MaximumFieldBytes 4194304
+            [void]$records.Add($record)
         }
 
         $process.StandardInput.Close()

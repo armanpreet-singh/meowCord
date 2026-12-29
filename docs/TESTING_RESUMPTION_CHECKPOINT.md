@@ -70,3 +70,8 @@ These are implementation changes only. Do not run cargo build, cargo fmt, cargo 
 ## P0.122 implementation status
 
 CLI protocol unit-test source has been added for clean EOF, zero-length and consecutive frames, fragmented/interrupted reads, truncated header/payload, invalid UTF-8, oversized expression lengths, UTF-8 output frames, and six-field serialization order. These tests have not been run. The owner-requested pause continues to prohibit cargo build/check/test/fmt/Clippy, PowerShell validation, Actions, CI, or PR validation.
+
+
+## P0.123 implementation status
+
+The PowerShell frame reader/writer and six-field record decoder have been extracted into scripts/windows/SpdxValidatorProtocol.psm1. scripts/windows/Test-SpdxValidatorProtocol.ps1 uses in-memory streams and does not require a built Rust executable. It covers empty and UTF-8 frames, sequential data, six-field mapping, truncated header/payload, invalid UTF-8, byte limits, and unsupported statuses. Both inventory workflows run this test before Cargo build. It has not been executed. The pause continues to prohibit PowerShell validation, Cargo commands, Actions, CI, and PR validation.

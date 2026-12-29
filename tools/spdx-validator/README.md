@@ -58,3 +58,8 @@ No build, test, formatting, Clippy, Actions run, or PR validation has been perfo
 ## P0.122 CLI protocol coverage
 
 The binary's frame reader/writer and six-field record serializer now have source-level unit coverage in src/main.rs. The cases cover stream fragmentation and interruption handling as well as malformed input boundaries and output field order. These tests complement, rather than replace, the P0.116 expression-parser goldens. None have been executed.
+
+
+## P0.123 PowerShell protocol module
+
+The byte framing and six-field record decoder used by the process adapter are extracted into scripts/windows/SpdxValidatorProtocol.psm1. The validator imports that module rather than carrying a second embedded implementation. Run scripts/windows/Test-SpdxValidatorProtocol.ps1 to exercise zero-length and UTF-8 frames, sequential records, all six output fields, truncated headers/payloads, invalid UTF-8, size limits, and unsupported statuses using in-memory streams. The test does not require or launch spdx-validator.exe. The offline PowerShell test is wired into both dependency inventory workflows. It has not been run while testing remains paused.

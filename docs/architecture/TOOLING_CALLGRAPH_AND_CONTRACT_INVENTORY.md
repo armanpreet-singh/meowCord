@@ -274,3 +274,8 @@ The first Rust slice now exists at `tools/spdx-validator` as a dependency-free l
 Validate-DependencyLicenseExpressions.ps1 remains the orchestration boundary while calling tools/spdx-validator/target/release/spdx-validator.exe once per batch. Input records are inventory-order expressions preceded by the twenty frozen golden cases. The binary boundary is length-prefixed UTF-8 over stdin/stdout and returns exactly six parser fields per input record, flushing each record for streaming.
 
 The adapter owns frame validation, process lifecycle, mapping parser results to the existing package rows, six-field golden assertions, six-field Rust-vs-PowerShell row parity, and fail-closed behavior. CSV/report generation and strict-failure policy remain in PowerShell. The two inventory workflows build the standalone crate with --release --locked before invoking the adapter. This integration has not been executed because testing remains paused.
+
+
+## P0.123 PowerShell adapter module boundary
+
+The protocol module scripts/windows/SpdxValidatorProtocol.psm1 now owns the reusable frame reader/writer and six-field record decoder. Validate-DependencyLicenseExpressions.ps1 imports it and retains process startup/shutdown, framed batch orchestration, parser parity checks, inventory mapping, CSV/report generation, and strict-failure policy. scripts/windows/Test-SpdxValidatorProtocol.ps1 validates the protocol module through in-memory streams without a Rust binary; both inventory workflows run it as an offline pre-build step. The tests are committed source only and have not run.

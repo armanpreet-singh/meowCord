@@ -152,3 +152,8 @@ The owner reinstated the testing pause while P0.120 implementation proceeds. Do 
 ## P0.121 Rust parser integration
 
 The SPDX parser's deterministic language core remains Rust, with the Windows PowerShell layer retaining inventory orchestration, CSV/report output, and policy. The adapter uses a bounded length-prefixed UTF-8 batch protocol, preserves package row order, and compares all six result fields to both the frozen Rust goldens and the retained PowerShell reference before accepting Rust results. The binary flushes each record to allow streaming without waiting for EOF. The two Windows workflows include a locked release build of the standalone crate. This implementation is not yet validated: the owner-requested testing pause remains active.
+
+
+## P0.123 Extracted PowerShell protocol adapter
+
+The remaining Windows-specific process and inventory orchestration stays in PowerShell, while its reusable framed protocol functions move into scripts/windows/SpdxValidatorProtocol.psm1. A no-Rust-executable test script validates framing/record mapping through in-memory streams and is invoked by both inventory workflows before the Rust build. This narrows the adapter boundary without attempting a wholesale PowerShell rewrite. No validation was run because the testing pause remains active.

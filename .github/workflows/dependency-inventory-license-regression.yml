@@ -9,6 +9,8 @@ on:
       - ".github/workflows/dependency-inventory-license-regression.yml"
       - "scripts/windows/Export-DependencyLicenseInventory.ps1"
       - "scripts/windows/Validate-DependencyLicenseExpressions.ps1"
+      - "scripts/windows/SpdxValidatorProtocol.psm1"
+      - "scripts/windows/Test-SpdxValidatorProtocol.ps1"
       - "scripts/windows/New-PackageLicenseReviewQueue.ps1"
       - "scripts/windows/Test-PackageLicenseReviewQueue.ps1"
       - "poc/slint-tokio-windows/Cargo.lock"
@@ -25,6 +27,8 @@ on:
       - ".github/workflows/dependency-inventory-license-regression.yml"
       - "scripts/windows/Export-DependencyLicenseInventory.ps1"
       - "scripts/windows/Validate-DependencyLicenseExpressions.ps1"
+      - "scripts/windows/SpdxValidatorProtocol.psm1"
+      - "scripts/windows/Test-SpdxValidatorProtocol.ps1"
       - "scripts/windows/New-PackageLicenseReviewQueue.ps1"
       - "scripts/windows/Test-PackageLicenseReviewQueue.ps1"
       - "poc/slint-tokio-windows/Cargo.lock"
@@ -46,6 +50,10 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+
+      - name: Test standalone SPDX validator protocol adapter
+        shell: pwsh
+        run: ./scripts/windows/Test-SpdxValidatorProtocol.ps1
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@1.95.0

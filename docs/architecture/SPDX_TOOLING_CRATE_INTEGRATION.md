@@ -157,3 +157,10 @@ Both Windows workflows now build the standalone crate using cargo build --releas
 ## P0.122 CLI protocol hardening
 
 P0.122 factors the six-field response writer into a single write_record function and adds unit-test source for the batch framing boundary. Coverage includes empty and consecutive input frames, partial/interrupted reads, truncated headers and payloads, invalid UTF-8, oversized input length, UTF-8 output encoding, and exact order of all six returned fields. These are authored tests only; no Rust commands or CI have been run.
+
+
+## P0.123 Independently testable PowerShell protocol boundary
+
+P0.123 extracts framed byte I/O and six-field output-record decoding into scripts/windows/SpdxValidatorProtocol.psm1. Validate-DependencyLicenseExpressions.ps1 imports the module and retains process lifecycle, Cargo inventory/package mapping, the PowerShell reference parser, CSV/report output, and strict-failure policy.
+
+The offline test script scripts/windows/Test-SpdxValidatorProtocol.ps1 exercises the module with in-memory streams, including empty/UTF-8 frames, sequential values, six-field order, malformed/truncated frames, invalid UTF-8, bounds, and invalid statuses. It does not launch the Rust executable. Both inventory workflow path filters cover the module/test script, and both workflows run the offline test before the Rust build. No test or workflow has been executed for P0.123.

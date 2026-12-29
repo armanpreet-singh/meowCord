@@ -208,3 +208,10 @@ The two established Windows inventory workflows now include a cargo build --rele
 The batch CLI now contains unit-test source for the framing contract: clean EOF between records, zero-length frames, multiple frames in order, one-byte fragmented reads, retry after an interrupted first read, truncated length/payload rejection, invalid UTF-8 rejection, the 1 MiB input limit, UTF-8 output framing, and exact six-field output ordering including standard and custom identifier fields.
 
 These tests exercise the transport/serialization layer separately from the P0.116 expression parser goldens. They have been authored but not executed. Testing remains deferred; no validation result is implied.
+
+
+## P0.123 PowerShell protocol adapter module
+
+The PowerShell byte-framing boundary is now implemented in scripts/windows/SpdxValidatorProtocol.psm1 and imported by Validate-DependencyLicenseExpressions.ps1. The module exposes frame read/write and six-field record-read functions; process creation, inventory row mapping, and exit-code handling remain in the validator script.
+
+A separate scripts/windows/Test-SpdxValidatorProtocol.ps1 uses in-memory streams to cover zero-length and UTF-8 frames, sequential frame order, six-field record mapping, truncated headers/payloads, invalid UTF-8, input/output size limits, and unsupported status rejection. It does not require a compiled Rust executable. Both Windows inventory workflows include this offline PowerShell test before the Rust build. The test has been authored, not executed.

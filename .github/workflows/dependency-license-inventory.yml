@@ -156,6 +156,8 @@ on:
       - "docs/P0-101_CGL_0_3_2_LICENSE_SOURCE_EVIDENCE.md"
       - "scripts/windows/Export-DependencyLicenseInventory.ps1"
       - "scripts/windows/Validate-DependencyLicenseExpressions.ps1"
+      - "scripts/windows/SpdxValidatorProtocol.psm1"
+      - "scripts/windows/Test-SpdxValidatorProtocol.ps1"
       - "scripts/windows/New-PackageLicenseReviewQueue.ps1"
       - "scripts/windows/Test-PackageLicenseReviewQueue.ps1"
       - "scripts/windows/Export-LiveKitCrateArchiveEvidence.ps1"
@@ -559,6 +561,8 @@ on:
       - "scripts/windows/Export-Objc2FrameworkUpstreamSourceEvidence.ps1"
       - "scripts/windows/Test-Objc2FrameworkUpstreamSourceEvidence.ps1"
       - "scripts/windows/Validate-DependencyLicenseExpressions.ps1"
+      - "scripts/windows/SpdxValidatorProtocol.psm1"
+      - "scripts/windows/Test-SpdxValidatorProtocol.ps1"
       - "scripts/windows/New-PackageLicenseReviewQueue.ps1"
       - "scripts/windows/Test-PackageLicenseReviewQueue.ps1"
       - "scripts/windows/Export-LiveKitCrateArchiveEvidence.ps1"
@@ -724,6 +728,10 @@ jobs:
       - name: Guard pinned source evidence against raw GitHub CDN requests
         shell: pwsh
         run: ./scripts/windows/Test-InventoryPinnedSourceReaders.ps1
+
+      - name: Test standalone SPDX validator protocol adapter
+        shell: pwsh
+        run: ./scripts/windows/Test-SpdxValidatorProtocol.ps1
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@1.95.0
