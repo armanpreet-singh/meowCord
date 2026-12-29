@@ -8,6 +8,8 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;
 
+const MAX_PARENTHESIS_DEPTH: usize = 128;
+
 /// Supported parser outcomes, serialized using the legacy PowerShell labels.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum ValidationStatus {
@@ -340,6 +342,7 @@ enum PrimaryKind {
 struct Parser<'a> {
     tokens: Vec<String>,
     token_index: usize,
+    parenthesis_depth: usize,
     catalogue: &'a Catalogue,
     used_license_ids: Vec<String>,
     used_exception_ids: Vec<String>,
@@ -354,6 +357,7 @@ impl<'a> Parser<'a> {
         Self {
             tokens,
             token_index: 0,
+            parenthesis_depth: 0,
             catalogue,
             used_license_ids: Vec::new(),
             used_exception_ids: Vec::new(),
@@ -384,7 +388,17 @@ impl<'a> Parser<'a> {
 
         if token == "(" {
             self.consume_token()?;
-            self.read_or_expression()?;
+            if self.parenthesis_depth >= MAX_PARENTHESIS_DEPTH {
+                return Err(format!(
+                    "SPDX expression exceeds maximum parenthesis nesting depth of {MAX_PARENTHESIS_DEPTH}."
+                ));
+            }
+
+            self.parenthesis_depth += 1;
+            let nested_result = self.read_or_expression();
+            self.parenthesis_depth -= 1;
+            nested_result?;
+
             let closing = self.consume_token()?;
             if closing != ")" {
                 return Err(format!("Expected ')' but found '{closing}'."));
@@ -496,7 +510,7 @@ impl<'a> Parser<'a> {
 
 #[cfg(test)]
 mod tests {
-    use super::{pinned_catalogue, validate_expression, ValidationStatus};
+    use super::{pinned_catalogue, validate_expression, ValidationStatus, MAX_PARENTHESIS_DEPTH};
 
     struct Golden<'a> {
         id: &'a str,
@@ -544,5 +558,42 @@ mod tests {
             assert_eq!(actual.custom_exception_refs, golden.custom_exception_refs, "{} custom exceptions", golden.id);
             assert_eq!(actual.diagnostics, golden.diagnostics, "{} diagnostics", golden.id);
         }
+    }
+
+    fn nested_license_expression(depth: usize) -> String {
+        format!("{}MIT{}", "(".repeat(depth), ")".repeat(depth))
+    }
+
+    #[test]
+    fn accepts_the_maximum_supported_parenthesis_nesting_depth() {
+        let catalogue = pinned_catalogue().expect("pinned SPDX catalogue must load");
+        let expression = nested_license_expression(MAX_PARENTHESIS_DEPTH);
+        let actual = validate_expression(&expression, catalogue);
+
+        assert_eq!(actual.validation_status, ValidationStatus::Valid);
+        assert_eq!(actual.used_license_ids, "MIT");
+        assert_eq!(
+            actual.diagnostics,
+            "SPDX expression syntax and identifiers match the pinned SPDX License List."
+        );
+    }
+
+    #[test]
+    fn rejects_parenthesis_nesting_beyond_the_limit_without_deep_recursion() {
+        let catalogue = pinned_catalogue().expect("pinned SPDX catalogue must load");
+        let expression = nested_license_expression(MAX_PARENTHESIS_DEPTH + 4_096);
+        let actual = validate_expression(&expression, catalogue);
+
+        assert_eq!(actual.validation_status, ValidationStatus::InvalidSyntax);
+        assert_eq!(
+            actual.diagnostics,
+            format!(
+                "SPDX expression exceeds maximum parenthesis nesting depth of {MAX_PARENTHESIS_DEPTH}."
+            )
+        );
+        assert!(actual.used_license_ids.is_empty());
+        assert!(actual.used_exception_ids.is_empty());
+        assert!(actual.custom_license_refs.is_empty());
+        assert!(actual.custom_exception_refs.is_empty());
     }
 }

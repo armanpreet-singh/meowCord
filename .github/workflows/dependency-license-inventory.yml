@@ -788,6 +788,12 @@ jobs:
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@1.95.0
 
+      - name: Test standalone Rust SPDX validator
+        shell: pwsh
+        run: |
+          cargo test --locked --manifest-path "tools/spdx-validator/Cargo.toml"
+          if ($LASTEXITCODE -ne 0) { throw "Standalone SPDX validator Rust tests failed." }
+
       - name: Build standalone SPDX validator
         shell: pwsh
         run: |
