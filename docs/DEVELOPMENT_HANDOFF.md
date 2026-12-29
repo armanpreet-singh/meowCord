@@ -3,13 +3,13 @@
 **Last reviewed:** 2026-12-29
 **Repository:** https://github.com/armanpreet-singh/meowCord
 **Default branch:** `main`
-**Latest verified main tip:** `781b7f7b28610fe0a9ea3c1a99ae2696b03a81a1` (PR #162 documentation merge commit, 2026-12-29 12:16:11 UTC).
+**Latest verified main tip:** `09c76eaf8b4098061b300c4374d57971251d7c71` (PR #163 P0.132 merge commit, 2026-12-29 12:37:18 UTC).
 **Latest relevant mainline merge:** PR [#162](https://github.com/armanpreet-singh/meowCord/pull/162), documentation-only reconciliation of P0.120-P0.131, merged by `FunctionFox-star` as `781b7f7b28610fe0a9ea3c1a99ae2696b03a81a1`.
 **Current phase:** Phase 0, Windows technical validation, dependency provenance, and merge-governance hardening.
 **Current implementation branch:** `feat/p0-132-spdx-parser-depth-guard`, based on main commit `781b7f7b28610fe0a9ea3c1a99ae2696b03a81a1`.
-**Last completed implementation slice:** P0.131, preserve zero-length SPDX expressions through PowerShell batch parameter binding. P0.120-P0.131 is merged.
+**Current implementation branch:** `feat/p0-133-spdx-catalogue-count-guard`, based on main commit `09c76eaf8b4098061b300c4374d57971251d7c71`. P0.120-P0.132 is merged.
 **Current project checkpoint:** PR #161 integrated the Rust SPDX validator and modularized the PowerShell adapter. The final PR head was `31f000fcc0e7f5cad666042e725d175794b33c28`; merge commit is `47f5890cf2ebd840f2780a5988a687e72340b7be`.
-**Current status:** PR #161's exact-head regression, full Dependency License Inventory, workflow YAML/actionlint, LiveKit Windows and MergeGuard checks passed. PR #162 then merged documentation-only reconciliation. P0.132 adds a 128-level parser nesting guard and makes both Windows inventory workflows execute the standalone Rust unit tests; exact-head validation is pending. P0.3 physical two-client voice acceptance, P0.4 combined acceptance, third-party P1 human license reviews and Slint production attribution remain on hold.
+**Current status:** PR #163 merged P0.132 after exact-head regression, full Dependency License Inventory, workflow YAML/actionlint, automated LiveKit Windows and MergeGuard checks passed. Both inventory workflows executed `cargo test --locked` and the release build, then passed the parser goldens and 840-row parity. P0.133 adds validation of the pinned SPDX 3.29.0 catalogue's fixed row counts before allocation; exact-head validation is pending. P0.3 physical two-client voice acceptance, P0.4 combined acceptance, third-party P1 human license reviews and Slint production attribution remain on hold.
 
 ## P0.110 post-PR #159 checkpoint reconciliation (2026-12-28)
 
@@ -506,3 +506,20 @@ scripts/windows/Test-SpdxInventoryMapping.ps1 supplies synthetic package/parser 
 - **Compatibility boundary:** No dependency, SPDX catalogue, operator precedence, PowerShell reference parser, parser output field, CSV schema, raw package expression, review disposition or legal conclusion changes.
 - **Validation:** Pending exact-head Windows workflow results on `feat/p0-132-spdx-parser-depth-guard`. No validation result is claimed until those jobs finish.
 - **Held work:** P0.3 physical voice acceptance and P0.4 remain postponed/blocked; P1 human license reviews and production Slint attribution remain unchanged and untouched.
+
+
+## P0.132 merged implementation and validation
+
+- **Merged:** PR [#163](https://github.com/armanpreet-singh/meowCord/pull/163) merged as `09c76eaf8b4098061b300c4374d57971251d7c71` at 12:37:18 UTC on 2026-12-29.
+- **Implementation:** Rust SPDX parsing rejects parenthesis nesting beyond 128 levels with a deterministic `INVALID_SYNTAX` diagnostic. The exact-limit and deep-input regression cases are included in the library suite.
+- **CI:** Both Windows inventory workflows now run `cargo test --locked` before the release build. Exact PR-head nested regression [52519253302](https://github.com/armanpreet-singh/meowCord/actions/runs/52519253302), full inventory [52519253201](https://github.com/armanpreet-singh/meowCord/actions/runs/52519253201), workflow syntax/actionlint [52519253358](https://github.com/armanpreet-singh/meowCord/actions/runs/52519253358), LiveKit Windows [52519253183](https://github.com/armanpreet-singh/meowCord/actions/runs/52519253183), and MergeGuard [52519253191](https://github.com/armanpreet-singh/meowCord/actions/runs/52519253191) passed. The added Rust tests and release builds succeeded in both inventory workflows.
+- **Scope boundary:** Automated LiveKit CI is not physical voice acceptance. P0.3 and P0.4 remain held; third-party P1 license review and production Slint attribution remain open.
+
+## P0.133 pinned SPDX catalogue count validation
+
+- **Finding:** The catalogue parser parsed the header's declared license/exception counts and immediately used those values as `HashMap::with_capacity` reservations. Because SPDX 3.29.0 is the only supported catalogue and its projection is fixed at 740 licenses and 86 exceptions, accepting arbitrary header counts was unnecessary and could cause an avoidable capacity-overflow panic or excessive allocation for corrupted input.
+- **Implementation:** `Catalogue::from_tsv` now rejects any header other than exactly 740 license and 86 exception rows before allocating either map. Actual parsed row counts continue to be checked at the end, and duplicate/invalid identifier checks remain unchanged.
+- **Tests:** Adds a pinned-cardinality assertion and hostile-header cases using `usize::MAX` in either count, plus off-by-one license and exception counts. These verify that unsupported declared sizes fail deterministically before reservation.
+- **Compatibility:** No data rows, parser grammar, identifier status, diagnostics for package expressions, six-field record, process framing, dependency, CSV/report, or licensing interpretation changes.
+- **Validation:** Pending exact-head Windows CI on `feat/p0-133-spdx-catalogue-count-guard`.
+- **Held work:** P0.3, P0.4, third-party P1 legal review, and production Slint attribution remain untouched.
