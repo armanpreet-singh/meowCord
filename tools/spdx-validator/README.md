@@ -109,3 +109,8 @@ The Windows batch adapter explicitly allows an empty string element in its order
 ## P0.129-P0.131 exact-head validation
 
 On PR #161 source head `faddbd9fa788ca972e48342ad4b7e83df0d3c450`, both Windows inventory workflows passed the orchestration/component preflight suite, standalone SPDX Rust release build, all 20 PowerShell goldens, all 20 Rust goldens and six-field parity across all 840 package rows. The empty G01 expression is accepted by the PowerShell batch adapter and transmitted through the existing zero-length frame. Both full inventory and nested regression workflows completed successfully. The separate LiveKit Windows workflow also completed its format/check/test/smoke/Clippy/release-link and WebRTC provenance steps successfully.
+
+
+## P0.129-P0.131 exact-head validation
+
+On PR #161 head `31f000fcc0e7f5cad666042e725d175794b33c28`, both Windows inventory workflows passed the orchestration/component preflight suite, standalone SPDX Rust release build, all 20 PowerShell goldens, all 20 Rust goldens and six-field parity across all 840 package rows. The empty G01 expression is accepted by the PowerShell batch adapter and transmitted through the existing zero-length frame. Both full inventory and nested regression workflows completed successfully. The separate LiveKit Windows workflow completed its format/check/test/smoke/Clippy/release-link and WebRTC provenance steps, including both evidence uploads.
