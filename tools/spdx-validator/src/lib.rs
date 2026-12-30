@@ -11,6 +11,7 @@ use std::sync::OnceLock;
 const MAX_PARENTHESIS_DEPTH: usize = 128;
 const EXPECTED_LICENSE_COUNT: usize = 740;
 const EXPECTED_EXCEPTION_COUNT: usize = 86;
+const MAX_CATALOGUE_BYTES: usize = 64 * 1024;
 
 /// Supported parser outcomes, serialized using the legacy PowerShell labels.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -75,7 +76,14 @@ impl Catalogue {
     ///
     /// Header: `SPDX-LICENSE-LIST<TAB>version<TAB>license-count<TAB>exception-count`
     /// Rows: `L<TAB>identifier<TAB>true|false` or `E<TAB>identifier<TAB>true|false`.
+    /// Inputs larger than 64 KiB are rejected before parsing.
     pub fn from_tsv(contents: &str) -> Result<Self, String> {
+        if contents.len() > MAX_CATALOGUE_BYTES {
+            return Err(format!(
+                "SPDX catalogue exceeds maximum size of {MAX_CATALOGUE_BYTES} bytes."
+            ));
+        }
+
         let mut lines = contents.lines();
         let header = lines
             .next()
@@ -534,7 +542,8 @@ impl<'a> Parser<'a> {
 mod tests {
     use super::{
         pinned_catalogue, validate_expression, Catalogue, ValidationStatus,
-        EXPECTED_EXCEPTION_COUNT, EXPECTED_LICENSE_COUNT, MAX_PARENTHESIS_DEPTH,
+        EXPECTED_EXCEPTION_COUNT, EXPECTED_LICENSE_COUNT, MAX_CATALOGUE_BYTES,
+        MAX_PARENTHESIS_DEPTH,
     };
 
     struct Golden<'a> {
@@ -624,6 +633,11 @@ mod tests {
 
     #[test]
     fn pinned_catalogue_cardinality_matches_the_supported_spdx_329_projection() {
+        let source = include_str!("../data/spdx-license-list-3.29.0.tsv");
+        assert!(
+            source.len() <= MAX_CATALOGUE_BYTES,
+            "pinned SPDX catalogue must remain within the serialized byte limit"
+        );
         let catalogue = pinned_catalogue().expect("pinned SPDX catalogue must load");
 
         assert_eq!(catalogue.licenses.len(), EXPECTED_LICENSE_COUNT);
@@ -653,6 +667,31 @@ mod tests {
                 )
             );
         }
+    }
+
+    #[test]
+    fn rejects_catalogue_input_over_byte_limit_before_parsing() {
+        // The character count is below the limit, but the UTF-8 byte count is above it.
+        let contents = "é".repeat(MAX_CATALOGUE_BYTES / 2 + 1);
+        assert!(contents.chars().count() < MAX_CATALOGUE_BYTES);
+        assert!(contents.len() > MAX_CATALOGUE_BYTES);
+
+        let error = Catalogue::from_tsv(&contents)
+            .expect_err("oversized catalogue input must fail before header parsing");
+        assert_eq!(
+            error,
+            format!(
+                "SPDX catalogue exceeds maximum size of {MAX_CATALOGUE_BYTES} bytes."
+            )
+        );
+    }
+
+    #[test]
+    fn catalogue_input_at_byte_limit_reaches_content_validation() {
+        let contents = "x".repeat(MAX_CATALOGUE_BYTES);
+        let error = Catalogue::from_tsv(&contents)
+            .expect_err("the exact size boundary is allowed through to header parsing");
+        assert_eq!(error, "SPDX catalogue header is malformed.");
     }
 
     fn catalogue_tsv_with_row_counts(license_count: usize, exception_count: usize) -> String {

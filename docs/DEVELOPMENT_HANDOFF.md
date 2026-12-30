@@ -3,14 +3,14 @@
 **Last reviewed:** 2026-12-30
 **Repository:** https://github.com/armanpreet-singh/meowCord
 **Default branch:** `main`
-**Latest verified main tip:** `10b17afc0661d181dcbadaf0dca386b7368b4555` (PR #165 P0.134 merge commit, 2026-12-29 14:26:12 UTC).
-**Latest relevant mainline merge:** PR [#165](https://github.com/armanpreet-singh/meowCord/pull/165), P0.134 catalogue row ceiling, merged as `10b17afc0661d181dcbadaf0dca386b7368b4555`.
+**Latest verified main tip:** `ec3089582b78a9d72eff53bffd6c996d21b795ce` (PR #166 documentation checkpoint merge, 2026-12-30 06:51:50 UTC).
+**Latest relevant mainline merge:** PR [#166](https://github.com/armanpreet-singh/meowCord/pull/166), P0.134 post-merge checkpoint reconciliation, merged as `ec3089582b78a9d72eff53bffd6c996d21b795ce`.
 **Current phase:** Phase 0, Windows technical validation, dependency provenance, and merge-governance hardening.
-**Current documentation branch:** `docs/p0-134-post-merge-reconciliation`, based on main at `10b17afc0661d181dcbadaf0dca386b7368b4555`. No unmerged implementation branch is active.
-**Last completed implementation slice:** P0.134, reject excess unique SPDX catalogue rows before lookup-map growth. P0.120-P0.134 is merged.
-**Latest implementation commit:** `245963f9885b7e101c68ae66fff8d496165b24c4` (P0.134 implementation), integrated through PR #165.
-**Current PR:** None open for P0.134. PR [#165](https://github.com/armanpreet-singh/meowCord/pull/165) is closed and merged.
-**Current project status:** P0.134 is merged and its exact-head plus post-merge validation passed. Post-merge full inventory [52541066709](https://github.com/armanpreet-singh/meowCord/actions/runs/52541066709) passed 304 steps; nested regression [52541066539](https://github.com/armanpreet-singh/meowCord/actions/runs/52541066539) passed 24 steps. The exact PR head also passed LiveKit Windows [52538396943](https://github.com/armanpreet-singh/meowCord/actions/runs/52538396943). P0.3 physical two-client voice acceptance remains partial; P0.4 remains blocked. Third-party P1 human license reviews and production Slint attribution remain open.
+**Current implementation branch:** `feat/p0-135-spdx-catalogue-byte-limit`, based on main at `ec3089582b78a9d72eff53bffd6c996d21b795ce`.
+**Last completed merged implementation slice:** P0.134, reject excess unique SPDX catalogue rows before lookup-map growth. P0.120-P0.134 is merged.
+**Latest implementation commit:** `0d00c38cda8a45925ce5792321f57fcb62c37ef9` (P0.135 serialized catalogue byte ceiling).
+**Current PR:** [#167](https://github.com/armanpreet-singh/meowCord/pull/167), open and not draft; exact-head validation is pending.
+**Current project status:** P0.135 caps serialized SPDX catalogue input at 65,536 UTF-8 bytes before parsing. The pinned catalogue is 17,713 bytes. Regression tests cover multibyte byte counting, the exact limit boundary and the pinned-file bound. PR #167 includes the Rust implementation plus the README, architecture spec and roadmap updates. P0.3 physical two-client voice acceptance is still partial and explicitly deferred at the owner's request; P0.4 remains blocked. Third-party P1 human license reviews and production Slint attribution remain open.
 
 ## P0.110 post-PR #159 checkpoint reconciliation (2026-12-28)
 
@@ -391,13 +391,13 @@ The repository contains isolated proof-of-concepts, not a complete end-user app:
 
 ## Exact next action
 
-- **Post-merge verification:** PR #165 merged at 2026-12-29 14:26:12 UTC as `10b17afc0661d181dcbadaf0dca386b7368b4555`. The post-merge Dependency License Inventory [52541066709](https://github.com/armanpreet-singh/meowCord/actions/runs/52541066709) passed all 304 job steps, including the Rust SPDX unit tests, release build, PowerShell component tests, full 840-row inventory/parity pipeline, source-license checks, native-footprint validation and review-queue tests. Nested inventory regression [52541066539](https://github.com/armanpreet-singh/meowCord/actions/runs/52541066539) passed all 24 steps, including Rust tests/build, all parser and adapter tests, inventory export, SPDX validation, and the requirement that Slint custom-reference items remain evidence-backed and OPEN.
-- **PR-head validation:** Before merge, exact PR head `822cebc1060f01f78e3a2962761ffa4e4cabf6a5` passed full inventory [52538396924](https://github.com/armanpreet-singh/meowCord/actions/runs/52538396924), nested regression [52538396928](https://github.com/armanpreet-singh/meowCord/actions/runs/52538396928), and LiveKit Windows [52538396943](https://github.com/armanpreet-singh/meowCord/actions/runs/52538396943). MergeGuard [52538600942](https://github.com/armanpreet-singh/meowCord/actions/runs/52538600942) passed and verified the dedicated `FunctionFox-star` identity. The earlier P0.134 code-head runs are also recorded in the initial exact-head section below.
-- **Merge identity:** GitHub records PR #165 merged by the dedicated `FunctionFox-star` account. Main now points to the merge commit above. The PR is closed and merged, not pending.
-- **Scope:** Five files changed in PR #165: Rust catalogue parser/tests, Rust tooling README, Rust port architecture specification, roadmap, and this handoff. No dependency, Cargo lockfile, application runtime, package license expression or human legal disposition changed.
-- **Performance:** No benchmark or before/after runtime measurement was produced; no performance improvement is claimed.
-- **Known/held issues:** P0.3 physical two-client voice acceptance remains partial and P0.4 remains blocked. Third-party P1 human license reviews remain OPEN. Production Slint attribution must be present in the integrated app or public download page before binary distribution. These gates were not changed by P0.134.
-- **Next unfinished acceptance task:** P0.3 physical two-client voice acceptance on Windows hardware. The existing manual acceptance record reports device enumeration and twelve environment preflight cases passed on 2026-12-23; room join from two clients, microphone publication, bidirectional audible playback, mute propagation and disconnect/device cleanup remain outstanding. The owner deferred these physical checks on 2026-12-28. This session cannot perform a physical two-device test; do not claim P0.3 or P0.4 complete and do not start a new phase while P0.3 remains partial.
+- **Mainline checkpoint:** PR #166 merged on 2026-12-30 06:51:50 UTC as `ec3089582b78a9d72eff53bffd6c996d21b795ce`. Its merge reconciles the P0.134 handoff and roadmap.
+- **Current implementation PR:** PR [#167](https://github.com/armanpreet-singh/meowCord/pull/167) proposes P0.135 on `feat/p0-135-spdx-catalogue-byte-limit`. It adds a 65,536-byte ceiling before catalogue parsing, with regressions for UTF-8 byte counting, the exact limit boundary and the 17,713-byte pinned catalogue.
+- **Validation status:** Exact-head Dependency License Inventory, nested inventory regression, LiveKit Windows and MergeGuard results must be fetched for the final PR head. An empty workflow-run list is not a pass. No local Rust tests were run in this session.
+- **Merge policy:** Do not bypass checks or merge manually. Once all required exact-head checks pass and GitHub confirms mergeability, let the repository's MergeGuard policy handle the merge; then verify main and the post-merge inventory/regression workflows.
+- **Physical acceptance hold:** P0.3 two-client audio acceptance is deferred at the owner's request. Keep it partial and P0.4 blocked. Do not claim room join, audible bidirectional playback, mute propagation or device/disconnect lifecycle without actual Windows hardware evidence.
+- **Other held work:** Third-party P1 human license reviews remain OPEN. Production Slint attribution is still required before distributing binaries.
+
 
 ## P0.121: Rust SPDX adapter and workflow build integration
 
@@ -537,6 +537,17 @@ scripts/windows/Test-SpdxInventoryMapping.ps1 supplies synthetic package/parser 
 - **Implementation:** Requires exactly 740 SPDX 3.29.0 license identifiers and 86 exception identifiers before using TSV header counts as map allocation capacities.
 - **Validation:** Both post-merge Windows workflows passed: full Dependency License Inventory [52529124097](https://github.com/armanpreet-singh/meowCord/actions/runs/52529124097) and nested regression [52529124020](https://github.com/armanpreet-singh/meowCord/actions/runs/52529124020).
 
+
+
+## P0.135 serialized catalogue byte ceiling
+
+- **Finding:** P0.133 and P0.134 bound declared and actual catalogue row counts, but `Catalogue::from_tsv` did not have an overall serialized-input byte ceiling. A corrupted source file could therefore contain an excessively long header or row before the row-count checks rejected it.
+- **Implementation:** `tools/spdx-validator/src/lib.rs` now rejects input larger than 65,536 UTF-8 bytes before reading the header or allocating lookup maps. The cap is measured with `str::len()` in bytes. The checked-in SPDX 3.29.0 TSV is 17,713 bytes.
+- **Regression coverage:** Tests reject multibyte input whose character count is below the threshold but byte count exceeds it; prove an input of exactly 65,536 bytes reaches ordinary header validation; and assert the pinned catalogue stays within the limit.
+- **Compatibility:** No catalogue row, identifier, deprecation flag, parser grammar, validation status, six-field record, process framing, inventory schema, dependency, package license metadata or legal disposition changes.
+- **Implementation commit:** `0d00c38cda8a45925ce5792321f57fcb62c37ef9`.
+- **PR:** [#167](https://github.com/armanpreet-singh/meowCord/pull/167), open on `feat/p0-135-spdx-catalogue-byte-limit`; final-head validation is pending.
+- **Physical acceptance:** P0.3 remains deferred as requested; automated CI is not being treated as a substitute for two-client audible Windows testing. P0.4 remains blocked.
 ## P0.134 early catalogue row ceiling
 
 - **Finding:** P0.133 validated the SPDX 3.29.0 header counts before reserving map capacity, but a TSV with the correct 740/86 header and excess unique rows could still grow a map beyond that reservation before the final count comparison.
