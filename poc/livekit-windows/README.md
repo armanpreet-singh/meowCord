@@ -45,9 +45,10 @@ git checkout --detach $mainCommit
 pwsh -NoProfile -File scripts/windows/Export-Phase0AcceptanceEnvironment.ps1 -ExpectedCommit $mainCommit -ClientLabel A
 ```
 
-On client B, check out the exact same SHA recorded by client A and run:
+On client B, fetch the remote references, check out the exact same SHA recorded by client A, and run:
 
 ```powershell
+git fetch origin main
 $mainCommit = "<paste the exact 40-character SHA recorded by client A>"
 git checkout --detach $mainCommit
 pwsh -NoProfile -File scripts/windows/Export-Phase0AcceptanceEnvironment.ps1 -ExpectedCommit $mainCommit -ClientLabel B
