@@ -3,9 +3,9 @@
 **Last reviewed:** 2026-12-31  
 **Repository:** https://github.com/armanpreet-singh/meowCord  
 **Default branch:** main  
-**Verified main commit:** 74c9a41ea95ba81b5098bce55500369846b5711f (PR #168 documentation merge, 2026-12-31 06:22:38 UTC)  
+**Verified main commit:** 81091b37e2e123634c0f385ea4fccbde303840ff (PR #169 P0.3.9 environment snapshot preparation, 2027-01-01 04:44:57 UTC)  
+**Latest merged implementation change:** PR #169, P0.3.9 source/toolchain environment snapshot exporter and CI validation  
 **Latest merged documentation change:** PR #168, authoritative project handoff and V1 completion plan  
-**Latest merged implementation change:** PR #167, P0.135 SPDX catalogue byte ceiling, merge commit 245f4a3e1cde5edb1bc75f13a774c32c0a0e1991  
 **Purpose:** The authoritative project handoff, current-state record, and small-chunk work plan from the original project baseline through a releasable Windows V1.
 
 This document is deliberately separate from the historical development log. It combines the owner-approved product requirements with the actual repository state and turns the remaining work into individually verifiable chunks. It does not claim that planned work is implemented.
@@ -316,7 +316,7 @@ Note: the Phase 0 collector performs builds, preflight, device enumeration and i
 
 #### P0.3.9 environment snapshot preparation
 
-The preparation tooling is in `scripts/windows/Phase0AcceptanceEnvironment.psm1`, `scripts/windows/Export-Phase0AcceptanceEnvironment.ps1`, and `scripts/windows/Test-Phase0AcceptanceEnvironment.ps1`. The exporter requires the same full expected main SHA on both clients and a clean working tree. It records Windows version/build, PowerShell, Rust/Cargo, active toolchain, installed MSVC target, Visual Studio C++ tools version when discoverable, and SHA-256 hashes of the LiveKit Cargo manifest/lockfile and repository Cargo config. It never reads LiveKit credentials or audio device identifiers.
+The preparation tooling is in `scripts/windows/Phase0AcceptanceEnvironment.psm1`, `scripts/windows/Export-Phase0AcceptanceEnvironment.ps1`, `scripts/windows/Test-Phase0AcceptanceEnvironment.ps1`, `scripts/windows/Compare-Phase0AcceptanceEnvironments.ps1`, and `scripts/windows/Test-Phase0AcceptanceEnvironmentComparison.ps1`. The exporter requires the same full expected main SHA on both clients and a clean working tree. It records Windows version/build, PowerShell, Rust/Cargo, active toolchain, installed MSVC target, Visual Studio C++ tools version when discoverable, and SHA-256 hashes of the LiveKit Cargo manifest/lockfile and repository Cargo config. It never reads LiveKit credentials or audio device identifiers.
 
 Run separately on each physical client from the repository root:
 
@@ -345,7 +345,15 @@ The comparator writes JSON and Markdown reports outside the checkout. `READY` me
 
 A `READY` comparison means only that the captured build environments are sufficiently aligned for the later test. It does not prove a LiveKit connection, device availability, microphone publication, audible playback, mute propagation, acoustic quality, or lifecycle acceptance.
 
-The CI workflow also runs the module tests and exports a `CI`-labelled Windows runner snapshot. That artifact validates the tool on the runner only. It is not either physical client manifest and does not complete P0.3.9. As physical testing is currently deferred, the client A/B snapshots remain pending; do not mark P0.3.9, P0.3, or P0.4 complete.
+After both clients have exported their JSON snapshots, compare the exact files:
+
+```powershell
+pwsh -NoProfile -File scripts/windows/Compare-Phase0AcceptanceEnvironments.ps1 -ClientAPath "<client A JSON path>" -ClientBPath "<client B JSON path>"
+```
+
+The comparison report is `READY` only when both clients use the same full commit and clean checkout, matching LiveKit manifest/lockfile/Cargo config hashes, the same MSVC target, and matching Rust/Cargo/rustup plus detected Visual Studio toolchains. Different supported Windows builds are informational. `REVIEW_REQUIRED` means recorded toolchains differ or are unavailable; `REJECTED` means a required source, clean-checkout, platform, target or build-input invariant failed. A `READY` comparison is source/build-environment provenance only, not physical voice acceptance.
+
+The CI workflow also runs the module tests and exports a `CI`-labelled Windows runner snapshot. That artifact validates the tool on the runner only. It is not either physical client manifest and does not complete P0.3.9. As physical testing is currently deferred, the client A/B snapshots remain pending; do not mark P0.3.9, P0.3, or P0.4 complete. The Windows CI workflow runs synthetic client-pair validation tests and exports a separate `CI`-labelled Windows runner snapshot. That artifact validates the tools on the runner only. It is not either physical client manifest and does not complete P0.3.9. As physical testing is currently deferred, the client A/B snapshots remain pending; do not mark P0.3.9, P0.3, or P0.4 complete.
 
 
 ### 5.2 P0.4 combined UI/runtime/voice gate
