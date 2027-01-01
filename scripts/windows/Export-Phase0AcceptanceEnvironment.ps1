@@ -91,6 +91,10 @@ if (-not [string]::IsNullOrWhiteSpace($programFilesX86)) {
     }
 }
 
+$liveKitManifestSha256 = Get-RepositoryFileSha256 "poc/livekit-windows/Cargo.toml"
+$liveKitLockfileSha256 = Get-RepositoryFileSha256 "poc/livekit-windows/Cargo.lock"
+$cargoConfigSha256 = Get-RepositoryFileSha256 ".cargo/config.toml"
+
 $manifestParameters = @{
     ClientLabel = $ClientLabel
     ExpectedCommit = $ExpectedCommit
@@ -105,9 +109,9 @@ $manifestParameters = @{
     CargoVersion = $cargoVersion
     RustupActiveToolchain = $activeToolchain
     InstalledTargets = $installedTargets
-    LiveKitManifestSha256 = Get-RepositoryFileSha256 "poc/livekit-windows/Cargo.toml"
-    LiveKitLockfileSha256 = Get-RepositoryFileSha256 "poc/livekit-windows/Cargo.lock"
-    CargoConfigSha256 = Get-RepositoryFileSha256 ".cargo/config.toml"
+    LiveKitManifestSha256 = $liveKitManifestSha256
+    LiveKitLockfileSha256 = $liveKitLockfileSha256
+    CargoConfigSha256 = $cargoConfigSha256
     VisualStudioVersion = $visualStudioVersion
 }
 $manifest = New-Phase0AcceptanceEnvironmentManifest @manifestParameters
