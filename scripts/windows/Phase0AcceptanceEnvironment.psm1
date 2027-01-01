@@ -74,6 +74,9 @@ function New-Phase0AcceptanceEnvironmentManifest {
         if ($WindowsCaption -notmatch "Windows\s+(10|11)") {
             throw "Physical acceptance clients must run Windows 10 or Windows 11."
         }
+        if ($OSArchitecture -notmatch "^(64-bit|x64|AMD64)$") {
+            throw "Physical acceptance clients must use a 64-bit x86-compatible Windows installation."
+        }
     }
     elseif ($WindowsCaption -notmatch "Windows") {
         throw "The CI environment must report a Windows operating system."
@@ -198,6 +201,7 @@ function Compare-Phase0AcceptanceEnvironmentManifests {
         $expectedCommit = Get-Phase0ManifestValue -Manifest $manifest -Path "Source.ExpectedMainCommit"
         $clean = Get-Phase0ManifestValue -Manifest $manifest -Path "Source.WorktreeClean"
         $caption = Get-Phase0ManifestValue -Manifest $manifest -Path "Windows.Caption"
+        $architecture = Get-Phase0ManifestValue -Manifest $manifest -Path "Windows.Architecture"
         $target = Get-Phase0ManifestValue -Manifest $manifest -Path "Source.TargetTriple"
         $targets = @(Get-Phase0ManifestValue -Manifest $manifest -Path "Rust.InstalledTargets")
 
@@ -208,6 +212,8 @@ function Compare-Phase0AcceptanceEnvironmentManifests {
         Add-ComparisonCheck -Name "Client $label clean checkout" -Status $(if ($clean -eq $true) { "PASS" } else { "FAIL" }) -Details "Working tree must be clean."
         $windowsValid = ($caption -is [string]) -and ($caption -match "Windows\s+(10|11)")
         Add-ComparisonCheck -Name "Client $label Windows version" -Status $(if ($windowsValid) { "PASS" } else { "FAIL" }) -Details "Physical client must run Windows 10 or Windows 11."
+        $architectureValid = ($architecture -is [string]) -and ($architecture -match "^(64-bit|x64|AMD64)$")
+        Add-ComparisonCheck -Name "Client $label OS architecture" -Status $(if ($architectureValid) { "PASS" } else { "FAIL" }) -Details "Physical client must use a 64-bit x86-compatible Windows installation."
         $targetValid = ($target -eq "x86_64-pc-windows-msvc") -and ($targets -contains "x86_64-pc-windows-msvc")
         Add-ComparisonCheck -Name "Client $label MSVC target" -Status $(if ($targetValid) { "PASS" } else { "FAIL" }) -Details "The manifest and installed targets must include x86_64-pc-windows-msvc."
 
