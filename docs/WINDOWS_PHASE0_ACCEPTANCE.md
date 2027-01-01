@@ -1,5 +1,33 @@
 # Windows Phase 0 Acceptance
 
+# P0.3.9 reproducible source and toolchain snapshot
+
+A preparation helper is available at `scripts/windows/Export-Phase0AcceptanceEnvironment.ps1`. It captures the exact checked-out commit, clean-tree state, Windows version/build/architecture, PowerShell version, Rust/Cargo versions, active rustup toolchain, installed targets, Visual Studio C++ tools version when discoverable, and SHA-256 hashes for the LiveKit manifest, lockfile and Cargo configuration.
+
+Use one identical full 40-character `main` commit on both physical clients. From the repository root on client A:
+
+```powershell
+git fetch origin main
+$mainCommit = (git rev-parse origin/main).Trim()
+git checkout --detach $mainCommit
+pwsh -NoProfile -File scripts/windows/Export-Phase0AcceptanceEnvironment.ps1 -ExpectedCommit $mainCommit -ClientLabel A
+```
+
+On client B, check out the exact same SHA recorded on client A:
+
+```powershell
+git fetch origin main
+$mainCommit = "<paste the exact 40-character SHA recorded by client A>"
+git checkout --detach $mainCommit
+pwsh -NoProfile -File scripts/windows/Export-Phase0AcceptanceEnvironment.ps1 -ExpectedCommit $mainCommit -ClientLabel B
+```
+
+The exporter fails closed if the current commit differs from the expected SHA, the working tree is dirty, the host is not Windows 10/11 for a physical client, Rust or Cargo is older than 1.95.0, or the MSVC target is not installed. It writes JSON and Markdown snapshots to a temporary directory outside the checkout. It does not read LiveKit credentials, enumerate devices, build the PoC, join a room, or perform any physical acceptance test.
+
+**Current status:** the exporter and its validation tests are being added to the Windows CI path. No new client A/B environment snapshots have been captured. P0.3.9 remains pending until those two physical-client snapshots are collected against the same main commit. A CI-runner snapshot is only a tooling check and does not satisfy this acceptance evidence.
+
+---
+
 Run this procedure on a physical Windows 10 or Windows 11 machine with the Visual Studio 2022 C++ Build Tools, Windows SDK, Rust 1.95+, and the `x86_64-pc-windows-msvc` target installed.
 
 ## Run the collector

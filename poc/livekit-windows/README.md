@@ -32,6 +32,32 @@ cargo test --locked --target x86_64-pc-windows-msvc
 cargo build --locked --release --target x86_64-pc-windows-msvc
 ```
 
+## Capture a reproducible P0.3.9 environment snapshot
+
+Before the later two-client acceptance run, capture the source and toolchain identity on each physical Windows client. Both clients must use the same full commit SHA from the same `main` revision.
+
+On client A, from the repository root:
+
+```powershell
+git fetch origin main
+$mainCommit = (git rev-parse origin/main).Trim()
+git checkout --detach $mainCommit
+pwsh -NoProfile -File scripts/windows/Export-Phase0AcceptanceEnvironment.ps1 -ExpectedCommit $mainCommit -ClientLabel A
+```
+
+On client B, fetch the remote references, check out the exact same SHA recorded by client A, and run:
+
+```powershell
+git fetch origin main
+$mainCommit = "<paste the exact 40-character SHA recorded by client A>"
+git checkout --detach $mainCommit
+pwsh -NoProfile -File scripts/windows/Export-Phase0AcceptanceEnvironment.ps1 -ExpectedCommit $mainCommit -ClientLabel B
+```
+
+The exporter requires a clean working tree, Windows 10/11, Rust and Cargo 1.95 or newer, and the `x86_64-pc-windows-msvc` target. It records the full source SHA, Windows caption/version/build/architecture, PowerShell, Rust/Cargo and rustup versions, installed targets, Visual Studio C++ tools version when discoverable, and SHA-256 hashes of the LiveKit manifest, lockfile and Cargo configuration. It emits JSON and Markdown snapshots outside the repository.
+
+The exporter does not build the PoC, enumerate audio devices, connect to LiveKit, read credentials, or perform any physical acceptance check. The CI-generated environment artifact validates the capture tool on a Windows runner; it is not a substitute for the separate client A and B snapshots.
+
 ## List audio devices
 
 ```powershell
