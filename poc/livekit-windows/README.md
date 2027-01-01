@@ -58,6 +58,14 @@ The exporter requires a clean working tree, Windows 10/11, Rust and Cargo 1.95 o
 
 The exporter does not build the PoC, enumerate audio devices, connect to LiveKit, read credentials, or perform any physical acceptance check. The CI-generated environment artifact validates the capture tool on a Windows runner; it is not a substitute for the separate client A and B snapshots.
 
+After both physical clients have exported their JSON files, compare them before starting a room test:
+
+```powershell
+pwsh -NoProfile -File scripts/windows/Compare-Phase0AcceptanceEnvironments.ps1 -ClientAPath "<client A JSON path>" -ClientBPath "<client B JSON path>"
+```
+
+The comparator writes JSON and Markdown reports outside the checkout. `READY` means the source commit, clean checkouts, build-input hashes, MSVC target and recorded Rust/Cargo/rustup plus detected Visual Studio toolchains align. Different supported Windows builds are recorded as informational differences. `REVIEW_REQUIRED` means toolchain information differs or is unavailable. `REJECTED` means a required source, clean-checkout, OS, target or build-input invariant failed. `READY` validates only the captured build environments; it is not a physical voice-acceptance result.
+
 ## List audio devices
 
 ```powershell
