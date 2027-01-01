@@ -40,7 +40,29 @@ function Assert-Status {
     if ($Actual.OverallStatus -ne $Expected) {
         throw "$Name returned '$($Actual.OverallStatus)' instead of '$Expected'."
     }
-    Write-Host "[PASS] $Name returned $Expected."
+
+    switch ($Expected) {
+        "READY" {
+            if ($Actual.Summary.Failed -ne 0 -or $Actual.Summary.ReviewRequired -ne 0) {
+                throw "$Name returned READY with failure or review-required checks."
+            }
+        }
+        "REVIEW_REQUIRED" {
+            if ($Actual.Summary.Failed -ne 0 -or $Actual.Summary.ReviewRequired -lt 1) {
+                throw "$Name did not report a consistent review-required summary."
+            }
+        }
+        "REJECTED" {
+            if ($Actual.Summary.Failed -lt 1) {
+                throw "$Name did not report at least one failed invariant."
+            }
+        }
+    }
+
+    if ($Expected -ne "READY" -and $Actual.EnvironmentConsistent) {
+        throw "$Name must not mark a non-ready result as environment-consistent."
+    }
+    Write-Host "[PASS] $Name returned $Expected with a consistent summary."
 }
 
 $clientA = New-Phase0AcceptanceEnvironmentManifest @base
@@ -106,5 +128,55 @@ $wrongArchitecture = Copy-Manifest $clientB
 $wrongArchitecture.Windows.Architecture = "32-bit"
 $rejectedArchitecture = Compare-Phase0AcceptanceEnvironmentManifests -ClientA $clientA -ClientB $wrongArchitecture
 Assert-Status -Actual $rejectedArchitecture -Expected "REJECTED" -Name "32-bit client architecture"
+
+$wrongSchema = Copy-Manifest $clientB
+$wrongSchema.SchemaVersion = 2
+$rejectedSchema = Compare-Phase0AcceptanceEnvironmentManifests -ClientA $clientA -ClientB $wrongSchema
+Assert-Status -Actual $rejectedSchema -Expected "REJECTED" -Name "unsupported manifest schema"
+
+$invalidExpectedCommit = Copy-Manifest $clientB
+$invalidExpectedCommit.Source.ExpectedMainCommit = "not-a-full-commit-sha"
+$rejectedExpectedCommit = Compare-Phase0AcceptanceEnvironmentManifests -ClientA $clientA -ClientB $invalidExpectedCommit
+Assert-Status -Actual $rejectedExpectedCommit -Expected "REJECTED" -Name "invalid expected main commit"
+
+$unsupportedWindows = Copy-Manifest $clientB
+$unsupportedWindows.Windows.Caption = "Microsoft Windows Server 2025"
+$rejectedWindows = Compare-Phase0AcceptanceEnvironmentManifests -ClientA $clientA -ClientB $unsupportedWindows
+Assert-Status -Actual $rejectedWindows -Expected "REJECTED" -Name "unsupported Windows host"
+
+$invalidHash = Copy-Manifest $clientB
+$invalidHash.Source.CargoConfigSha256 = "g" * 64
+$rejectedHashFormat = Compare-Phase0AcceptanceEnvironmentManifests -ClientA $clientA -ClientB $invalidHash
+Assert-Status -Actual $rejectedHashFormat -Expected "REJECTED" -Name "malformed Cargo config SHA-256"
+
+$manifestHashMismatch = Copy-Manifest $clientB
+$manifestHashMismatch.Source.LiveKitManifestSha256 = "e" * 64
+$rejectedManifestHash = Compare-Phase0AcceptanceEnvironmentManifests -ClientA $clientA -ClientB $manifestHashMismatch
+Assert-Status -Actual $rejectedManifestHash -Expected "REJECTED" -Name "different LiveKit manifest content"
+
+$configHashMismatch = Copy-Manifest $clientB
+$configHashMismatch.Source.CargoConfigSha256 = "f" * 64
+$rejectedConfigHash = Compare-Phase0AcceptanceEnvironmentManifests -ClientA $clientA -ClientB $configHashMismatch
+Assert-Status -Actual $rejectedConfigHash -Expected "REJECTED" -Name "different Cargo config content"
+
+$wrongTarget = Copy-Manifest $clientB
+$wrongTarget.Source.TargetTriple = "aarch64-pc-windows-msvc"
+$rejectedTarget = Compare-Phase0AcceptanceEnvironmentManifests -ClientA $clientA -ClientB $wrongTarget
+Assert-Status -Actual $rejectedTarget -Expected "REJECTED" -Name "unsupported MSVC target triple"
+
+$cargoMismatch = Copy-Manifest $clientB
+$cargoMismatch.Rust.CargoVersion = "cargo 1.96.0 (test)"
+$reviewCargo = Compare-Phase0AcceptanceEnvironmentManifests -ClientA $clientA -ClientB $cargoMismatch
+Assert-Status -Actual $reviewCargo -Expected "REVIEW_REQUIRED" -Name "different Cargo versions"
+
+$activeToolchainMismatch = Copy-Manifest $clientB
+$activeToolchainMismatch.Rust.ActiveToolchain = "1.96.0-x86_64-pc-windows-msvc"
+$reviewActiveToolchain = Compare-Phase0AcceptanceEnvironmentManifests -ClientA $clientA -ClientB $activeToolchainMismatch
+Assert-Status -Actual $reviewActiveToolchain -Expected "REVIEW_REQUIRED" -Name "different active rustup toolchains"
+
+$missingVisualStudio = Copy-Manifest $clientB
+$missingVisualStudio.VisualStudioVersion = "not detected"
+$reviewMissingVisualStudio = Compare-Phase0AcceptanceEnvironmentManifests -ClientA $clientA -ClientB $missingVisualStudio
+Assert-Status -Actual $reviewMissingVisualStudio -Expected "REVIEW_REQUIRED" -Name "missing Visual Studio toolset version"
 
 Write-Host "[PASS] Phase 0 client A/B environment comparison tests completed."
