@@ -52,7 +52,14 @@ $clientBParameters.WindowsVersion = "10.0.19045"
 $clientBParameters.WindowsBuild = "19045"
 $clientB = New-Phase0AcceptanceEnvironmentManifest @clientBParameters
 
-$matched = Compare-Phase0AcceptanceEnvironmentManifests -ClientA $clientA -ClientB $clientB
+try {
+    $matched = Compare-Phase0AcceptanceEnvironmentManifests -ClientA $clientA -ClientB $clientB
+}
+catch {
+    Write-Host "Comparison diagnostic: $($_.Exception.ToString())"
+    Write-Host "Comparison stack: $($_.ScriptStackTrace)"
+    throw
+}
 Assert-Status -Actual $matched -Expected "READY" -Name "matching clients with different supported Windows builds"
 if (-not $matched.EnvironmentConsistent) {
     throw "Matching client manifests should be marked ready for the later physical test."
