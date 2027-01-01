@@ -20,6 +20,8 @@ if ($env:OS -ne "Windows_NT") {
 
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 
+Import-Module (Join-Path $PSScriptRoot "Phase0AcceptanceEnvironment.psm1") -Force
+
 function Invoke-RequiredCommand {
     param(
         [string]$Executable,
