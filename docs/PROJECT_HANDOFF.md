@@ -3,9 +3,9 @@
 **Last reviewed:** 2027-01-01  
 **Repository:** https://github.com/armanpreet-singh/meowCord  
 **Default branch:** main  
-**Verified main commit:** 81091b37e2e123634c0f385ea4fccbde303840ff (PR #169 P0.3.9 environment snapshot preparation, 2027-01-01 04:44:57 UTC)  
-**Latest merged implementation change:** PR #169, P0.3.9 source/toolchain environment snapshot exporter and CI validation  
-**Latest merged documentation change:** PR #168, authoritative project handoff and V1 completion plan  
+**Verified main commit:** d8437e73bce8dc2dcca43ece03ef889fd97cec67 (PR #170 paired P0.3.9 client-environment comparator, merged 2027-01-01 06:05:32 UTC)  
+**Latest merged implementation change:** PR #170, P0.3.9 paired client A/B environment comparison and Windows CI validation  
+**Latest merged documentation change:** PR #170, P0.3.9 comparison instructions and acceptance-boundary updates  
 **Purpose:** The authoritative project handoff, current-state record, and small-chunk work plan from the original project baseline through a releasable Windows V1.
 
 This document is deliberately separate from the historical development log. It combines the owner-approved product requirements with the actual repository state and turns the remaining work into individually verifiable chunks. It does not claim that planned work is implemented.
@@ -51,22 +51,25 @@ These are requirements and decisions, not proof that the application or backend 
 
 ### 1.3 Current GitHub state
 
-The current main commit is 245f4a3e, the merge commit for PR #167. The repository was last pushed on 2026-12-30.
+The current main commit is d8437e73bce8dc2dcca43ece03ef889fd97cec67, the merge commit for PR #170. PR #170 merged on 2027-01-01 at 06:05:32 UTC and added the paired client A/B environment comparator while preserving the open physical-acceptance requirement.
 
 The following were observed at the time of inspection:
 
 - No open pull requests.
 - No open issues.
 - No published GitHub Releases.
-- The latest mainline Dependency License Inventory run 52700034080 completed successfully.
-- The latest mainline nested inventory regression run 52700034084 completed successfully.
-- Both runs included the standalone Rust SPDX validator tests and release build.
-- MergeGuard runs for the latest main commit completed successfully.
+- The PR #170 exact-head LiveKit Windows MSVC validation run 53097121455 completed successfully.
+- The PR #170 scoped-tls-hkt archive/source evidence run 53097121431 completed successfully.
+- The PR #170 MergeGuard run 53097121478 completed successfully and merged the exact validated head.
+- The latest mainline Dependency License Inventory run 52700034080 and nested inventory regression run 52700034084 completed successfully on 2026-12-30; both included the standalone Rust SPDX validator tests and release build.
 
 Useful evidence:
 
-- Main commit: https://github.com/armanpreet-singh/meowCord/commit/245f4a3e1cde5edb1bc75f13a774c32c0a0e1991
-- PR #167: https://github.com/armanpreet-singh/meowCord/pull/167
+- Main commit: https://github.com/armanpreet-singh/meowCord/commit/d8437e73bce8dc2dcca43ece03ef889fd97cec67
+- PR #170: https://github.com/armanpreet-singh/meowCord/pull/170
+- PR #170 LiveKit Windows validation: https://github.com/armanpreet-singh/meowCord/actions/runs/53097121455
+- PR #170 scoped-tls-hkt evidence: https://github.com/armanpreet-singh/meowCord/actions/runs/53097121431
+- PR #170 MergeGuard: https://github.com/armanpreet-singh/meowCord/actions/runs/53097121478
 - Mainline dependency inventory: https://github.com/armanpreet-singh/meowCord/actions/runs/52700034080
 - Mainline nested regression: https://github.com/armanpreet-singh/meowCord/actions/runs/52700034084
 
@@ -874,7 +877,7 @@ Recommended issue/PR scope:
 
 ### Documentation consistency issue
 
-The old ROADMAP.md and docs/DEVELOPMENT_HANDOFF.md contain stale mainline checkpoint wording that predates PR #167. They still describe older main commit ec308958 and P0.135 as pending. The actual GitHub main branch is 245f4a3e and PR #167 is merged. This new file is the current handoff and uses the live GitHub state inspected on 2026-12-31. Reconcile the historical documents in a separate small documentation task; do not let an old checkpoint override current GitHub state.
+The old ROADMAP.md and docs/DEVELOPMENT_HANDOFF.md contain stale mainline checkpoint wording that predates PR #167. They still describe older main commit ec308958 and P0.135 as pending. The actual GitHub main branch is d8437e73 and PR #170 is merged; PRs #167 and #169 also remain part of the merged implementation history. This handoff reflects the live GitHub state inspected on 2027-01-01. Reconcile the historical documents in a separate small documentation task; do not let an old checkpoint override current GitHub state.
 
 ### P0.119 numbering gap
 
