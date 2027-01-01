@@ -266,8 +266,21 @@ function Compare-Phase0AcceptanceEnvironmentManifests {
         Add-ComparisonCheck -Name "Windows host versions" -Status "PASS" -Details "Both clients report the same Windows version and build."
     }
 
-    $failures = @($checks | Where-Object { $_.Status -eq "FAIL" }).Count
-    $reviews = @($checks | Where-Object { $_.Status -eq "REVIEW_REQUIRED" }).Count
+    $checkArray = $checks.ToArray()
+    $failures = 0
+    $reviews = 0
+    $passed = 0
+    $informational = 0
+
+    foreach ($check in $checkArray) {
+        switch ($check.Status) {
+            "PASS" { $passed++ }
+            "FAIL" { $failures++ }
+            "REVIEW_REQUIRED" { $reviews++ }
+            "INFO" { $informational++ }
+        }
+    }
+
     if ($failures -gt 0) {
         $overall = "REJECTED"
     }
@@ -285,12 +298,12 @@ function Compare-Phase0AcceptanceEnvironmentManifests {
         EnvironmentConsistent = ($overall -eq "READY")
         ClientACommit = $aCommit
         ClientBCommit = $bCommit
-        Checks = @($checks)
+        Checks = $checkArray
         Summary = [pscustomobject][ordered]@{
-            Passed = @($checks | Where-Object { $_.Status -eq "PASS" }).Count
+            Passed = $passed
             Failed = $failures
             ReviewRequired = $reviews
-            Informational = @($checks | Where-Object { $_.Status -eq "INFO" }).Count
+            Informational = $informational
         }
     }
 }
