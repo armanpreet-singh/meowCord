@@ -121,7 +121,7 @@ if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {
 }
 
 $resolvedOutputDirectory = [System.IO.Path]::GetFullPath($OutputDirectory)
-$repositoryPrefix = $RepoRoot.TrimEnd("\", "/") + [System.IO.Path]::DirectorySeparatorChar
+$repositoryPrefix = $RepoRoot.TrimEnd([char[]]@([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)) + [System.IO.Path]::DirectorySeparatorChar
 if ($resolvedOutputDirectory.StartsWith($repositoryPrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
     throw "Write environment snapshots outside the repository working tree."
 }
