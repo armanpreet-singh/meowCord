@@ -43,6 +43,9 @@ on:
       - "scripts/windows/Test-SerdeUrlencoded071EvidenceScripts.ps1"
       - "docs/P0-93_SERDE_URLENCODED_0_7_1_LICENSE_SOURCE_EVIDENCE.md"
       - "scripts/windows/Invoke-Phase0Acceptance.ps1"
+      - "scripts/windows/Phase0AcceptanceEnvironment.psm1"
+      - "scripts/windows/Export-Phase0AcceptanceEnvironment.ps1"
+      - "scripts/windows/Test-Phase0AcceptanceEnvironment.ps1"
       - "scripts/windows/Export-NativeBinaryInventory.ps1"
       - "scripts/windows/Initialize-VerifiedWebRtcArchive.ps1"
       - "scripts/windows/Export-WebRtcNativeArchiveEvidence.ps1"
@@ -78,6 +81,9 @@ on:
       - "scripts/windows/Export-WebRtcStaticArchiveProvenance.ps1"
       - "scripts/windows/Initialize-VerifiedWebRtcArchive.ps1"
       - "scripts/windows/Invoke-Phase0Acceptance.ps1"
+      - "scripts/windows/Phase0AcceptanceEnvironment.psm1"
+      - "scripts/windows/Export-Phase0AcceptanceEnvironment.ps1"
+      - "scripts/windows/Test-Phase0AcceptanceEnvironment.ps1"
       - ".cargo/config.toml"
       - ".github/workflows/livekit-windows-poc.yml"
       - ".github/workflows/p0-109-scoped-tls-hkt-evidence.yml"
@@ -147,11 +153,26 @@ jobs:
           components: clippy, rustfmt
           targets: x86_64-pc-windows-msvc
 
+      - name: Test Phase 0 acceptance environment manifest
+        shell: pwsh
+        run: ./scripts/windows/Test-Phase0AcceptanceEnvironment.ps1
+
+      - name: Capture GitHub Windows build environment
+        shell: pwsh
+        run: |
+          ./scripts/windows/Export-Phase0AcceptanceEnvironment.ps1 -ExpectedCommit $env:GITHUB_SHA -ClientLabel CI -OutputDirectory "$env:RUNNER_TEMP/meowcord-phase0-environment"
+
       - name: Validate Phase 0 acceptance script syntax
         shell: pwsh
         run: |
           $scriptText = Get-Content -LiteralPath scripts/windows/Invoke-Phase0Acceptance.ps1 -Raw
           [void][scriptblock]::Create($scriptText)
+          $environmentModuleText = Get-Content -LiteralPath scripts/windows/Phase0AcceptanceEnvironment.psm1 -Raw
+          [void][scriptblock]::Create($environmentModuleText)
+          $environmentScriptText = Get-Content -LiteralPath scripts/windows/Export-Phase0AcceptanceEnvironment.ps1 -Raw
+          [void][scriptblock]::Create($environmentScriptText)
+          $environmentTestText = Get-Content -LiteralPath scripts/windows/Test-Phase0AcceptanceEnvironment.ps1 -Raw
+          [void][scriptblock]::Create($environmentTestText)
           $nativeScriptText = Get-Content -LiteralPath scripts/windows/Export-NativeBinaryInventory.ps1 -Raw
           [void][scriptblock]::Create($nativeScriptText)
           $webrtcArchiveScriptText = Get-Content -LiteralPath scripts/windows/Initialize-VerifiedWebRtcArchive.ps1 -Raw
@@ -477,5 +498,14 @@ jobs:
             ${{ runner.temp }}/meowCord-webrtc-native
             ${{ runner.temp }}/meowCord-webrtc-audit
             ${{ runner.temp }}/meowCord-webrtc-linker-map
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload GitHub Windows environment snapshot
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: meowcord-phase0-windows-ci-environment
+          path: ${{ runner.temp }}/meowcord-phase0-environment
           if-no-files-found: warn
           retention-days: 14
