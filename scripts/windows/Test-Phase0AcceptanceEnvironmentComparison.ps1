@@ -54,7 +54,7 @@ $clientB = New-Phase0AcceptanceEnvironmentManifest @clientBParameters
 
 $matched = Compare-Phase0AcceptanceEnvironmentManifests -ClientA $clientA -ClientB $clientB
 Assert-Status -Actual $matched -Expected "READY" -Name "matching clients with different supported Windows builds"
-if (-not $matched.ReadyForPhysicalTest) {
+if (-not $matched.EnvironmentConsistent) {
     throw "Matching client manifests should be marked ready for the later physical test."
 }
 if ($matched.Summary.Informational -lt 1) {
@@ -81,7 +81,7 @@ $toolchainMismatch = Copy-Manifest $clientB
 $toolchainMismatch.Rust.RustcVersion = "rustc 1.96.0 (test)"
 $reviewToolchain = Compare-Phase0AcceptanceEnvironmentManifests -ClientA $clientA -ClientB $toolchainMismatch
 Assert-Status -Actual $reviewToolchain -Expected "REVIEW_REQUIRED" -Name "different Rust toolchains"
-if ($reviewToolchain.ReadyForPhysicalTest) {
+if ($reviewToolchain.EnvironmentConsistent) {
     throw "A toolchain mismatch must not be marked ready."
 }
 
