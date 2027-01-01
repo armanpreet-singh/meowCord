@@ -90,6 +90,7 @@ Write-Host "[PASS] Accepted a Windows Server CI manifest without treating it as 
 Assert-Rejected -Overrides @{ RepositoryCommit = ("c" * 40) } -Name "a commit different from the expected main commit"
 Assert-Rejected -Overrides @{ WorktreeClean = $false } -Name "a dirty repository worktree"
 Assert-Rejected -Overrides @{ WindowsCaption = "Microsoft Windows Server 2025 Datacenter" } -Name "Windows Server as a physical client"
+Assert-Rejected -Overrides @{ OSArchitecture = "32-bit" } -Name "32-bit Windows as a physical client"
 Assert-Rejected -Overrides @{ RustcVersion = "rustc 1.94.0 (test)" } -Name "Rust older than 1.95.0"
 Assert-Rejected -Overrides @{ CargoVersion = "cargo 1.94.0 (test)" } -Name "Cargo older than 1.95.0"
 Assert-Rejected -Overrides @{ InstalledTargets = @("aarch64-pc-windows-msvc") } -Name "missing x86_64-pc-windows-msvc target"

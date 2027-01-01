@@ -46,6 +46,8 @@ on:
       - "scripts/windows/Phase0AcceptanceEnvironment.psm1"
       - "scripts/windows/Export-Phase0AcceptanceEnvironment.ps1"
       - "scripts/windows/Test-Phase0AcceptanceEnvironment.ps1"
+      - "scripts/windows/Compare-Phase0AcceptanceEnvironments.ps1"
+      - "scripts/windows/Test-Phase0AcceptanceEnvironmentComparison.ps1"
       - "scripts/windows/Export-NativeBinaryInventory.ps1"
       - "scripts/windows/Initialize-VerifiedWebRtcArchive.ps1"
       - "scripts/windows/Export-WebRtcNativeArchiveEvidence.ps1"
@@ -84,6 +86,8 @@ on:
       - "scripts/windows/Phase0AcceptanceEnvironment.psm1"
       - "scripts/windows/Export-Phase0AcceptanceEnvironment.ps1"
       - "scripts/windows/Test-Phase0AcceptanceEnvironment.ps1"
+      - "scripts/windows/Compare-Phase0AcceptanceEnvironments.ps1"
+      - "scripts/windows/Test-Phase0AcceptanceEnvironmentComparison.ps1"
       - ".cargo/config.toml"
       - ".github/workflows/livekit-windows-poc.yml"
       - ".github/workflows/p0-109-scoped-tls-hkt-evidence.yml"
@@ -157,6 +161,10 @@ jobs:
         shell: pwsh
         run: ./scripts/windows/Test-Phase0AcceptanceEnvironment.ps1
 
+      - name: Test Phase 0 client A/B environment comparison
+        shell: pwsh
+        run: ./scripts/windows/Test-Phase0AcceptanceEnvironmentComparison.ps1
+
       - name: Capture GitHub Windows build environment
         shell: pwsh
         run: |
@@ -173,6 +181,10 @@ jobs:
           [void][scriptblock]::Create($environmentScriptText)
           $environmentTestText = Get-Content -LiteralPath scripts/windows/Test-Phase0AcceptanceEnvironment.ps1 -Raw
           [void][scriptblock]::Create($environmentTestText)
+          $environmentComparisonText = Get-Content -LiteralPath scripts/windows/Compare-Phase0AcceptanceEnvironments.ps1 -Raw
+          [void][scriptblock]::Create($environmentComparisonText)
+          $environmentComparisonTestText = Get-Content -LiteralPath scripts/windows/Test-Phase0AcceptanceEnvironmentComparison.ps1 -Raw
+          [void][scriptblock]::Create($environmentComparisonTestText)
           $nativeScriptText = Get-Content -LiteralPath scripts/windows/Export-NativeBinaryInventory.ps1 -Raw
           [void][scriptblock]::Create($nativeScriptText)
           $webrtcArchiveScriptText = Get-Content -LiteralPath scripts/windows/Initialize-VerifiedWebRtcArchive.ps1 -Raw

@@ -24,7 +24,15 @@ pwsh -NoProfile -File scripts/windows/Export-Phase0AcceptanceEnvironment.ps1 -Ex
 
 The exporter fails closed if the current commit differs from the expected SHA, the working tree is dirty, the host is not Windows 10/11 for a physical client, Rust or Cargo is older than 1.95.0, or the MSVC target is not installed. It writes JSON and Markdown snapshots to a temporary directory outside the checkout. It does not read LiveKit credentials, enumerate devices, build the PoC, join a room, or perform any physical acceptance test.
 
-**Current status:** the exporter and its validation tests are being added to the Windows CI path. No new client A/B environment snapshots have been captured. P0.3.9 remains pending until those two physical-client snapshots are collected against the same main commit. A CI-runner snapshot is only a tooling check and does not satisfy this acceptance evidence.
+**Current status:** the exporter, paired-manifest comparator and their validation tests are being added to the Windows CI path. No new client A/B environment snapshots have been captured. P0.3.9 remains pending until those two physical-client snapshots are collected against the same main commit. A CI-runner snapshot is only a tooling check and does not satisfy this acceptance evidence.
+
+After both physical clients have exported their JSON snapshots, compare them before starting a room test:
+
+```powershell
+pwsh -NoProfile -File scripts/windows/Compare-Phase0AcceptanceEnvironments.ps1 -ClientAPath "<client A JSON path>" -ClientBPath "<client B JSON path>"
+```
+
+The comparator writes JSON and Markdown reports outside the checkout. It rejects mismatched commits, dirty checkouts, mismatched target triples or changed LiveKit/Cargo build-input hashes. It returns `REVIEW_REQUIRED` when Rust/Cargo/rustup versions or Visual Studio C++ tool versions differ or are unavailable. Different supported Windows builds are recorded as informational differences. `READY` confirms environment consistency only. It does not prove device enumeration, room connectivity, audible audio or any other physical acceptance criterion.
 
 ---
 

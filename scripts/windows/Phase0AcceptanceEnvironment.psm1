@@ -74,6 +74,9 @@ function New-Phase0AcceptanceEnvironmentManifest {
         if ($WindowsCaption -notmatch "Windows\s+(10|11)") {
             throw "Physical acceptance clients must run Windows 10 or Windows 11."
         }
+        if ($OSArchitecture -notmatch "^(64-bit|x64|AMD64)$") {
+            throw "Physical acceptance clients must use a 64-bit x86-compatible Windows installation."
+        }
     }
     elseif ($WindowsCaption -notmatch "Windows") {
         throw "The CI environment must report a Windows operating system."
@@ -133,4 +136,176 @@ function New-Phase0AcceptanceEnvironmentManifest {
     }
 }
 
-Export-ModuleMember -Function New-Phase0AcceptanceEnvironmentManifest
+function Get-Phase0ManifestValue {
+    param(
+        [AllowNull()]
+        [object]$Manifest,
+
+        [Parameter(Mandatory = $true)]
+        [string]$Path
+    )
+
+    $current = $Manifest
+    foreach ($segment in $Path.Split(".")) {
+        if ($null -eq $current) {
+            return $null
+        }
+
+        $property = $current.PSObject.Properties[$segment]
+        if ($null -eq $property) {
+            return $null
+        }
+
+        $current = $property.Value
+    }
+
+    return $current
+}
+
+function Compare-Phase0AcceptanceEnvironmentManifests {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory = $true)]
+        [object]$ClientA,
+
+        [Parameter(Mandatory = $true)]
+        [object]$ClientB
+    )
+
+    $checks = New-Object System.Collections.Generic.List[object]
+
+    function Add-ComparisonCheck {
+        param(
+            [string]$Name,
+            [ValidateSet("PASS", "FAIL", "REVIEW_REQUIRED", "INFO")]
+            [string]$Status,
+            [string]$Details
+        )
+
+        $checks.Add([pscustomobject][ordered]@{
+            Name = $Name
+            Status = $Status
+            Details = $Details
+        })
+    }
+
+    foreach ($entry in @(
+        @{ Label = "A"; Manifest = $ClientA },
+        @{ Label = "B"; Manifest = $ClientB }
+    )) {
+        $label = $entry.Label
+        $manifest = $entry.Manifest
+        $schema = Get-Phase0ManifestValue -Manifest $manifest -Path "SchemaVersion"
+        $actualLabel = Get-Phase0ManifestValue -Manifest $manifest -Path "ClientLabel"
+        $commit = Get-Phase0ManifestValue -Manifest $manifest -Path "Source.RepositoryCommit"
+        $expectedCommit = Get-Phase0ManifestValue -Manifest $manifest -Path "Source.ExpectedMainCommit"
+        $clean = Get-Phase0ManifestValue -Manifest $manifest -Path "Source.WorktreeClean"
+        $caption = Get-Phase0ManifestValue -Manifest $manifest -Path "Windows.Caption"
+        $architecture = Get-Phase0ManifestValue -Manifest $manifest -Path "Windows.Architecture"
+        $target = Get-Phase0ManifestValue -Manifest $manifest -Path "Source.TargetTriple"
+        $targets = @(Get-Phase0ManifestValue -Manifest $manifest -Path "Rust.InstalledTargets")
+
+        Add-ComparisonCheck -Name "Client $label schema" -Status $(if ($schema -eq 1) { "PASS" } else { "FAIL" }) -Details "SchemaVersion must equal 1."
+        Add-ComparisonCheck -Name "Client $label identity" -Status $(if ($actualLabel -eq $label) { "PASS" } else { "FAIL" }) -Details "Manifest must be labelled client $label."
+        $commitValid = ($commit -is [string]) -and ($commit -match "^[0-9a-fA-F]{40}$") -and ($expectedCommit -is [string]) -and ($expectedCommit -match "^[0-9a-fA-F]{40}$") -and ($commit -eq $expectedCommit)
+        Add-ComparisonCheck -Name "Client $label checkout identity" -Status $(if ($commitValid) { "PASS" } else { "FAIL" }) -Details "Checked-out commit must be a full SHA matching ExpectedMainCommit."
+        Add-ComparisonCheck -Name "Client $label clean checkout" -Status $(if ($clean -eq $true) { "PASS" } else { "FAIL" }) -Details "Working tree must be clean."
+        $windowsValid = ($caption -is [string]) -and ($caption -match "Windows\s+(10|11)")
+        Add-ComparisonCheck -Name "Client $label Windows version" -Status $(if ($windowsValid) { "PASS" } else { "FAIL" }) -Details "Physical client must run Windows 10 or Windows 11."
+        $architectureValid = ($architecture -is [string]) -and ($architecture -match "^(64-bit|x64|AMD64)$")
+        Add-ComparisonCheck -Name "Client $label OS architecture" -Status $(if ($architectureValid) { "PASS" } else { "FAIL" }) -Details "Physical client must use a 64-bit x86-compatible Windows installation."
+        $targetValid = ($target -eq "x86_64-pc-windows-msvc") -and ($targets -contains "x86_64-pc-windows-msvc")
+        Add-ComparisonCheck -Name "Client $label MSVC target" -Status $(if ($targetValid) { "PASS" } else { "FAIL" }) -Details "The manifest and installed targets must include x86_64-pc-windows-msvc."
+
+        foreach ($hashName in @("LiveKitManifestSha256", "LiveKitLockfileSha256", "CargoConfigSha256")) {
+            $hash = Get-Phase0ManifestValue -Manifest $manifest -Path "Source.$hashName"
+            $validHash = ($hash -is [string]) -and ($hash -match "^[0-9a-fA-F]{64}$")
+            Add-ComparisonCheck -Name "Client $label $hashName" -Status $(if ($validHash) { "PASS" } else { "FAIL" }) -Details "A valid SHA-256 digest is required."
+        }
+    }
+
+    $aCommit = Get-Phase0ManifestValue -Manifest $ClientA -Path "Source.RepositoryCommit"
+    $bCommit = Get-Phase0ManifestValue -Manifest $ClientB -Path "Source.RepositoryCommit"
+    Add-ComparisonCheck -Name "Shared source commit" -Status $(if ($aCommit -eq $bCommit) { "PASS" } else { "FAIL" }) -Details "Both clients must use the same full main commit."
+
+    foreach ($hashName in @("LiveKitManifestSha256", "LiveKitLockfileSha256", "CargoConfigSha256")) {
+        $aHash = Get-Phase0ManifestValue -Manifest $ClientA -Path "Source.$hashName"
+        $bHash = Get-Phase0ManifestValue -Manifest $ClientB -Path "Source.$hashName"
+        Add-ComparisonCheck -Name "Shared $hashName" -Status $(if ($aHash -eq $bHash) { "PASS" } else { "FAIL" }) -Details "Build-input hashes must match across clients."
+    }
+
+    $aTarget = Get-Phase0ManifestValue -Manifest $ClientA -Path "Source.TargetTriple"
+    $bTarget = Get-Phase0ManifestValue -Manifest $ClientB -Path "Source.TargetTriple"
+    Add-ComparisonCheck -Name "Shared target triple" -Status $(if ($aTarget -eq $bTarget) { "PASS" } else { "FAIL" }) -Details "Both clients must build the same target triple."
+
+    foreach ($toolchainPath in @("Rust.RustcVersion", "Rust.CargoVersion", "Rust.ActiveToolchain")) {
+        $aValue = Get-Phase0ManifestValue -Manifest $ClientA -Path $toolchainPath
+        $bValue = Get-Phase0ManifestValue -Manifest $ClientB -Path $toolchainPath
+        $same = (-not [string]::IsNullOrWhiteSpace([string]$aValue)) -and ($aValue -eq $bValue)
+        Add-ComparisonCheck -Name "Matching $toolchainPath" -Status $(if ($same) { "PASS" } else { "REVIEW_REQUIRED" }) -Details "Different or missing toolchain values require explicit review before treating the run as reproducible."
+    }
+
+    $aVs = Get-Phase0ManifestValue -Manifest $ClientA -Path "VisualStudioVersion"
+    $bVs = Get-Phase0ManifestValue -Manifest $ClientB -Path "VisualStudioVersion"
+    $vsKnown = (-not [string]::IsNullOrWhiteSpace([string]$aVs)) -and (-not [string]::IsNullOrWhiteSpace([string]$bVs)) -and ($aVs -ne "not detected") -and ($bVs -ne "not detected")
+    if ($vsKnown -and $aVs -eq $bVs) {
+        Add-ComparisonCheck -Name "Matching Visual Studio C++ tools" -Status "PASS" -Details "Both clients report the same detected Visual Studio installation version."
+    }
+    else {
+        Add-ComparisonCheck -Name "Matching Visual Studio C++ tools" -Status "REVIEW_REQUIRED" -Details "Visual Studio C++ tools versions are missing or differ; compare the installed toolset and Windows SDK before the test."
+    }
+
+    $aWindowsVersion = Get-Phase0ManifestValue -Manifest $ClientA -Path "Windows.Version"
+    $bWindowsVersion = Get-Phase0ManifestValue -Manifest $ClientB -Path "Windows.Version"
+    $aWindowsBuild = Get-Phase0ManifestValue -Manifest $ClientA -Path "Windows.Build"
+    $bWindowsBuild = Get-Phase0ManifestValue -Manifest $ClientB -Path "Windows.Build"
+    if ($aWindowsVersion -ne $bWindowsVersion -or $aWindowsBuild -ne $bWindowsBuild) {
+        Add-ComparisonCheck -Name "Windows host differences" -Status "INFO" -Details "The two supported Windows clients have different OS versions/builds; both values remain recorded in the snapshots."
+    }
+    else {
+        Add-ComparisonCheck -Name "Windows host versions" -Status "PASS" -Details "Both clients report the same Windows version and build."
+    }
+
+    $checkArray = $checks.ToArray()
+    $failures = 0
+    $reviews = 0
+    $passed = 0
+    $informational = 0
+
+    foreach ($check in $checkArray) {
+        switch ($check.Status) {
+            "PASS" { $passed++ }
+            "FAIL" { $failures++ }
+            "REVIEW_REQUIRED" { $reviews++ }
+            "INFO" { $informational++ }
+        }
+    }
+
+    if ($failures -gt 0) {
+        $overall = "REJECTED"
+    }
+    elseif ($reviews -gt 0) {
+        $overall = "REVIEW_REQUIRED"
+    }
+    else {
+        $overall = "READY"
+    }
+
+    return [pscustomobject][ordered]@{
+        SchemaVersion = 1
+        ComparedAtUtc = [DateTime]::UtcNow.ToString("o")
+        OverallStatus = $overall
+        EnvironmentConsistent = ($overall -eq "READY")
+        ClientACommit = $aCommit
+        ClientBCommit = $bCommit
+        Checks = $checkArray
+        Summary = [pscustomobject][ordered]@{
+            Passed = $passed
+            Failed = $failures
+            ReviewRequired = $reviews
+            Informational = $informational
+        }
+    }
+}
+
+Export-ModuleMember -Function New-Phase0AcceptanceEnvironmentManifest, Compare-Phase0AcceptanceEnvironmentManifests
