@@ -3,8 +3,9 @@
 **Last reviewed:** 2026-12-31  
 **Repository:** https://github.com/armanpreet-singh/meowCord  
 **Default branch:** main  
-**Verified main commit:** 245f4a3e1cde5edb1bc75f13a774c32c0a0e1991  
-**Latest merged change:** PR #167, P0.135 SPDX catalogue byte ceiling  
+**Verified main commit:** 74c9a41ea95ba81b5098bce55500369846b5711f (PR #168 documentation merge, 2026-12-31 06:22:38 UTC)  
+**Latest merged documentation change:** PR #168, authoritative project handoff and V1 completion plan  
+**Latest merged implementation change:** PR #167, P0.135 SPDX catalogue byte ceiling, merge commit 245f4a3e1cde5edb1bc75f13a774c32c0a0e1991  
 **Purpose:** The authoritative project handoff, current-state record, and small-chunk work plan from the original project baseline through a releasable Windows V1.
 
 This document is deliberately separate from the historical development log. It combines the owner-approved product requirements with the actual repository state and turns the remaining work into individually verifiable chunks. It does not claim that planned work is implemented.
@@ -281,7 +282,7 @@ These tasks extend the existing P0.3 gate. Keep each as a separate checked item 
 
 | ID | Small task | Acceptance evidence | Status |
 |---|---|---|---|
-| P0.3.9 | Confirm the exact main commit and Windows build used for the test | Record commit SHA, Windows version, Rust/Cargo versions | NOT STARTED |
+| P0.3.9 | Capture the exact main commit and Windows/Rust toolchain on each test client | Client A and B JSON/Markdown environment snapshots from the same full main SHA, with clean checkouts | PREPARED; client A/B snapshots pending |
 | P0.3.10 | Build the LiveKit PoC on Windows using the locked manifest and MSVC target | Successful local release build log | NOT STARTED |
 | P0.3.11 | Run the PoC device-list command on client A | Microphone and speaker detected | Previously passed on one laptop; repeat on test client |
 | P0.3.12 | Run the PoC device-list command on client B | Microphone and speaker detected | NOT STARTED |
@@ -312,6 +313,28 @@ These tasks extend the existing P0.3 gate. Keep each as a separate checked item 
 | P0.3.37 | Mark P0.3 complete only after every required physical criterion passes | Updated roadmap/handoff and linked evidence | BLOCKED until P0.3.15-P0.3.35 pass |
 
 Note: the Phase 0 collector performs builds, preflight, device enumeration and interactive checks. It does not itself join a LiveKit room or prove that another person heard audio. The two-client room test must be performed separately.
+
+#### P0.3.9 environment snapshot preparation
+
+The preparation tooling is in `scripts/windows/Phase0AcceptanceEnvironment.psm1`, `scripts/windows/Export-Phase0AcceptanceEnvironment.ps1`, and `scripts/windows/Test-Phase0AcceptanceEnvironment.ps1`. The exporter requires the same full expected main SHA on both clients and a clean working tree. It records Windows version/build, PowerShell, Rust/Cargo, active toolchain, installed MSVC target, Visual Studio C++ tools version when discoverable, and SHA-256 hashes of the LiveKit Cargo manifest/lockfile and repository Cargo config. It never reads LiveKit credentials or audio device identifiers.
+
+Run separately on each physical client from the repository root:
+
+```powershell
+# Client A: resolve the commit once and record its full SHA for client B.
+git fetch origin main
+$mainCommit = (git rev-parse origin/main).Trim()
+git checkout --detach $mainCommit
+pwsh -NoProfile -File scripts/windows/Export-Phase0AcceptanceEnvironment.ps1 -ExpectedCommit $mainCommit -ClientLabel A
+
+# Client B: paste the exact same SHA, not a newly resolved origin/main value.
+$mainCommit = "<the exact 40-character SHA captured on client A>"
+git checkout --detach $mainCommit
+pwsh -NoProfile -File scripts/windows/Export-Phase0AcceptanceEnvironment.ps1 -ExpectedCommit $mainCommit -ClientLabel B
+```
+
+The CI workflow also runs the module tests and exports a `CI`-labelled Windows runner snapshot. That artifact validates the tool on the runner only. It is not either physical client manifest and does not complete P0.3.9. As physical testing is currently deferred, the client A/B snapshots remain pending; do not mark P0.3.9, P0.3, or P0.4 complete.
+
 
 ### 5.2 P0.4 combined UI/runtime/voice gate
 
@@ -875,9 +898,9 @@ A new contributor or future session should do this, in order:
 2. Read docs/PRODUCT_AND_DISTRIBUTION_DECISIONS.md to preserve the approved scope.
 3. Read docs/WINDOWS_PHASE0_ACCEPTANCE.md and poc/livekit-windows/README.md.
 4. Verify the live main branch and latest CI again before editing.
-5. Start with P0.3.9 and work downward in order.
+5. P0.3.9's capture tooling is prepared. When the physical-test deferral is lifted, capture client A and B manifests against the same full main SHA before proceeding to P0.3.10. A CI snapshot does not complete this item.
 6. Do not start P0.4 until P0.3 has physical evidence.
 7. Do not start the production workspace until P0.4 passes.
 8. Work one small task ID at a time; update this handoff only when evidence changes a status.
 
-**The next unfinished product task is P0.3.9: prepare a fresh, reproducible two-client Windows acceptance run against a recorded main commit.**
+**The next unfinished product task remains P0.3.9: capture matching client A/B environment manifests against one recorded main commit. The exporter and CI validation path are prepared; the real client snapshots remain pending while physical testing is deferred.**
