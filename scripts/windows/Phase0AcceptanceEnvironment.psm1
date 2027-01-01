@@ -282,7 +282,7 @@ function Compare-Phase0AcceptanceEnvironmentManifests {
         SchemaVersion = 1
         ComparedAtUtc = [DateTime]::UtcNow.ToString("o")
         OverallStatus = $overall
-        ReadyForPhysicalTest = ($overall -eq "READY")
+        EnvironmentConsistent = ($overall -eq "READY")
         ClientACommit = $aCommit
         ClientBCommit = $bCommit
         Checks = @($checks)
