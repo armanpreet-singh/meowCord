@@ -1,6 +1,6 @@
 # meowCord: Project Handoff and End-to-End Completion Plan
 
-**Last reviewed:** 2026-12-31  
+**Last reviewed:** 2027-01-01  
 **Repository:** https://github.com/armanpreet-singh/meowCord  
 **Default branch:** main  
 **Verified main commit:** 81091b37e2e123634c0f385ea4fccbde303840ff (PR #169 P0.3.9 environment snapshot preparation, 2027-01-01 04:44:57 UTC)  
@@ -918,7 +918,7 @@ A new contributor or future session should do this, in order:
 2. Read docs/PRODUCT_AND_DISTRIBUTION_DECISIONS.md to preserve the approved scope.
 3. Read docs/WINDOWS_PHASE0_ACCEPTANCE.md and poc/livekit-windows/README.md.
 4. Verify the live main branch and latest CI again before editing.
-5. P0.3.9's capture tooling is prepared. When the physical-test deferral is lifted, capture client A and B manifests against the same full main SHA before proceeding to P0.3.10. A CI snapshot does not complete this item.
+5. P0.3.9's capture and comparison tooling is prepared. When the physical-test deferral is lifted, capture client A and B manifests against the same full main SHA, compare them with `Compare-Phase0AcceptanceEnvironments.ps1`, and resolve any `REVIEW_REQUIRED` result before proceeding to P0.3.10. A CI snapshot does not complete this item.
 6. Do not start P0.4 until P0.3 has physical evidence.
 7. Do not start the production workspace until P0.4 passes.
 8. Work one small task ID at a time; update this handoff only when evidence changes a status.
