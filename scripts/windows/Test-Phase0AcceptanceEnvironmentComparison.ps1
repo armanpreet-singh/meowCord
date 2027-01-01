@@ -27,7 +27,7 @@ $base = @{
 
 function Copy-Manifest {
     param([object]$Manifest)
-    return ConvertFrom-Json -InputObject ($Manifest | ConvertTo-Json -Depth 10)
+    return (ConvertFrom-Json -InputObject ($Manifest | ConvertTo-Json -Depth 10))
 }
 
 function Assert-Status {
@@ -94,5 +94,10 @@ $wrongLabel = Copy-Manifest $clientB
 $wrongLabel.ClientLabel = "CI"
 $rejectedLabel = Compare-Phase0AcceptanceEnvironmentManifests -ClientA $clientA -ClientB $wrongLabel
 Assert-Status -Actual $rejectedLabel -Expected "REJECTED" -Name "incorrect client label"
+
+$wrongArchitecture = Copy-Manifest $clientB
+$wrongArchitecture.Windows.Architecture = "32-bit"
+$rejectedArchitecture = Compare-Phase0AcceptanceEnvironmentManifests -ClientA $clientA -ClientB $wrongArchitecture
+Assert-Status -Actual $rejectedArchitecture -Expected "REJECTED" -Name "32-bit client architecture"
 
 Write-Host "[PASS] Phase 0 client A/B environment comparison tests completed."
