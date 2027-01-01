@@ -333,6 +333,18 @@ git checkout --detach $mainCommit
 pwsh -NoProfile -File scripts/windows/Export-Phase0AcceptanceEnvironment.ps1 -ExpectedCommit $mainCommit -ClientLabel B
 ```
 
+After both clients have exported their JSON snapshots, compare the exact files before starting any room test:
+
+```powershell
+pwsh -NoProfile -File scripts/windows/Compare-Phase0AcceptanceEnvironments.ps1 `
+  -ClientAPath "<path to client A phase0-environment-a-*.json>" `
+  -ClientBPath "<path to client B phase0-environment-b-*.json>"
+```
+
+The comparator writes JSON and Markdown reports outside the checkout. `READY` means the two recorded environments have the same full commit, clean checkouts, matching LiveKit manifest/lockfile/Cargo config hashes, the same MSVC target, and matching Rust/Cargo/rustup and detected Visual Studio toolchains. Different supported Windows builds are retained as informational differences. `REVIEW_REQUIRED` (exit code 3) means Rust/Cargo/rustup or Visual Studio toolset information differs or is unavailable. `REJECTED` (exit code 2) means a required source, clean-checkout, OS, target or build-input invariant failed.
+
+A `READY` comparison means only that the captured build environments are sufficiently aligned for the later test. It does not prove a LiveKit connection, device availability, microphone publication, audible playback, mute propagation, acoustic quality, or lifecycle acceptance.
+
 The CI workflow also runs the module tests and exports a `CI`-labelled Windows runner snapshot. That artifact validates the tool on the runner only. It is not either physical client manifest and does not complete P0.3.9. As physical testing is currently deferred, the client A/B snapshots remain pending; do not mark P0.3.9, P0.3, or P0.4 complete.
 
 
