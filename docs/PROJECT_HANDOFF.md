@@ -3,9 +3,9 @@
 **Last reviewed:** 2027-01-01  
 **Repository:** https://github.com/armanpreet-singh/meowCord  
 **Default branch:** main  
-**Verified main commit:** 021a03bf834565b36e79ba5aeb3ec94563c477cf (PR #171 Phase 0 checkpoint and workflow path-filter refresh, merged 2027-01-01 06:21:55 UTC)  
-**Latest merged implementation change:** PR #170, P0.3.9 paired client A/B environment comparison and Windows CI validation  
-**Latest merged documentation change:** PR #171, refreshed P0.3.9 checkpoint and Windows acceptance workflow coverage  
+**Verified main commit:** 80896eeade665bb80a228eadfc9c430cd9e0c42f (PR #172 P0.3.9 comparator edge-case regression coverage, merged 2027-01-01 06:38:16 UTC)  
+**Latest merged implementation change:** PR #172, expanded P0.3.9 client A/B comparator regression coverage  
+**Latest merged documentation change:** PR #172, Phase 0 acceptance test coverage and current checkpoint updates  
 **Purpose:** The authoritative project handoff, current-state record, and small-chunk work plan from the original project baseline through a releasable Windows V1.
 
 This document is deliberately separate from the historical development log. It combines the owner-approved product requirements with the actual repository state and turns the remaining work into individually verifiable chunks. It does not claim that planned work is implemented.
@@ -51,26 +51,25 @@ These are requirements and decisions, not proof that the application or backend 
 
 ### 1.3 Current GitHub state
 
-The current main commit is 021a03bf834565b36e79ba5aeb3ec94563c477cf, the merge commit for PR #171. PR #171 merged on 2027-01-01 at 06:21:55 UTC and refreshed the P0.3.9 checkpoint plus Windows acceptance-document workflow coverage.
+The current main commit is 80896eeade665bb80a228eadfc9c430cd9e0c42f, the merge commit for PR #172. PR #172 merged on 2027-01-01 at 06:38:16 UTC and expanded P0.3.9 paired-environment comparator regression coverage.
 
 The following were observed at the time of inspection:
 
 - No open pull requests.
 - No open issues.
 - No published GitHub Releases.
-- The PR #171 exact-head LiveKit Windows MSVC validation run 53098805999 completed successfully.
-- The PR #171 scoped-tls-hkt archive/source evidence run 53098805982 completed successfully.
-- The PR #171 MergeGuard run 53098809237 completed successfully and merged the exact validated head.
+- The PR #172 exact-head LiveKit Windows MSVC validation run 53100529307 completed successfully.
+- The PR #172 MergeGuard run 53102848289 completed successfully and merged the exact validated head.
+- The post-merge LiveKit Windows validation on main, run 53101726845, completed successfully.
 - The latest mainline Dependency License Inventory run 52700034080 and nested inventory regression run 52700034084 completed successfully on 2026-12-30; both included the standalone Rust SPDX validator tests and release build.
-- The post-merge LiveKit Windows validation on main was running at the time of this checkpoint refresh; no result is claimed here.
 
 Useful evidence:
 
-- Main commit: https://github.com/armanpreet-singh/meowCord/commit/021a03bf834565b36e79ba5aeb3ec94563c477cf
-- PR #171: https://github.com/armanpreet-singh/meowCord/pull/171
-- PR #171 LiveKit Windows validation: https://github.com/armanpreet-singh/meowCord/actions/runs/53098805999
-- PR #171 scoped-tls-hkt evidence: https://github.com/armanpreet-singh/meowCord/actions/runs/53098805982
-- PR #171 MergeGuard: https://github.com/armanpreet-singh/meowCord/actions/runs/53098809237
+- Main commit: https://github.com/armanpreet-singh/meowCord/commit/80896eeade665bb80a228eadfc9c430cd9e0c42f
+- PR #172: https://github.com/armanpreet-singh/meowCord/pull/172
+- PR #172 LiveKit Windows validation: https://github.com/armanpreet-singh/meowCord/actions/runs/53100529307
+- PR #172 MergeGuard: https://github.com/armanpreet-singh/meowCord/actions/runs/53102848289
+- Post-merge main LiveKit Windows validation: https://github.com/armanpreet-singh/meowCord/actions/runs/53101726845
 - Mainline dependency inventory: https://github.com/armanpreet-singh/meowCord/actions/runs/52700034080
 - Mainline nested regression: https://github.com/armanpreet-singh/meowCord/actions/runs/52700034084
 
@@ -878,7 +877,7 @@ Recommended issue/PR scope:
 
 ### Documentation consistency issue
 
-The old ROADMAP.md and docs/DEVELOPMENT_HANDOFF.md contain stale mainline checkpoint wording that predates PR #167. They still describe older main commit ec308958 and P0.135 as pending. The actual GitHub main branch is 021a03bf and PR #171 is merged; PR #170 is the latest merged implementation task, with PRs #167 and #169 also part of the merged implementation history. This handoff reflects the live GitHub state inspected on 2027-01-01. Reconcile the historical documents in a separate small documentation task; do not let an old checkpoint override current GitHub state.
+The old ROADMAP.md and docs/DEVELOPMENT_HANDOFF.md contain stale mainline checkpoint wording that predates PR #167. They still describe older main commit ec308958 and P0.135 as pending. The actual GitHub main branch is 80896eea and PR #172 is merged; PR #171 refreshed the checkpoint and PR #170 delivered the comparator implementation. PRs #167 and #169 also remain part of the merged implementation history. This handoff reflects the live GitHub state inspected on 2027-01-01. Reconcile the historical documents in a separate small documentation task; do not let an old checkpoint override current GitHub state.
 
 ### P0.119 numbering gap
 
