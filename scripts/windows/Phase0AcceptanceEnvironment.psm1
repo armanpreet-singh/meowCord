@@ -308,4 +308,45 @@ function Compare-Phase0AcceptanceEnvironmentManifests {
     }
 }
 
-Export-ModuleMember -Function New-Phase0AcceptanceEnvironmentManifest, Compare-Phase0AcceptanceEnvironmentManifests
+
+function Resolve-Phase0ComparisonOutputDirectory {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory = $true)]
+        [ValidateNotNullOrEmpty()]
+        [string]$OutputDirectory,
+
+        [Parameter(Mandatory = $true)]
+        [ValidateNotNullOrEmpty()]
+        [string]$RepositoryRoot
+    )
+
+    $resolvedOutputDirectory = [System.IO.Path]::GetFullPath($OutputDirectory)
+    $resolvedRepositoryRoot = [System.IO.Path]::GetFullPath($RepositoryRoot)
+    $separators = [char[]]@(
+        [System.IO.Path]::DirectorySeparatorChar,
+        [System.IO.Path]::AltDirectorySeparatorChar
+    )
+    $normalizedRepositoryRoot = $resolvedRepositoryRoot.TrimEnd($separators)
+    if ([string]::IsNullOrEmpty($normalizedRepositoryRoot)) {
+        $normalizedRepositoryRoot = [string][System.IO.Path]::DirectorySeparatorChar
+    }
+
+    $repositoryPrefix = $normalizedRepositoryRoot + [System.IO.Path]::DirectorySeparatorChar
+    $outputIsRepositoryRoot = $resolvedOutputDirectory.Equals(
+        $normalizedRepositoryRoot,
+        [System.StringComparison]::OrdinalIgnoreCase
+    )
+    $outputIsInsideRepository = $resolvedOutputDirectory.StartsWith(
+        $repositoryPrefix,
+        [System.StringComparison]::OrdinalIgnoreCase
+    )
+
+    if ($outputIsRepositoryRoot -or $outputIsInsideRepository) {
+        throw "Write client comparison reports outside the repository working tree, not at its root or inside it."
+    }
+
+    return $resolvedOutputDirectory
+}
+
+Export-ModuleMember -Function New-Phase0AcceptanceEnvironmentManifest, Compare-Phase0AcceptanceEnvironmentManifests, Resolve-Phase0ComparisonOutputDirectory
