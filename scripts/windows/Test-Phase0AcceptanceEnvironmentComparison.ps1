@@ -179,4 +179,41 @@ $missingVisualStudio.VisualStudioVersion = "not detected"
 $reviewMissingVisualStudio = Compare-Phase0AcceptanceEnvironmentManifests -ClientA $clientA -ClientB $missingVisualStudio
 Assert-Status -Actual $reviewMissingVisualStudio -Expected "REVIEW_REQUIRED" -Name "missing Visual Studio toolset version"
 
+$repositoryRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
+$rootOutputRejected = $false
+try {
+    Resolve-Phase0ComparisonOutputDirectory -OutputDirectory $repositoryRoot -RepositoryRoot $repositoryRoot | Out-Null
+}
+catch {
+    $rootOutputRejected = $_.Exception.Message -like "*outside the repository working tree*"
+}
+if (-not $rootOutputRejected) {
+    throw "The comparison report writer must reject the repository root itself."
+}
+Write-Host "[PASS] comparison output equal to the repository root is rejected."
+
+$nestedOutput = Join-Path $repositoryRoot "phase0-comparison-test-output"
+$nestedOutputRejected = $false
+try {
+    Resolve-Phase0ComparisonOutputDirectory -OutputDirectory $nestedOutput -RepositoryRoot $repositoryRoot | Out-Null
+}
+catch {
+    $nestedOutputRejected = $_.Exception.Message -like "*outside the repository working tree*"
+}
+if (-not $nestedOutputRejected) {
+    throw "The comparison report writer must reject directories nested in the repository."
+}
+Write-Host "[PASS] comparison output nested in the repository is rejected."
+
+$safeOutput = Join-Path ([System.IO.Path]::GetTempPath()) ("meowcord-phase0-safe-output-" + [guid]::NewGuid().ToString("N"))
+$resolvedSafeOutput = Resolve-Phase0ComparisonOutputDirectory -OutputDirectory $safeOutput -RepositoryRoot $repositoryRoot
+$expectedSafeOutput = [System.IO.Path]::GetFullPath($safeOutput)
+if ($resolvedSafeOutput -ne $expectedSafeOutput) {
+    throw "An external comparison output directory should be accepted and normalized."
+}
+if (Test-Path -LiteralPath $safeOutput) {
+    throw "Path validation must not create the external output directory."
+}
+Write-Host "[PASS] comparison output outside the repository is accepted without creating it."
+
 Write-Host "[PASS] Phase 0 client A/B environment comparison tests completed."
